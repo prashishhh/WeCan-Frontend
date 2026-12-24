@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/theme/app_theme.dart';
 import 'package:we_can/design_system/tokens/app_motion.dart';
@@ -57,15 +56,6 @@ class GetStartedPrototype extends StatelessWidget {
                               style: theme.textTheme.headlineLarge,
                             ),
                           ),
-                          const SizedBox(height: AppSpacing.smallMedium),
-                          Text(
-                            'Discover what’s on, meet your people, and '
-                            'make plans together.',
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
                           const SizedBox(height: AppSpacing.extraLarge),
                           WeCanButton(
                             label: 'Create an account',
@@ -77,8 +67,6 @@ class GetStartedPrototype extends StatelessWidget {
                             kind: WeCanButtonKind.text,
                             onPressed: onSignIn,
                           ),
-                          const SizedBox(height: AppSpacing.medium),
-                          const _LegalLine(),
                           const SizedBox(height: AppSpacing.small),
                         ],
                       ),
@@ -334,51 +322,4 @@ class _Rings extends CustomPainter {
 
   @override
   bool shouldRepaint(_Rings old) => old.radii != radii || old.color != color;
-}
-
-class _LegalLine extends StatefulWidget {
-  const _LegalLine();
-
-  @override
-  State<_LegalLine> createState() => _LegalLineState();
-}
-
-class _LegalLineState extends State<_LegalLine> {
-  late final _terms = TapGestureRecognizer()..onTap = () => _open('Terms');
-  late final _privacy = TapGestureRecognizer()
-    ..onTap = () => _open('Privacy Notice');
-
-  void _open(String title) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text('$title is a placeholder.')));
-
-  @override
-  void dispose() {
-    _terms.dispose();
-    _privacy.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final base = theme.textTheme.bodySmall;
-    final link = base?.copyWith(
-      color: theme.colorScheme.onSurface,
-      decoration: TextDecoration.underline,
-    );
-    return Text.rich(
-      TextSpan(
-        style: base,
-        children: [
-          const TextSpan(text: 'By continuing, you agree to our '),
-          TextSpan(text: 'Terms', style: link, recognizer: _terms),
-          const TextSpan(text: '. See how we use your data in our '),
-          TextSpan(text: 'Privacy Notice', style: link, recognizer: _privacy),
-          const TextSpan(text: '.'),
-        ],
-      ),
-      textAlign: TextAlign.center,
-    );
-  }
 }
