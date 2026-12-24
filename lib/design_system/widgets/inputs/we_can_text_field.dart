@@ -39,12 +39,17 @@ class WeCanTextField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          label,
-          style: theme.textTheme.labelMedium?.copyWith(
-            color: enabled
-                ? theme.colorScheme.onSurface
-                : theme.colorScheme.onSurfaceVariant,
+        // Indented to line up with the typed text and the helper text, as
+        // iPhone section labels line up with their content.
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.medium),
+          child: Text(
+            label,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: enabled
+                  ? theme.colorScheme.onSurface
+                  : theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.small),

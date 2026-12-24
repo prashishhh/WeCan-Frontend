@@ -94,7 +94,7 @@ Use the design system's widgets, not raw Material ones, so the Apple-style behav
   - `secondary`: border outline, text colour. An alternative action.
   - `text`: navy text, no fill. Links such as "Forgot password?".
   - Disabled: grey fill and grey text, same shape.
-- **`WeCanTextField`**: Footnote-size label (500) above the field, never inside it. 12 corners, field fill, 1px border; 2px navy when focused; red border with red Footnote error text below on error; helper text below in secondary colour.
+- **`WeCanTextField`**: Footnote-size label (500) above the field, never inside it, indented 16 so it lines up with the typed text and helper text. 12 corners, field fill, 1px border; 2px navy when focused; red border with red Footnote error text below on error; helper text below in secondary colour.
 - **Card:** card colour, 18 corners, no shadow.
 - **Shadows:** avoid. Use surface colour to separate things.
 
