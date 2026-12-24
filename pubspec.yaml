@@ -33,7 +33,15 @@ flutter:
   assets:
     - assets/mascot/
     - assets/login_prototype/fonts/Manrope-OFL.txt
+    - assets/fonts/Inter-OFL.txt
+    - assets/fonts/InterTight-OFL.txt
   fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
+    - family: Inter Tight
+      fonts:
+        - asset: assets/fonts/InterTight.ttf
     - family: Login Manrope
       fonts:
         - asset: assets/login_prototype/fonts/Manrope.ttf

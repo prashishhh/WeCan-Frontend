@@ -1,28 +1,170 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:we_can/design_system/theme/app_status_colors.dart';
 import 'package:we_can/design_system/tokens/app_colors.dart';
 import 'package:we_can/design_system/tokens/app_radius.dart';
+import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
 
+/// The app's light and dark themes. Screens read colours and text styles from
+/// the theme, so a token change reaches every screen.
 abstract final class AppTheme {
-  static ThemeData get light => _build(Brightness.light);
-  static ThemeData get dark => _build(Brightness.dark);
+  static ThemeData get light => _build(_lightScheme, AppStatusColors.light);
+  static ThemeData get dark => _build(_darkScheme, AppStatusColors.dark);
 
-  static ThemeData _build(Brightness brightness) {
-    final base = ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.seed,
-        brightness: brightness,
-      ),
+  static const _lightScheme = ColorScheme(
+    brightness: Brightness.light,
+    primary: AppColors.navy,
+    onPrimary: AppColors.white,
+    primaryContainer: AppColors.navyTint,
+    onPrimaryContainer: AppColors.deepNavy,
+    secondary: AppColors.deepNavy,
+    onSecondary: AppColors.white,
+    secondaryContainer: AppColors.lightGray,
+    onSecondaryContainer: AppColors.ink,
+    tertiary: AppColors.navyShade,
+    onTertiary: AppColors.white,
+    error: AppColors.errorRed,
+    onError: AppColors.white,
+    errorContainer: Color(0xFFFFE5E7),
+    onErrorContainer: Color(0xFF5C0009),
+    surface: AppColors.white,
+    onSurface: AppColors.ink,
+    onSurfaceVariant: AppColors.secondaryGray,
+    surfaceContainerLowest: AppColors.white,
+    surfaceContainerLow: AppColors.offWhite,
+    surfaceContainer: AppColors.paleGray,
+    surfaceContainerHigh: AppColors.lightGray,
+    surfaceContainerHighest: AppColors.lightGrayStrong,
+    outline: AppColors.borderStrong,
+    outlineVariant: AppColors.borderSoft,
+    shadow: AppColors.black,
+    scrim: AppColors.black,
+    inverseSurface: AppColors.graphite,
+    onInverseSurface: AppColors.paleGray,
+    inversePrimary: AppColors.navyOnDark,
+  );
+
+  static const _darkScheme = ColorScheme(
+    brightness: Brightness.dark,
+    primary: AppColors.navyOnDark,
+    onPrimary: AppColors.deepNavy,
+    primaryContainer: AppColors.navyShade,
+    onPrimaryContainer: AppColors.navyTint,
+    secondary: AppColors.navyTint,
+    onSecondary: AppColors.deepNavy,
+    secondaryContainer: AppColors.graphiteHigh,
+    onSecondaryContainer: AppColors.paleGray,
+    tertiary: AppColors.navyTint,
+    onTertiary: AppColors.deepNavy,
+    error: AppColors.errorRedOnDark,
+    onError: AppColors.black,
+    errorContainer: Color(0xFF5C0009),
+    onErrorContainer: Color(0xFFFFE5E7),
+    surface: AppColors.black,
+    onSurface: AppColors.paleGray,
+    onSurfaceVariant: AppColors.secondaryGrayOnDark,
+    surfaceContainerLowest: AppColors.black,
+    surfaceContainerLow: AppColors.graphiteLow,
+    surfaceContainer: AppColors.graphite,
+    surfaceContainerHigh: AppColors.graphiteHigh,
+    surfaceContainerHighest: AppColors.graphiteHighest,
+    outline: AppColors.secondaryGray,
+    outlineVariant: AppColors.borderOnDark,
+    shadow: AppColors.black,
+    scrim: AppColors.black,
+    inverseSurface: AppColors.paleGray,
+    onInverseSurface: AppColors.ink,
+    inversePrimary: AppColors.navy,
+  );
+
+  static ThemeData _build(ColorScheme scheme, AppStatusColors status) {
+    final text = AppTypography.textTheme(
+      scheme.onSurface,
+      scheme.onSurfaceVariant,
     );
-    return base.copyWith(
-      textTheme: AppTypography.from(base.textTheme),
+    const buttonSize = Size(AppSpacing.minTapTarget, 52);
+    const buttonPadding = EdgeInsets.symmetric(horizontal: AppSpacing.large);
+    const pill = StadiumBorder();
+    final fieldShape = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadius.medium),
+      borderSide: BorderSide(color: scheme.outline),
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      fontFamily: AppTypography.textFamily,
+      textTheme: text,
+      scaffoldBackgroundColor: scheme.surface,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      extensions: [status],
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(48, 48),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.medium),
+          minimumSize: buttonSize,
+          padding: buttonPadding,
+          shape: pill,
+          textStyle: text.labelLarge,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: buttonSize,
+          padding: buttonPadding,
+          shape: pill,
+          textStyle: text.labelLarge,
+          foregroundColor: scheme.onSurface,
+          side: BorderSide(color: scheme.outline),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          minimumSize: const Size(
+            AppSpacing.minTapTarget,
+            AppSpacing.minTapTarget,
           ),
+          shape: pill,
+          textStyle: text.labelLarge,
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: scheme.surfaceContainerLow,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.medium,
+          vertical: AppSpacing.medium,
+        ),
+        border: fieldShape,
+        enabledBorder: fieldShape,
+        focusedBorder: fieldShape.copyWith(
+          borderSide: BorderSide(color: scheme.primary, width: 2),
+        ),
+        errorBorder: fieldShape.copyWith(
+          borderSide: BorderSide(color: scheme.error),
+        ),
+        focusedErrorBorder: fieldShape.copyWith(
+          borderSide: BorderSide(color: scheme.error, width: 2),
+        ),
+        disabledBorder: fieldShape.copyWith(
+          borderSide: BorderSide(color: scheme.outlineVariant),
+        ),
+        labelStyle: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+        hintStyle: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+        helperStyle: text.bodySmall,
+        errorStyle: text.bodySmall?.copyWith(color: scheme.error),
+      ),
+      cardTheme: CardThemeData(
+        elevation: 0,
+        color: scheme.surfaceContainer,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.large),
+        ),
+      ),
+      dividerTheme: DividerThemeData(color: scheme.outlineVariant, space: 1),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.medium),
         ),
       ),
     );

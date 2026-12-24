@@ -1,6 +1,44 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Provisional seed; Material ColorScheme owns semantic surface/text roles.
+/// Colour values. Screens use [ColorScheme] roles and [AppStatusColors], never
+/// these constants directly, so light and dark mode stay correct.
+///
+/// Brand colours come from the logo vector (design/logo). Neutrals follow the
+/// Apple-style greys in the design brief. Dark-mode brand blue and the status
+/// colours are provisional until the design sets them.
 abstract final class AppColors {
-  static const seed = Color(0xFF36566E);
+  // Brand, from the logo.
+  static const navy = Color(0xFF062966);
+  static const deepNavy = Color(0xFF031B42);
+  static const ink = Color(0xFF0E121B);
+
+  /// Navy lightened for dark backgrounds (8:1 on black). Provisional.
+  static const navyOnDark = Color(0xFF7DA4E8);
+  static const navyTint = Color(0xFFDCE4F5);
+  static const navyShade = Color(0xFF1B3A75);
+
+  // Light neutrals.
+  static const white = Color(0xFFFFFFFF);
+  static const paleGray = Color(0xFFF5F5F7);
+  static const offWhite = Color(0xFFFAFAFC);
+  static const lightGray = Color(0xFFEDEDF0);
+  static const lightGrayStrong = Color(0xFFE8E8ED);
+  static const secondaryGray = Color(0xFF6E6E73);
+  static const borderSoft = Color(0xFFD2D2D7);
+  static const borderStrong = Color(0xFF86868B);
+
+  // Dark neutrals.
+  static const black = Color(0xFF000000);
+  static const graphiteLow = Color(0xFF161618);
+  static const graphite = Color(0xFF1D1D1F);
+  static const graphiteHigh = Color(0xFF272729);
+  static const graphiteHighest = Color(0xFF2A2A2C);
+  static const secondaryGrayOnDark = Color(0xFFA1A1A6);
+  static const borderOnDark = Color(0xFF3A3A3C);
+
+  // Status. Provisional.
+  static const errorRed = Color(0xFFD70015);
+  static const errorRedOnDark = Color(0xFFFF6961);
+  static const successGreen = Color(0xFF1F7A35);
+  static const successGreenOnDark = Color(0xFF30D158);
 }

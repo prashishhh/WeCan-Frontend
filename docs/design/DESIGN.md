@@ -1,0 +1,103 @@
+# WE CAN design system
+
+The single source for how the app looks on iPhone and Android. It adapts the Apple-style brief (an analysis of apple.com) to phone screens, with the WE CAN logo's colours. The code in `lib/design_system/` implements exactly what is written here: **change both together.**
+
+To see every style on a phone, run the app in debug mode and tap **View styles**, or open `/styles`.
+
+## 1. Principles
+
+- Calm, restrained, Apple-like. Few shadows; surfaces and contrast separate things.
+- One accent colour (WE CAN navy), kept for actions and links.
+- Same look on iPhone and Android: fonts are bundled, not borrowed from the phone.
+- Every style follows the phone's text-size setting. Never put text in a fixed-height box.
+- Text meets WCAG AA contrast (4.5:1; 3:1 for borders). A test checks this.
+
+## 2. Fonts
+
+| Use | Font | Why |
+| --- | --- | --- |
+| Headings (Large Title to Title 3) | **Inter Tight** | Closest free match to SF Pro Display |
+| Everything else | **Inter** | Closest free match to SF Pro Text |
+
+SF Pro itself is not used: Apple's licence allows it only on Apple devices, so it can't ship in the Android app. Both fonts are free (SIL Open Font License) and live in `assets/fonts/`, with their licences. They are variable fonts, so any weight from 100 to 900 works.
+
+Weights: **400** regular for reading, **600** semibold for emphasis, headings and buttons, **700** bold for Large Title only.
+
+## 3. Text styles
+
+Sizes are at the default text size, in points (iPhone) / dp (Android), which match. They follow Apple's iPhone text styles. Body text lines are 1–2 points taller than Apple's, as Inter is taller than SF Pro.
+
+| Style | Font | Size / line height | Weight | Use | Flutter role |
+| --- | --- | --- | --- | --- | --- |
+| Large Title | Inter Tight | 34 / 41 | 700 | Screen titles | `headlineLarge`, `displayLarge`, `displayMedium` |
+| Title 1 | Inter Tight | 28 / 34 | 600 | Big section titles | `headlineMedium`, `displaySmall` |
+| Title 2 | Inter Tight | 22 / 28 | 600 | Section titles | `headlineSmall` |
+| Title 3 | Inter Tight | 20 / 25 | 600 | Card and sheet titles | `titleLarge` |
+| Headline | Inter | 17 / 22 | 600 | Emphasised lines, list titles | `titleMedium` |
+| Body | Inter | 17 / 24 | 400 | Main reading text | `bodyLarge` |
+| Callout | Inter | 16 / 22 | 400 | Supporting paragraphs | `AppTypography.callout` |
+| Subheadline | Inter | 15 / 21 | 400 | Secondary lines, default text | `bodyMedium` (600: `titleSmall`) |
+| Footnote | Inter | 13 / 18 | 400 | Helper text, notes (secondary colour) | `bodySmall` (500: `labelMedium`) |
+| Caption 1 | Inter | 12 / 16 | 400 | Labels under icons, timestamps | `AppTypography.caption1` (500: `labelSmall`) |
+| Caption 2 | Inter | 11 / 14 | 400 | Smallest allowed text | `AppTypography.caption2` |
+| Button | Inter | 17 / 22 | 600 | Button labels | `labelLarge` |
+
+Letter spacing: Inter uses its designers' size-based tracking (slightly tight at 17, neutral at 12). Inter Tight needs none.
+
+Not used on phones: the brief's 40–80 hero sizes (billboard size on a phone) and 10 legal text (too small; 11 is the minimum).
+
+## 4. Colours
+
+Brand colours come from the logo vector, `design/logo/WeCan-Solid-3-colour.svg`. Neutrals are the brief's Apple greys. Screens use theme roles (`Theme.of(context).colorScheme`), never hex values.
+
+| Role | Light | Dark | Use |
+| --- | --- | --- | --- |
+| Primary | `#062966` WE CAN navy | `#7DA4E8` navy for dark* | Main buttons, links, focus |
+| On primary | `#FFFFFF` | `#031B42` | Text on primary |
+| Primary container | `#DCE4F5` | `#1B3A75` | Selected and highlighted areas |
+| Secondary | `#031B42` deep navy | `#DCE4F5` | Second brand colour |
+| Background | `#FFFFFF` | `#000000` | Screens |
+| Card | `#F5F5F7` | `#1D1D1F` | Cards, grouped content |
+| Field | `#FAFAFC` | `#161618` | Text field fill |
+| Text | `#0E121B` logo ink | `#F5F5F7` | Main text |
+| Secondary text | `#6E6E73` | `#A1A1A6` | Helper text, metadata |
+| Border | `#86868B` | `#6E6E73` | Field outlines |
+| Divider | `#D2D2D7` | `#3A3A3C` | Lines between items |
+| Error | `#D70015`* | `#FF6961`* | Errors |
+| Success | `#1F7A35`* | `#30D158`* | Success (`AppStatusColors`) |
+
+\* Provisional: not from the logo or the brief. Replace when the design sets them.
+
+## 5. Spacing
+
+A 4-point grid, mostly steps of 8: **4, 8, 12, 16, 20, 24, 32, 48** (`AppSpacing`).
+
+- Screen side margin: **20**.
+- Smallest tap target: **48** (iPhone needs 44, Android 48; 48 suits both).
+
+## 6. Corners
+
+| Size | Radius | Use |
+| --- | --- | --- |
+| Small | 8 | Tags, small chips |
+| Medium | 12 | Text fields, compact controls |
+| Large | 18 | Cards, panels |
+| Extra large | 28 | Sheets, featured containers |
+| Pill | fully round | Buttons |
+
+## 7. Components
+
+- **Main button:** pill, navy fill, white Button text, 52 tall, full width on forms.
+- **Secondary button:** pill, border outline, text colour.
+- **Text button:** navy text, no fill. For "Forgot password?" style links.
+- **Disabled:** grey fill and grey text, same shape.
+- **Text field:** 12 corners, field fill, 1px border; 2px navy when focused, red with error text below on error. Labels sit inside and float up.
+- **Card:** card colour, 18 corners, no shadow.
+- **Shadows:** avoid. Use surface colour to separate things.
+
+## 8. Changing the design
+
+1. Change the table here.
+2. Change the matching file: `lib/design_system/tokens/` (values) or `lib/design_system/theme/app_theme.dart` (components).
+3. Run `bash tool/check.sh`; the contrast test fails if a colour becomes hard to read.
+4. Check the Styles screen on a phone, in light and dark mode, and at a large text size.

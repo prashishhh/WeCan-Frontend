@@ -62,7 +62,7 @@ Localization uses Flutter `gen-l10n` followed by `tool/prepare_localizations.dar
 
 - `lib/app`: startup, routes and wiring.
 - `lib/core`: configuration, localization, HTTP client, errors and logging.
-- `lib/design_system`: provisional tokens, themes, button and scrollable shell.
+- `lib/design_system`: fonts, text styles, colours, spacing, corners, themes and shared widgets. Documented in [docs/design/DESIGN.md](docs/design/DESIGN.md).
 - `lib/features`: one folder per feature, split into `domain`, `data` and `presentation`.
 - `test`: unit, widget and architecture tests; `integration_test`: device launch smoke test.
 - `design`: logo, mascot, font and animation files that the app does not use, so they are not shipped. Blender files are ignored by Git.

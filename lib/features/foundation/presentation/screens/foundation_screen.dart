@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
@@ -35,6 +37,13 @@ class FoundationScreen extends StatelessWidget {
               );
             },
           ),
+          if (kDebugMode) ...[
+            const SizedBox(height: AppSpacing.smallMedium),
+            OutlinedButton(
+              onPressed: () => context.push('/styles'),
+              child: Text(strings.viewStyles),
+            ),
+          ],
         ],
       ),
     );

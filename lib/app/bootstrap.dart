@@ -1,5 +1,6 @@
 import 'package:device_preview/device_preview.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:we_can/app/app.dart';
@@ -7,6 +8,7 @@ import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/logging/app_logger.dart';
 
 void bootstrap(AppConfig config) {
+  _registerFontLicences();
   final logger = AppLogger(enabled: config.loggingEnabled);
   FlutterError.onError = (details) {
     logger.reportUnhandled(
@@ -32,4 +34,19 @@ void bootstrap(AppConfig config) {
       ),
     ),
   );
+}
+
+/// The bundled fonts are under the SIL Open Font License, which asks that
+/// the licence travel with the app. Flutter shows it on the licences page.
+void _registerFontLicences() {
+  LicenseRegistry.addLicense(() async* {
+    for (final (family, file) in const [
+      ('Inter', 'assets/fonts/Inter-OFL.txt'),
+      ('Inter Tight', 'assets/fonts/InterTight-OFL.txt'),
+    ]) {
+      yield LicenseEntryWithLineBreaks([
+        family,
+      ], await rootBundle.loadString(file));
+    }
+  });
 }

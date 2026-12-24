@@ -8,5 +8,6 @@
   "verificationMessage": "Foundation ready. No backend connection required.",
   "notFoundTitle": "Page not found",
   "notFoundMessage": "This destination is unavailable.",
-  "returnHome": "Return to foundation"
+  "returnHome": "Return to foundation",
+  "viewStyles": "View styles"
 }
