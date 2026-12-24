@@ -30,8 +30,6 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
       expect(tester.takeException(), isNull);
       expect(find.text('Create an account'), findsOneWidget);
-      // Leave the endless orbit behind cleanly.
-      await tester.pumpWidget(const SizedBox());
     });
   }
 
@@ -48,12 +46,9 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('with reduce motion the orbit is still and complete', (
-    tester,
-  ) async {
-    await tester.pumpWidget(host(reduceMotion: true));
+  testWidgets('the screen is still: nothing animates', (tester) async {
+    await tester.pumpWidget(host());
     await tester.pump();
     expect(tester.hasRunningAnimations, isFalse);
-    expect(find.bySemanticsLabel('Events'), findsOneWidget);
   });
 }
