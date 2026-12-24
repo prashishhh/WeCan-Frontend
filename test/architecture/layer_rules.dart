@@ -13,6 +13,7 @@ const _prototype = {
   'lib/login_prototype.dart',
   'lib/login_intro.dart',
   'lib/we_can_logo.dart',
+  'lib/get_started_prototype.dart',
 };
 
 /// Returns one message per broken rule. [path] is relative to the repository

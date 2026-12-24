@@ -2,10 +2,13 @@ import 'package:flutter/widgets.dart';
 import 'package:we_can/we_can_logo.dart';
 
 class LoginIntro extends StatefulWidget {
-  const LoginIntro({super.key, required this.builder});
+  const LoginIntro({super.key, required this.builder, this.logoHeight = 48});
 
   /// Place the supplied logo in its final position on the login screen.
   final Widget Function(Widget logo) builder;
+
+  /// Height of the logo once it has landed.
+  final double logoHeight;
 
   @override
   State<LoginIntro> createState() => _LoginIntroState();
@@ -84,8 +87,8 @@ class _LoginIntroState extends State<LoginIntro>
       Center(
         child: SizedBox(
           key: _destination,
-          width: 48 * WeCanLogo.aspectRatio,
-          height: 48,
+          width: widget.logoHeight * WeCanLogo.aspectRatio,
+          height: widget.logoHeight,
           child: done ? const CustomPaint(painter: WeCanLogo()) : null,
         ),
       ),
