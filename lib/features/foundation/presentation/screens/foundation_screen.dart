@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
+import 'package:we_can/design_system/widgets/feedback/staggered_entrance.dart';
 import 'package:we_can/design_system/widgets/layout/we_can_scaffold.dart';
 
 class FoundationScreen extends StatelessWidget {
@@ -14,9 +15,7 @@ class FoundationScreen extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
     return WeCanScaffold(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: StaggeredEntrance(
         children: [
           Semantics(
             header: true,

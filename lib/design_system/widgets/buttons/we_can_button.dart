@@ -1,5 +1,5 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:we_can/design_system/tokens/app_haptics.dart';
 import 'package:we_can/design_system/widgets/feedback/press_feedback.dart';
 
 enum WeCanButtonKind {
@@ -56,7 +56,7 @@ class _WeCanButtonState extends State<WeCanButton> {
 
   void _handlePressed() {
     if (widget.kind == WeCanButtonKind.primary) {
-      HapticFeedback.lightImpact();
+      AppHaptics.tap();
     }
     widget.onPressed?.call();
   }

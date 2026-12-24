@@ -100,13 +100,47 @@ Use the design system's widgets, not raw Material ones, so the Apple-style behav
 
 ## 8. Motion and behaviour
 
-Same on iPhone and Android.
+Same on iPhone and Android. The aim is the quiet, physical feel of Apple's own apps: things respond instantly, move a few points, and settle. Motion explains what happened; it never performs.
 
-- **Pressing:** no Android ripple. A pressed button shrinks to 97% and dims to 70%, then springs back (`PressFeedback`). With "reduce motion" on, it only dims.
-- **Haptics:** main (`primary`) buttons give a light tap vibration. Other buttons don't.
+### What we use
+
+- **Pressing (`PressFeedback`, built into `WeCanButton`):** no Android ripple. Pressing shrinks the control to 97% and dims it to 70% in 120 ms. Releasing springs it back (response 0.35 s, damping 0.75, the feel of UIKit's default spring), with an overshoot under 1% that you feel more than see.
+- **Screen entrance (`StaggeredEntrance`):** when a screen first appears, its content fades in while rising 12 points, each item 40 ms after the one before, 420 ms each. Only the first 6 items are staggered, so nobody waits. It plays once and never on rebuild.
 - **Screens:** slide in from the right; swipe from the left edge to go back.
 - **Scrolling:** bounces at the edges, with no Android glow or stretch.
-- **Speeds (`AppMotion`):** fast **120 ms** (press, small changes), normal **250 ms** (most transitions), slow **400 ms** (sheets, big changes). Curve: ease-out (starts fast, settles gently).
+- **Speeds (`AppMotion`):** fast **120 ms** (press, small changes), normal **250 ms** (most transitions), slow **400 ms** (sheets, big changes). Curve: ease-out (starts fast, settles gently). Release and anything that is "let go" uses the spring.
+
+### Haptics (`AppHaptics`)
+
+| Moment | Haptic |
+| --- | --- |
+| Main button pressed | `tap` (light) |
+| Switch, picker, segmented control changed | `selection` |
+| Something completed, e.g. registration done | `success` |
+| Needs attention before continuing | `warning` |
+| Failed, e.g. wrong verification code | `error` |
+
+Nothing else vibrates. Secondary and text buttons, scrolling and typing are silent.
+
+### Performance
+
+Every animation must hold a smooth frame rate on a low-end Android phone. Animate only opacity, scale and position, using transitions that repaint without rebuilding; avoid animating blur, shadows, clips or size. Rules and reasons are in [the coding standard](../CODING_STANDARD.md#4-performance).
+
+### Reduce motion
+
+When the phone's "reduce motion" setting is on (`AppMotion.reduced`), nothing scales, slides or bounces: changes only fade, and presses only dim. Every new animation must follow this.
+
+### Avoid
+
+These make an app feel cheap or generated:
+
+- Gradients, glows, neon, glassy blobs, or shadows used for decoration.
+- Big or bouncy movement: anything travelling more than about 16 points, overshooting visibly, or wobbling.
+- Animating everything at once, or the same element twice. One motion per change.
+- Slow animations: nothing the user waits on takes longer than 400 ms.
+- Animations that replay on every rebuild or scroll, or loop forever (the logo intro is the one deliberate exception).
+- Haptics on every tap.
+- Emoji, sparkles, or confetti as decoration.
 
 ## 9. Changing the design
 

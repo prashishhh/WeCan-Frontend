@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/theme/app_status_colors.dart';
 import 'package:we_can/design_system/theme/app_theme.dart';
+import 'package:we_can/design_system/tokens/app_haptics.dart';
 import 'package:we_can/design_system/tokens/app_radius.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
+import 'package:we_can/design_system/widgets/feedback/staggered_entrance.dart';
 import 'package:we_can/design_system/widgets/inputs/we_can_text_field.dart';
 
 /// Every design token on one screen, for checking them on real phones.
@@ -35,7 +37,10 @@ class _StyleGuideScreenState extends State<StyleGuideScreen> {
                 label: 'Dark mode',
                 child: Switch(
                   value: dark,
-                  onChanged: (value) => setState(() => _dark = value),
+                  onChanged: (value) {
+                    AppHaptics.selection();
+                    setState(() => _dark = value);
+                  },
                 ),
               ),
               const SizedBox(width: AppSpacing.small),
@@ -46,12 +51,16 @@ class _StyleGuideScreenState extends State<StyleGuideScreen> {
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.screenEdge),
               children: const [
-                _Section(title: 'Text', child: _TextStyles()),
-                _Section(title: 'Colours', child: _Colours()),
-                _Section(title: 'Buttons', child: _Buttons()),
-                _Section(title: 'Text fields', child: _Fields()),
-                _Section(title: 'Corners', child: _Corners()),
-                _Section(title: 'Spacing', child: _Spacing()),
+                StaggeredEntrance(
+                  children: [
+                    _Section(title: 'Buttons', child: _Buttons()),
+                    _Section(title: 'Text fields', child: _Fields()),
+                    _Section(title: 'Text', child: _TextStyles()),
+                    _Section(title: 'Colours', child: _Colours()),
+                    _Section(title: 'Corners', child: _Corners()),
+                    _Section(title: 'Spacing', child: _Spacing()),
+                  ],
+                ),
               ],
             ),
           ),
@@ -183,7 +192,7 @@ class _Buttons extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Press and hold: buttons shrink and dim instead of rippling.',
+          'Press and hold: buttons shrink and dim, then spring back.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
         gap,

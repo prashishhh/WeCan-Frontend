@@ -58,3 +58,17 @@ Use injected dependencies or ProviderScope/ProviderContainer overrides in tests.
 Run `bash tool/check.sh` before review. Never suppress errors to get a green build. Keep dependency changes intentional and commit the app lockfile. Generated localization output comes from `flutter gen-l10n` followed by `dart run tool/prepare_localizations.dart` and Dart formatting; do not hand-edit it. No Riverpod build_runner command is applicable today.
 
 Configuration is compile-time and typed. Development defaults are safe; production must fail early if invalid. Define files contain public configuration only and do not protect secrets. Confirm platform identifiers, signing and environment endpoints before distribution.
+
+## 4. Performance
+
+Target: every frame within budget (16 ms at 60 Hz, 8 ms on 120 Hz phones), on a low-end Android phone as well as an iPhone.
+
+- **Animate with transitions.** Use `FadeTransition`, `ScaleTransition`, `SlideTransition`, or `AnimatedBuilder` with its `child`, so frames repaint without rebuilding. Never call `setState` on every frame. The design system's `PressFeedback` and `StaggeredEntrance` show the pattern; a test checks it.
+- **Avoid offscreen layers in animations.** `Opacity` widgets, `ShaderMask`, `ColorFilter`, and clips with anti-aliasing (`ClipRRect`, `ClipPath`) over large areas force extra drawing passes. Prefer `FadeTransition`, decorations with `borderRadius`, and `Clip.hardEdge` where a clip is needed.
+- **Blur sparingly.** `BackdropFilter` is the most expensive effect: at most one per screen, over a small area, inside a `ClipRect`.
+- **Build less.** Use `const` widgets, split large `build` methods into small widgets, and watch only the provider state a widget needs (`select`).
+- **Isolate constant motion.** Put a `RepaintBoundary` around anything that animates continuously, such as the logo intro, so the rest of the screen doesn't repaint.
+- **Long lists are lazy.** Use `ListView.builder` or slivers for lists of unknown or large length.
+- **Size images.** Decode images at the size they are shown (`cacheWidth` / `ResizeImage`), and prefer vector or painted graphics for the logo and icons.
+- **No work in `build`.** No parsing, sorting, network, or file access during build; do it in a notifier and cache the result.
+- **Measure, don't guess.** Check performance with `flutter run --profile` on a real device, and use the performance overlay and DevTools. Debug builds are slow by design and say nothing about real speed.
