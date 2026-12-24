@@ -12,7 +12,7 @@ Domain code uses plain Dart entities and repository interfaces; it never imports
 
 The foundation has no business state and therefore has no artificial ViewModel, repository or domain/data layer. Its screen reads localization and theme and displays ephemeral framework feedback. Riverpod supplies configuration, logging, Dio, API client and router. Provider disposal closes Dio and disposes the router. No mutable service singleton is used.
 
-`app/` is the composition boundary and may import concrete data implementations when future features need wiring. Feature A must not import feature B's implementation; use explicit domain contracts or app coordination. Prefer composition and direct dependencies over shared base classes.
+The enforced import rules are in the [coding standard](../CODING_STANDARD.md#2-layer-rules). `app/` is the composition boundary and imports data implementations to wire them. Feature A must not import feature B's implementation; use explicit domain contracts or app coordination. Prefer composition and direct dependencies over shared base classes.
 
 ## Transport and errors
 
@@ -24,7 +24,7 @@ The transport maps Dio failures once into `AppException` carrying an `AppFailure
 
 The router owns route construction, names and fallback handling. The root is the only implemented named route. `WeCanScaffold` supplies a shared accessible, scrollable application shell; a ShellRoute and tab scaffold are unnecessary until navigation is approved. Add auth redirection as a testable function of actual authentication state later, with safe deep-link handling. Do not simulate auth state.
 
-Planned groupings: onboarding, discover, connections, vibe-now, explore, bookings, profile and settings. These are proposals, not registered routes or approved navigation. Additional modules are in the roadmap.
+Planned groupings: login, registration, users, discover, connections, vibe-now, explore, bookings, profile and settings. These are proposals, not registered routes or approved navigation. Additional modules are in the roadmap.
 
 ## Design and localization
 
@@ -40,4 +40,4 @@ English ARB is the source of visible strings. Add reviewed `app_ne.arb` (or anot
 4. Wire data implementations in app composition; override contracts with test doubles in tests.
 5. Add localized strings, approved routes, ViewModel tests and widget tests for actual behavior.
 
-The backend language is irrelevant to presentation and domain. Add DTOs from the agreed OpenAPI contract rather than inventing envelopes.
+Take DTOs from the backend's [OpenAPI contract](https://github.com/prashishhh/WeCan-Backend/blob/main/contracts/openapi.json) rather than inventing envelopes.

@@ -3,7 +3,7 @@ import 'dart:io';
 /// Compatibility repair for Flutter 3.50.1's gen-l10n template after the
 /// Material/Cupertino package split. Run after gen-l10n, before analysis.
 void main() {
-  final file = File('lib/app/localization/generated/app_localizations.dart');
+  final file = File('lib/core/localization/generated/app_localizations.dart');
   // shortcut: pinned SDK template repair; remove when gen-l10n uses new UI delegates.
   const oldImport =
       "import 'package:flutter_localizations/flutter_localizations.dart';";

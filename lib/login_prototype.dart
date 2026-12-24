@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:material_ui/material_ui.dart';
-import 'package:we_can/app/localization/generated/app_localizations.dart';
+import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/login_intro.dart';
 
 const _ink = Color(0xFF111317);

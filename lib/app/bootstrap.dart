@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:device_preview/device_preview.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -23,14 +21,14 @@ void bootstrap(AppConfig config) {
     return true;
   };
   runApp(
-    DevicePreview(
-      enabled: kDebugMode,
-      builder: (context) => ProviderScope(
-        overrides: [
-          appConfigProvider.overrideWithValue(config),
-          appLoggerProvider.overrideWithValue(logger),
-        ],
-        child: const WeCanApp(),
+    ProviderScope(
+      overrides: [
+        appConfigProvider.overrideWithValue(config),
+        appLoggerProvider.overrideWithValue(logger),
+      ],
+      child: DevicePreview(
+        enabled: kDebugMode,
+        builder: (context) => const WeCanApp(),
       ),
     ),
   );

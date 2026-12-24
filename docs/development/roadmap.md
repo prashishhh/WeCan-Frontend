@@ -4,9 +4,9 @@ Source: supplied product brief; confidential PDF unavailable. This list is plann
 
 | Module | Future responsibility |
 | --- | --- |
-| auth | Approved authentication, session and authorization contract |
-| onboarding | Consent, connection intentions and account setup |
-| profile | Profile presentation and editing |
+| registration | Sign-up steps: start, code, personal details, username, consents, password |
+| login | Browser sign-in, password reset, devices and sign-in methods |
+| users | Current user, name changes, account deactivation and deletion |
 | discovery | People discovery, approved swipe interaction |
 | connections | Mutual connections and connection lifecycle |
 | chat | Messaging using the approved transport |
@@ -19,6 +19,6 @@ Source: supplied product brief; confidential PDF unavailable. This list is plann
 | safety | Privacy, reporting, blocking and account safety |
 | settings | Account, locale, privacy and preferences |
 
-Next: agree OpenAPI contracts, authentication/session lifecycle, privacy requirements and navigation. Then implement one approved vertical slice with domain contracts, testable ViewModel and real data mapping. Do not scaffold every module in advance.
+Next: registration and login, against the backend's existing [OpenAPI contract](https://github.com/prashishhh/WeCan-Backend/blob/main/contracts/openapi.json). Do not scaffold every module in advance.
 
 Future dependencies are evaluated at the point of use: freezed/freezed_annotation for complex immutable unions; json_serializable/json_annotation for agreed DTOs; flutter_secure_storage for reviewed token handling; drift for an actual offline persistence requirement; cached_network_image and image_picker for media; web_socket_channel only if the chat contract requires it. Firebase, location and payment SDKs require separate approved integration work. None is installed now.

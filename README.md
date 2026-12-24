@@ -1,19 +1,19 @@
-# WE CAN — frontend foundation
+# WE CAN — Flutter app
 
 Life Happens Around You. Mobile frontend for CAN Technologies Pvt. Ltd., targeting Android and iOS. Discover → Connect → Plan → Experience.
 
-This phase implements engineering infrastructure and one verification screen. There is no login, discovery feed, messaging, booking, payment, location, notification or backend implementation. Launching requires no backend.
+The app currently has its engineering setup and one start screen, and runs without a backend. Login and registration come next, using the API in [WeCan-Backend](https://github.com/prashishhh/WeCan-Backend). A separate login prototype can be run with `flutter run -t lib/login_prototype.dart`.
 
 ## Prerequisites and setup
 
-Use Flutter **3.50.1 stable**, with bundled Dart **3.14.0** (minimum Dart 3.13). CI checks out the official Flutter source tag, verifies the exact framework commit and caches SDK/pub artifacts; upgrade deliberately with dependency resolution, analysis, tests and platform builds. Install Xcode and iOS tools for iOS; install Android SDK/JDK and accept licenses for Android.
+Use Flutter **3.50.1 stable**, with bundled Dart **3.14.0** (minimum Dart 3.13). GitHub checks use the same version and verify its exact commit; upgrade deliberately with dependency resolution, analysis, tests and platform builds. Install Xcode and iOS tools for iOS; install Android SDK/JDK and accept licenses for Android.
 
 ```sh
 flutter doctor -v
 flutter pub get
 flutter gen-l10n
 dart run tool/prepare_localizations.dart
-dart format lib/app/localization/generated
+dart format lib/core/localization/generated
 flutter run --dart-define-from-file=config/development.example.json
 ```
 
@@ -50,15 +50,8 @@ Production examples intentionally fail validation until replaced. Defines are ex
 ## Quality checks
 
 ```sh
-flutter pub get
-flutter gen-l10n
-dart run tool/prepare_localizations.dart
-dart format lib/app/localization/generated
-dart format .
-dart format --output=none --set-exit-if-changed .
-flutter analyze --no-pub --fatal-infos
-flutter test --no-pub
-flutter test integration_test -d <device-id>
+bash tool/check.sh                              # everything GitHub checks except the secret scan and web build
+flutter test integration_test -d <device-id>    # on a device
 flutter build apk --debug
 flutter build ios --debug --no-codesign
 ```
@@ -67,20 +60,16 @@ Localization uses Flutter `gen-l10n` followed by `tool/prepare_localizations.dar
 
 ## Organization
 
-- `lib/app`: startup, composition, localization and routes.
-- `lib/core`: typed configuration, HTTP boundary, transport failure mapping and logging.
-- `lib/design_system`: replaceable provisional tokens, themes, button and scrollable shell.
-- `lib/features/foundation/presentation`: the verification screen.
-- `test`: unit and widget coverage; `integration_test`: device launch smoke test.
-- `web`: minimal local browser runner, with no custom logo, PWA or portal.
-- `config`: safe environment examples. `docs`: architecture, conventions, roadmap, decisions and validation.
+- `lib/app`: startup, routes and wiring.
+- `lib/core`: configuration, localization, HTTP client, errors and logging.
+- `lib/design_system`: provisional tokens, themes, button and scrollable shell.
+- `lib/features`: one folder per feature, split into `domain`, `data` and `presentation`.
+- `test`: unit, widget and architecture tests; `integration_test`: device launch smoke test.
+- `design`: logo and mascot source files, not shipped in the app. Blender files are ignored by Git.
+- `assets`: files shipped in the app. `config`: safe environment examples. `web`: local browser runner.
 
-Future feature layers, storage, security, shared utilities and asset folders are added only when they have real content. No unapproved brand assets or fonts are bundled.
-
-Read [architecture](docs/architecture/overview.md), [conventions](docs/development/conventions.md), [decisions](docs/development/decisions.md), [roadmap](docs/development/roadmap.md), and [validation](docs/development/validation.md). The confidential specification was not present in this workspace and was not reviewed; setup uses the supplied product brief.
+Before adding code, read the [coding standard](docs/CODING_STANDARD.md) and start from the [feature template](docs/FEATURE_TEMPLATE.md). Background: [architecture](docs/architecture/overview.md), [decisions](docs/development/decisions.md), [roadmap](docs/development/roadmap.md) and [validation history](docs/development/validation.md).
 
 ## Flutter 3.50 localization compatibility
 
 This SDK deprecates the old Material/Cupertino libraries but its `gen-l10n` template still imports their legacy delegates. The small, idempotent preparation script replaces that single generated import with the official package delegates. Run it after `pub get` or `gen-l10n`, then format generated output and analyze with `--no-pub`. No analyzer diagnostics are suppressed. App delegate composition explicitly uses the new packages, including when Flutter regenerates files during builds. Remove the repair once the SDK generator is updated. `material_ui` and `cupertino_ui` are the official framework UI libraries, not additional state-management frameworks.
-
-The current session recovered Flutter in `/tmp/we_can_flutter_sdk` and the package cache in `/tmp/we_can_pub_cache`. These are temporary; install the pinned SDK persistently for ongoing work. For this session, prefix commands with `export PATH="/tmp/we_can_flutter_sdk/bin:$PATH"` and `export PUB_CACHE=/tmp/we_can_pub_cache`.

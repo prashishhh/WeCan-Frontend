@@ -5,8 +5,8 @@ import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:we_can/app/localization/generated/app_localizations.dart';
 import 'package:we_can/app/router/app_router.dart';
+import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/theme/app_theme.dart';
 
 class WeCanApp extends ConsumerWidget {

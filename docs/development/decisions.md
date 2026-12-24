@@ -28,9 +28,9 @@ No Flutter/Dart executable was initially installed or available on PATH. Xcode w
 | --- | --- |
 | Production Android application ID / Apple bundle ID | Owner approval required |
 | Final branding, colors, typography, logo and assets | Not approved |
-| Authentication provider, session/refresh and secure storage policy | Not selected |
+| Authentication | Decided in the backend: browser sign-in with PKCE, see [SIGN_IN.md](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/login/SIGN_IN.md). On-device token storage is not selected |
 | Navigation, deep links, auth redirects and tabs | Not approved |
-| Backend language, OpenAPI endpoints, error contract and base URLs | Not fixed |
+| Backend API and errors | [OpenAPI contract](https://github.com/prashishhh/WeCan-Backend/blob/main/contracts/openapi.json) and [ERRORS.md](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/ERRORS.md). Hosted base URLs are not fixed |
 | Chat transport and message lifecycle | Not selected |
 | Analytics, crash monitoring, consent and data retention | Not selected |
 | App signing, store accounts, release flavors and publication | Separate release work |

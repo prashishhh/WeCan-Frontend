@@ -12,7 +12,7 @@ export PUB_CACHE=/tmp/we_can_pub_cache
 flutter pub get --enforce-lockfile
 flutter gen-l10n
 dart run tool/prepare_localizations.dart
-dart format lib/app/localization/generated
+dart format lib/core/localization/generated
 ```
 
 A source-based sparse Flutter SDK also needs `engine/src/flutter/txt/third_party/fonts` for web's built-in fallback font; the session SDK and CI checkout include this path. A standard complete SDK includes it already. No custom font or brand assets are added to this app.

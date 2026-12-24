@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:we_can/app/localization/generated/app_localizations.dart';
+import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/layout/we_can_scaffold.dart';
