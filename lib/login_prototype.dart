@@ -10,7 +10,6 @@ const _ink = Color(0xFF111317);
 const _paper = Color(0xFFF5F5F7);
 const _muted = Color(0xFF686C73);
 const _line = Color(0xFFD9D9DC);
-const _assets = 'assets/login_prototype';
 const _loginFont = 'Login Manrope';
 
 const _buttonText = TextStyle(
@@ -42,14 +41,16 @@ void main() => runApp(
           fontFamily: _loginFont,
           colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF123671)),
         ),
-        home: const LoginIntro(child: _LoginPage()),
+        home: LoginIntro(builder: (logo) => _LoginPage(logo: logo)),
       ),
     ),
   ),
 );
 
 class _LoginPage extends StatelessWidget {
-  const _LoginPage();
+  const _LoginPage({required this.logo});
+
+  final Widget logo;
 
   void _previewProvider(BuildContext context, String provider) {
     ScaffoldMessenger.of(context)
@@ -104,37 +105,7 @@ class _LoginPage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const SizedBox(height: 2),
-                        ColorFiltered(
-                          // Make the pale JPEG background transparent while keeping
-                          // the original colors of the dark logo.
-                          colorFilter: const ColorFilter.matrix([
-                            1,
-                            0,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            0,
-                            -2.392,
-                            -4.696,
-                            -.912,
-                            0,
-                            1936,
-                          ]),
-                          child: Image.asset(
-                            '$_assets/logo.jpg',
-                            height: 48,
-                            excludeFromSemantics: true,
-                          ),
-                        ),
+                        logo,
                         const SizedBox(height: 4),
                         const Text(
                           'WE CAN',
