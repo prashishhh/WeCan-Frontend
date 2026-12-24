@@ -1,13 +1,87 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:we_can/design_system/widgets/feedback/press_feedback.dart';
 
-class WeCanButton extends StatelessWidget {
-  const WeCanButton({required this.label, required this.onPressed, super.key});
+enum WeCanButtonKind {
+  /// Navy pill: the one main action on a screen.
+  primary,
+
+  /// Outlined pill: an alternative action.
+  secondary,
+
+  /// Navy text only: links such as "Forgot password?".
+  text,
+}
+
+/// The app's button: themed Material buttons with Apple-style press feedback
+/// (shrink and dim, no ripple) and a light tap vibration on main actions.
+class WeCanButton extends StatefulWidget {
+  const WeCanButton({
+    required this.label,
+    required this.onPressed,
+    this.kind = WeCanButtonKind.primary,
+    super.key,
+  });
 
   final String label;
   final VoidCallback? onPressed;
+  final WeCanButtonKind kind;
+
+  @override
+  State<WeCanButton> createState() => _WeCanButtonState();
+}
+
+class _WeCanButtonState extends State<WeCanButton> {
+  final _states = WidgetStatesController();
+  var _pressed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _states.addListener(_onStates);
+  }
+
+  void _onStates() {
+    final pressed = _states.value.contains(WidgetState.pressed);
+    if (pressed != _pressed) setState(() => _pressed = pressed);
+  }
+
+  @override
+  void dispose() {
+    _states
+      ..removeListener(_onStates)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _handlePressed() {
+    if (widget.kind == WeCanButtonKind.primary) {
+      HapticFeedback.lightImpact();
+    }
+    widget.onPressed?.call();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return FilledButton(onPressed: onPressed, child: Text(label));
+    final onPressed = widget.onPressed == null ? null : _handlePressed;
+    final label = Text(widget.label);
+    final button = switch (widget.kind) {
+      WeCanButtonKind.primary => FilledButton(
+        onPressed: onPressed,
+        statesController: _states,
+        child: label,
+      ),
+      WeCanButtonKind.secondary => OutlinedButton(
+        onPressed: onPressed,
+        statesController: _states,
+        child: label,
+      ),
+      WeCanButtonKind.text => TextButton(
+        onPressed: onPressed,
+        statesController: _states,
+        child: label,
+      ),
+    };
+    return PressFeedback(pressed: _pressed, child: button);
   }
 }

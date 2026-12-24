@@ -39,9 +39,10 @@ class FoundationScreen extends StatelessWidget {
           ),
           if (kDebugMode) ...[
             const SizedBox(height: AppSpacing.smallMedium),
-            OutlinedButton(
+            WeCanButton(
+              label: strings.viewStyles,
+              kind: WeCanButtonKind.secondary,
               onPressed: () => context.push('/styles'),
-              child: Text(strings.viewStyles),
             ),
           ],
         ],

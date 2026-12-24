@@ -4,6 +4,8 @@ import 'package:we_can/design_system/theme/app_theme.dart';
 import 'package:we_can/design_system/tokens/app_radius.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
+import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
+import 'package:we_can/design_system/widgets/inputs/we_can_text_field.dart';
 
 /// Every design token on one screen, for checking them on real phones.
 /// A development tool: its sample text is not translated, and the app only
@@ -180,13 +182,26 @@ class _Buttons extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FilledButton(onPressed: tap, child: const Text('Continue')),
+        Text(
+          'Press and hold: buttons shrink and dim instead of rippling.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
         gap,
-        OutlinedButton(onPressed: tap, child: const Text('Use email instead')),
+        WeCanButton(label: 'Continue', onPressed: tap),
         gap,
-        TextButton(onPressed: tap, child: const Text('Forgot password?')),
+        WeCanButton(
+          label: 'Use email instead',
+          kind: WeCanButtonKind.secondary,
+          onPressed: tap,
+        ),
         gap,
-        const FilledButton(onPressed: null, child: Text('Disabled')),
+        WeCanButton(
+          label: 'Forgot password?',
+          kind: WeCanButtonKind.text,
+          onPressed: tap,
+        ),
+        gap,
+        const WeCanButton(label: 'Disabled', onPressed: null),
       ],
     );
   }
@@ -197,30 +212,21 @@ class _Fields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const gap = SizedBox(height: AppSpacing.medium);
+    const gap = SizedBox(height: AppSpacing.mediumLarge);
     return const Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextField(decoration: InputDecoration(labelText: 'Email')),
+        WeCanTextField(label: 'Email', hint: 'name@example.com'),
         gap,
-        TextField(
-          decoration: InputDecoration(
-            labelText: 'Password',
-            helperText: 'At least 15 characters',
-          ),
+        WeCanTextField(
+          label: 'Password',
+          obscureText: true,
+          helper: 'At least 15 characters',
         ),
         gap,
-        TextField(
-          decoration: InputDecoration(
-            labelText: 'Username',
-            errorText: 'That username is taken',
-          ),
-        ),
+        WeCanTextField(label: 'Username', error: 'That username is taken'),
         gap,
-        TextField(
-          enabled: false,
-          decoration: InputDecoration(labelText: 'Disabled'),
-        ),
+        WeCanTextField(label: 'Disabled', enabled: false),
       ],
     );
   }

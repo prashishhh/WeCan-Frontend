@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/app/router/app_router.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
+import 'package:we_can/design_system/theme/app_scroll_behavior.dart';
 import 'package:we_can/design_system/theme/app_theme.dart';
 
 class WeCanApp extends ConsumerWidget {
@@ -19,6 +20,7 @@ class WeCanApp extends ConsumerWidget {
       builder: DevicePreview.appBuilder,
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       debugShowCheckedModeBanner: false,
+      scrollBehavior: const AppScrollBehavior(),
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       localizationsDelegates: const [

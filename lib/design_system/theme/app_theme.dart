@@ -1,3 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/theme/app_status_colors.dart';
 import 'package:we_can/design_system/tokens/app_colors.dart';
@@ -97,6 +99,16 @@ abstract final class AppTheme {
       textTheme: text,
       scaffoldBackgroundColor: scheme.surface,
       materialTapTargetSize: MaterialTapTargetSize.padded,
+      // Apple-style feedback: no ripples. WeCanButton shrinks and dims instead.
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: Colors.transparent,
+      // iPhone-style slide-in screens with swipe-back, on every platform.
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: {
+          for (final platform in TargetPlatform.values)
+            platform: const CupertinoPageTransitionsBuilder(),
+        },
+      ),
       extensions: [status],
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -104,6 +116,7 @@ abstract final class AppTheme {
           padding: buttonPadding,
           shape: pill,
           textStyle: text.labelLarge,
+          overlayColor: Colors.transparent,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -114,6 +127,7 @@ abstract final class AppTheme {
           textStyle: text.labelLarge,
           foregroundColor: scheme.onSurface,
           side: BorderSide(color: scheme.outline),
+          overlayColor: Colors.transparent,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -124,10 +138,12 @@ abstract final class AppTheme {
           ),
           shape: pill,
           textStyle: text.labelLarge,
+          overlayColor: Colors.transparent,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
+        floatingLabelBehavior: FloatingLabelBehavior.never,
         fillColor: scheme.surfaceContainerLow,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.medium,

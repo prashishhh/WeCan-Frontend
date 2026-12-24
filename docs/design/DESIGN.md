@@ -87,17 +87,30 @@ A 4-point grid, mostly steps of 8: **4, 8, 12, 16, 20, 24, 32, 48** (`AppSpacing
 
 ## 7. Components
 
-- **Main button:** pill, navy fill, white Button text, 52 tall, full width on forms.
-- **Secondary button:** pill, border outline, text colour.
-- **Text button:** navy text, no fill. For "Forgot password?" style links.
-- **Disabled:** grey fill and grey text, same shape.
-- **Text field:** 12 corners, field fill, 1px border; 2px navy when focused, red with error text below on error. Labels sit inside and float up.
+Use the design system's widgets, not raw Material ones, so the Apple-style behaviour comes with them.
+
+- **`WeCanButton`**, three kinds, all pill-shaped and 52 tall:
+  - `primary`: navy fill, white Button text. One per screen, for the main action.
+  - `secondary`: border outline, text colour. An alternative action.
+  - `text`: navy text, no fill. Links such as "Forgot password?".
+  - Disabled: grey fill and grey text, same shape.
+- **`WeCanTextField`**: Footnote-size label (500) above the field, never inside it. 12 corners, field fill, 1px border; 2px navy when focused; red border with red Footnote error text below on error; helper text below in secondary colour.
 - **Card:** card colour, 18 corners, no shadow.
 - **Shadows:** avoid. Use surface colour to separate things.
 
-## 8. Changing the design
+## 8. Motion and behaviour
+
+Same on iPhone and Android.
+
+- **Pressing:** no Android ripple. A pressed button shrinks to 97% and dims to 70%, then springs back (`PressFeedback`). With "reduce motion" on, it only dims.
+- **Haptics:** main (`primary`) buttons give a light tap vibration. Other buttons don't.
+- **Screens:** slide in from the right; swipe from the left edge to go back.
+- **Scrolling:** bounces at the edges, with no Android glow or stretch.
+- **Speeds (`AppMotion`):** fast **120 ms** (press, small changes), normal **250 ms** (most transitions), slow **400 ms** (sheets, big changes). Curve: ease-out (starts fast, settles gently).
+
+## 9. Changing the design
 
 1. Change the table here.
-2. Change the matching file: `lib/design_system/tokens/` (values) or `lib/design_system/theme/app_theme.dart` (components).
+2. Change the matching file: `lib/design_system/tokens/` (values), `lib/design_system/theme/` (themes and behaviour) or `lib/design_system/widgets/` (components).
 3. Run `bash tool/check.sh`; the contrast test fails if a colour becomes hard to read.
 4. Check the Styles screen on a phone, in light and dark mode, and at a large text size.
