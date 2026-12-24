@@ -9,7 +9,11 @@ final _directive = RegExp(
 
 const _layers = {'domain', 'data', 'presentation'};
 const _generated = 'lib/core/localization/generated/';
-const _prototype = {'lib/login_prototype.dart', 'lib/login_intro.dart'};
+const _prototype = {
+  'lib/login_prototype.dart',
+  'lib/login_intro.dart',
+  'lib/we_can_logo.dart',
+};
 
 /// Returns one message per broken rule. [path] is relative to the repository
 /// root and uses forward slashes.
