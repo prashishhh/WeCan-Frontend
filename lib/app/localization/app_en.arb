@@ -1,0 +1,12 @@
+{
+  "@@locale": "en",
+  "appName": "WE CAN",
+  "tagline": "Life Happens Around You.",
+  "foundationStatus": "Flutter frontend foundation is running.",
+  "foundationDetails": "Discover → Connect → Plan → Experience",
+  "verifyAction": "Verify foundation",
+  "verificationMessage": "Foundation ready. No backend connection required.",
+  "notFoundTitle": "Page not found",
+  "notFoundMessage": "This destination is unavailable.",
+  "returnHome": "Return to foundation"
+}

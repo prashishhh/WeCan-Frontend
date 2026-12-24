@@ -1,0 +1,66 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:we_can/core/errors/app_exception.dart';
+import 'package:we_can/core/errors/app_failure.dart';
+import 'package:we_can/core/network/dio_provider.dart';
+
+final apiClientProvider = Provider<ApiClient>((ref) {
+  return ApiClient(ref.watch(dioProvider));
+});
+
+/// Transport boundary for future data sources. Does not assume a JSON envelope.
+final class ApiClient {
+  const ApiClient(this._dio);
+  final Dio _dio;
+
+  Future<T?> request<T>(
+    String path, {
+    String method = 'GET',
+    Object? data,
+    Map<String, Object?>? queryParameters,
+    CancelToken? cancelToken,
+  }) async {
+    final uri = Uri.parse(path);
+    if (uri.hasScheme ||
+        uri.hasAuthority ||
+        path.startsWith('/') ||
+        uri.pathSegments.contains('..') ||
+        path.contains('\\')) {
+      throw ArgumentError.value(path, 'path', 'Use an API-relative path.');
+    }
+    try {
+      final response = await _dio.request<T>(
+        path,
+        data: data,
+        queryParameters: queryParameters,
+        cancelToken: cancelToken,
+        options: Options(method: method),
+      );
+      return response.data;
+    } on DioException catch (error, stackTrace) {
+      Error.throwWithStackTrace(mapDioException(error), stackTrace);
+    }
+  }
+}
+
+AppException mapDioException(DioException error) {
+  final status = error.response?.statusCode;
+  final failure = switch (error.type) {
+    DioExceptionType.connectionTimeout ||
+    DioExceptionType.sendTimeout ||
+    DioExceptionType.receiveTimeout => AppFailure.timeout,
+    DioExceptionType.connectionError => AppFailure.networkUnavailable,
+    DioExceptionType.cancel => AppFailure.cancelled,
+    DioExceptionType.badResponse => switch (status) {
+      401 => AppFailure.unauthorized,
+      403 => AppFailure.forbidden,
+      404 => AppFailure.notFound,
+      400 || 422 => AppFailure.validation,
+      429 => AppFailure.rateLimited,
+      final int code when code >= 500 && code <= 599 => AppFailure.server,
+      _ => AppFailure.unexpected,
+    },
+    _ => AppFailure.unexpected,
+  };
+  return AppException(failure, statusCode: status);
+}

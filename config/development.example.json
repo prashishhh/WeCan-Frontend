@@ -1,0 +1,5 @@
+{
+  "APP_ENV": "development",
+  "API_BASE_URL": "https://api.example.invalid/",
+  "ENABLE_LOGGING": "false"
+}

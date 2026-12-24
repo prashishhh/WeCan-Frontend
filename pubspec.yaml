@@ -1,0 +1,41 @@
+name: we_can
+description: WE CAN mobile frontend foundation.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.13.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.1.4
+  dio: ^5.11.1
+  intl: ^0.20.3
+  material_ui: ^1.11.1
+  cupertino_ui: ^1.1.7
+  # shortcut: 3.0.0 fails on Flutter 3.50.1; upgrade when its dispatcher supports this SDK.
+  device_preview: ^1.3.1
+  lottie: ^3.8.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/mascot/
+    - assets/login_prototype/
+    - assets/login_prototype/fonts/Manrope-OFL.txt
+  fonts:
+    - family: Login Manrope
+      fonts:
+        - asset: assets/login_prototype/fonts/Manrope.ttf

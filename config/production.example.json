@@ -1,0 +1,5 @@
+{
+  "APP_ENV": "production",
+  "API_BASE_URL": "REPLACE_WITH_APPROVED_HTTPS_API_URL",
+  "ENABLE_LOGGING": "false"
+}

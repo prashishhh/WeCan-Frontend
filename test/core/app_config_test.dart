@@ -1,0 +1,71 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:we_can/core/config/app_config.dart';
+import 'package:we_can/core/config/app_environment.dart';
+
+void main() {
+  test('development defaults are safe and logging is opt-in', () {
+    final config = AppConfig.fromValues();
+    expect(config.environment, AppEnvironment.development);
+    expect(config.apiBaseUrl.host, 'api.example.invalid');
+    expect(config.loggingEnabled, isFalse);
+  });
+
+  test('production accepts an explicit HTTPS API', () {
+    final config = AppConfig.fromValues(
+      environment: 'production',
+      apiBaseUrl: 'https://api.we-can.test/v1',
+    );
+    expect(config.apiBaseUrl.toString(), 'https://api.we-can.test/v1/');
+  });
+
+  test('invalid environments and logging fail fast', () {
+    expect(
+      () => AppConfig.fromValues(environment: 'prod'),
+      throwsFormatException,
+    );
+    expect(
+      () => AppConfig.fromValues(loggingEnabled: 'yes'),
+      throwsFormatException,
+    );
+  });
+
+  test('production rejects missing, unsafe and credential-bearing URLs', () {
+    for (final url in [
+      '',
+      'http://api.we-can.test',
+      'https://api.example.invalid',
+      'https://localhost',
+      'https://user:secret@api.we-can.test',
+      'https://api.we-can.test?token=secret',
+      'https://api.we-can.test#fragment',
+    ]) {
+      expect(
+        () => AppConfig.fromValues(environment: 'production', apiBaseUrl: url),
+        throwsFormatException,
+        reason: url,
+      );
+    }
+    expect(
+      () => AppConfig.fromValues(
+        environment: 'production',
+        apiBaseUrl: 'https://api.we-can.test',
+        loggingEnabled: 'true',
+      ),
+      throwsFormatException,
+    );
+  });
+
+  test('staging requires an explicit HTTPS endpoint', () {
+    expect(
+      () => AppConfig.fromValues(environment: 'staging'),
+      throwsFormatException,
+    );
+    expect(
+      () => AppConfig.fromValues(
+        environment: 'staging',
+        apiBaseUrl: 'http://api.we-can.test',
+      ),
+      throwsFormatException,
+    );
+  });
+}

@@ -1,0 +1,51 @@
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+/lib/app/localization/generated/
+
+# IDE / OS
+.DS_Store
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Local configuration and secrets
+.env
+.env.*
+config/*.local.json
+*.jks
+*.keystore
+*.p12
+*.p8
+*.pem
+*.cer
+*.mobileprovision
+key.properties
+google-services.json
+GoogleService-Info.plist
+
+# Android
+/android/.gradle/
+/android/local.properties
+/android/captures/
+/android/**/GeneratedPluginRegistrant.java
+
+# iOS
+/ios/Flutter/Generated.xcconfig
+/ios/Flutter/flutter_export_environment.sh
+/ios/Flutter/ephemeral/
+/ios/Runner/GeneratedPluginRegistrant.*
+/ios/**/xcuserdata/
+/ios/Pods/
+/ios/.symlinks/
+/ios/**/DerivedData/
+
+# Blender sources: large binaries, kept out of Git
+*.blend
+*.blend[0-9]*
