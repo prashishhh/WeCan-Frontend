@@ -4,18 +4,14 @@ Use the local browser preview for everyday layouts, themes, navigation and inter
 
 ## SDK and initial preparation
 
-Use Flutter 3.50.1 stable / Dart 3.14.0 as described in the README. For this session only, the SDK/cache are temporary:
+Use Flutter 3.50.1 stable / Dart 3.14.0 as described in the README.
 
 ```sh
-export PATH="/tmp/we_can_flutter_sdk/bin:$PATH"
-export PUB_CACHE=/tmp/we_can_pub_cache
 flutter pub get --enforce-lockfile
 flutter gen-l10n
 dart run tool/prepare_localizations.dart
 dart format lib/core/localization/generated
 ```
-
-A source-based sparse Flutter SDK also needs `engine/src/flutter/txt/third_party/fonts` for web's built-in fallback font; the session SDK and CI checkout include this path. A standard complete SDK includes it already. No custom font or brand assets are added to this app.
 
 ## Static browser preview — lowest ongoing laptop load
 
