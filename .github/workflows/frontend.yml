@@ -63,8 +63,9 @@ jobs:
           flutter pub get --enforce-lockfile
           flutter gen-l10n
           dart run tool/prepare_localizations.dart
+      # Without --no-pub, so that test-only plugins are left out of the release.
       - name: Build unsigned release
-        run: flutter build apk --release --no-pub --dart-define-from-file=config/development.example.json
+        run: flutter build apk --release --dart-define-from-file=config/development.example.json
 
   ios:
     name: iPhone build
@@ -84,5 +85,6 @@ jobs:
           flutter pub get --enforce-lockfile
           flutter gen-l10n
           dart run tool/prepare_localizations.dart
+      # Without --no-pub, so that test-only plugins are left out of the release.
       - name: Build unsigned release
-        run: flutter build ios --release --no-codesign --no-pub --dart-define-from-file=config/development.example.json
+        run: flutter build ios --release --no-codesign --dart-define-from-file=config/development.example.json
