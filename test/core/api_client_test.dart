@@ -12,6 +12,15 @@ import 'package:we_can/core/network/dio_provider.dart';
 import 'package:we_can/core/network/interceptors/safe_logging_interceptor.dart';
 
 class StubAdapter implements HttpClientAdapter {
+  StubAdapter({
+    this.body = '{"value":1}',
+    this.status = 200,
+    this.contentType = Headers.jsonContentType,
+  });
+
+  final String body;
+  final int status;
+  final String contentType;
   bool closed = false;
 
   @override
@@ -21,10 +30,10 @@ class StubAdapter implements HttpClientAdapter {
     Future<Object?>? cancelFuture,
   ) async {
     return ResponseBody.fromString(
-      '{"value":1}',
-      200,
+      body,
+      status,
       headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
+        Headers.contentTypeHeader: [contentType],
       },
     );
   }
@@ -135,5 +144,38 @@ void main() {
     );
     container.dispose();
     expect(adapter.closed, isTrue);
+  });
+
+  group('backend error code', () {
+    Future<AppException> failWith(String body) async {
+      final dio = Dio(BaseOptions(baseUrl: 'https://api.example.invalid/'))
+        ..httpClientAdapter = StubAdapter(
+          body: body,
+          status: 400,
+          contentType: 'application/problem+json',
+        );
+      addTearDown(dio.close);
+      try {
+        await ApiClient(dio).request<Map<String, Object?>>('health');
+      } on AppException catch (error) {
+        return error;
+      }
+      fail('Expected an AppException.');
+    }
+
+    test('is kept from a Problem Details response', () async {
+      final error = await failWith(
+        '{"title":"private text","code":"password_too_short"}',
+      );
+      expect(error.failure, AppFailure.validation);
+      expect(error.code, 'password_too_short');
+      expect(error.toString(), isNot(contains('private text')));
+    });
+
+    test('is dropped when missing or not an identifier', () async {
+      for (final body in ['{}', '[]', '{"code":7}', '{"code":"a@b.com"}']) {
+        expect((await failWith(body)).code, isNull, reason: body);
+      }
+    });
   });
 }

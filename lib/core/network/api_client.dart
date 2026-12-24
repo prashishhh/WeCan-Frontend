@@ -62,5 +62,18 @@ AppException mapDioException(DioException error) {
     },
     _ => AppFailure.unexpected,
   };
-  return AppException(failure, statusCode: status);
+  return AppException(
+    failure,
+    statusCode: status,
+    code: _problemCode(error.response?.data),
+  );
+}
+
+final _codeFormat = RegExp(r'^[a-z][a-z0-9_]{0,63}$');
+
+/// Reads `code` from a Problem Details body. Anything that is not a plain
+/// identifier is dropped, so no server text or personal data gets through.
+String? _problemCode(Object? body) {
+  final code = body is Map ? body['code'] : null;
+  return code is String && _codeFormat.hasMatch(code) ? code : null;
 }
