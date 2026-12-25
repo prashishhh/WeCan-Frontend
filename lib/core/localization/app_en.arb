@@ -103,5 +103,42 @@
   "accountExistsBody": "Sign in with this number or email instead.",
   "signIn": "Sign in",
   "verifiedNextSoon": "Verified. The next step is coming soon.",
-  "backLabel": "Back"
+  "backLabel": "Back",
+  "stepOf": "Step {step} of {total}",
+  "@stepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "usernameTitle": "Pick a username",
+  "usernameBody": "This is how people find you. You can change it later (once every 30 days).",
+  "usernameLabel": "Username",
+  "usernameHint": "username",
+  "usernameChecking": "Checking…",
+  "usernameAvailable": "@{username} is available",
+  "@usernameAvailable": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "usernameTaken": "Already taken",
+  "usernameJustTaken": "Just taken, pick another",
+  "usernameNotAllowed": "This username isn't allowed",
+  "usernameTooShort": "Use at least 3 characters.",
+  "usernameTooLong": "Use 30 characters or fewer.",
+  "usernameInvalidCharacter": "Use only letters, numbers, _ and .",
+  "usernamePeriodAtEdge": "A period can't be first or last.",
+  "usernameDoublePeriod": "Use only one period in a row.",
+  "usernameTooManyChecks": "Too many checks, wait a moment",
+  "usernameSuggestions": "Suggestions",
+  "sessionExpired": "Your session expired, please verify again",
+  "personalDetailsNeeded": "Add your personal details first.",
+  "usernameSavedNextSoon": "Username saved. Agreements are coming soon."
 }

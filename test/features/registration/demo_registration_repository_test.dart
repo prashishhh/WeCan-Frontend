@@ -3,6 +3,7 @@ import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/features/registration/data/demo_registration_repository.dart';
 import 'package:we_can/features/registration/domain/code_verification.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
+import 'package:we_can/features/registration/domain/username_availability.dart';
 
 void main() {
   final demo = DemoRegistrationRepository();
@@ -42,4 +43,18 @@ void main() {
       ),
     );
   });
+
+  test(
+    'demo usernames: a few are taken and suggestions use the name',
+    () async {
+      expect(await demo.suggestUsernames(), contains('alex.morgan'));
+      expect(await demo.checkUsername('admin'), UsernameAvailability.taken);
+      expect(
+        await demo.checkUsername('prashish'),
+        UsernameAvailability.available,
+      );
+      expect(await demo.checkUsername('.bad'), UsernameAvailability.notAllowed);
+      expect(await demo.saveUsername('prashish'), 'consents');
+    },
+  );
 }

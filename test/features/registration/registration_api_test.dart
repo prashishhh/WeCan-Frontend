@@ -13,6 +13,7 @@ import 'package:we_can/features/registration/data/remote_registration_repository
 import 'package:we_can/features/registration/domain/code_verification.dart';
 import 'package:we_can/features/registration/domain/idempotency_key.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
+import 'package:we_can/features/registration/domain/username_availability.dart';
 
 /// Answers with a fixed response and records the request.
 final class _Backend implements HttpClientAdapter {
@@ -238,5 +239,79 @@ void main() {
     final keys = {for (var i = 0; i < 50; i++) newIdempotencyKey()};
     expect(keys, hasLength(50));
     expect(keys.every(format.hasMatch), isTrue);
+  });
+
+  test('username steps send the token as a Bearer credential', () async {
+    FlutterSecureStorage.setMockInitialValues({
+      RegistrationVault.tokenKey: 'secret-token',
+    });
+    final backend = _Backend(200, {
+      'suggestions': ['alex', 'alex.m'],
+    });
+    final repository = RemoteRegistrationRepository(
+      _api(backend),
+      RegistrationVault(),
+    );
+    expect(await repository.suggestUsernames(), ['alex', 'alex.m']);
+    expect(backend.request.method, 'POST');
+    expect(backend.request.path, 'api/v1/registration/username-suggestions');
+    expect(backend.request.headers['Authorization'], 'Bearer secret-token');
+
+    final check = _Backend(200, {'username': 'alex', 'available': false});
+    expect(
+      await RemoteRegistrationRepository(
+        _api(check),
+        RegistrationVault(),
+      ).checkUsername('alex'),
+      UsernameAvailability.taken,
+    );
+    expect(check.request.queryParameters, {'username': 'alex'});
+
+    final refused = _Backend(400, {'code': 'name_not_allowed'});
+    expect(
+      await RemoteRegistrationRepository(
+        _api(refused),
+        RegistrationVault(),
+      ).checkUsername('wecan'),
+      UsernameAvailability.notAllowed,
+    );
+
+    final save = _Backend(200, {'username': 'alex', 'nextStep': 'consents'});
+    expect(
+      await RemoteRegistrationRepository(
+        _api(save),
+        RegistrationVault(),
+      ).saveUsername('alex'),
+      'consents',
+    );
+    expect(save.request.method, 'PUT');
+    expect(save.sentBody, {'username': 'alex'});
+  });
+
+  test('an expired registration token is forgotten', () async {
+    FlutterSecureStorage.setMockInitialValues({
+      RegistrationVault.tokenKey: 'old-token',
+    });
+    final vault = RegistrationVault();
+    final repository = RemoteRegistrationRepository(
+      _api(_Backend(401, {'code': 'verification_required'})),
+      vault,
+    );
+    await expectLater(
+      repository.suggestUsernames(),
+      throwsA(
+        isA<AppException>().having(
+          (e) => e.failure,
+          'failure',
+          AppFailure.unauthorized,
+        ),
+      ),
+    );
+    expect(await vault.readRegistrationToken(), isNull);
+    // Without a token nothing is sent.
+    await expectLater(
+      repository.saveUsername('alex'),
+      throwsA(isA<AppException>()),
+    );
   });
 }

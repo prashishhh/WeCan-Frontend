@@ -1,10 +1,13 @@
+import 'package:dio/dio.dart';
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/core/network/api_client.dart';
 import 'package:we_can/features/registration/domain/code_delivery.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 
-/// Calls `/api/v1/registration`: start, verify-otp and resend-otp.
+/// Calls `/api/v1/registration`: start, verify-otp and resend-otp before
+/// verification, and the username steps after it with the registration
+/// token as a Bearer credential.
 ///
 /// Every body is JSON. Failures arrive as [AppException] from
 /// [ApiClient]; an answer that does not match the contract is reported as
@@ -77,6 +80,58 @@ final class RegistrationApi {
     );
     return _codeDelivery(data);
   }
+
+  /// `POST /username-suggestions` with no body.
+  Future<List<String>> usernameSuggestions(String token) async {
+    final data = await _client.request<Object?>(
+      '$_base/username-suggestions',
+      method: 'POST',
+      headers: _bearer(token),
+    );
+    final list = data is Map ? data['suggestions'] : null;
+    if (list is! List) throw _malformed;
+    return [
+      for (final item in list)
+        if (item is String && item.isNotEmpty) item,
+    ];
+  }
+
+  /// `GET /username-availability?username=`. A name the server refuses
+  /// answers 400, which arrives as a validation [AppException].
+  Future<({String username, bool available})> usernameAvailability(
+    String token,
+    String username, {
+    CancelToken? cancelToken,
+  }) async {
+    final data = await _client.request<Object?>(
+      '$_base/username-availability',
+      queryParameters: {'username': username},
+      headers: _bearer(token),
+      cancelToken: cancelToken,
+    );
+    if (data is! Map) throw _malformed;
+    final name = data['username'];
+    final available = data['available'];
+    if (name is! String || available is! bool) throw _malformed;
+    return (username: name, available: available);
+  }
+
+  /// `PUT /username`. Answers 200 with the saved name and the next step.
+  Future<String> saveUsername(String token, String username) async {
+    final data = await _client.request<Object?>(
+      '$_base/username',
+      method: 'PUT',
+      data: {'username': username},
+      headers: _bearer(token),
+    );
+    final next = data is Map ? data['nextStep'] : null;
+    if (next is! String) throw _malformed;
+    return next;
+  }
+
+  static Map<String, String> _bearer(String token) => {
+    'Authorization': 'Bearer $token',
+  };
 
   static CodeDelivery _codeDelivery(Object? data) {
     if (data is! Map) throw _malformed;

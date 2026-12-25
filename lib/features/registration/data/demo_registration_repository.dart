@@ -4,6 +4,8 @@ import 'package:we_can/features/registration/domain/code_delivery.dart';
 import 'package:we_can/features/registration/domain/code_verification.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/domain/registration_repository.dart';
+import 'package:we_can/features/registration/domain/username_availability.dart';
+import 'package:we_can/features/registration/domain/username_rules.dart';
 
 /// Stands in for the backend in debug builds started with
 /// `--dart-define=DEMO_REGISTRATION=true`, so the sign-up screens can be
@@ -12,8 +14,19 @@ import 'package:we_can/features/registration/domain/registration_repository.dart
 /// Nothing leaves the device and nothing is stored. Codes:
 /// `123456` verifies, `000000` answers "account exists", and any other
 /// code is wrong. A new code can be requested after 30 seconds.
+///
+/// A verified demo sign-up skips personal details, which are not built
+/// yet, and goes on to the username. The usernames in [takenUsernames] are
+/// taken; every other valid name is free. Suggestions come from
+/// [displayName].
 final class DemoRegistrationRepository implements RegistrationRepository {
   static const _delay = Duration(milliseconds: 600);
+
+  /// The display name the demo pretends was saved in personal details.
+  static const displayName = 'Alex Morgan';
+
+  /// Usernames the demo reports as taken.
+  static const takenUsernames = {'taken', 'admin', 'wecan'};
 
   @override
   Future<CodeDelivery> start({
@@ -32,10 +45,7 @@ final class DemoRegistrationRepository implements RegistrationRepository {
   }) async {
     await Future<void>.delayed(_delay);
     return switch (code) {
-      '123456' => const CodeVerified(
-        nextStep: 'personalDetails',
-        resumed: false,
-      ),
+      '123456' => const CodeVerified(nextStep: 'username', resumed: false),
       '000000' => const AccountAlreadyExists(),
       _ => throw const AppException(
         AppFailure.validation,
@@ -90,5 +100,44 @@ final class DemoRegistrationRepository implements RegistrationRepository {
     if (destination.length < 7) return destination;
     final end = destination.substring(destination.length - 3);
     return '${destination.substring(0, 4)}•••••$end';
+  }
+
+  @override
+  Future<List<String>> suggestUsernames() async {
+    await Future<void>.delayed(_delay);
+    final parts = displayName.toLowerCase().split(' ');
+    return [
+      parts.join(),
+      parts.join('.'),
+      '${parts.join('_')}7',
+      '${parts.first}.${parts.last[0]}',
+    ];
+  }
+
+  @override
+  Future<UsernameAvailability> checkUsername(
+    String username, {
+    Future<void>? cancel,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    if (UsernameRules.check(username) != null) {
+      return UsernameAvailability.notAllowed;
+    }
+    return takenUsernames.contains(username)
+        ? UsernameAvailability.taken
+        : UsernameAvailability.available;
+  }
+
+  @override
+  Future<String> saveUsername(String username) async {
+    await Future<void>.delayed(_delay);
+    if (takenUsernames.contains(username)) {
+      throw const AppException(
+        AppFailure.unexpected,
+        statusCode: 409,
+        code: 'username_unavailable',
+      );
+    }
+    return 'consents';
   }
 }
