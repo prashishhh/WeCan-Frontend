@@ -3,21 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:we_can/get_started_prototype.dart';
 
 void main() {
-  Widget host({
-    VoidCallback? create,
-    VoidCallback? signIn,
-    bool reduceMotion = false,
-  }) => MaterialApp(
-    home: MediaQuery(
-      data: MediaQueryData(
-        size: const Size(393, 852),
-        disableAnimations: reduceMotion,
-      ),
-      child: GetStartedPrototype(
-        logo: const SizedBox(width: 100, height: 64),
-        onCreateAccount: create ?? () {},
-        onSignIn: signIn ?? () {},
-      ),
+  Widget host({VoidCallback? onContinue}) => MaterialApp(
+    home: GetStartedPrototype(
+      logo: const SizedBox(width: 130, height: 76),
+      onContinue: onContinue ?? () {},
     ),
   );
 
@@ -27,23 +16,19 @@ void main() {
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(host());
-      await tester.pump(const Duration(seconds: 3));
+      await tester.pump();
       expect(tester.takeException(), isNull);
-      expect(find.text('Create an account'), findsOneWidget);
+      expect(find.text('Continue'), findsOneWidget);
+      expect(find.bySemanticsLabel('WE CAN'), findsOneWidget);
     });
   }
 
-  testWidgets('buttons lead to sign up and sign in', (tester) async {
-    var created = 0;
-    var signedIn = 0;
-    await tester.pumpWidget(
-      host(create: () => created++, signIn: () => signedIn++),
-    );
-    await tester.tap(find.text('Create an account'));
-    await tester.tap(find.text('I have an account'));
+  testWidgets('Continue moves on', (tester) async {
+    var continued = 0;
+    await tester.pumpWidget(host(onContinue: () => continued++));
+    await tester.tap(find.text('Continue'));
     await tester.pump(const Duration(milliseconds: 500));
-    expect((created, signedIn), (1, 1));
-    await tester.pumpWidget(const SizedBox());
+    expect(continued, 1);
   });
 
   testWidgets('the screen is still: nothing animates', (tester) async {

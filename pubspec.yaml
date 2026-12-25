@@ -32,6 +32,7 @@ flutter:
   generate: true
   assets:
     - assets/mascot/
+    - assets/brand/
     - assets/login_prototype/fonts/Manrope-OFL.txt
     - assets/fonts/Inter-OFL.txt
     - assets/fonts/InterTight-OFL.txt

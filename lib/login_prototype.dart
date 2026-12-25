@@ -45,8 +45,8 @@ void main() => runApp(
         ),
         home: Builder(
           builder: (context) => LoginIntro(
-            // Smaller logo on short phones, so the orbit fits around it.
-            logoHeight: MediaQuery.sizeOf(context).height < 700 ? 40 : 56,
+            // Slightly smaller logo on short phones.
+            logoHeight: MediaQuery.sizeOf(context).height < 700 ? 60 : 76,
             builder: (logo) => Builder(
               builder: (context) {
                 void openLogin() => Navigator.of(context).push(
@@ -54,11 +54,7 @@ void main() => runApp(
                     builder: (context) => const _LoginPage(logo: _landedLogo),
                   ),
                 );
-                return GetStartedPrototype(
-                  logo: logo,
-                  onCreateAccount: openLogin,
-                  onSignIn: openLogin,
-                );
+                return GetStartedPrototype(logo: logo, onContinue: openLogin);
               },
             ),
           ),

@@ -1,23 +1,25 @@
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/theme/app_theme.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 
 /// Prototype of the first screen a brand-new user sees after the logo
-/// animation. Deliberately still: the animation has just told the story, so
-/// this screen only holds the landed logo, one line and two actions.
+/// animation: the landed logo above the "we can" wordmark, the legal line
+/// and one Continue button.
+///
+/// The wordmark is a temporary image cut from the design mockup, until the
+/// vector version arrives.
 class GetStartedPrototype extends StatelessWidget {
   const GetStartedPrototype({
     required this.logo,
-    required this.onCreateAccount,
-    required this.onSignIn,
+    required this.onContinue,
     super.key,
   });
 
   /// The animated logo's landing slot, from LoginIntro.
   final Widget logo;
-  final VoidCallback onCreateAccount;
-  final VoidCallback onSignIn;
+  final VoidCallback onContinue;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +28,10 @@ class GetStartedPrototype extends StatelessWidget {
       child: Builder(
         builder: (context) {
           final theme = Theme.of(context);
+          final logoWidth = (MediaQuery.sizeOf(context).width * .54).clamp(
+            180.0,
+            260.0,
+          );
           return Scaffold(
             backgroundColor: theme.colorScheme.surfaceContainer,
             body: SafeArea(
@@ -42,34 +48,26 @@ class GetStartedPrototype extends StatelessWidget {
                         Expanded(
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               logo,
-                              const SizedBox(height: AppSpacing.large),
+                              const SizedBox(height: AppSpacing.mediumLarge),
                               Semantics(
+                                label: 'WE CAN',
                                 header: true,
-                                child: Text(
-                                  'Life happens around you.',
-                                  textAlign: TextAlign.center,
-                                  style: theme.textTheme.titleLarge?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                    fontWeight: FontWeight.w500,
+                                child: ExcludeSemantics(
+                                  child: Image.asset(
+                                    'assets/brand/wordmark_temp.png',
+                                    width: logoWidth,
+                                    filterQuality: FilterQuality.medium,
                                   ),
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        WeCanButton(
-                          label: 'Create an account',
-                          onPressed: onCreateAccount,
-                        ),
-                        const SizedBox(height: AppSpacing.small),
-                        WeCanButton(
-                          label: 'I have an account',
-                          kind: WeCanButtonKind.text,
-                          onPressed: onSignIn,
-                        ),
+                        const _LegalLine(),
+                        const SizedBox(height: AppSpacing.mediumLarge),
+                        WeCanButton(label: 'Continue', onPressed: onContinue),
                         const SizedBox(height: AppSpacing.small),
                       ],
                     ),
@@ -80,6 +78,52 @@ class GetStartedPrototype extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+class _LegalLine extends StatefulWidget {
+  const _LegalLine();
+
+  @override
+  State<_LegalLine> createState() => _LegalLineState();
+}
+
+class _LegalLineState extends State<_LegalLine> {
+  late final _privacy = TapGestureRecognizer()
+    ..onTap = () => _open('Privacy Policy');
+  late final _terms = TapGestureRecognizer()
+    ..onTap = () => _open('Terms of Service');
+
+  void _open(String title) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text('$title is a placeholder.')));
+
+  @override
+  void dispose() {
+    _privacy.dispose();
+    _terms.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final base = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    final link = base?.copyWith(color: theme.colorScheme.onSurface);
+    return Text.rich(
+      TextSpan(
+        style: base,
+        children: [
+          const TextSpan(text: 'By tapping Continue, you agree to our\n'),
+          TextSpan(text: 'Privacy Policy', style: link, recognizer: _privacy),
+          const TextSpan(text: ' & '),
+          TextSpan(text: 'Terms of Service', style: link, recognizer: _terms),
+        ],
+      ),
+      textAlign: TextAlign.center,
     );
   }
 }
