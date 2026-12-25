@@ -151,4 +151,20 @@ void main() {
       AppTheme.dark.colorScheme.surfaceContainer,
     );
   });
+
+  testWidgets('the country box always matches the field height', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+    double boxHeight() =>
+        tester.getSize(find.bySemanticsLabel(RegExp('^Country:'))).height;
+    double fieldHeight() => tester.getSize(find.byType(TextField)).height;
+    expect(boxHeight(), fieldHeight());
+
+    await tester.enterText(find.byType(TextField), '98412');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(find.text('Enter a valid mobile number for Nepal.'), findsOneWidget);
+    expect(boxHeight(), fieldHeight());
+  });
 }
