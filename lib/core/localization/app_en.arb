@@ -60,5 +60,9 @@
         "example": "977"
       }
     }
+  },
+  "startTitleLead": "Get started with",
+  "@startTitleLead": {
+    "description": "Shown above the 'we can' wordmark on the sign-up screen."
   }
 }
