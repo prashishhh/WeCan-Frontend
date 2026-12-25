@@ -164,17 +164,17 @@
   "displayNameNotAllowed": "This display name isn't allowed. Try another.",
   "aboutYouInvalid": "Check your details and try again.",
   "signUpClosedAge": "You need to be 18 or older to join WeCan.",
-  "agreementsTitle": "Agreements",
-  "agreementsBody": "Please read and agree to continue. Your choices are saved with the date.",
-  "agreeTerms": "I accept the Terms of Service",
-  "agreePrivacy": "I have read the Privacy Policy",
   "agreeMarketing": "Send me news and offers by email",
-  "agreementRequired": "Required",
-  "agreementOptional": "Optional. You can change this later.",
-  "readDocument": "Read",
-  "agreementsOutdated": "An agreement was just updated. Please review it again.",
+  "accountTermsLead": "By creating an account, you accept the",
+  "@accountTermsLead": {
+    "description": "Followed by the Terms of Service link, as in 'By creating an account, you accept the Terms of Service and confirm you've read the Privacy Policy.'"
+  },
+  "accountTermsJoin": "and confirm you've read the",
+  "@accountTermsJoin": {
+    "description": "Joins the Terms of Service and Privacy Policy links on the password step."
+  },
+  "agreementsOutdated": "Our Terms or Privacy Policy just changed. Tap Create account again to accept the new version.",
   "agreementsUnavailable": "Agreements aren't available right now. Try again shortly.",
-  "tryAgain": "Try again",
   "passwordTitle": "Create a password",
   "passwordBody": "Use at least 15 characters. A few words together are easy to remember and hard to guess.",
   "passwordLabel": "Password",

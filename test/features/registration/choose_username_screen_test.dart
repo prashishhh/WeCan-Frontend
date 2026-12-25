@@ -73,7 +73,7 @@ void main() {
   ) async {
     await pumpScreen(tester);
     expect(find.text('Pick a username'), findsOneWidget);
-    expect(find.bySemanticsLabel('Step 2 of 4'), findsOneWidget);
+    expect(find.bySemanticsLabel('Step 2 of 3'), findsOneWidget);
     expect(find.text('@'), findsOneWidget);
     expect(find.text('@alex.morgan'), findsOneWidget);
     final field = tester.widget<TextField>(find.byType(TextField));

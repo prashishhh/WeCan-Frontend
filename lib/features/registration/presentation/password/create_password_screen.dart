@@ -1,24 +1,30 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/theme/app_status_colors.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/layout/step_scaffold.dart';
 import 'package:we_can/features/registration/domain/password_rules.dart';
+import 'package:we_can/features/registration/domain/registration_document.dart';
 import 'package:we_can/features/registration/presentation/password/create_password_controller.dart';
+import 'package:we_can/features/registration/presentation/password/widgets/account_terms.dart';
+import 'package:we_can/features/registration/presentation/password/widgets/opt_in_check.dart';
 import 'package:we_can/features/registration/presentation/registration_step_outcome.dart';
 
-/// Step 4 of sign-up: sets the password and creates the account.
+/// The last step of sign-up: sets the password, records the agreements and
+/// creates the account.
 ///
 /// The password must be 15–128 characters; a few words together work well.
-/// The server also refuses common passwords.
+/// The server also refuses common passwords. The line above Create account
+/// links the Terms of Service and Privacy Policy that the tap accepts, and
+/// marketing email is an opt-in that starts off.
 class CreatePasswordScreen extends ConsumerStatefulWidget {
   const CreatePasswordScreen({
     required this.onBack,
     required this.onCreated,
-    required this.onAgreementsChanged,
     required this.onDetour,
     super.key,
   });
@@ -28,14 +34,11 @@ class CreatePasswordScreen extends ConsumerStatefulWidget {
   /// Called once the account exists.
   final VoidCallback onCreated;
 
-  /// Called when an agreement changed and must be reviewed again.
-  final VoidCallback onAgreementsChanged;
-
   /// Called when sign-up must go elsewhere, such as after the token expired.
   final void Function(RegistrationDetour detour) onDetour;
 
-  static const step = 4;
-  static const totalSteps = 4;
+  static const step = 3;
+  static const totalSteps = 3;
 
   @override
   ConsumerState<CreatePasswordScreen> createState() =>
@@ -68,10 +71,6 @@ class _CreatePasswordScreenState extends ConsumerState<CreatePasswordScreen> {
     if (next.detour case final detour? when previous?.detour == null) {
       widget.onDetour(detour);
     }
-    if (next.problem == CreatePasswordProblem.agreementsChanged &&
-        previous?.problem != next.problem) {
-      widget.onAgreementsChanged();
-    }
   }
 
   @override
@@ -87,10 +86,13 @@ class _CreatePasswordScreenState extends ConsumerState<CreatePasswordScreen> {
       CreatePasswordProblem.length => strings.passwordLength,
       CreatePasswordProblem.tooCommon => strings.passwordTooCommon,
       CreatePasswordProblem.agreementsChanged => strings.agreementsOutdated,
+      CreatePasswordProblem.agreementsUnavailable =>
+        strings.agreementsUnavailable,
       CreatePasswordProblem.tooManyRequests => strings.tooManyAttempts,
       CreatePasswordProblem.connection => strings.connectionProblem,
       null => null,
     };
+    final config = ref.watch(appConfigProvider);
     final ruleColor = longEnough
         ? AppStatusColors.of(context).success
         : scheme.onSurfaceVariant;
@@ -175,14 +177,37 @@ class _CreatePasswordScreenState extends ConsumerState<CreatePasswordScreen> {
                       ],
                     ),
             ),
+            if (state.offersMarketing) ...[
+              const SizedBox(height: AppSpacing.large),
+              OptInCheck(
+                label: strings.agreeMarketing,
+                checked: state.marketing,
+                onChanged: _controller.toggleMarketing,
+              ),
+            ],
           ],
         ),
       ),
-      action: WeCanButton(
-        label: strings.createAccount,
-        kind: WeCanButtonKind.dark,
-        loading: state.creating,
-        onPressed: longEnough ? _create : null,
+      action: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AccountTerms(
+            termsUrl:
+                state.document(DocumentType.terms)?.url ??
+                config.termsOfServiceUrl,
+            privacyUrl:
+                state.document(DocumentType.privacy)?.url ??
+                config.privacyPolicyUrl,
+          ),
+          const SizedBox(height: AppSpacing.medium),
+          WeCanButton(
+            label: strings.createAccount,
+            kind: WeCanButtonKind.dark,
+            loading: state.creating,
+            onPressed: longEnough ? _create : null,
+          ),
+        ],
       ),
     );
   }

@@ -38,7 +38,7 @@ class AboutYouScreen extends ConsumerStatefulWidget {
   final VoidCallback onIneligible;
 
   static const step = 1;
-  static const totalSteps = 4;
+  static const totalSteps = 3;
 
   @override
   ConsumerState<AboutYouScreen> createState() => _AboutYouScreenState();

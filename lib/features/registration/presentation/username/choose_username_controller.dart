@@ -42,7 +42,7 @@ enum UsernameStatus {
 
 /// Where saving led, for the screen to act on once.
 enum ChooseUsernameOutcome {
-  /// Saved; the agreements step comes next.
+  /// Saved; the password step comes next.
   saved,
 
   /// Personal details are missing on the server.

@@ -17,7 +17,7 @@ lib/
       presentation/<operation>/  screen, its widgets, its state
 ```
 
-Features are named after the backend's: `login`, `registration`, `users`. `welcome` is app-only: the launch animation and Get Started. Create a folder when it gets its first file. `registration` has `presentation/start` (the "Get started with WeCan" screen) `presentation/verify` (Verify code), `presentation/about` (About you), `presentation/username` (Pick a username), `presentation/agreements` and `presentation/password` (Create password), all built on the shared `StepScaffold`. Its `data/` holds `RegistrationApi` (start, verify-otp, resend-otp, personal details, the username steps, consents and completion) and `RegistrationVault`, which keeps the registration id and token in secure storage; screens never see the token.
+Features are named after the backend's: `login`, `registration`, `users`. `welcome` is app-only: the launch animation and Get Started. Create a folder when it gets its first file. `registration` has `presentation/start` (the "Get started with WeCan" screen) `presentation/verify` (Verify code), `presentation/about` (About you), `presentation/username` (Pick a username) and `presentation/password` (Create password, which also records the agreements), all built on the shared `StepScaffold`. Its `data/` holds `RegistrationApi` (start, verify-otp, resend-otp, personal details, the username steps, consents and completion) and `RegistrationVault`, which keeps the registration id and token in secure storage; screens never see the token.
 
 | Backend project | Here |
 | --- | --- |
