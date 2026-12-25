@@ -8,6 +8,7 @@ import 'package:we_can/app/app.dart';
 import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/logging/app_logger.dart';
 import 'package:we_can/core/network/api_client.dart';
+import 'package:we_can/features/registration/data/demo_registration_repository.dart';
 import 'package:we_can/features/registration/data/registration_api.dart';
 import 'package:we_can/features/registration/data/registration_vault.dart';
 import 'package:we_can/features/registration/data/remote_registration_repository.dart';
@@ -39,10 +40,12 @@ void bootstrap(AppConfig config) {
           PreferencesWelcomeRepository(SharedPreferencesAsync()),
         ),
         registrationRepositoryProvider.overrideWith(
-          (ref) => RemoteRegistrationRepository(
-            RegistrationApi(ref.watch(apiClientProvider)),
-            RegistrationVault(),
-          ),
+          (ref) => useDemoRegistration()
+              ? DemoRegistrationRepository()
+              : RemoteRegistrationRepository(
+                  RegistrationApi(ref.watch(apiClientProvider)),
+                  RegistrationVault(),
+                ),
         ),
       ],
       child: DevicePreview(
@@ -67,6 +70,15 @@ void _registerFontLicences() {
     }
   });
 }
+
+/// Whether sign-up uses [DemoRegistrationRepository] instead of the
+/// backend. Only debug builds honour `DEMO_REGISTRATION=true`, so a release
+/// build always talks to the real server.
+@visibleForTesting
+bool useDemoRegistration({
+  bool debug = kDebugMode,
+  bool requested = const bool.fromEnvironment('DEMO_REGISTRATION'),
+}) => debug && requested;
 
 /// Whether to wrap the app in Device Preview's phone frame and controls.
 ///
