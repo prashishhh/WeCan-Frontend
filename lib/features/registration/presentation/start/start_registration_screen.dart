@@ -10,6 +10,7 @@ import 'package:we_can/features/registration/presentation/start/contact_check.da
 import 'package:we_can/features/registration/presentation/start/countries.dart';
 import 'package:we_can/features/registration/presentation/start/widgets/contact_field.dart';
 import 'package:we_can/features/registration/presentation/start/widgets/country_picker_sheet.dart';
+import 'package:we_can/features/registration/presentation/start/widgets/legal_notice.dart';
 import 'package:we_can/features/registration/presentation/start/widgets/provider_logo.dart';
 
 /// Starts a new account with a mobile number or an email address, or sends
@@ -241,6 +242,8 @@ class _StartRegistrationScreenState extends State<StartRegistrationScreen> {
                       style: theme.textTheme.bodySmall,
                       textAlign: TextAlign.center,
                     ),
+                    const SizedBox(height: AppSpacing.smallMedium),
+                    const LegalNotice(),
                   ],
                 ),
               ),
