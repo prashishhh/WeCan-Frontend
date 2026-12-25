@@ -1,6 +1,6 @@
 {
   "APP_ENV": "development",
-  "API_BASE_URL": "https://api.example.invalid/",
+  "API_BASE_URL": "",
   "ENABLE_LOGGING": "false",
   "PRIVACY_POLICY_URL": "https://wecan.example.invalid/privacy",
   "TERMS_OF_SERVICE_URL": "https://wecan.example.invalid/terms"

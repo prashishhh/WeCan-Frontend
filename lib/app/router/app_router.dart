@@ -8,7 +8,9 @@ import 'package:we_can/design_system/preview/style_guide_screen.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/layout/we_can_scaffold.dart';
-import 'package:we_can/features/registration/presentation/start/start_registration_screen.dart';
+import 'package:we_can/features/registration/presentation/start/start_registration_page.dart';
+import 'package:we_can/features/registration/presentation/verify/verify_code_args.dart';
+import 'package:we_can/features/registration/presentation/verify/verify_code_screen.dart';
 import 'package:we_can/features/welcome/presentation/launch/launch_screen.dart';
 
 /// Supplies the app's router and disposes of it with the app.
@@ -37,13 +39,44 @@ GoRouter createAppRouter({String initialLocation = RoutePaths.launch}) {
       GoRoute(
         path: RoutePaths.startRegistration,
         name: RouteNames.startRegistration,
-        // TODO(prashishhh): connect these to the registration and sign-in
-        // API once those features exist; they do nothing for now.
-        builder: (context, state) => StartRegistrationScreen(
-          onCreateAccount: (destination, channel) {},
+        // TODO(prashishhh): connect sign-in and the Apple and Google
+        // buttons once those features exist; they do nothing for now.
+        builder: (context, state) => StartRegistrationPage(
+          onCodeSent: (args) =>
+              context.pushNamed(RouteNames.verifyCode, extra: args),
           onSignIn: (loginHint) {},
           onProvider: (provider) {},
         ),
+      ),
+      GoRoute(
+        path: RoutePaths.verifyCode,
+        name: RouteNames.verifyCode,
+        // The code details travel in memory only. Opened without them, for
+        // example by a reload in the browser, the sign-up starts again.
+        redirect: (context, state) =>
+            state.extra is VerifyCodeArgs ? null : RoutePaths.startRegistration,
+        builder: (context, state) {
+          void backToStart() => context.canPop()
+              ? context.pop()
+              : context.goNamed(RouteNames.startRegistration);
+          return VerifyCodeScreen(
+            args: state.extra! as VerifyCodeArgs,
+            // TODO(prashishhh): open the step in result.nextStep (normally
+            // personal details) once it is built.
+            onVerified: (result) => ScaffoldMessenger.maybeOf(context)
+                ?.showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      AppLocalizations.of(context).verifiedNextSoon,
+                    ),
+                  ),
+                ),
+            // TODO(prashishhh): open the sign-in page with this login_hint.
+            onSignIn: (loginHint) {},
+            onChangeDestination: backToStart,
+            onRegistrationExpired: backToStart,
+          );
+        },
       ),
       if (kDebugMode)
         GoRoute(

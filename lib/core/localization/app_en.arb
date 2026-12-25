@@ -65,5 +65,43 @@
     "description": "Shown above the 'we can' wordmark on the sign-up screen."
   },
   "codeByWhatsApp": "We'll send a code to this number on WhatsApp.",
-  "codeByEmail": "We'll send a code to this email."
+  "codeByEmail": "We'll send a code to this email.",
+  "sendCodeInvalid": "Check the number or email and try again.",
+  "tooManyAttempts": "Too many attempts. Try again in a moment.",
+  "sendCodeUnavailable": "We couldn't send the code right now. Try again shortly.",
+  "connectionProblem": "Couldn't connect. Check your connection and try again.",
+  "verifyTitle": "Enter the code",
+  "verifyBody": "We sent a 6-digit code to {destination} on {channel, select, whatsApp{WhatsApp} other{email}}.",
+  "@verifyBody": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "codeFieldLabel": "6-digit code",
+  "verifyAction": "Verify",
+  "resendCode": "Resend code",
+  "resendIn": "Resend in {time}",
+  "@resendIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "codeResent": "We sent a new code.",
+  "changeNumber": "Change number",
+  "changeEmail": "Change email",
+  "codeWrong": "Wrong or expired code. Try again.",
+  "codeExpired": "Code expired. Resend to get a new one.",
+  "registrationExpired": "Your sign-up expired. Please start again.",
+  "accountExistsTitle": "You already have an account",
+  "accountExistsBody": "Sign in with this number or email instead.",
+  "signIn": "Sign in",
+  "verifiedNextSoon": "Verified. The next step is coming soon.",
+  "backLabel": "Back"
 }

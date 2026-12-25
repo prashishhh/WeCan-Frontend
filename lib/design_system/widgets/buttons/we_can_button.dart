@@ -31,6 +31,7 @@ class WeCanButton extends StatefulWidget {
     required this.onPressed,
     this.kind = WeCanButtonKind.primary,
     this.icon,
+    this.loading = false,
     super.key,
   });
 
@@ -41,6 +42,10 @@ class WeCanButton extends StatefulWidget {
   /// Optional icon before the label, such as a sign-in provider's logo.
   /// Sized by the caller; 20 logical pixels suits the label.
   final Widget? icon;
+
+  /// Shows a spinner in place of the label and ignores taps while work
+  /// runs. The button keeps its size and its label for screen readers.
+  final bool loading;
 
   @override
   State<WeCanButton> createState() => _WeCanButtonState();
@@ -79,9 +84,17 @@ class _WeCanButtonState extends State<WeCanButton> {
 
   @override
   Widget build(BuildContext context) {
+    // While loading the button keeps its enabled colours, so the spinner
+    // sits on the same fill; taps are absorbed below instead.
     final onPressed = widget.onPressed == null ? null : _handlePressed;
+    final scheme = Theme.of(context).colorScheme;
+    final spinnerColor = switch (widget.kind) {
+      WeCanButtonKind.primary => scheme.onPrimary,
+      WeCanButtonKind.dark => scheme.onInverseSurface,
+      _ => scheme.onSurface,
+    };
     final icon = widget.icon;
-    final label = icon == null
+    final content = icon == null
         ? Text(widget.label)
         : Row(
             mainAxisSize: MainAxisSize.min,
@@ -90,6 +103,25 @@ class _WeCanButtonState extends State<WeCanButton> {
               const SizedBox(width: AppSpacing.small),
               Flexible(child: Text(widget.label)),
             ],
+          );
+    final label = !widget.loading
+        ? content
+        : Semantics(
+            label: widget.label,
+            excludeSemantics: true,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Opacity(opacity: 0, child: content),
+                SizedBox.square(
+                  dimension: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: spinnerColor,
+                  ),
+                ),
+              ],
+            ),
           );
     final button = switch (widget.kind) {
       WeCanButtonKind.primary => FilledButton(
@@ -128,6 +160,9 @@ class _WeCanButtonState extends State<WeCanButton> {
         child: label,
       ),
     };
-    return PressFeedback(pressed: _pressed, child: button);
+    return AbsorbPointer(
+      absorbing: widget.loading,
+      child: PressFeedback(pressed: _pressed, child: button),
+    );
   }
 }

@@ -7,6 +7,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:we_can/app/app.dart';
 import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/logging/app_logger.dart';
+import 'package:we_can/core/network/api_client.dart';
+import 'package:we_can/features/registration/data/registration_api.dart';
+import 'package:we_can/features/registration/data/registration_vault.dart';
+import 'package:we_can/features/registration/data/remote_registration_repository.dart';
+import 'package:we_can/features/registration/presentation/registration_providers.dart';
 import 'package:we_can/features/welcome/data/preferences_welcome_repository.dart';
 import 'package:we_can/features/welcome/presentation/welcome_providers.dart';
 
@@ -32,6 +37,12 @@ void bootstrap(AppConfig config) {
         appLoggerProvider.overrideWithValue(logger),
         welcomeRepositoryProvider.overrideWithValue(
           PreferencesWelcomeRepository(SharedPreferencesAsync()),
+        ),
+        registrationRepositoryProvider.overrideWith(
+          (ref) => RemoteRegistrationRepository(
+            RegistrationApi(ref.watch(apiClientProvider)),
+            RegistrationVault(),
+          ),
         ),
       ],
       child: DevicePreview(

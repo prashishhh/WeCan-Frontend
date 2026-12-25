@@ -22,13 +22,27 @@ import 'package:we_can/features/registration/presentation/start/widgets/provider
 /// backend's own web page, and new accounts set a password after the
 /// verification code. The screen only collects and checks input; the
 /// callbacks do the work, so this widget makes no network calls.
+/// [StartRegistrationPage] connects it to the registration API.
 class StartRegistrationScreen extends StatefulWidget {
   const StartRegistrationScreen({
     required this.onCreateAccount,
     required this.onSignIn,
     required this.onProvider,
+    this.sending = false,
+    this.sendError,
+    this.onInputChanged,
     super.key,
   });
+
+  /// Shows a spinner on Create account while the code is being sent.
+  final bool sending;
+
+  /// Why sending the code failed, shown under the field.
+  final String? sendError;
+
+  /// Called when the number, email, country or mode changes, so an old
+  /// send error can be cleared.
+  final VoidCallback? onInputChanged;
 
   /// Called with a checked destination (E.164 phone or email) and the
   /// channel its code goes to.
@@ -83,7 +97,10 @@ class _StartRegistrationScreenState extends State<StartRegistrationScreen> {
     super.dispose();
   }
 
-  void _onTextChanged() => setState(() {});
+  void _onTextChanged() {
+    widget.onInputChanged?.call();
+    setState(() {});
+  }
 
   void _onFocusChanged() {
     if (!_focus.hasFocus && _input.text.trim().isNotEmpty) {
@@ -96,6 +113,7 @@ class _StartRegistrationScreenState extends State<StartRegistrationScreen> {
       _usingEmail = !_usingEmail;
       _showErrors = false;
     });
+    widget.onInputChanged?.call();
     _focus.requestFocus();
   }
 
@@ -103,9 +121,11 @@ class _StartRegistrationScreenState extends State<StartRegistrationScreen> {
     final picked = await showCountryPicker(context, selected: _country);
     if (picked == null || !mounted) return;
     setState(() => _country = picked);
+    widget.onInputChanged?.call();
   }
 
   void _createAccount() {
+    if (widget.sending) return;
     final check = _check;
     if (!check.isValid) {
       setState(() => _showErrors = true);
@@ -124,6 +144,7 @@ class _StartRegistrationScreenState extends State<StartRegistrationScreen> {
   }
 
   String? _errorText(AppLocalizations strings, ContactCheck check) {
+    if (widget.sendError case final error?) return error;
     if (!_showErrors) return null;
     return switch (check.problem) {
       ContactProblem.invalidPhone => strings.phoneInvalid(_country.name),
@@ -229,6 +250,7 @@ class _StartRegistrationScreenState extends State<StartRegistrationScreen> {
                           WeCanButton(
                             label: strings.createAccount,
                             kind: WeCanButtonKind.dark,
+                            loading: widget.sending,
                             onPressed: check.isValid ? _createAccount : null,
                           ),
                           const SizedBox(height: AppSpacing.small),
