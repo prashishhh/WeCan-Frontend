@@ -72,13 +72,14 @@ void _registerFontLicences() {
 }
 
 /// Whether sign-up uses [DemoRegistrationRepository] instead of the
-/// backend. Only debug builds honour `DEMO_REGISTRATION=true`, so a release
-/// build always talks to the real server.
+/// backend. Debug and profile builds honour `DEMO_REGISTRATION=true`, so
+/// smoothness can be judged at full speed; a release build always talks to
+/// the real server.
 @visibleForTesting
 bool useDemoRegistration({
-  bool debug = kDebugMode,
+  bool release = kReleaseMode,
   bool requested = const bool.fromEnvironment('DEMO_REGISTRATION'),
-}) => debug && requested;
+}) => !release && requested;
 
 /// Whether to wrap the app in Device Preview's phone frame and controls.
 ///

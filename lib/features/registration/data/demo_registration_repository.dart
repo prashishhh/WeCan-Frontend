@@ -8,7 +8,7 @@ import 'package:we_can/features/registration/domain/registration_repository.dart
 import 'package:we_can/features/registration/domain/username_availability.dart';
 import 'package:we_can/features/registration/domain/username_rules.dart';
 
-/// Stands in for the backend in debug builds started with
+/// Stands in for the backend in debug or profile builds started with
 /// `--dart-define=DEMO_REGISTRATION=true`, so the sign-up screens can be
 /// tried on a phone or in a browser without a running server.
 ///

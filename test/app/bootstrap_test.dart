@@ -46,9 +46,9 @@ void main() {
     expect(showDevicePreview(debug: false, web: true), isFalse);
   });
 
-  test('demo sign-up only runs in debug builds that ask for it', () {
-    expect(useDemoRegistration(debug: true, requested: true), isTrue);
-    expect(useDemoRegistration(debug: true, requested: false), isFalse);
-    expect(useDemoRegistration(debug: false, requested: true), isFalse);
+  test('demo sign-up never runs in release builds', () {
+    expect(useDemoRegistration(release: false, requested: true), isTrue);
+    expect(useDemoRegistration(release: false, requested: false), isFalse);
+    expect(useDemoRegistration(release: true, requested: true), isFalse);
   });
 }
