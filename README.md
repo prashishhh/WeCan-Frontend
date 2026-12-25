@@ -65,10 +65,10 @@ Localization uses Flutter `gen-l10n` followed by `tool/prepare_localizations.dar
 - `lib/design_system`: fonts, text styles, colours, spacing, corners, themes and shared widgets. Documented in [docs/design/DESIGN.md](docs/design/DESIGN.md).
 - `lib/features`: one folder per feature, split into `domain`, `data` and `presentation`.
 - `test`: unit, widget and architecture tests; `integration_test`: device launch smoke test.
-- `design`: source logo files (vector, print and supplier versions). They are not shipped in the app.
+- `design`: source logo files the app's drawings are traced from. They are not shipped in the app.
 - `assets`: files shipped in the app. `config`: safe environment examples. `web`: local browser runner.
 
-Before adding code, read the [coding standard](docs/CODING_STANDARD.md) and start from the [feature template](docs/FEATURE_TEMPLATE.md). Background: [architecture](docs/architecture/overview.md), [decisions](docs/development/decisions.md), [roadmap](docs/development/roadmap.md) and [validation history](docs/development/validation.md).
+Before adding code, read the [coding standard](docs/CODING_STANDARD.md) and start from the [feature template](docs/FEATURE_TEMPLATE.md). Background: [architecture](docs/architecture/overview.md), [decisions](docs/development/decisions.md) and [roadmap](docs/development/roadmap.md).
 
 ## Flutter 3.50 localization compatibility
 

@@ -4,7 +4,7 @@
 
 The directory was empty at inspection, was not a Git repository and contained no source, tests, assets, platform configuration, local edits or specification PDF. There was no existing functionality to preserve. A new main-branch Git repository was initialized without commits or a remote. No destructive reinitialization or Git reset was used. Product context is the supplied brief only; the confidential specification was not reviewed, copied or committed.
 
-No Flutter/Dart executable was initially installed or available on PATH. Xcode was present; no Android SDK was found at the standard user location. Official release-manifest/bundle downloads returned 404; a temporary sparse checkout of the official Flutter stable branch was used for toolchain recovery. See validation for actual results.
+No Flutter/Dart executable was initially installed or available on PATH. Xcode was present; no Android SDK was found at the standard user location. Official release-manifest/bundle downloads returned 404; a temporary sparse checkout of the official Flutter stable branch was used for toolchain recovery.
 
 ## Decisions
 
