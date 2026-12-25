@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 
-/// Shared, scrollable application shell for foundation and fallback content.
+/// Shared, scrollable application shell for simple pages such as the not-found page.
 class WeCanScaffold extends StatelessWidget {
   const WeCanScaffold({required this.child, super.key});
   final Widget child;

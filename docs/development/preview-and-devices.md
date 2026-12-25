@@ -24,7 +24,7 @@ Visit [the local preview](http://127.0.0.1:7357). Compilation briefly uses CPU/m
 
 Keep the server terminal open. Rebuild and refresh after source/configuration changes. Ctrl+C stops the server. If the port is occupied, stop the earlier preview server or choose another port.
 
-Use browser responsive-device mode to inspect narrow and wide layouts; it does not emulate native iOS permissions, signing, keyboards or plugin behavior. The same foundation widgets, router, localization and themes run here. There is no backend, account data, PWA installation setup or web deployment.
+Use browser responsive-device mode to inspect narrow and wide layouts; it does not emulate native iOS permissions, signing, keyboards or plugin behavior. The same widgets, router, localization and themes run here. There is no backend, account data, PWA installation setup or web deployment.
 
 ## Editing with hot reload
 

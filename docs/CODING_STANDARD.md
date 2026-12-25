@@ -17,7 +17,7 @@ lib/
       presentation/<operation>/  screen, its widgets, its state
 ```
 
-Features are named after the backend's: `login`, `registration`, `users`. `welcome` is app-only: the launch animation and Get Started. Create a folder when it gets its first file. `foundation` is a temporary start screen and goes when the first real screen replaces it.
+Features are named after the backend's: `login`, `registration`, `users`. `welcome` is app-only: the launch animation and Get Started. Create a folder when it gets its first file. `registration` starts with `presentation/start` (the "Get started with WeCan" screen); its API calls come next.
 
 | Backend project | Here |
 | --- | --- |

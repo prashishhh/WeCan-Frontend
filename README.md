@@ -2,7 +2,7 @@
 
 Life Happens Around You. Mobile frontend for CAN Technologies Pvt. Ltd., targeting Android and iOS. Discover → Connect → Plan → Experience.
 
-The app opens with the WE CAN logo animation, then shows Get Started on a device that has not seen it before, and runs without a backend. Login and registration come next, using the API in [WeCan-Backend](https://github.com/prashishhh/WeCan-Backend).
+The app opens with the WE CAN logo animation, then shows Get Started on a device that has not seen it before, then the "Get started with WeCan" screen (mobile number or email, Apple, Google, Sign in). It runs without a backend; the buttons on that screen are not connected to the API yet. Login and registration come next, using the API in [WeCan-Backend](https://github.com/prashishhh/WeCan-Backend).
 
 ## Prerequisites and setup
 

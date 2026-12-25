@@ -5,7 +5,7 @@ import 'package:we_can/main.dart' as app;
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  testWidgets('foundation launches on a device without a backend', (
+  testWidgets('the app launches into Get Started on a new device', (
     tester,
   ) async {
     final flutterHandler = FlutterError.onError;
@@ -15,6 +15,6 @@ void main() {
     FlutterError.onError = flutterHandler;
     PlatformDispatcher.instance.onError = platformHandler;
     await tester.pumpAndSettle();
-    expect(find.text('WE CAN'), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
   });
 }
