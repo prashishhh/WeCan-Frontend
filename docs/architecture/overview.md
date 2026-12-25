@@ -10,7 +10,7 @@ presentation → domain contracts ← data implementations
 
 Domain code uses plain Dart entities and repository interfaces; it never imports Flutter, Dio, DTOs or infrastructure providers. Data sources own transport DTOs, serialization and mapping. Repository implementations translate data into domain types. Presentation owns widgets, immutable UI state and Riverpod Notifier/AsyncNotifier ViewModels. ViewModels depend on repository contracts through injected providers. Meaningful business workflows may have use cases; getters and setters do not need them.
 
-The foundation has no business state and therefore has no artificial ViewModel, repository or domain/data layer. Its screen reads localization and theme and displays ephemeral framework feedback. Riverpod supplies configuration, logging, Dio, API client and router. Provider disposal closes Dio and disposes the router. No mutable service singleton is used.
+Screens keep short-lived form state locally (for example the start-registration form) and hand finished input to callbacks or Riverpod notifiers; features add domain and data layers only when they talk to storage or the backend. Riverpod supplies configuration, logging, Dio, API client and router. Provider disposal closes Dio and disposes the router. No mutable service singleton is used.
 
 The enforced import rules are in the [coding standard](../CODING_STANDARD.md#2-layer-rules). `app/` is the composition boundary and imports data implementations to wire them. Feature A must not import feature B's implementation; use explicit domain contracts or app coordination. Prefer composition and direct dependencies over shared base classes.
 

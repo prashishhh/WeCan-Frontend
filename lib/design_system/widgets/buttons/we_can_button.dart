@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/tokens/app_haptics.dart';
+import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/feedback/press_feedback.dart';
 
 /// The look of a [WeCanButton], chosen by how important its action is.
@@ -14,6 +15,10 @@ enum WeCanButtonKind {
   /// Outlined pill: an alternative action.
   secondary,
 
+  /// Grey pill with text-coloured label: equal alternatives listed
+  /// together, such as "Continue with Apple" and "Continue with Google".
+  tonal,
+
   /// Navy text only: links such as "Forgot password?".
   text,
 }
@@ -25,12 +30,17 @@ class WeCanButton extends StatefulWidget {
     required this.label,
     required this.onPressed,
     this.kind = WeCanButtonKind.primary,
+    this.icon,
     super.key,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final WeCanButtonKind kind;
+
+  /// Optional icon before the label, such as a sign-in provider's logo.
+  /// Sized by the caller; 20 logical pixels suits the label.
+  final Widget? icon;
 
   @override
   State<WeCanButton> createState() => _WeCanButtonState();
@@ -70,7 +80,17 @@ class _WeCanButtonState extends State<WeCanButton> {
   @override
   Widget build(BuildContext context) {
     final onPressed = widget.onPressed == null ? null : _handlePressed;
-    final label = Text(widget.label);
+    final icon = widget.icon;
+    final label = icon == null
+        ? Text(widget.label)
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ExcludeSemantics(child: icon),
+              const SizedBox(width: AppSpacing.small),
+              Flexible(child: Text(widget.label)),
+            ],
+          );
     final button = switch (widget.kind) {
       WeCanButtonKind.primary => FilledButton(
         onPressed: onPressed,
@@ -89,6 +109,17 @@ class _WeCanButtonState extends State<WeCanButton> {
       WeCanButtonKind.secondary => OutlinedButton(
         onPressed: onPressed,
         statesController: _states,
+        child: label,
+      ),
+      WeCanButtonKind.tonal => FilledButton(
+        onPressed: onPressed,
+        statesController: _states,
+        style: FilledButton.styleFrom(
+          backgroundColor: Theme.of(context)
+              .colorScheme
+              .surfaceContainerHighest,
+          foregroundColor: Theme.of(context).colorScheme.onSurface,
+        ),
         child: label,
       ),
       WeCanButtonKind.text => TextButton(

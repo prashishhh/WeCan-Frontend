@@ -1,15 +1,9 @@
 {
   "@@locale": "en",
   "appName": "WE CAN",
-  "tagline": "Life Happens Around You.",
-  "foundationStatus": "Flutter frontend foundation is running.",
-  "foundationDetails": "Discover → Connect → Plan → Experience",
-  "verifyAction": "Verify foundation",
-  "verificationMessage": "Foundation ready. No backend connection required.",
   "notFoundTitle": "Page not found",
   "notFoundMessage": "This destination is unavailable.",
-  "returnHome": "Return to foundation",
-  "viewStyles": "View styles",
+  "returnHome": "Go to start",
   "continueAction": "Continue",
   "@continueAction": {
     "description": "Main button on Get Started."
@@ -27,5 +21,44 @@
   "linkOpenFailed": "Couldn't open the page. Please try again.",
   "@linkOpenFailed": {
     "description": "Shown when a legal page cannot be opened."
+  },
+  "startTitle": "Get started with WeCan",
+  "mobileNumberLabel": "Mobile number",
+  "emailLabel": "Email",
+  "emailHint": "name@example.com",
+  "useEmailInstead": "Use email instead",
+  "usePhoneInstead": "Use mobile number instead",
+  "createAccount": "Create account",
+  "signInPrompt": "Already have an account? Sign in",
+  "orDivider": "or",
+  "continueWithApple": "Continue with Apple",
+  "continueWithGoogle": "Continue with Google",
+  "verificationNote": "We'll send a verification code by WhatsApp (phone) or email.",
+  "phoneInvalid": "Enter a valid mobile number for {country}.",
+  "@phoneInvalid": {
+    "placeholders": {
+      "country": {
+        "type": "String",
+        "example": "Nepal"
+      }
+    }
+  },
+  "emailInvalid": "Enter a valid email address, such as name@example.com.",
+  "countryPickerTitle": "Country or region",
+  "countrySearchHint": "Search by name or code",
+  "countrySearchEmpty": "No matching country",
+  "countryButtonLabel": "Country: {country}, plus {dialCode}. Change",
+  "@countryButtonLabel": {
+    "description": "Screen-reader label of the button in front of the phone field.",
+    "placeholders": {
+      "country": {
+        "type": "String",
+        "example": "Nepal"
+      },
+      "dialCode": {
+        "type": "String",
+        "example": "977"
+      }
+    }
   }
 }

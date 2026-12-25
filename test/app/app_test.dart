@@ -6,56 +6,33 @@ import 'package:we_can/app/router/app_router.dart';
 import 'package:we_can/app/router/route_names.dart';
 import 'package:we_can/design_system/theme/app_theme.dart';
 
-void main() {
-  testWidgets(
-    'application starts at named foundation route without a backend',
-    (tester) async {
-      final router = createAppRouter(initialLocation: RoutePaths.foundation);
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [appRouterProvider.overrideWithValue(router)],
-          child: const WeCanApp(),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        router.namedLocation(RouteNames.foundation),
-        RoutePaths.foundation,
-      );
-      expect(find.text('WE CAN'), findsOneWidget);
-      expect(find.text('Life Happens Around You.'), findsOneWidget);
-      expect(
-        find.text('Flutter frontend foundation is running.'),
-        findsOneWidget,
-      );
-      await tester.tap(find.text('Verify foundation'));
-      await tester.pump();
-      expect(
-        find.text('Foundation ready. No backend connection required.'),
-        findsOneWidget,
-      );
-      await tester.pumpWidget(const SizedBox.shrink());
-      router.dispose();
-    },
+Future<void> _pumpAt(WidgetTester tester, String location) async {
+  final router = createAppRouter(initialLocation: location);
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [appRouterProvider.overrideWithValue(router)],
+      child: const WeCanApp(),
+    ),
   );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('home is the screen that starts registration', (tester) async {
+    await _pumpAt(tester, RoutePaths.startRegistration);
+    expect(find.text('Get started with WeCan'), findsOneWidget);
+    expect(find.text('Create account'), findsOneWidget);
+  });
 
   testWidgets('unknown route renders fallback and can return home', (
     tester,
   ) async {
-    final router = createAppRouter(initialLocation: '/missing');
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [appRouterProvider.overrideWithValue(router)],
-        child: const WeCanApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await _pumpAt(tester, '/missing');
     expect(find.text('Page not found'), findsOneWidget);
-    await tester.tap(find.text('Return to foundation'));
+    await tester.tap(find.text('Go to start'));
     await tester.pumpAndSettle();
-    expect(find.text('WE CAN'), findsOneWidget);
-    await tester.pumpWidget(const SizedBox.shrink());
-    router.dispose();
+    expect(find.text('Get started with WeCan'), findsOneWidget);
   });
 
   test('light and dark themes use Material 3 semantic roles', () {
@@ -69,27 +46,5 @@ void main() {
       final contrast = a > b ? (a + .05) / (b + .05) : (b + .05) / (a + .05);
       expect(contrast, greaterThanOrEqualTo(4.5));
     }
-  });
-
-  testWidgets('small viewport and large text remain scrollable', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(320, 480);
-    tester.view.devicePixelRatio = 1;
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    final router = createAppRouter(initialLocation: RoutePaths.foundation);
-    addTearDown(router.dispose);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [appRouterProvider.overrideWithValue(router)],
-        child: const WeCanApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Verify foundation'));
-    expect(tester.takeException(), isNull);
   });
 }
