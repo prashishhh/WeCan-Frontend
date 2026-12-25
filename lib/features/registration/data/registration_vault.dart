@@ -42,6 +42,13 @@ final class RegistrationVault {
 
   Future<String?> readRegistrationToken() => _storage.read(key: tokenKey);
 
+  /// Forgets the registration token, for example after the server said it
+  /// expired.
+  Future<void> clearRegistrationToken() async {
+    await _storage.delete(key: tokenKey);
+    await _storage.delete(key: tokenExpiresAtKey);
+  }
+
   /// Forgets the whole sign-up, for example when it expired.
   Future<void> clear() async {
     await _storage.delete(key: registrationIdKey);

@@ -4,6 +4,7 @@ import 'package:we_can/features/registration/domain/code_delivery.dart';
 import 'package:we_can/features/registration/domain/code_verification.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/domain/registration_repository.dart';
+import 'package:we_can/features/registration/domain/username_availability.dart';
 
 CodeDelivery delivery({
   String id = 'reg-1',
@@ -29,6 +30,11 @@ final class FakeRegistrationRepository implements RegistrationRepository {
   final startKeys = <String>[];
   final verifiedCodes = <String>[];
   final resendKeys = <String>[];
+  final suggestionResults = <Object>[];
+  final checkResults = <Object>[];
+  final saveResults = <Object>[];
+  final checkedNames = <String>[];
+  final savedNames = <String>[];
 
   /// When set, verify waits for it, to observe the loading state.
   Completer<void>? verifyGate;
@@ -60,6 +66,25 @@ final class FakeRegistrationRepository implements RegistrationRepository {
   }) async {
     resendKeys.add(idempotencyKey);
     return _next(resendResults) as CodeDelivery;
+  }
+
+  @override
+  Future<List<String>> suggestUsernames() async =>
+      _next(suggestionResults) as List<String>;
+
+  @override
+  Future<UsernameAvailability> checkUsername(
+    String username, {
+    Future<void>? cancel,
+  }) async {
+    checkedNames.add(username);
+    return _next(checkResults) as UsernameAvailability;
+  }
+
+  @override
+  Future<String> saveUsername(String username) async {
+    savedNames.add(username);
+    return _next(saveResults) as String;
   }
 
   static Object _next(List<Object> queue) {

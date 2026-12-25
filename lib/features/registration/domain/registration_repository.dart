@@ -1,11 +1,16 @@
 import 'package:we_can/features/registration/domain/code_delivery.dart';
 import 'package:we_can/features/registration/domain/code_verification.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
+import 'package:we_can/features/registration/domain/username_availability.dart';
 
-/// Starts a sign-up and checks its verification code.
+/// Starts a sign-up, checks its verification code and saves the steps
+/// that follow.
 ///
 /// Failures are thrown as `AppException`, whose `code` carries the
-/// backend's stable error code, such as `invalid_or_expired_code`.
+/// backend's stable error code, such as `invalid_or_expired_code`. The
+/// steps after verification use the stored registration token; when it is
+/// missing or expired they throw an unauthorized `AppException` and the
+/// token is forgotten.
 abstract interface class RegistrationRepository {
   /// Sends a code to [destination]: an E.164 mobile number for
   /// [RegistrationChannel.whatsApp], or an email address.
@@ -30,4 +35,18 @@ abstract interface class RegistrationRepository {
     required String registrationId,
     required String idempotencyKey,
   });
+
+  /// Returns a few free usernames based on the saved display name.
+  Future<List<String>> suggestUsernames();
+
+  /// Asks whether [username] is free. Completing [cancel] abandons the
+  /// request, which then throws a cancelled `AppException`.
+  Future<UsernameAvailability> checkUsername(
+    String username, {
+    Future<void>? cancel,
+  });
+
+  /// Saves [username] and returns the next step the server names, normally
+  /// `consents`.
+  Future<String> saveUsername(String username);
 }

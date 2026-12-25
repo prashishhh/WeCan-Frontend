@@ -9,6 +9,7 @@ import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/layout/we_can_scaffold.dart';
 import 'package:we_can/features/registration/presentation/start/start_registration_page.dart';
+import 'package:we_can/features/registration/presentation/username/choose_username_screen.dart';
 import 'package:we_can/features/registration/presentation/verify/verify_code_args.dart';
 import 'package:we_can/features/registration/presentation/verify/verify_code_screen.dart';
 import 'package:we_can/features/welcome/presentation/launch/launch_screen.dart';
@@ -61,20 +62,41 @@ GoRouter createAppRouter({String initialLocation = RoutePaths.launch}) {
               : context.goNamed(RouteNames.startRegistration);
           return VerifyCodeScreen(
             args: state.extra! as VerifyCodeArgs,
-            // TODO(prashishhh): open the step in result.nextStep (normally
-            // personal details) once it is built.
-            onVerified: (result) => ScaffoldMessenger.maybeOf(context)
-                ?.showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      AppLocalizations.of(context).verifiedNextSoon,
-                    ),
+            // TODO(prashishhh): open personal details, and the step read
+            // from the progress for a resumed sign-up, once they are built.
+            onVerified: (result) => result.nextStep == 'username'
+                ? context.goNamed(RouteNames.chooseUsername)
+                : _showMessage(
+                    context,
+                    AppLocalizations.of(context).verifiedNextSoon,
                   ),
-                ),
             // TODO(prashishhh): open the sign-in page with this login_hint.
             onSignIn: (loginHint) {},
             onChangeDestination: backToStart,
             onRegistrationExpired: backToStart,
+          );
+        },
+      ),
+      GoRoute(
+        path: RoutePaths.chooseUsername,
+        name: RouteNames.chooseUsername,
+        builder: (context, state) {
+          final strings = AppLocalizations.of(context);
+          void restart(String message) {
+            _showMessage(context, message);
+            context.goNamed(RouteNames.startRegistration);
+          }
+
+          return ChooseUsernameScreen(
+            onBack: () => context.canPop()
+                ? context.pop()
+                : context.goNamed(RouteNames.startRegistration),
+            // TODO(prashishhh): open the Agreements screen once it is built.
+            onSaved: (nextStep) =>
+                _showMessage(context, strings.usernameSavedNextSoon),
+            // TODO(prashishhh): open personal details once it is built.
+            onStepRequired: () => restart(strings.personalDetailsNeeded),
+            onSessionExpired: () => restart(strings.sessionExpired),
           );
         },
       ),
@@ -107,4 +129,10 @@ GoRouter createAppRouter({String initialLocation = RoutePaths.launch}) {
       );
     },
   );
+}
+
+/// Shows a short message at the bottom of the app, above any route change.
+void _showMessage(BuildContext context, String message) {
+  ScaffoldMessenger.maybeOf(context)
+      ?.showSnackBar(SnackBar(content: Text(message)));
 }

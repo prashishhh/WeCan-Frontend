@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/features/registration/data/registration_api.dart';
@@ -6,6 +7,7 @@ import 'package:we_can/features/registration/domain/code_delivery.dart';
 import 'package:we_can/features/registration/domain/code_verification.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/domain/registration_repository.dart';
+import 'package:we_can/features/registration/domain/username_availability.dart';
 
 /// Registration through the backend, with its identifiers kept in secure
 /// storage so the screens never handle the registration token.
@@ -67,6 +69,58 @@ final class RemoteRegistrationRepository implements RegistrationRepository {
       );
     } on AppException catch (error) {
       if (error.code == 'registration_expired') await _vault.clear();
+      rethrow;
+    }
+  }
+
+  @override
+  Future<List<String>> suggestUsernames() =>
+      _withToken(_api.usernameSuggestions);
+
+  @override
+  Future<UsernameAvailability> checkUsername(
+    String username, {
+    Future<void>? cancel,
+  }) {
+    final cancelToken = CancelToken();
+    cancel?.then((_) => cancelToken.cancel());
+    return _withToken((token) async {
+      try {
+        final result = await _api.usernameAvailability(
+          token,
+          username,
+          cancelToken: cancelToken,
+        );
+        return result.available
+            ? UsernameAvailability.available
+            : UsernameAvailability.taken;
+      } on AppException catch (error) {
+        // 400: the name breaks a rule, is reserved or is not allowed.
+        if (error.failure == AppFailure.validation) {
+          return UsernameAvailability.notAllowed;
+        }
+        rethrow;
+      }
+    });
+  }
+
+  @override
+  Future<String> saveUsername(String username) =>
+      _withToken((token) => _api.saveUsername(token, username));
+
+  /// Runs [call] with the stored registration token. A missing token, or a
+  /// 401 from the server, forgets the token and reports unauthorized.
+  Future<T> _withToken<T>(Future<T> Function(String token) call) async {
+    final token = await _vault.readRegistrationToken();
+    if (token == null) {
+      throw const AppException(AppFailure.unauthorized);
+    }
+    try {
+      return await call(token);
+    } on AppException catch (error) {
+      if (error.failure == AppFailure.unauthorized) {
+        await _vault.clearRegistrationToken();
+      }
       rethrow;
     }
   }
