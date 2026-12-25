@@ -1,15 +1,17 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/theme/app_theme.dart';
+import 'package:we_can/design_system/tokens/app_colors.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
+import 'package:we_can/we_can_wordmark.dart';
 
 /// Prototype of the first screen a brand-new user sees after the logo
 /// animation: the landed logo above the "we can" wordmark, the legal line
 /// and one Continue button.
 ///
-/// The wordmark is a temporary image cut from the design mockup, until the
-/// vector version arrives.
+/// The Continue button is ink (near-black) rather than the usual navy, as
+/// in the design.
 class GetStartedPrototype extends StatelessWidget {
   const GetStartedPrototype({
     required this.logo,
@@ -50,24 +52,30 @@ class GetStartedPrototype extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               logo,
-                              const SizedBox(height: AppSpacing.mediumLarge),
-                              Semantics(
-                                label: 'WE CAN',
-                                header: true,
-                                child: ExcludeSemantics(
-                                  child: Image.asset(
-                                    'assets/brand/wordmark_temp.png',
-                                    width: logoWidth,
-                                    filterQuality: FilterQuality.medium,
-                                  ),
-                                ),
-                              ),
+                              // The wordmark adds 12 points of touch room above.
+                              const SizedBox(height: AppSpacing.small),
+                              WeCanWordmark(width: logoWidth),
                             ],
                           ),
                         ),
                         const _LegalLine(),
                         const SizedBox(height: AppSpacing.mediumLarge),
-                        WeCanButton(label: 'Continue', onPressed: onContinue),
+                        FilledButtonTheme(
+                          data: FilledButtonThemeData(
+                            style: theme.filledButtonTheme.style?.copyWith(
+                              backgroundColor: const WidgetStatePropertyAll(
+                                AppColors.ink,
+                              ),
+                              foregroundColor: const WidgetStatePropertyAll(
+                                AppColors.white,
+                              ),
+                            ),
+                          ),
+                          child: WeCanButton(
+                            label: 'Continue',
+                            onPressed: onContinue,
+                          ),
+                        ),
                         const SizedBox(height: AppSpacing.small),
                       ],
                     ),
@@ -109,7 +117,7 @@ class _LegalLineState extends State<_LegalLine> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final base = theme.textTheme.bodyMedium?.copyWith(
+    final base = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
     final link = base?.copyWith(color: theme.colorScheme.onSurface);

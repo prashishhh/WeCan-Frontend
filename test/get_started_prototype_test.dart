@@ -19,7 +19,7 @@ void main() {
       await tester.pump();
       expect(tester.takeException(), isNull);
       expect(find.text('Continue'), findsOneWidget);
-      expect(find.bySemanticsLabel('WE CAN'), findsOneWidget);
+      expect(find.bySemanticsLabel('We Can'), findsOneWidget);
     });
   }
 
