@@ -5,9 +5,8 @@ import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/links/external_link_opener.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 
-/// Shows the consent line, with links to the Privacy Policy and the Terms
-/// of Service. It is kept for the sign-up screen, where it will move once
-/// that screen is built.
+/// Shows the consent line under the sign-up options, with links to the
+/// Privacy Policy and the Terms of Service.
 ///
 /// Links open in the platform's in-app browser sheet through
 /// [ExternalLinkOpener], which only opens the configured HTTPS hosts.

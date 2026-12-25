@@ -8,9 +8,9 @@
   "@continueAction": {
     "description": "Main button on Get Started."
   },
-  "legalNoticeLead": "By tapping Continue, you agree to our",
+  "legalNoticeLead": "By continuing, you agree to our",
   "@legalNoticeLead": {
-    "description": "First line of the consent notice above Continue; the two links follow on the next line."
+    "description": "First line of the consent notice on the sign-up screen; the two links follow on the next line."
   },
   "privacyPolicy": "Privacy Policy",
   "termsOfService": "Terms of Service",

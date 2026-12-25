@@ -5,7 +5,7 @@ import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/links/external_link_opener.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/theme/app_theme.dart';
-import 'package:we_can/features/welcome/presentation/get_started/widgets/legal_notice.dart';
+import 'package:we_can/features/registration/presentation/start/widgets/legal_notice.dart';
 
 /// Records the pages it was asked to open.
 final class _FakeLinkOpener implements ExternalLinkOpener {

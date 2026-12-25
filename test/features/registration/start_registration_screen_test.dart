@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
@@ -20,15 +21,17 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: theme ?? AppTheme.light,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: StartRegistrationScreen(
-          onCreateAccount: (destination, channel) =>
-              created.add((destination, channel)),
-          onSignIn: signIns.add,
-          onProvider: providers.add,
+      ProviderScope(
+        child: MaterialApp(
+          theme: theme ?? AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: StartRegistrationScreen(
+            onCreateAccount: (destination, channel) =>
+                created.add((destination, channel)),
+            onSignIn: signIns.add,
+            onProvider: providers.add,
+          ),
         ),
       ),
     );
@@ -108,6 +111,18 @@ void main() {
     await tester.tap(find.text('Already have an account? Sign in'));
     expect(signIns, ['', '+9779841234567']);
     expect(created, isEmpty);
+  });
+
+  testWidgets('the consent line with both legal links is shown', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+    expect(
+      find.textContaining('By continuing, you agree to our'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Privacy Policy'), findsOneWidget);
+    expect(find.textContaining('Terms of Service'), findsOneWidget);
   });
 
   testWidgets('Apple and Google report their provider', (tester) async {
