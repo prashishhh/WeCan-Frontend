@@ -62,6 +62,10 @@ void main() {
     await pumpScreen(tester);
     expect(find.text('Mobile number'), findsOneWidget);
     expect(find.text('+977'), findsOneWidget);
+    expect(
+      find.text("We'll send a code to this number on WhatsApp."),
+      findsOneWidget,
+    );
     expect(createEnabled(tester), isFalse);
     expect(tester.takeException(), isNull);
   });
@@ -99,6 +103,7 @@ void main() {
     await tester.tap(find.text('Use email instead'));
     await _settle(tester);
     expect(find.text('Email'), findsOneWidget);
+    expect(find.text("We'll send a code to this email."), findsOneWidget);
     expect(find.text('+977'), findsNothing);
     expect(createEnabled(tester), isFalse);
 
