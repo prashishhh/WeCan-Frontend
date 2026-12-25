@@ -48,7 +48,6 @@ void main() {
         '$own/features/login/presentation/b.dart',
       ),
       ('$feature/presentation/a.dart', '../domain/b.dart'),
-      ('$feature/presentation/a.dart', '$own/login_prototype.dart'),
       ('lib/core/a.dart', '$own/app/app.dart'),
       ('lib/core/a.dart', '$own/design_system/theme/app_theme.dart'),
       ('lib/design_system/a.dart', '$own/features/login/domain/b.dart'),

@@ -12,6 +12,10 @@ coverage/
 .DS_Store
 .idea/
 *.iml
+.vscode/
+.metadata
+android/.gitignore
+ios/.gitignore
 *.ipr
 *.iws
 

@@ -34,8 +34,6 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
-    - assets/mascot/
-    - assets/login_prototype/fonts/Manrope-OFL.txt
     - assets/fonts/Inter-OFL.txt
     - assets/fonts/InterTight-OFL.txt
   fonts:
@@ -45,6 +43,3 @@ flutter:
     - family: Inter Tight
       fonts:
         - asset: assets/fonts/InterTight.ttf
-    - family: Login Manrope
-      fonts:
-        - asset: assets/login_prototype/fonts/Manrope.ttf

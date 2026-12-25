@@ -31,7 +31,7 @@ class BrandIntro extends StatefulWidget {
   /// Runs once, when the logo has landed.
   final VoidCallback? onFinished;
 
-  /// Length of the whole animation, matching design/logo/WeCan-Launch.mp4.
+  /// Length of the whole animation, from the logo drop to the landing.
   static const duration = Duration(milliseconds: 2350);
 
   @override
