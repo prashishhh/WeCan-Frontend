@@ -1,0 +1,242 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:we_can/core/errors/app_exception.dart';
+import 'package:we_can/core/errors/app_failure.dart';
+import 'package:we_can/core/network/api_client.dart';
+import 'package:we_can/features/registration/data/registration_api.dart';
+import 'package:we_can/features/registration/data/registration_vault.dart';
+import 'package:we_can/features/registration/data/remote_registration_repository.dart';
+import 'package:we_can/features/registration/domain/code_verification.dart';
+import 'package:we_can/features/registration/domain/idempotency_key.dart';
+import 'package:we_can/features/registration/domain/registration_channel.dart';
+
+/// Answers with a fixed response and records the request.
+final class _Backend implements HttpClientAdapter {
+  _Backend(this.status, this.body, {this.headers = const {}});
+
+  final int status;
+  final Object body;
+  final Map<String, List<String>> headers;
+  late RequestOptions request;
+  Object? sentBody;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<Object?>? cancelFuture,
+  ) async {
+    request = options;
+    if (requestStream != null) {
+      final bytes = await requestStream.expand((chunk) => chunk).toList();
+      sentBody = jsonDecode(utf8.decode(bytes));
+    }
+    return ResponseBody.fromString(
+      jsonEncode(body),
+      status,
+      headers: {
+        Headers.contentTypeHeader: [
+          status >= 400 ? 'application/problem+json' : Headers.jsonContentType,
+        ],
+        ...headers,
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+RegistrationApi _api(_Backend backend) {
+  final dio = Dio(
+    BaseOptions(
+      baseUrl: 'http://127.0.0.1:5080/',
+      contentType: Headers.jsonContentType,
+    ),
+  )..httpClientAdapter = backend;
+  return RegistrationApi(ApiClient(dio));
+}
+
+const _codeSent = {
+  'registrationId': 'reg-1',
+  'maskedDestination': '+977 98•••••567',
+  'deliveryChannel': 'whatsapp',
+  'nextStep': 'verifyOtp',
+  'otpExpiresInSeconds': 300,
+  'resendAvailableInSeconds': 60,
+};
+
+void main() {
+  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+
+  test('start posts the phone method with an idempotency key', () async {
+    final backend = _Backend(202, _codeSent);
+    final delivery = await _api(backend).start(
+      destination: '+9779841234567',
+      channel: RegistrationChannel.whatsApp,
+      idempotencyKey: 'key-1',
+    );
+    expect(backend.request.method, 'POST');
+    expect(backend.request.path, 'api/v1/registration/start');
+    expect(backend.request.headers['Idempotency-Key'], 'key-1');
+    expect(backend.sentBody, {
+      'method': 'phone',
+      'phoneNumber': '+9779841234567',
+    });
+    expect(delivery.registrationId, 'reg-1');
+    expect(delivery.channel, RegistrationChannel.whatsApp);
+    expect(delivery.codeLifetime, const Duration(minutes: 5));
+    expect(delivery.resendAfter, const Duration(seconds: 60));
+  });
+
+  test('start posts the email method', () async {
+    final backend = _Backend(202, {..._codeSent, 'deliveryChannel': 'email'});
+    final delivery = await _api(backend).start(
+      destination: 'a@b.com',
+      channel: RegistrationChannel.email,
+      idempotencyKey: 'key-2',
+    );
+    expect(backend.sentBody, {'method': 'email', 'email': 'a@b.com'});
+    expect(delivery.channel, RegistrationChannel.email);
+  });
+
+  test('an answer outside the contract is unexpected', () async {
+    final backend = _Backend(202, {'registrationId': 'reg-1'});
+    await expectLater(
+      _api(backend).start(
+        destination: 'a@b.com',
+        channel: RegistrationChannel.email,
+        idempotencyKey: 'k',
+      ),
+      throwsA(
+        isA<AppException>().having(
+          (e) => e.failure,
+          'failure',
+          AppFailure.unexpected,
+        ),
+      ),
+    );
+  });
+
+  test('errors keep the problem code and Retry-After only', () async {
+    final backend = _Backend(
+      429,
+      {'title': 'Too many', 'detail': 'private text'},
+      headers: {
+        'retry-after': ['17'],
+      },
+    );
+    await expectLater(
+      _api(backend).verifyOtp(registrationId: 'reg-1', otp: '123456'),
+      throwsA(
+        isA<AppException>()
+            .having((e) => e.failure, 'failure', AppFailure.rateLimited)
+            .having(
+              (e) => e.retryAfter,
+              'retryAfter',
+              const Duration(seconds: 17),
+            )
+            .having((e) => e.toString(), 'text', isNot(contains('private'))),
+      ),
+    );
+
+    final wrong = _Backend(400, {'code': 'invalid_or_expired_code'});
+    await expectLater(
+      _api(wrong).verifyOtp(registrationId: 'reg-1', otp: '000000'),
+      throwsA(
+        isA<AppException>().having(
+          (e) => e.code,
+          'code',
+          'invalid_or_expired_code',
+        ),
+      ),
+    );
+  });
+
+  test(
+    'a verified code stores the token, which never reaches the screens',
+    () async {
+      final backend = _Backend(200, {
+        'status': 'verified',
+        'nextStep': 'personalDetails',
+        'registrationToken': 'secret-token',
+        'tokenExpiresAt': '2027-01-01T10:32:00Z',
+        'draftExpiresAt': '2027-01-02T10:00:00Z',
+      });
+      final vault = RegistrationVault();
+      final repository = RemoteRegistrationRepository(_api(backend), vault);
+      final result = await repository.verifyCode(
+        registrationId: 'reg-1',
+        code: '012345',
+      );
+      expect(backend.sentBody, {'registrationId': 'reg-1', 'otp': '012345'});
+      expect(result, isA<CodeVerified>());
+      expect((result as CodeVerified).nextStep, 'personalDetails');
+      expect(result.resumed, isFalse);
+      expect(await vault.readRegistrationToken(), 'secret-token');
+    },
+  );
+
+  test('a resumed sign-up and an existing account are told apart', () async {
+    final resumed = RemoteRegistrationRepository(
+      _api(
+        _Backend(200, {
+          'status': 'registrationPending',
+          'nextStep': 'resumeRegistration',
+          'registrationToken': 't',
+        }),
+      ),
+      RegistrationVault(),
+    );
+    final result = await resumed.verifyCode(registrationId: 'r', code: '1');
+    expect((result as CodeVerified).resumed, isTrue);
+
+    final exists = RemoteRegistrationRepository(
+      _api(_Backend(200, {'status': 'accountExists', 'nextStep': 'signIn'})),
+      RegistrationVault(),
+    );
+    expect(
+      await exists.verifyCode(registrationId: 'r', code: '1'),
+      isA<AccountAlreadyExists>(),
+    );
+  });
+
+  test(
+    'start keeps the registration id; an expired one is forgotten',
+    () async {
+      final vault = RegistrationVault();
+      await RemoteRegistrationRepository(
+        _api(_Backend(202, _codeSent)),
+        vault,
+      ).start(
+        destination: 'a@b.com',
+        channel: RegistrationChannel.email,
+        idempotencyKey: 'k',
+      );
+      expect(await vault.readRegistrationId(), 'reg-1');
+
+      final expired = RemoteRegistrationRepository(
+        _api(_Backend(400, {'code': 'registration_expired'})),
+        vault,
+      );
+      await expectLater(
+        expired.resendCode(registrationId: 'reg-1', idempotencyKey: 'k2'),
+        throwsA(isA<AppException>()),
+      );
+      expect(await vault.readRegistrationId(), isNull);
+    },
+  );
+
+  test('idempotency keys are random version 4 UUIDs', () {
+    final format = RegExp(
+      r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+    );
+    final keys = {for (var i = 0; i < 50; i++) newIdempotencyKey()};
+    expect(keys, hasLength(50));
+    expect(keys.every(format.hasMatch), isTrue);
+  });
+}

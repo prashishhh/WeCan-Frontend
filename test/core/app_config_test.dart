@@ -11,8 +11,13 @@ void main() {
   test('development defaults are safe and logging is opt-in', () {
     final config = AppConfig.fromValues();
     expect(config.environment, AppEnvironment.development);
-    expect(config.apiBaseUrl.host, 'api.example.invalid');
+    expect(config.apiBaseUrl.toString(), 'http://127.0.0.1:5080/');
     expect(config.loggingEnabled, isFalse);
+  });
+
+  test('development on Android uses the emulator address of the host', () {
+    final config = AppConfig.fromValues(android: true);
+    expect(config.apiBaseUrl.toString(), 'http://10.0.2.2:5080/');
   });
 
   test('production accepts an explicit HTTPS API', () {

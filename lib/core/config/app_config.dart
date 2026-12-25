@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:we_can/core/config/app_environment.dart';
 
@@ -22,12 +23,17 @@ final class AppConfig {
 
   /// Builds a configuration from raw define values and throws a
   /// [FormatException] when any value is unsafe for the chosen environment.
+  ///
+  /// Without API_BASE_URL, development talks to the backend on this
+  /// computer at port 5080. [android] picks the address the Android
+  /// emulator uses for its host computer.
   factory AppConfig.fromValues({
     String environment = 'development',
     String apiBaseUrl = '',
     String loggingEnabled = 'false',
     String privacyPolicyUrl = '',
     String termsOfServiceUrl = '',
+    bool android = false,
   }) {
     final selected = AppEnvironment.values.where((e) => e.name == environment);
     if (selected.isEmpty) {
@@ -40,7 +46,7 @@ final class AppConfig {
       throw const FormatException('ENABLE_LOGGING must be true or false.');
     }
     final url = apiBaseUrl.isEmpty && env == AppEnvironment.development
-        ? 'https://api.example.invalid/'
+        ? (android ? _androidEmulatorHost : _localHost)
         : apiBaseUrl;
     final uri = Uri.tryParse(url);
     if (uri == null ||
@@ -117,6 +123,12 @@ final class AppConfig {
     return uri;
   }
 
+  /// The backend run locally with the backend's tools/run-local.sh.
+  static const _localHost = 'http://127.0.0.1:5080/';
+
+  /// The same backend as seen from the Android emulator.
+  static const _androidEmulatorHost = 'http://10.0.2.2:5080/';
+
   factory AppConfig.fromEnvironment() => AppConfig.fromValues(
     environment: const String.fromEnvironment(
       'APP_ENV',
@@ -129,6 +141,7 @@ final class AppConfig {
     ),
     privacyPolicyUrl: const String.fromEnvironment('PRIVACY_POLICY_URL'),
     termsOfServiceUrl: const String.fromEnvironment('TERMS_OF_SERVICE_URL'),
+    android: !kIsWeb && defaultTargetPlatform == TargetPlatform.android,
   );
 
   final AppEnvironment environment;

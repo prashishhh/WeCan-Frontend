@@ -36,7 +36,7 @@ For an iPhone, connect with USB, pair it for development, enable Developer Mode,
 
 ## Configuration
 
-`APP_ENV`: development (default), staging, production. `API_BASE_URL`: absolute HTTP(S) endpoint; development defaults to the nonresolving `https://api.example.invalid/`. Staging and production require an explicit HTTPS endpoint. `ENABLE_LOGGING`: literal true/false, default false; prohibited in production and effective only in debug builds. `PRIVACY_POLICY_URL` and `TERMS_OF_SERVICE_URL`: the legal pages linked from Get Started; HTTPS only, without credentials or fragments. Development defaults to nonresolving `.invalid` pages; staging and production must set real ones. The app opens only these two pages' hosts. No feature flags are necessary yet.
+`APP_ENV`: development (default), staging, production. `API_BASE_URL`: absolute HTTP(S) endpoint; development defaults to the local backend at `http://127.0.0.1:5080/` (`http://10.0.2.2:5080/` on the Android emulator). Staging and production require an explicit HTTPS endpoint. `ENABLE_LOGGING`: literal true/false, default false; prohibited in production and effective only in debug builds. `PRIVACY_POLICY_URL` and `TERMS_OF_SERVICE_URL`: the legal pages linked from Get Started; HTTPS only, without credentials or fragments. Development defaults to nonresolving `.invalid` pages; staging and production must set real ones. The app opens only these two pages' hosts. No feature flags are necessary yet.
 
 ```sh
 cp config/staging.example.json config/staging.local.json

@@ -19,6 +19,7 @@ final class ApiClient {
     String method = 'GET',
     Object? data,
     Map<String, Object?>? queryParameters,
+    Map<String, String>? headers,
     CancelToken? cancelToken,
   }) async {
     final uri = Uri.parse(path);
@@ -35,7 +36,7 @@ final class ApiClient {
         data: data,
         queryParameters: queryParameters,
         cancelToken: cancelToken,
-        options: Options(method: method),
+        options: Options(method: method, headers: headers),
       );
       return response.data;
     } on DioException catch (error, stackTrace) {
@@ -69,7 +70,16 @@ AppException mapDioException(DioException error) {
     failure,
     statusCode: status,
     code: _problemCode(error.response?.data),
+    retryAfter: _retryAfter(error.response?.headers.value('retry-after')),
   );
+}
+
+/// Reads a `Retry-After` header given in whole seconds. The HTTP-date form
+/// and absurd values are ignored, and the wait is capped at one hour.
+Duration? _retryAfter(String? value) {
+  final seconds = value == null ? null : int.tryParse(value.trim());
+  if (seconds == null || seconds < 0) return null;
+  return Duration(seconds: seconds.clamp(0, 3600));
 }
 
 final _codeFormat = RegExp(r'^[a-z][a-z0-9_]{0,63}$');

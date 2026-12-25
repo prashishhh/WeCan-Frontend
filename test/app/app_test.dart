@@ -33,6 +33,14 @@ void main() {
     expect(find.text('Create account'), findsOneWidget);
   });
 
+  testWidgets('Verify code without its details goes back to the start', (
+    tester,
+  ) async {
+    await _pumpAt(tester, RoutePaths.verifyCode);
+    expect(find.text('Enter the code'), findsNothing);
+    expect(find.text('Get started with'), findsOneWidget);
+  });
+
   testWidgets('unknown route renders fallback and can return home', (
     tester,
   ) async {
