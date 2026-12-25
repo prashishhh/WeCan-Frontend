@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:we_can/app/bootstrap.dart';
 import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/config/app_environment.dart';
 import 'package:we_can/features/welcome/presentation/launch/launch_screen.dart';
@@ -35,5 +36,13 @@ void main() {
     // A new device lands on Get Started after the logo animation.
     expect(find.text('Continue'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  test('Device Preview shows only in debug browser and desktop runs', () {
+    expect(showDevicePreview(web: true), isTrue);
+    expect(showDevicePreview(platform: TargetPlatform.macOS), isTrue);
+    expect(showDevicePreview(platform: TargetPlatform.iOS), isFalse);
+    expect(showDevicePreview(platform: TargetPlatform.android), isFalse);
+    expect(showDevicePreview(debug: false, web: true), isFalse);
   });
 }

@@ -35,7 +35,7 @@ void bootstrap(AppConfig config) {
         ),
       ],
       child: DevicePreview(
-        enabled: kDebugMode,
+        enabled: showDevicePreview(),
         builder: (context) => const WeCanApp(),
       ),
     ),
@@ -55,4 +55,26 @@ void _registerFontLicences() {
       ], await rootBundle.loadString(file));
     }
   });
+}
+
+/// Whether to wrap the app in Device Preview's phone frame and controls.
+///
+/// Only debug runs in a browser or on a desktop show it; on a real phone or
+/// simulator the app already has the real screen, so it runs full size.
+@visibleForTesting
+bool showDevicePreview({
+  bool debug = kDebugMode,
+  bool web = kIsWeb,
+  TargetPlatform? platform,
+}) {
+  if (!debug) return false;
+  if (web) return true;
+  return switch (platform ?? defaultTargetPlatform) {
+    TargetPlatform.macOS ||
+    TargetPlatform.windows ||
+    TargetPlatform.linux => true,
+    TargetPlatform.iOS ||
+    TargetPlatform.android ||
+    TargetPlatform.fuchsia => false,
+  };
 }
