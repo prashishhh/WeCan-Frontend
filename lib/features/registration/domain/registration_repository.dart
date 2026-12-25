@@ -1,5 +1,6 @@
 import 'package:we_can/features/registration/domain/code_delivery.dart';
 import 'package:we_can/features/registration/domain/code_verification.dart';
+import 'package:we_can/features/registration/domain/personal_details.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/domain/username_availability.dart';
 
@@ -36,7 +37,11 @@ abstract interface class RegistrationRepository {
     required String idempotencyKey,
   });
 
-  /// Returns a few free usernames based on the saved display name.
+  /// Saves the full name, display name and date of birth, and returns the
+  /// next step the server names, normally `username`.
+  Future<String> savePersonalDetails(PersonalDetails details);
+
+  /// Returns a few free usernames based on the saved name.
   Future<List<String>> suggestUsernames();
 
   /// Asks whether [username] is free. Completing [cancel] abandons the

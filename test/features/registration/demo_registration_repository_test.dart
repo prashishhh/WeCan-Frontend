@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/features/registration/data/demo_registration_repository.dart';
 import 'package:we_can/features/registration/domain/code_verification.dart';
+import 'package:we_can/features/registration/domain/personal_details.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/domain/username_availability.dart';
 
@@ -48,6 +49,14 @@ void main() {
     'demo usernames: a few are taken and suggestions use the name',
     () async {
       expect(await demo.suggestUsernames(), contains('alex.morgan'));
+      await demo.savePersonalDetails(
+        PersonalDetails(
+          fullName: 'Sam Lee',
+          displayName: 'Sam',
+          dateOfBirth: DateTime.utc(1995, 2, 18),
+        ),
+      );
+      expect(await demo.suggestUsernames(), contains('sam.lee'));
       expect(await demo.checkUsername('admin'), UsernameAvailability.taken);
       expect(
         await demo.checkUsername('prashish'),

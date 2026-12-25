@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:we_can/features/registration/domain/code_delivery.dart';
 import 'package:we_can/features/registration/domain/code_verification.dart';
+import 'package:we_can/features/registration/domain/personal_details.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/domain/registration_repository.dart';
 import 'package:we_can/features/registration/domain/username_availability.dart';
@@ -35,6 +36,8 @@ final class FakeRegistrationRepository implements RegistrationRepository {
   final saveResults = <Object>[];
   final checkedNames = <String>[];
   final savedNames = <String>[];
+  final detailsResults = <Object>[];
+  final savedDetails = <PersonalDetails>[];
 
   /// When set, verify waits for it, to observe the loading state.
   Completer<void>? verifyGate;
@@ -66,6 +69,12 @@ final class FakeRegistrationRepository implements RegistrationRepository {
   }) async {
     resendKeys.add(idempotencyKey);
     return _next(resendResults) as CodeDelivery;
+  }
+
+  @override
+  Future<String> savePersonalDetails(PersonalDetails details) async {
+    savedDetails.add(details);
+    return _next(detailsResults) as String;
   }
 
   @override

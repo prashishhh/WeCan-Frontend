@@ -8,6 +8,7 @@ import 'package:we_can/design_system/preview/style_guide_screen.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/layout/we_can_scaffold.dart';
+import 'package:we_can/features/registration/presentation/about/about_you_screen.dart';
 import 'package:we_can/features/registration/presentation/start/start_registration_page.dart';
 import 'package:we_can/features/registration/presentation/username/choose_username_screen.dart';
 import 'package:we_can/features/registration/presentation/verify/verify_code_args.dart';
@@ -62,18 +63,41 @@ GoRouter createAppRouter({String initialLocation = RoutePaths.launch}) {
               : context.goNamed(RouteNames.startRegistration);
           return VerifyCodeScreen(
             args: state.extra! as VerifyCodeArgs,
-            // TODO(prashishhh): open personal details, and the step read
-            // from the progress for a resumed sign-up, once they are built.
-            onVerified: (result) => result.nextStep == 'username'
-                ? context.goNamed(RouteNames.chooseUsername)
-                : _showMessage(
-                    context,
-                    AppLocalizations.of(context).verifiedNextSoon,
-                  ),
+            // A resumed sign-up also starts at About you; saving it again
+            // lets the server name the step after it.
+            onVerified: (result) => switch (result.nextStep) {
+              'username' => context.goNamed(RouteNames.chooseUsername),
+              'personalDetails' ||
+              'resumeRegistration' => context.goNamed(RouteNames.aboutYou),
+              _ => _showMessage(
+                context,
+                AppLocalizations.of(context).verifiedNextSoon,
+              ),
+            },
             // TODO(prashishhh): open the sign-in page with this login_hint.
             onSignIn: (loginHint) {},
             onChangeDestination: backToStart,
             onRegistrationExpired: backToStart,
+          );
+        },
+      ),
+      GoRoute(
+        path: RoutePaths.aboutYou,
+        name: RouteNames.aboutYou,
+        builder: (context, state) {
+          final strings = AppLocalizations.of(context);
+          void restart(String message) {
+            _showMessage(context, message);
+            context.goNamed(RouteNames.startRegistration);
+          }
+
+          return AboutYouScreen(
+            onSaved: (nextStep) => nextStep == 'username'
+                ? context.pushNamed(RouteNames.chooseUsername)
+                // TODO(prashishhh): open Agreements once it is built.
+                : _showMessage(context, strings.usernameSavedNextSoon),
+            onSessionExpired: () => restart(strings.sessionExpired),
+            onIneligible: () => restart(strings.signUpClosedAge),
           );
         },
       ),
@@ -90,12 +114,14 @@ GoRouter createAppRouter({String initialLocation = RoutePaths.launch}) {
           return ChooseUsernameScreen(
             onBack: () => context.canPop()
                 ? context.pop()
-                : context.goNamed(RouteNames.startRegistration),
+                : context.goNamed(RouteNames.aboutYou),
             // TODO(prashishhh): open the Agreements screen once it is built.
             onSaved: (nextStep) =>
                 _showMessage(context, strings.usernameSavedNextSoon),
-            // TODO(prashishhh): open personal details once it is built.
-            onStepRequired: () => restart(strings.personalDetailsNeeded),
+            onStepRequired: () {
+              _showMessage(context, strings.personalDetailsNeeded);
+              context.goNamed(RouteNames.aboutYou);
+            },
             onSessionExpired: () => restart(strings.sessionExpired),
           );
         },

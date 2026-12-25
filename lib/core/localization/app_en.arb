@@ -140,5 +140,29 @@
   "usernameSuggestions": "Suggestions",
   "sessionExpired": "Your session expired, please verify again",
   "personalDetailsNeeded": "Add your personal details first.",
-  "usernameSavedNextSoon": "Username saved. Agreements are coming soon."
+  "usernameSavedNextSoon": "Username saved. Agreements are coming soon.",
+  "aboutYouTitle": "About you",
+  "aboutYouBody": "Your full name and birthday stay private. Your display name is what people see.",
+  "fullNameLabel": "Full name",
+  "fullNameHint": "First and last name",
+  "fullNameHelper": "Only used to keep WeCan safe. Never shown.",
+  "displayNameLabel": "Display name",
+  "displayNameHint": "What friends call you",
+  "displayNameHelper": "Shown on your profile. You can change it later.",
+  "birthDateLabel": "Date of birth",
+  "birthDateHint": "Select your birth date",
+  "nameRequired": "Enter a name.",
+  "nameTooLong": "Use {max} characters or fewer.",
+  "@nameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "birthDateRequired": "Choose your date of birth.",
+  "tooYoung": "You need to be 18 or older to join WeCan.",
+  "displayNameNotAllowed": "This display name isn't allowed. Try another.",
+  "aboutYouInvalid": "Check your details and try again.",
+  "signUpClosedAge": "You need to be 18 or older to join WeCan."
 }

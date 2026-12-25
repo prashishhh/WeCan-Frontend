@@ -2,6 +2,7 @@ import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/features/registration/domain/code_delivery.dart';
 import 'package:we_can/features/registration/domain/code_verification.dart';
+import 'package:we_can/features/registration/domain/personal_details.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/domain/registration_repository.dart';
 import 'package:we_can/features/registration/domain/username_availability.dart';
@@ -15,15 +16,19 @@ import 'package:we_can/features/registration/domain/username_rules.dart';
 /// `123456` verifies, `000000` answers "account exists", and any other
 /// code is wrong. A new code can be requested after 30 seconds.
 ///
-/// A verified demo sign-up skips personal details, which are not built
-/// yet, and goes on to the username. The usernames in [takenUsernames] are
-/// taken; every other valid name is free. Suggestions come from
-/// [displayName].
+/// The usernames in [takenUsernames] are taken; every other valid name is
+/// free. Suggestions come from the full name saved in About you, kept in
+/// memory only.
 final class DemoRegistrationRepository implements RegistrationRepository {
   static const _delay = Duration(milliseconds: 600);
 
-  /// The display name the demo pretends was saved in personal details.
-  static const displayName = 'Alex Morgan';
+  /// Used for suggestions until a full name is saved.
+  static const defaultFullName = 'Alex Morgan';
+
+  /// Display names the demo refuses, like the server's banned words.
+  static const refusedDisplayNames = {'wecan', 'admin'};
+
+  String _fullName = defaultFullName;
 
   /// Usernames the demo reports as taken.
   static const takenUsernames = {'taken', 'admin', 'wecan'};
@@ -45,7 +50,10 @@ final class DemoRegistrationRepository implements RegistrationRepository {
   }) async {
     await Future<void>.delayed(_delay);
     return switch (code) {
-      '123456' => const CodeVerified(nextStep: 'username', resumed: false),
+      '123456' => const CodeVerified(
+        nextStep: 'personalDetails',
+        resumed: false,
+      ),
       '000000' => const AccountAlreadyExists(),
       _ => throw const AppException(
         AppFailure.validation,
@@ -103,14 +111,40 @@ final class DemoRegistrationRepository implements RegistrationRepository {
   }
 
   @override
+  Future<String> savePersonalDetails(PersonalDetails details) async {
+    await Future<void>.delayed(_delay);
+    if (refusedDisplayNames.contains(details.displayName.toLowerCase())) {
+      throw const AppException(
+        AppFailure.validation,
+        statusCode: 400,
+        code: 'name_not_allowed',
+      );
+    }
+    _fullName = details.fullName;
+    return 'username';
+  }
+
+  @override
   Future<List<String>> suggestUsernames() async {
     await Future<void>.delayed(_delay);
-    final parts = displayName.toLowerCase().split(' ');
-    return [
+    final parts = _fullName
+        .toLowerCase()
+        .split(RegExp(r'\s+'))
+        .map((part) => part.replaceAll(RegExp('[^a-z0-9]'), ''))
+        .where((part) => part.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) parts.add('friend');
+    final first = parts.first;
+    final last = parts.last;
+    final candidates = <String>{
       parts.join(),
-      parts.join('.'),
+      if (parts.length > 1) parts.join('.'),
       '${parts.join('_')}7',
-      '${parts.first}.${parts.last[0]}',
+      if (parts.length > 1) '$first.${last[0]}' else '$first.wc',
+    };
+    return [
+      for (final name in candidates)
+        if (UsernameRules.check(name) == null) name,
     ];
   }
 
