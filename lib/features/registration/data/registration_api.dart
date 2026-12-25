@@ -3,6 +3,7 @@ import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/core/network/api_client.dart';
 import 'package:we_can/features/registration/domain/code_delivery.dart';
+import 'package:we_can/features/registration/domain/personal_details.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 
 /// Calls `/api/v1/registration`: start, verify-otp and resend-otp before
@@ -79,6 +80,26 @@ final class RegistrationApi {
       headers: {_idempotencyHeader: idempotencyKey},
     );
     return _codeDelivery(data);
+  }
+
+  /// `PUT /personal-details`. Answers 200 with the next step.
+  Future<String> savePersonalDetails(
+    String token,
+    PersonalDetails details,
+  ) async {
+    final data = await _client.request<Object?>(
+      '$_base/personal-details',
+      method: 'PUT',
+      data: {
+        'fullName': details.fullName,
+        'displayName': details.displayName,
+        'dateOfBirth': details.dateOfBirthIso,
+      },
+      headers: _bearer(token),
+    );
+    final next = data is Map ? data['nextStep'] : null;
+    if (next is! String) throw _malformed;
+    return next;
   }
 
   /// `POST /username-suggestions` with no body.

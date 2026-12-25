@@ -12,6 +12,7 @@ import 'package:we_can/features/registration/data/registration_vault.dart';
 import 'package:we_can/features/registration/data/remote_registration_repository.dart';
 import 'package:we_can/features/registration/domain/code_verification.dart';
 import 'package:we_can/features/registration/domain/idempotency_key.dart';
+import 'package:we_can/features/registration/domain/personal_details.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/domain/username_availability.dart';
 
@@ -313,5 +314,57 @@ void main() {
       repository.saveUsername('alex'),
       throwsA(isA<AppException>()),
     );
+  });
+
+  test('personal details are sent as the API expects', () async {
+    FlutterSecureStorage.setMockInitialValues({
+      RegistrationVault.tokenKey: 'secret-token',
+    });
+    final backend = _Backend(200, {
+      'savedStep': 'personalDetails',
+      'nextStep': 'username',
+    });
+    final next =
+        await RemoteRegistrationRepository(
+          _api(backend),
+          RegistrationVault(),
+        ).savePersonalDetails(
+          PersonalDetails(
+            fullName: 'Test Applicant',
+            displayName: 'Sky',
+            dateOfBirth: DateTime.utc(2000, 2, 29),
+          ),
+        );
+    expect(next, 'username');
+    expect(backend.request.method, 'PUT');
+    expect(backend.request.path, 'api/v1/registration/personal-details');
+    expect(backend.sentBody, {
+      'fullName': 'Test Applicant',
+      'displayName': 'Sky',
+      'dateOfBirth': '2000-02-29',
+    });
+  });
+
+  test('an age refusal forgets the whole sign-up', () async {
+    FlutterSecureStorage.setMockInitialValues({
+      RegistrationVault.registrationIdKey: 'reg-1',
+      RegistrationVault.tokenKey: 'secret-token',
+    });
+    final vault = RegistrationVault();
+    await expectLater(
+      RemoteRegistrationRepository(
+        _api(_Backend(400, {'code': 'age_ineligible'})),
+        vault,
+      ).savePersonalDetails(
+        PersonalDetails(
+          fullName: 'A',
+          displayName: 'B',
+          dateOfBirth: DateTime.utc(2015),
+        ),
+      ),
+      throwsA(isA<AppException>()),
+    );
+    expect(await vault.readRegistrationId(), isNull);
+    expect(await vault.readRegistrationToken(), isNull);
   });
 }

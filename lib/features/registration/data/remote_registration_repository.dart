@@ -5,6 +5,7 @@ import 'package:we_can/features/registration/data/registration_api.dart';
 import 'package:we_can/features/registration/data/registration_vault.dart';
 import 'package:we_can/features/registration/domain/code_delivery.dart';
 import 'package:we_can/features/registration/domain/code_verification.dart';
+import 'package:we_can/features/registration/domain/personal_details.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/domain/registration_repository.dart';
 import 'package:we_can/features/registration/domain/username_availability.dart';
@@ -69,6 +70,19 @@ final class RemoteRegistrationRepository implements RegistrationRepository {
       );
     } on AppException catch (error) {
       if (error.code == 'registration_expired') await _vault.clear();
+      rethrow;
+    }
+  }
+
+  @override
+  Future<String> savePersonalDetails(PersonalDetails details) async {
+    try {
+      return await _withToken(
+        (token) => _api.savePersonalDetails(token, details),
+      );
+    } on AppException catch (error) {
+      // The server closed this sign-up for good; nothing of it is kept.
+      if (error.code == 'age_ineligible') await _vault.clear();
       rethrow;
     }
   }

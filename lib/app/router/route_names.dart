@@ -3,6 +3,7 @@ abstract final class RouteNames {
   static const launch = 'launch';
   static const startRegistration = 'startRegistration';
   static const verifyCode = 'verifyCode';
+  static const aboutYou = 'aboutYou';
   static const chooseUsername = 'chooseUsername';
   static const styleGuide = 'styleGuide';
 }
@@ -12,6 +13,7 @@ abstract final class RoutePaths {
   static const launch = '/launch';
   static const startRegistration = '/';
   static const verifyCode = '/verify';
+  static const aboutYou = '/about';
   static const chooseUsername = '/username';
   static const styleGuide = '/styles';
 }
