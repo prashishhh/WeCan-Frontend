@@ -92,6 +92,8 @@ GoRouter createAppRouter({String initialLocation = RoutePaths.launch}) {
           }
 
           return AboutYouScreen(
+            // The code is used up, so back starts over at Get started.
+            onBack: () => context.goNamed(RouteNames.startRegistration),
             onSaved: (nextStep) => nextStep == 'username'
                 ? context.pushNamed(RouteNames.chooseUsername)
                 // TODO(prashishhh): open Agreements once it is built.

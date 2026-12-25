@@ -17,12 +17,14 @@ void main() {
   late List<String> saved;
   late int expired;
   late int ineligible;
+  late int backs;
 
   setUp(() {
     repository = FakeRegistrationRepository();
     saved = [];
     expired = 0;
     ineligible = 0;
+    backs = 0;
   });
 
   /// The screen thinks today is 25 December 2026.
@@ -43,6 +45,7 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: AboutYouScreen(
+            onBack: () => backs++,
             onSaved: saved.add,
             onSessionExpired: () => expired++,
             onIneligible: () => ineligible++,
@@ -73,7 +76,8 @@ void main() {
     await pumpScreen(tester);
     expect(find.text('About you'), findsOneWidget);
     expect(find.bySemanticsLabel('Step 1 of 4'), findsOneWidget);
-    expect(find.byTooltip('Back'), findsNothing);
+    await tester.tap(find.byTooltip('Back'));
+    expect(backs, 1);
     expect(find.text('Full name'), findsOneWidget);
     expect(find.text('Display name'), findsOneWidget);
     expect(find.text('Date of birth'), findsOneWidget);

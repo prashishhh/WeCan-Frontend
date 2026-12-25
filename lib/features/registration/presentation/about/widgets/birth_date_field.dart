@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart'
     show
+        ChangeReportingBehavior,
         CupertinoDatePicker,
         CupertinoDatePickerMode,
         CupertinoTextThemeData,
@@ -134,12 +135,21 @@ class BirthDateField extends StatelessWidget {
                               ?.copyWith(color: scheme.onSurface),
                         ),
                       ),
-                      child: CupertinoDatePicker(
-                        mode: CupertinoDatePickerMode.date,
-                        initialDateTime: date ?? initialDate,
-                        minimumDate: firstDate,
-                        maximumDate: lastDate,
-                        onDateTimeChanged: onChanged,
+                      // Its own layer, so the wheels repaint alone while
+                      // they spin.
+                      child: RepaintBoundary(
+                        child: CupertinoDatePicker(
+                          mode: CupertinoDatePickerMode.date,
+                          // Reports the date once the wheels stop, as iOS
+                          // does, so the screen is not rebuilt on every
+                          // frame of the scroll.
+                          changeReportingBehavior:
+                              ChangeReportingBehavior.onScrollEnd,
+                          initialDateTime: date ?? initialDate,
+                          minimumDate: firstDate,
+                          maximumDate: lastDate,
+                          onDateTimeChanged: onChanged,
+                        ),
                       ),
                     ),
                   ),
