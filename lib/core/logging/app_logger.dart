@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:we_can/core/config/app_config.dart';
 
+/// Supplies the app's logger, enabled only when the configuration allows.
 final appLoggerProvider = Provider<AppLogger>((ref) {
   return AppLogger(enabled: ref.watch(appConfigProvider).loggingEnabled);
 });

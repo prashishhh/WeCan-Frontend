@@ -54,7 +54,10 @@ class GetStartedPrototype extends StatelessWidget {
                               logo,
                               // The wordmark adds 12 points of touch room above.
                               const SizedBox(height: AppSpacing.small),
-                              WeCanWordmark(width: logoWidth),
+                              WeCanWordmark(
+                                width: logoWidth,
+                                semanticLabel: 'We Can',
+                              ),
                             ],
                           ),
                         ),

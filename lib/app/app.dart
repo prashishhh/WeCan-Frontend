@@ -10,6 +10,8 @@ import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/theme/app_scroll_behavior.dart';
 import 'package:we_can/design_system/theme/app_theme.dart';
 
+/// The root widget: applies the themes, translations and router, and keeps
+/// the same Apple-style scrolling on every platform.
 class WeCanApp extends ConsumerWidget {
   const WeCanApp({super.key});
 

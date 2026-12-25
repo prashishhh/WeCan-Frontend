@@ -3,9 +3,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:we_can/app/app.dart';
 import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/logging/app_logger.dart';
+import 'package:we_can/features/welcome/data/preferences_welcome_repository.dart';
+import 'package:we_can/features/welcome/presentation/welcome_providers.dart';
 
 void bootstrap(AppConfig config) {
   _registerFontLicences();
@@ -27,6 +30,9 @@ void bootstrap(AppConfig config) {
       overrides: [
         appConfigProvider.overrideWithValue(config),
         appLoggerProvider.overrideWithValue(logger),
+        welcomeRepositoryProvider.overrideWithValue(
+          PreferencesWelcomeRepository(SharedPreferencesAsync()),
+        ),
       ],
       child: DevicePreview(
         enabled: kDebugMode,

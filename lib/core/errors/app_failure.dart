@@ -1,3 +1,4 @@
+/// The kinds of failure the app tells apart when explaining a problem.
 enum AppFailure {
   networkUnavailable,
   timeout,

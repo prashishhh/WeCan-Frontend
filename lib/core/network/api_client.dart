@@ -4,6 +4,7 @@ import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/core/network/dio_provider.dart';
 
+/// Supplies the client that feature data sources use to call the backend.
 final apiClientProvider = Provider<ApiClient>((ref) {
   return ApiClient(ref.watch(dioProvider));
 });
@@ -43,6 +44,8 @@ final class ApiClient {
   }
 }
 
+/// Translates a transport failure into an [AppException] that carries no
+/// response body, credentials or server messages.
 AppException mapDioException(DioException error) {
   final status = error.response?.statusCode;
   final failure = switch (error.type) {

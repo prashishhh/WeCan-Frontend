@@ -5,6 +5,8 @@ import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/logging/app_logger.dart';
 import 'package:we_can/core/network/interceptors/safe_logging_interceptor.dart';
 
+/// Supplies the HTTP client: JSON only, fixed timeouts, no redirects, and
+/// logging that leaves out personal data.
 final dioProvider = Provider<Dio>((ref) {
   final config = ref.watch(appConfigProvider);
   final dio = Dio(

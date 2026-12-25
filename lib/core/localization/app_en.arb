@@ -9,5 +9,23 @@
   "notFoundTitle": "Page not found",
   "notFoundMessage": "This destination is unavailable.",
   "returnHome": "Return to foundation",
-  "viewStyles": "View styles"
+  "viewStyles": "View styles",
+  "continueAction": "Continue",
+  "@continueAction": {
+    "description": "Main button on Get Started."
+  },
+  "legalNoticeLead": "By tapping Continue, you agree to our",
+  "@legalNoticeLead": {
+    "description": "First line of the consent notice above Continue; the two links follow on the next line."
+  },
+  "privacyPolicy": "Privacy Policy",
+  "termsOfService": "Terms of Service",
+  "legalNoticeJoin": "&",
+  "@legalNoticeJoin": {
+    "description": "Joins the two legal links, as in 'Privacy Policy & Terms of Service'."
+  },
+  "linkOpenFailed": "Couldn't open the page. Please try again.",
+  "@linkOpenFailed": {
+    "description": "Shown when a legal page cannot be opened."
+  }
 }

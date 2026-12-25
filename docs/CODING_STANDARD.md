@@ -17,7 +17,7 @@ lib/
       presentation/<operation>/  screen, its widgets, its state
 ```
 
-Features are named after the backend's: `login`, `registration`, `users`. Create a folder when it gets its first file. `foundation` is a temporary start screen and goes when the first real screen replaces it.
+Features are named after the backend's: `login`, `registration`, `users`. `welcome` is app-only: the launch animation and Get Started. Create a folder when it gets its first file. `foundation` is a temporary start screen and goes when the first real screen replaces it.
 
 | Backend project | Here |
 | --- | --- |
@@ -26,7 +26,7 @@ Features are named after the backend's: `login`, `registration`, `users`. Create
 | Infrastructure | `data/` |
 | Api (startup) | `app/` |
 
-`lib/login_prototype.dart`, `lib/login_intro.dart`, `lib/get_started_prototype.dart`, `lib/we_can_logo.dart` and `lib/we_can_wordmark.dart` are a separate visual prototype. They are exempt from these rules, and no app code may import them.
+`lib/login_prototype.dart`, `lib/login_intro.dart`, `lib/get_started_prototype.dart`, `lib/we_can_logo.dart` and `lib/we_can_wordmark.dart` are a separate visual prototype (the last two now only re-export the artwork from `lib/design_system/brand`). They are exempt from these rules, and no app code may import them.
 
 ## 2. Layer rules
 
@@ -56,6 +56,8 @@ Translate transport exceptions once at the infrastructure boundary. Preserve use
 Use injected dependencies or ProviderScope/ProviderContainer overrides in tests. Unit-test configuration and failure mapping; widget-test routes, user interaction, accessibility and layout. Network tests use adapters with no live backend. Device smoke tests belong in integration_test. Add tests for new branches or risky behavior, not empty placeholders.
 
 Run `bash tool/check.sh` before review. Never suppress errors to get a green build. Keep dependency changes intentional and commit the app lockfile. Generated localization output comes from `flutter gen-l10n` followed by `dart run tool/prepare_localizations.dart` and Dart formatting; do not hand-edit it. No Riverpod build_runner command is applicable today.
+
+Open outside pages only through `ExternalLinkOpener` (`lib/core/links`), which allows HTTPS pages on the configured hosts and nothing else. Keep only non-sensitive flags in `shared_preferences`; it is not encrypted.
 
 Configuration is compile-time and typed. Development defaults are safe; production must fail early if invalid. Define files contain public configuration only and do not protect secrets. Confirm platform identifiers, signing and environment endpoints before distribution.
 

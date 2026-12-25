@@ -138,7 +138,11 @@ void main() {
       await tester.tap(find.text(kind.name));
       await tester.pumpAndSettle();
     }
-    expect(haptics, ['HapticFeedbackType.lightImpact']);
+    // Primary and dark are main actions; secondary and text are not.
+    expect(haptics, [
+      'HapticFeedbackType.lightImpact',
+      'HapticFeedbackType.lightImpact',
+    ]);
   });
 
   testWidgets('buttons have no ripple', (tester) async {

@@ -19,6 +19,8 @@ dependencies:
   cupertino_ui: ^1.1.7
   # shortcut: 3.0.0 fails on Flutter 3.50.1; upgrade when its dispatcher supports this SDK.
   device_preview: ^1.3.1
+  url_launcher: ^6.3.3
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:
@@ -26,6 +28,7 @@ dev_dependencies:
   integration_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  shared_preferences_platform_interface: ^2.4.2
 
 flutter:
   uses-material-design: true

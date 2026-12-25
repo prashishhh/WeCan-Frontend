@@ -89,12 +89,14 @@ A 4-point grid, mostly steps of 8: **4, 8, 12, 16, 20, 24, 32, 48** (`AppSpacing
 
 Use the design system's widgets, not raw Material ones, so the Apple-style behaviour comes with them.
 
-- **`WeCanButton`**, three kinds, all pill-shaped and 52 tall:
+- **`WeCanButton`**, four kinds, all pill-shaped and 52 tall:
   - `primary`: navy fill, white Button text. One per screen, for the main action.
+  - `dark`: ink fill (near-black), white text; light fill in dark mode. A main action where the design calls for black, such as Continue on Get Started.
   - `secondary`: border outline, text colour. An alternative action.
   - `text`: navy text, no fill. Links such as "Forgot password?".
   - Disabled: grey fill and grey text, same shape.
 - **`WeCanTextField`**: Footnote-size label (500) above the field, never inside it, indented 16 so it lines up with the typed text and helper text. 12 corners, field fill, 1px border; 2px navy when focused; red border with red Footnote error text below on error; helper text below in secondary colour.
+- **Brand** (`lib/design_system/brand`): `WeCanLogo` paints the mark and its launch animation in code; `WeCanWordmark` draws the "we can" lettering whose faces follow a finger and wink when tapped; `BrandIntro` plays the launch animation and lands the logo in a slot on the next screen. All three are drawn for light backgrounds, so the launch flow always uses the light theme on pale grey `#F5F5F7`, the same colour as the phone's splash screen on iOS and Android.
 - **Card:** card colour, 18 corners, no shadow.
 - **Shadows:** avoid. Use surface colour to separate things.
 
