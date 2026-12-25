@@ -9,7 +9,6 @@ import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/layout/we_can_scaffold.dart';
 import 'package:we_can/features/registration/presentation/about/about_you_screen.dart';
-import 'package:we_can/features/registration/presentation/agreements/agreements_screen.dart';
 import 'package:we_can/features/registration/presentation/password/create_password_screen.dart';
 import 'package:we_can/features/registration/presentation/registration_step_outcome.dart';
 import 'package:we_can/features/registration/presentation/start/start_registration_page.dart';
@@ -110,23 +109,13 @@ GoRouter createAppRouter({String initialLocation = RoutePaths.launch}) {
         ),
       ),
       GoRoute(
-        path: RoutePaths.agreements,
-        name: RouteNames.agreements,
-        builder: (context, state) => AgreementsScreen(
-          onBack: () => _back(context, RouteNames.chooseUsername),
-          onSaved: (nextStep) => _openStep(context, nextStep),
-          onDetour: (detour) => _detour(context, detour),
-        ),
-      ),
-      GoRoute(
         path: RoutePaths.createPassword,
         name: RouteNames.createPassword,
         builder: (context, state) => CreatePasswordScreen(
-          onBack: () => _back(context, RouteNames.agreements),
+          onBack: () => _back(context, RouteNames.chooseUsername),
           // TODO(prashishhh): open the sign-in page once it is built.
           onCreated: () =>
               _restart(context, AppLocalizations.of(context).accountCreated),
-          onAgreementsChanged: () => context.goNamed(RouteNames.agreements),
           onDetour: (detour) => _detour(context, detour),
         ),
       ),
@@ -174,8 +163,8 @@ void _openStep(BuildContext context, String nextStep, {bool replace = false}) {
   final route = switch (nextStep) {
     'personalDetails' => RouteNames.aboutYou,
     'username' => RouteNames.chooseUsername,
-    'consents' => RouteNames.agreements,
-    'complete' => RouteNames.createPassword,
+    // The agreements are recorded on the password step.
+    'consents' || 'complete' => RouteNames.createPassword,
     _ => null,
   };
   if (route == null) {

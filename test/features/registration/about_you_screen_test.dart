@@ -75,7 +75,7 @@ void main() {
   testWidgets('step 1 asks for names and a birthday', (tester) async {
     await pumpScreen(tester);
     expect(find.text('About you'), findsOneWidget);
-    expect(find.bySemanticsLabel('Step 1 of 4'), findsOneWidget);
+    expect(find.bySemanticsLabel('Step 1 of 3'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     expect(backs, 1);
     expect(find.text('Full name'), findsOneWidget);

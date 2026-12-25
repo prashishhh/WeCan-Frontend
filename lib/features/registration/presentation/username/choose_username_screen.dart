@@ -37,7 +37,7 @@ class ChooseUsernameScreen extends ConsumerStatefulWidget {
 
   /// Where this step sits in the sign-up flow.
   static const step = 2;
-  static const totalSteps = 4;
+  static const totalSteps = 3;
 
   @override
   ConsumerState<ChooseUsernameScreen> createState() =>
