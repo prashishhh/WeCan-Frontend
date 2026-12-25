@@ -1,0 +1,189 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:we_can/core/localization/generated/app_localizations.dart';
+import 'package:we_can/design_system/theme/app_status_colors.dart';
+import 'package:we_can/design_system/tokens/app_spacing.dart';
+import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
+import 'package:we_can/design_system/widgets/layout/step_scaffold.dart';
+import 'package:we_can/features/registration/domain/password_rules.dart';
+import 'package:we_can/features/registration/presentation/password/create_password_controller.dart';
+import 'package:we_can/features/registration/presentation/registration_step_outcome.dart';
+
+/// Step 4 of sign-up: sets the password and creates the account.
+///
+/// The password must be 15–128 characters; a few words together work well.
+/// The server also refuses common passwords.
+class CreatePasswordScreen extends ConsumerStatefulWidget {
+  const CreatePasswordScreen({
+    required this.onBack,
+    required this.onCreated,
+    required this.onAgreementsChanged,
+    required this.onDetour,
+    super.key,
+  });
+
+  final VoidCallback onBack;
+
+  /// Called once the account exists.
+  final VoidCallback onCreated;
+
+  /// Called when an agreement changed and must be reviewed again.
+  final VoidCallback onAgreementsChanged;
+
+  /// Called when sign-up must go elsewhere, such as after the token expired.
+  final void Function(RegistrationDetour detour) onDetour;
+
+  static const step = 4;
+  static const totalSteps = 4;
+
+  @override
+  ConsumerState<CreatePasswordScreen> createState() =>
+      _CreatePasswordScreenState();
+}
+
+class _CreatePasswordScreenState extends ConsumerState<CreatePasswordScreen> {
+  final _password = TextEditingController();
+  var _obscured = true;
+
+  CreatePasswordController get _controller =>
+      ref.read(createPasswordControllerProvider.notifier);
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  void _create() {
+    FocusScope.of(context).unfocus();
+    _controller.create(_password.text);
+  }
+
+  void _onState(CreatePasswordState? previous, CreatePasswordState next) {
+    if (next.created && previous?.created != true) {
+      _password.clear();
+      widget.onCreated();
+    }
+    if (next.detour case final detour? when previous?.detour == null) {
+      widget.onDetour(detour);
+    }
+    if (next.problem == CreatePasswordProblem.agreementsChanged &&
+        previous?.problem != next.problem) {
+      widget.onAgreementsChanged();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(createPasswordControllerProvider, _onState);
+    final state = ref.watch(createPasswordControllerProvider);
+    final strings = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final longEnough = PasswordRules.hasValidLength(_password.text);
+
+    final problem = switch (state.problem) {
+      CreatePasswordProblem.length => strings.passwordLength,
+      CreatePasswordProblem.tooCommon => strings.passwordTooCommon,
+      CreatePasswordProblem.agreementsChanged => strings.agreementsOutdated,
+      CreatePasswordProblem.tooManyRequests => strings.tooManyAttempts,
+      CreatePasswordProblem.connection => strings.connectionProblem,
+      null => null,
+    };
+    final ruleColor = longEnough
+        ? AppStatusColors.of(context).success
+        : scheme.onSurfaceVariant;
+
+    return StepScaffold(
+      step: CreatePasswordScreen.step,
+      totalSteps: CreatePasswordScreen.totalSteps,
+      stepLabel: strings.stepOf(
+        CreatePasswordScreen.step,
+        CreatePasswordScreen.totalSteps,
+      ),
+      title: strings.passwordTitle,
+      subtitle: strings.passwordBody,
+      backLabel: strings.backLabel,
+      onBack: widget.onBack,
+      body: AutofillGroup(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(strings.passwordLabel, style: theme.textTheme.labelMedium),
+            const SizedBox(height: AppSpacing.small),
+            TextField(
+              controller: _password,
+              autofocus: true,
+              obscureText: _obscured,
+              autocorrect: false,
+              enableSuggestions: false,
+              keyboardType: TextInputType.visiblePassword,
+              textInputAction: TextInputAction.done,
+              autofillHints: const [AutofillHints.newPassword],
+              inputFormatters: [
+                LengthLimitingTextInputFormatter(PasswordRules.maxLength),
+              ],
+              style: theme.textTheme.bodyLarge,
+              decoration: InputDecoration(
+                fillColor: scheme.surfaceContainerLowest,
+                error: problem == null ? null : const SizedBox.shrink(),
+                suffixIcon: IconButton(
+                  tooltip: _obscured
+                      ? strings.showPassword
+                      : strings.hidePassword,
+                  icon: Icon(
+                    _obscured
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                  ),
+                  onPressed: () => setState(() => _obscured = !_obscured),
+                ),
+              ),
+              onChanged: (_) {
+                _controller.clearProblem();
+                setState(() {});
+              },
+              onSubmitted: (_) => _create(),
+            ),
+            const SizedBox(height: AppSpacing.small),
+            Semantics(
+              liveRegion: true,
+              child: problem != null
+                  ? Text(
+                      problem,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.error,
+                      ),
+                    )
+                  : Row(
+                      children: [
+                        Icon(
+                          longEnough
+                              ? Icons.check_circle_rounded
+                              : Icons.circle_outlined,
+                          size: 14,
+                          color: ruleColor,
+                        ),
+                        const SizedBox(width: AppSpacing.small - 2),
+                        Text(
+                          strings.passwordRule(PasswordRules.minLength),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: ruleColor,
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
+          ],
+        ),
+      ),
+      action: WeCanButton(
+        label: strings.createAccount,
+        kind: WeCanButtonKind.dark,
+        loading: state.creating,
+        onPressed: longEnough ? _create : null,
+      ),
+    );
+  }
+}

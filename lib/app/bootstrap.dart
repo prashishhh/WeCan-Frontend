@@ -41,7 +41,10 @@ void bootstrap(AppConfig config) {
         ),
         registrationRepositoryProvider.overrideWith(
           (ref) => useDemoRegistration()
-              ? DemoRegistrationRepository()
+              ? DemoRegistrationRepository(
+                  termsUrl: config.termsOfServiceUrl,
+                  privacyUrl: config.privacyPolicyUrl,
+                )
               : RemoteRegistrationRepository(
                   RegistrationApi(ref.watch(apiClientProvider)),
                   RegistrationVault(),

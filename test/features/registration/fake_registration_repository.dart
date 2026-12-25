@@ -4,6 +4,7 @@ import 'package:we_can/features/registration/domain/code_delivery.dart';
 import 'package:we_can/features/registration/domain/code_verification.dart';
 import 'package:we_can/features/registration/domain/personal_details.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
+import 'package:we_can/features/registration/domain/registration_document.dart';
 import 'package:we_can/features/registration/domain/registration_repository.dart';
 import 'package:we_can/features/registration/domain/username_availability.dart';
 
@@ -38,6 +39,11 @@ final class FakeRegistrationRepository implements RegistrationRepository {
   final savedNames = <String>[];
   final detailsResults = <Object>[];
   final savedDetails = <PersonalDetails>[];
+  final documentResults = <Object>[];
+  final consentResults = <Object>[];
+  final completeResults = <Object>[];
+  final savedDecisions = <List<ConsentDecision>>[];
+  final passwords = <String>[];
 
   /// When set, verify waits for it, to observe the loading state.
   Completer<void>? verifyGate;
@@ -94,6 +100,22 @@ final class FakeRegistrationRepository implements RegistrationRepository {
   Future<String> saveUsername(String username) async {
     savedNames.add(username);
     return _next(saveResults) as String;
+  }
+
+  @override
+  Future<List<RegistrationDocument>> registrationDocuments() async =>
+      _next(documentResults) as List<RegistrationDocument>;
+
+  @override
+  Future<String> saveConsents(List<ConsentDecision> decisions) async {
+    savedDecisions.add(decisions);
+    return _next(consentResults) as String;
+  }
+
+  @override
+  Future<void> completeRegistration(String password) async {
+    passwords.add(password);
+    _next(completeResults);
   }
 
   static Object _next(List<Object> queue) {

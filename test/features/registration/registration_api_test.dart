@@ -14,6 +14,7 @@ import 'package:we_can/features/registration/domain/code_verification.dart';
 import 'package:we_can/features/registration/domain/idempotency_key.dart';
 import 'package:we_can/features/registration/domain/personal_details.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
+import 'package:we_can/features/registration/domain/registration_document.dart';
 import 'package:we_can/features/registration/domain/username_availability.dart';
 
 /// Answers with a fixed response and records the request.
@@ -366,5 +367,83 @@ void main() {
     );
     expect(await vault.readRegistrationId(), isNull);
     expect(await vault.readRegistrationToken(), isNull);
+  });
+
+  test('agreements are read from progress and saved in full', () async {
+    FlutterSecureStorage.setMockInitialValues({
+      RegistrationVault.tokenKey: 'secret-token',
+    });
+    final progress = _Backend(200, {
+      'nextStep': 'consents',
+      'documents': [
+        {
+          'documentId': 'd1',
+          'documentType': 'terms',
+          'version': '3',
+          'documentUrl': 'https://we-can.test/terms',
+          'requiredAction': 'accept',
+        },
+        {
+          'documentId': 'd2',
+          'documentType': 'marketing',
+          'version': '1',
+          'documentUrl': 'https://we-can.test/m',
+          'requiredAction': null,
+        },
+        // Skipped: not HTTPS.
+        {
+          'documentId': 'd3',
+          'documentType': 'privacy',
+          'version': '1',
+          'documentUrl': 'http://we-can.test/p',
+          'requiredAction': 'acknowledge',
+        },
+      ],
+    });
+    final documents = await RemoteRegistrationRepository(
+      _api(progress),
+      RegistrationVault(),
+    ).registrationDocuments();
+    expect(progress.request.path, 'api/v1/registration/progress');
+    expect([for (final d in documents) d.id], ['d1', 'd2']);
+    expect(documents.first.required, isTrue);
+    expect(documents.last.required, isFalse);
+
+    final save = _Backend(200, {
+      'decisions': <Object>[],
+      'nextStep': 'complete',
+    });
+    final next =
+        await RemoteRegistrationRepository(
+          _api(save),
+          RegistrationVault(),
+        ).saveConsents([
+          ConsentDecision(documents.first, ConsentAction.accept),
+          ConsentDecision(documents.last, ConsentAction.decline),
+        ]);
+    expect(next, 'complete');
+    expect(save.sentBody, {
+      'decisions': [
+        {'documentId': 'd1', 'version': '3', 'action': 'accept'},
+        {'documentId': 'd2', 'version': '1', 'action': 'decline'},
+      ],
+    });
+  });
+
+  test('completing the account forgets the sign-up', () async {
+    FlutterSecureStorage.setMockInitialValues({
+      RegistrationVault.registrationIdKey: 'reg-1',
+      RegistrationVault.tokenKey: 'secret-token',
+    });
+    final backend = _Backend(201, {'status': 'active', 'nextStep': 'signIn'});
+    final vault = RegistrationVault();
+    await RemoteRegistrationRepository(
+      _api(backend),
+      vault,
+    ).completeRegistration('river stone lamp');
+    expect(backend.request.path, 'api/v1/registration/complete');
+    expect(backend.sentBody, {'password': 'river stone lamp'});
+    expect(await vault.readRegistrationToken(), isNull);
+    expect(await vault.readRegistrationId(), isNull);
   });
 }

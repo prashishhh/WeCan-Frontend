@@ -2,8 +2,10 @@ import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/features/registration/domain/code_delivery.dart';
 import 'package:we_can/features/registration/domain/code_verification.dart';
+import 'package:we_can/features/registration/domain/password_rules.dart';
 import 'package:we_can/features/registration/domain/personal_details.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
+import 'package:we_can/features/registration/domain/registration_document.dart';
 import 'package:we_can/features/registration/domain/registration_repository.dart';
 import 'package:we_can/features/registration/domain/username_availability.dart';
 import 'package:we_can/features/registration/domain/username_rules.dart';
@@ -16,10 +18,23 @@ import 'package:we_can/features/registration/domain/username_rules.dart';
 /// `123456` verifies, `000000` answers "account exists", and any other
 /// code is wrong. A new code can be requested after 30 seconds.
 ///
+/// The agreements link to [termsUrl] and [privacyUrl]. The password
+/// `password123456789` is refused as too common.
+///
 /// The usernames in [takenUsernames] are taken; every other valid name is
 /// free. Suggestions come from the full name saved in About you, kept in
 /// memory only.
 final class DemoRegistrationRepository implements RegistrationRepository {
+  DemoRegistrationRepository({
+    required this.termsUrl,
+    required this.privacyUrl,
+  });
+
+  /// Pages the demo agreements link to, normally the app's configured
+  /// legal pages.
+  final Uri termsUrl;
+  final Uri privacyUrl;
+
   static const _delay = Duration(milliseconds: 600);
 
   /// Used for suggestions until a full name is saved.
@@ -173,5 +188,57 @@ final class DemoRegistrationRepository implements RegistrationRepository {
       );
     }
     return 'consents';
+  }
+
+  @override
+  Future<List<RegistrationDocument>> registrationDocuments() async {
+    await Future<void>.delayed(_delay);
+    return [
+      RegistrationDocument(
+        id: 'demo-terms',
+        type: DocumentType.terms,
+        version: '1',
+        url: termsUrl,
+        requiredAction: ConsentAction.accept,
+      ),
+      RegistrationDocument(
+        id: 'demo-privacy',
+        type: DocumentType.privacy,
+        version: '1',
+        url: privacyUrl,
+        requiredAction: ConsentAction.acknowledge,
+      ),
+      RegistrationDocument(
+        id: 'demo-marketing',
+        type: DocumentType.marketing,
+        version: '1',
+        url: privacyUrl,
+      ),
+    ];
+  }
+
+  @override
+  Future<String> saveConsents(List<ConsentDecision> decisions) async {
+    await Future<void>.delayed(_delay);
+    return 'complete';
+  }
+
+  @override
+  Future<void> completeRegistration(String password) async {
+    await Future<void>.delayed(_delay);
+    if (!PasswordRules.hasValidLength(password)) {
+      throw const AppException(
+        AppFailure.validation,
+        statusCode: 400,
+        code: 'password_too_short',
+      );
+    }
+    if (password == 'password123456789') {
+      throw const AppException(
+        AppFailure.validation,
+        statusCode: 400,
+        code: 'password_blocked',
+      );
+    }
   }
 }
