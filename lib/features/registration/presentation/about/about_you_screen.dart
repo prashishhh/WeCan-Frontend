@@ -18,11 +18,15 @@ import 'package:we_can/features/registration/presentation/about/widgets/birth_da
 /// server permanently closes a sign-up that declares an age under 18.
 class AboutYouScreen extends ConsumerStatefulWidget {
   const AboutYouScreen({
+    required this.onBack,
     required this.onSaved,
     required this.onSessionExpired,
     required this.onIneligible,
     super.key,
   });
+
+  /// Leaves sign-up for Get started, to use another number or email.
+  final VoidCallback onBack;
 
   /// Called with the next step the server named, normally `username`.
   final void Function(String nextStep) onSaved;
@@ -209,6 +213,7 @@ class _AboutYouScreenState extends ConsumerState<AboutYouScreen> {
       title: strings.aboutYouTitle,
       subtitle: strings.aboutYouBody,
       backLabel: strings.backLabel,
+      onBack: widget.onBack,
       body: AutofillGroup(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
