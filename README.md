@@ -2,7 +2,7 @@
 
 Life Happens Around You. Mobile frontend for CAN Technologies Pvt. Ltd., targeting Android and iOS. Discover → Connect → Plan → Experience.
 
-The app opens with the WE CAN logo animation, then shows Get Started on a device that has not seen it before, and runs without a backend. Login and registration come next, using the API in [WeCan-Backend](https://github.com/prashishhh/WeCan-Backend). A separate login prototype can be run with `flutter run -t lib/login_prototype.dart`.
+The app opens with the WE CAN logo animation, then shows Get Started on a device that has not seen it before, and runs without a backend. Login and registration come next, using the API in [WeCan-Backend](https://github.com/prashishhh/WeCan-Backend).
 
 ## Prerequisites and setup
 
@@ -65,7 +65,7 @@ Localization uses Flutter `gen-l10n` followed by `tool/prepare_localizations.dar
 - `lib/design_system`: fonts, text styles, colours, spacing, corners, themes and shared widgets. Documented in [docs/design/DESIGN.md](docs/design/DESIGN.md).
 - `lib/features`: one folder per feature, split into `domain`, `data` and `presentation`.
 - `test`: unit, widget and architecture tests; `integration_test`: device launch smoke test.
-- `design`: logo, mascot, font and animation files that the app does not use, so they are not shipped. Blender files are ignored by Git.
+- `design`: source logo files (vector, print and supplier versions). They are not shipped in the app.
 - `assets`: files shipped in the app. `config`: safe environment examples. `web`: local browser runner.
 
 Before adding code, read the [coding standard](docs/CODING_STANDARD.md) and start from the [feature template](docs/FEATURE_TEMPLATE.md). Background: [architecture](docs/architecture/overview.md), [decisions](docs/development/decisions.md), [roadmap](docs/development/roadmap.md) and [validation history](docs/development/validation.md).

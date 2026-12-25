@@ -26,8 +26,6 @@ Features are named after the backend's: `login`, `registration`, `users`. `welco
 | Infrastructure | `data/` |
 | Api (startup) | `app/` |
 
-`lib/login_prototype.dart`, `lib/login_intro.dart`, `lib/get_started_prototype.dart`, `lib/we_can_logo.dart` and `lib/we_can_wordmark.dart` are a separate visual prototype (the last two now only re-export the artwork from `lib/design_system/brand`). They are exempt from these rules, and no app code may import them.
-
 ## 2. Layer rules
 
 `test/architecture/layer_test.dart` fails when one of these is broken.

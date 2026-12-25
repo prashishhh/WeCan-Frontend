@@ -9,18 +9,11 @@ final _directive = RegExp(
 
 const _layers = {'domain', 'data', 'presentation'};
 const _generated = 'lib/core/localization/generated/';
-const _prototype = {
-  'lib/login_prototype.dart',
-  'lib/login_intro.dart',
-  'lib/we_can_logo.dart',
-  'lib/get_started_prototype.dart',
-  'lib/we_can_wordmark.dart',
-};
 
 /// Returns one message per broken rule. [path] is relative to the repository
 /// root and uses forward slashes.
 List<String> layerViolations(String path, String source) {
-  if (_prototype.contains(path) || path.startsWith(_generated)) {
+  if (path.startsWith(_generated)) {
     return const [];
   }
   final parts = path.split('/');
@@ -69,7 +62,6 @@ String? _whyForbidden(String uri, String area, String feature, String layer) {
   }
 
   final target = uri.substring(own.length);
-  if (_prototype.contains('lib/$target')) return 'the prototype is not shared';
   final to = target.split('/');
 
   switch (area) {
