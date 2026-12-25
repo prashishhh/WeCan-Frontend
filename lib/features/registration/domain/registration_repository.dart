@@ -2,6 +2,7 @@ import 'package:we_can/features/registration/domain/code_delivery.dart';
 import 'package:we_can/features/registration/domain/code_verification.dart';
 import 'package:we_can/features/registration/domain/personal_details.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
+import 'package:we_can/features/registration/domain/registration_document.dart';
 import 'package:we_can/features/registration/domain/username_availability.dart';
 
 /// Starts a sign-up, checks its verification code and saves the steps
@@ -54,4 +55,16 @@ abstract interface class RegistrationRepository {
   /// Saves [username] and returns the next step the server names, normally
   /// `consents`.
   Future<String> saveUsername(String username);
+
+  /// Returns the current policy documents to agree to, from the sign-up's
+  /// progress.
+  Future<List<RegistrationDocument>> registrationDocuments();
+
+  /// Saves every decision at once, replacing any saved before, and returns
+  /// the next step the server names, normally `complete`.
+  Future<String> saveConsents(List<ConsentDecision> decisions);
+
+  /// Creates the account with [password]. Afterwards the registration
+  /// token no longer works and the stored sign-up is forgotten.
+  Future<void> completeRegistration(String password);
 }

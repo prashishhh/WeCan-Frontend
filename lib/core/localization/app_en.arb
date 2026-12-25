@@ -140,7 +140,6 @@
   "usernameSuggestions": "Suggestions",
   "sessionExpired": "Your session expired, please verify again",
   "personalDetailsNeeded": "Add your personal details first.",
-  "usernameSavedNextSoon": "Username saved. Agreements are coming soon.",
   "aboutYouTitle": "About you",
   "aboutYouBody": "Your full name and birthday stay private. Your display name is what people see.",
   "fullNameLabel": "Full name",
@@ -164,5 +163,35 @@
   "tooYoung": "You need to be 18 or older to join WeCan.",
   "displayNameNotAllowed": "This display name isn't allowed. Try another.",
   "aboutYouInvalid": "Check your details and try again.",
-  "signUpClosedAge": "You need to be 18 or older to join WeCan."
+  "signUpClosedAge": "You need to be 18 or older to join WeCan.",
+  "agreementsTitle": "Agreements",
+  "agreementsBody": "Please read and agree to continue. Your choices are saved with the date.",
+  "agreeTerms": "I accept the Terms of Service",
+  "agreePrivacy": "I have read the Privacy Policy",
+  "agreeMarketing": "Send me news and offers by email",
+  "agreementRequired": "Required",
+  "agreementOptional": "Optional. You can change this later.",
+  "readDocument": "Read",
+  "agreementsOutdated": "An agreement was just updated. Please review it again.",
+  "agreementsUnavailable": "Agreements aren't available right now. Try again shortly.",
+  "tryAgain": "Try again",
+  "passwordTitle": "Create a password",
+  "passwordBody": "Use at least 15 characters. A few words together are easy to remember and hard to guess.",
+  "passwordLabel": "Password",
+  "passwordRule": "At least {min} characters",
+  "@passwordRule": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordLength": "Use 15 to 128 characters.",
+  "passwordTooCommon": "This password is too common. Try a longer phrase.",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "accountCreated": "Your account is ready. Sign in to start.",
+  "usernameTakenAgain": "Your username was just taken. Please pick another.",
+  "accountExistsSignIn": "You already have an account. Sign in instead.",
+  "reviewRequired": "Our team needs to review this sign-up. We'll be in touch."
 }

@@ -7,7 +7,10 @@ import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/domain/username_availability.dart';
 
 void main() {
-  final demo = DemoRegistrationRepository();
+  final demo = DemoRegistrationRepository(
+    termsUrl: Uri.parse('https://we-can.test/terms'),
+    privacyUrl: Uri.parse('https://we-can.test/privacy'),
+  );
 
   test('masks the destination and keeps the channel on resend', () async {
     final sent = await demo.start(
@@ -66,4 +69,14 @@ void main() {
       expect(await demo.saveUsername('prashish'), 'consents');
     },
   );
+
+  test('demo agreements and password', () async {
+    final documents = await demo.registrationDocuments();
+    expect(documents.where((d) => d.required), hasLength(2));
+    await expectLater(
+      demo.completeRegistration('password123456789'),
+      throwsA(isA<AppException>()),
+    );
+    await demo.completeRegistration('river stone lamp');
+  });
 }

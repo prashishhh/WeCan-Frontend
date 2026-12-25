@@ -5,6 +5,7 @@ import 'package:we_can/core/network/api_client.dart';
 import 'package:we_can/features/registration/domain/code_delivery.dart';
 import 'package:we_can/features/registration/domain/personal_details.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
+import 'package:we_can/features/registration/domain/registration_document.dart';
 
 /// Calls `/api/v1/registration`: start, verify-otp and resend-otp before
 /// verification, and the username steps after it with the registration
@@ -148,6 +149,87 @@ final class RegistrationApi {
     final next = data is Map ? data['nextStep'] : null;
     if (next is! String) throw _malformed;
     return next;
+  }
+
+  /// `GET /progress`, read here for its list of policy documents.
+  /// Documents of an unknown type or with an unsafe address are skipped.
+  Future<List<RegistrationDocument>> documents(String token) async {
+    final data = await _client.request<Object?>(
+      '$_base/progress',
+      headers: _bearer(token),
+    );
+    final list = data is Map ? data['documents'] : null;
+    if (list is! List) throw _malformed;
+    return [for (final item in list) ?_document(item)];
+  }
+
+  /// `PUT /consents` with every decision. Answers 200 with the next step.
+  Future<String> saveConsents(
+    String token,
+    List<ConsentDecision> decisions,
+  ) async {
+    final data = await _client.request<Object?>(
+      '$_base/consents',
+      method: 'PUT',
+      data: {
+        'decisions': [
+          for (final decision in decisions)
+            {
+              'documentId': decision.document.id,
+              'version': decision.document.version,
+              'action': decision.action.apiName,
+            },
+        ],
+      },
+      headers: _bearer(token),
+    );
+    final next = data is Map ? data['nextStep'] : null;
+    if (next is! String) throw _malformed;
+    return next;
+  }
+
+  /// `POST /complete` with the password. Answers 201 once the account
+  /// exists; no session or token is issued.
+  Future<void> complete(String token, String password) async {
+    await _client.request<Object?>(
+      '$_base/complete',
+      method: 'POST',
+      data: {'password': password},
+      headers: _bearer(token),
+    );
+  }
+
+  static RegistrationDocument? _document(Object? item) {
+    if (item is! Map) return null;
+    final id = item['documentId'];
+    final version = item['version'];
+    final url = item['documentUrl'];
+    final type = switch (item['documentType']) {
+      'terms' => DocumentType.terms,
+      'privacy' => DocumentType.privacy,
+      'marketing' => DocumentType.marketing,
+      _ => null,
+    };
+    final action = switch (item['requiredAction']) {
+      'accept' => ConsentAction.accept,
+      'acknowledge' => ConsentAction.acknowledge,
+      _ => null,
+    };
+    final uri = url is String ? Uri.tryParse(url) : null;
+    if (id is! String ||
+        version is! String ||
+        type == null ||
+        uri == null ||
+        uri.scheme != 'https') {
+      return null;
+    }
+    return RegistrationDocument(
+      id: id,
+      type: type,
+      version: version,
+      url: uri,
+      requiredAction: action,
+    );
   }
 
   static Map<String, String> _bearer(String token) => {

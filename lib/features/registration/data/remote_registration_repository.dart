@@ -7,6 +7,7 @@ import 'package:we_can/features/registration/domain/code_delivery.dart';
 import 'package:we_can/features/registration/domain/code_verification.dart';
 import 'package:we_can/features/registration/domain/personal_details.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
+import 'package:we_can/features/registration/domain/registration_document.dart';
 import 'package:we_can/features/registration/domain/registration_repository.dart';
 import 'package:we_can/features/registration/domain/username_availability.dart';
 
@@ -121,6 +122,21 @@ final class RemoteRegistrationRepository implements RegistrationRepository {
   @override
   Future<String> saveUsername(String username) =>
       _withToken((token) => _api.saveUsername(token, username));
+
+  @override
+  Future<List<RegistrationDocument>> registrationDocuments() =>
+      _withToken(_api.documents);
+
+  @override
+  Future<String> saveConsents(List<ConsentDecision> decisions) =>
+      _withToken((token) => _api.saveConsents(token, decisions));
+
+  @override
+  Future<void> completeRegistration(String password) async {
+    await _withToken((token) => _api.complete(token, password));
+    // The draft and its token are gone on the server; forget them here too.
+    await _vault.clear();
+  }
 
   /// Runs [call] with the stored registration token. A missing token, or a
   /// 401 from the server, forgets the token and reports unauthorized.
