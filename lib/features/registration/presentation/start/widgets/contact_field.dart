@@ -84,12 +84,10 @@ class ContactField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.medium),
-          child: Text(
-            usingEmail ? strings.emailLabel : strings.mobileNumberLabel,
-            style: theme.textTheme.labelMedium,
-          ),
+        // The label, the note and the buttons share one left edge.
+        Text(
+          usingEmail ? strings.emailLabel : strings.mobileNumberLabel,
+          style: theme.textTheme.labelMedium,
         ),
         const SizedBox(height: AppSpacing.small),
         if (usingEmail)
@@ -112,12 +110,7 @@ class ContactField extends StatelessWidget {
           ),
         // An error replaces the note about where the code goes.
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.medium,
-            AppSpacing.small,
-            AppSpacing.medium,
-            0,
-          ),
+          padding: const EdgeInsets.only(top: AppSpacing.small),
           child: Text(
             error ??
                 (usingEmail ? strings.codeByEmail : strings.codeByWhatsApp),

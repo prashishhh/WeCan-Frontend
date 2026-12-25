@@ -238,12 +238,21 @@ class _StartRegistrationScreenState extends State<StartRegistrationScreen> {
                           ),
                           Align(
                             alignment: Alignment.centerLeft,
-                            child: WeCanButton(
-                              label: _usingEmail
-                                  ? strings.usePhoneInstead
-                                  : strings.useEmailInstead,
-                              kind: WeCanButtonKind.text,
-                              onPressed: _toggleMode,
+                            // No side padding, so the link's text starts on
+                            // the same edge as the field and the note.
+                            child: TextButtonTheme(
+                              data: TextButtonThemeData(
+                                style: TextButton.styleFrom(
+                                  padding: EdgeInsets.zero,
+                                ).merge(theme.textButtonTheme.style),
+                              ),
+                              child: WeCanButton(
+                                label: _usingEmail
+                                    ? strings.usePhoneInstead
+                                    : strings.useEmailInstead,
+                                kind: WeCanButtonKind.text,
+                                onPressed: _toggleMode,
+                              ),
                             ),
                           ),
                           const SizedBox(height: AppSpacing.small),
