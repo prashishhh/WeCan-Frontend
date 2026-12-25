@@ -21,7 +21,7 @@ Future<void> _pumpAt(WidgetTester tester, String location) async {
 void main() {
   testWidgets('home is the screen that starts registration', (tester) async {
     await _pumpAt(tester, RoutePaths.startRegistration);
-    expect(find.text('Get started with WeCan'), findsOneWidget);
+    expect(find.text('Get started with'), findsOneWidget);
     expect(find.text('Create account'), findsOneWidget);
   });
 
@@ -32,7 +32,7 @@ void main() {
     expect(find.text('Page not found'), findsOneWidget);
     await tester.tap(find.text('Go to start'));
     await tester.pumpAndSettle();
-    expect(find.text('Get started with WeCan'), findsOneWidget);
+    expect(find.text('Get started with'), findsOneWidget);
   });
 
   test('light and dark themes use Material 3 semantic roles', () {

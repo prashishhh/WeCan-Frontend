@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
-import 'package:we_can/design_system/brand/we_can_logo.dart';
+import 'package:we_can/design_system/brand/we_can_wordmark.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/layout/or_divider.dart';
@@ -158,26 +158,25 @@ class _StartRegistrationScreenState extends State<StartRegistrationScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Center(
-                      child: SizedBox(
-                        height: shortScreen ? 36 : 44,
-                        child: const AspectRatio(
-                          aspectRatio: WeCanLogo.aspectRatio,
-                          child: CustomPaint(painter: WeCanLogo()),
-                        ),
-                      ),
-                    ),
-                    SizedBox(
-                      height: shortScreen
-                          ? AppSpacing.medium
-                          : AppSpacing.large,
-                    ),
+                    // The title ends in the animated wordmark instead of a
+                    // logo above it, so the brand appears once. Screen
+                    // readers hear the whole title as one heading.
                     Semantics(
                       header: true,
-                      child: Text(
-                        strings.startTitle,
-                        style: theme.textTheme.headlineMedium,
-                        textAlign: TextAlign.center,
+                      label: strings.startTitle,
+                      excludeSemantics: true,
+                      child: Column(
+                        children: [
+                          Text(
+                            strings.startTitleLead,
+                            style: theme.textTheme.headlineMedium,
+                            textAlign: TextAlign.center,
+                          ),
+                          WeCanWordmark(
+                            width: shortScreen ? 170 : 200,
+                            semanticLabel: strings.appName,
+                          ),
+                        ],
                       ),
                     ),
                     SizedBox(
