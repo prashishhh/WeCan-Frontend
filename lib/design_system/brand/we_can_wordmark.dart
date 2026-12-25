@@ -1,19 +1,23 @@
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/tokens/app_colors.dart';
 import 'package:we_can/design_system/tokens/app_motion.dart';
 
-/// Draws the "we can" lettering for light backgrounds, with two small faces
-/// that follow a finger or pointer and wink when tapped.
+/// Draws the "we can" lettering with two small faces that follow a finger
+/// or pointer and wink when tapped. With [idle] on, the eyes also look
+/// around and blink on their own.
 ///
-/// It needs no fonts or image assets. The box is [width] wide and adds
+/// It needs no fonts or image assets, and takes its colours from the
+/// theme's brightness: ink and navy letters in light mode, pale grey and
+/// light blue letters in dark mode. The box is [width] wide and adds
 /// [touchPadding] above and below the artwork so the faces are easy to
 /// reach. With "reduce motion" on, the faces keep their resting smile.
 class WeCanWordmark extends StatefulWidget {
   const WeCanWordmark({
     required this.semanticLabel,
     this.width = 196,
+    this.idle = false,
     super.key,
   }) : assert(width > 0);
 
@@ -22,6 +26,13 @@ class WeCanWordmark extends StatefulWidget {
 
   /// Name read by screen readers, such as "WE CAN".
   final String semanticLabel;
+
+  /// Whether the eyes stay open and gently look around and blink when
+  /// nobody is touching them.
+  final bool idle;
+
+  /// Length of one idle look-around, including two blinks.
+  static const idleCycle = Duration(seconds: 7);
 
   /// Extra touch room above and below the artwork, in logical pixels.
   static const touchPadding = 12.0;
@@ -44,12 +55,42 @@ class _WeCanWordmarkState extends State<WeCanWordmark>
     vsync: this,
     duration: const Duration(milliseconds: 340),
   );
+  late final _idle = AnimationController(
+    vsync: this,
+    duration: WeCanWordmark.idleCycle,
+  );
   final _target = ValueNotifier(Offset.zero);
-  late final _repaint = Listenable.merge([_target, _attention, _wink]);
+  late final _repaint = Listenable.merge([_target, _attention, _wink, _idle]);
   bool _left = true;
+
+  /// Starts or stops the idle loop to match [WeCanWordmark.idle] and the
+  /// "reduce motion" setting.
+  void _syncIdle() {
+    final run = widget.idle && !AppMotion.reduced(context);
+    if (run && !_idle.isAnimating) {
+      _idle.repeat();
+    } else if (!run && _idle.isAnimating) {
+      _idle
+        ..stop()
+        ..value = 0;
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncIdle();
+  }
+
+  @override
+  void didUpdateWidget(WeCanWordmark oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncIdle();
+  }
 
   @override
   void dispose() {
+    _idle.dispose();
     _attention.dispose();
     _wink.dispose();
     _target.dispose();
@@ -59,6 +100,7 @@ class _WeCanWordmarkState extends State<WeCanWordmark>
   @override
   Widget build(BuildContext context) {
     final still = AppMotion.reduced(context);
+    final palette = _Palette.of(Theme.of(context).brightness);
     return Center(
       widthFactor: 1,
       heightFactor: 1,
@@ -74,7 +116,14 @@ class _WeCanWordmarkState extends State<WeCanWordmark>
                   width / WeCanWordmark.aspectRatio +
                   2 * WeCanWordmark.touchPadding,
               child: RepaintBoundary(
-                child: CustomPaint(painter: _WordmarkPainter(this, still)),
+                child: CustomPaint(
+                  painter: _WordmarkPainter(
+                    this,
+                    still: still,
+                    idle: widget.idle && !still,
+                    palette: palette,
+                  ),
+                ),
               ),
             );
             if (still) return art;
@@ -113,12 +162,59 @@ class _WeCanWordmarkState extends State<WeCanWordmark>
   }
 }
 
+/// The wordmark's colours for one brightness. The eyes are painted in the
+/// page colour so they read as holes in the letters.
+final class _Palette {
+  const _Palette(this.we, this.can, this.eyes);
+
+  static _Palette of(Brightness brightness) => brightness == Brightness.dark
+      ? const _Palette(
+          AppColors.paleGray,
+          AppColors.navyOnDark,
+          AppColors.graphite,
+        )
+      : const _Palette(AppColors.ink, AppColors.navy, AppColors.white);
+
+  final Color we;
+  final Color can;
+  final Color eyes;
+}
+
 /// Paints the letters and both faces from the coordinates of
 /// design/logo/WeCan-Wordmark.svg, scaled to fit the box.
 class _WordmarkPainter extends CustomPainter {
-  _WordmarkPainter(this.state, this.still) : super(repaint: state._repaint);
+  _WordmarkPainter(
+    this.state, {
+    required this.still,
+    required this.idle,
+    required this.palette,
+  }) : super(repaint: state._repaint);
   final _WeCanWordmarkState state;
   final bool still;
+  final bool idle;
+  final _Palette palette;
+
+  /// Where idle eyes look at [t] (0 to 1 over one cycle), in the artwork's
+  /// coordinates: a slow, uneven loop around the middle, so it never looks
+  /// mechanical.
+  static Offset _idleGaze(double t) {
+    final a = 2 * math.pi * t;
+    return const Offset(244.5, 61) +
+        Offset(
+          150 * math.sin(a) + 40 * math.sin(3 * a),
+          28 * math.sin(2 * a + .6),
+        );
+  }
+
+  /// How closed both eyes are at [t]: two quick blinks per cycle.
+  static double _idleBlink(double t) {
+    double pulse(double at) {
+      final d = (t - at).abs() / .025;
+      return d >= 1 ? 0 : math.pow(math.cos(d * math.pi / 2), 2).toDouble();
+    }
+
+    return math.max(pulse(.32), pulse(.86));
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -129,17 +225,23 @@ class _WordmarkPainter extends CustomPainter {
     canvas.save();
     canvas.translate(origin.dx, origin.dy);
     canvas.scale(scale);
-    canvas.drawPath(_we, Paint()..color = AppColors.ink);
-    canvas.drawPath(_can, Paint()..color = AppColors.navy);
+    canvas.drawPath(_we, Paint()..color = palette.we);
+    canvas.drawPath(_can, Paint()..color = palette.can);
 
-    final attention = still
+    final touch = still
         ? 0.0
         : Curves.easeOut.transform(state._attention.value);
-    final target = (state._target.value - origin) / scale;
+    // Idle eyes stay open; a touch takes over where they look.
+    final attention = idle ? 1.0 : touch;
+    final pointer = (state._target.value - origin) / scale;
+    final target = idle
+        ? Offset.lerp(_idleGaze(state._idle.value), pointer, touch)!
+        : pointer;
+    final blink = idle ? _idleBlink(state._idle.value) * (1 - touch) : 0.0;
     final t = state._wink.value;
     final wink = still ? 0.0 : math.pow(math.sin(math.pi * t), 2).toDouble();
     final pen = Paint()
-      ..color = AppColors.white
+      ..color = palette.eyes
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
 
@@ -155,7 +257,8 @@ class _WordmarkPainter extends CustomPainter {
               sweep * (5 / math.max(180, sweep.distance))) *
           attention;
       for (final eye in [a, b]) {
-        final lid = left == state._left && eye == (left ? b : a) ? wink : 0.0;
+        final winking = left == state._left && eye == (left ? b : a);
+        final lid = math.max(winking ? wink : 0.0, blink);
         final at = eye + shift;
         final opening =
             math.max(0.0, 2 * attention - 1) * math.max(0.0, 1 - 2 * lid);
@@ -191,7 +294,10 @@ class _WordmarkPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_WordmarkPainter oldDelegate) =>
-      oldDelegate.state != state || oldDelegate.still != still;
+      oldDelegate.state != state ||
+      oldDelegate.still != still ||
+      oldDelegate.idle != idle ||
+      oldDelegate.palette != palette;
 
   // Letter outlines in the coordinate system of WeCan-Wordmark.svg.
   static final _we = Path()

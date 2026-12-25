@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/brand/we_can_wordmark.dart';
@@ -144,106 +146,135 @@ class _StartRegistrationScreenState extends State<StartRegistrationScreen> {
         onTap: _focus.unfocus,
         behavior: HitTestBehavior.translucent,
         child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
+          child: LayoutBuilder(
+            builder: (context, viewport) => SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.screenEdge,
-                vertical: AppSpacing.large,
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screenEdge,
+                AppSpacing.large,
+                AppSpacing.screenEdge,
+                AppSpacing.medium,
               ),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: StartRegistrationScreen._maxContentWidth,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // The title ends in the animated wordmark instead of a
-                    // logo above it, so the brand appears once. Screen
-                    // readers hear the whole title as one heading.
-                    Semantics(
-                      header: true,
-                      label: strings.startTitle,
-                      excludeSemantics: true,
-                      child: Column(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: StartRegistrationScreen._maxContentWidth,
+                    // At least the screen's height, so the small print can
+                    // rest on the bottom edge; taller content scrolls.
+                    minHeight: math.max(
+                      0,
+                      viewport.maxHeight - AppSpacing.large - AppSpacing.medium,
+                    ),
+                  ),
+                  child: Column(
+                    // An empty top, the form and the small print, spread out
+                    // so the form sits mid-screen and the small print at the
+                    // bottom.
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox.shrink(),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            strings.startTitleLead,
-                            style: theme.textTheme.headlineMedium,
-                            textAlign: TextAlign.center,
+                          // The title ends in the animated wordmark instead of a
+                          // logo above it, so the brand appears once. Screen
+                          // readers hear the whole title as one heading.
+                          Semantics(
+                            header: true,
+                            label: strings.startTitle,
+                            excludeSemantics: true,
+                            child: Column(
+                              children: [
+                                Text(
+                                  strings.startTitleLead,
+                                  style: theme.textTheme.headlineMedium,
+                                  textAlign: TextAlign.center,
+                                ),
+                                WeCanWordmark(
+                                  width: shortScreen ? 170 : 200,
+                                  semanticLabel: strings.appName,
+                                  idle: true,
+                                ),
+                              ],
+                            ),
                           ),
-                          WeCanWordmark(
-                            width: shortScreen ? 170 : 200,
-                            semanticLabel: strings.appName,
+                          SizedBox(
+                            height: shortScreen
+                                ? AppSpacing.large
+                                : AppSpacing.extraLarge,
+                          ),
+                          AutofillGroup(
+                            child: ContactField(
+                              usingEmail: _usingEmail,
+                              controller: _input,
+                              focusNode: _focus,
+                              country: _country,
+                              onCountryPressed: _pickCountry,
+                              onSubmitted: _createAccount,
+                              error: _errorText(strings, check),
+                            ),
+                          ),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: WeCanButton(
+                              label: _usingEmail
+                                  ? strings.usePhoneInstead
+                                  : strings.useEmailInstead,
+                              kind: WeCanButtonKind.text,
+                              onPressed: _toggleMode,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.small),
+                          WeCanButton(
+                            label: strings.createAccount,
+                            kind: WeCanButtonKind.dark,
+                            onPressed: check.isValid ? _createAccount : null,
+                          ),
+                          const SizedBox(height: AppSpacing.small),
+                          WeCanButton(
+                            label: strings.signInPrompt,
+                            kind: WeCanButtonKind.text,
+                            onPressed: _signIn,
+                          ),
+                          const SizedBox(height: AppSpacing.medium),
+                          OrDivider(label: strings.orDivider),
+                          const SizedBox(height: AppSpacing.mediumLarge),
+                          WeCanButton(
+                            label: strings.continueWithApple,
+                            kind: WeCanButtonKind.tonal,
+                            icon: const ProviderLogo(IdentityProvider.apple),
+                            onPressed: () =>
+                                widget.onProvider(IdentityProvider.apple),
+                          ),
+                          const SizedBox(height: AppSpacing.smallMedium),
+                          WeCanButton(
+                            label: strings.continueWithGoogle,
+                            kind: WeCanButtonKind.tonal,
+                            icon: const ProviderLogo(IdentityProvider.google),
+                            onPressed: () =>
+                                widget.onProvider(IdentityProvider.google),
                           ),
                         ],
                       ),
-                    ),
-                    SizedBox(
-                      height: shortScreen
-                          ? AppSpacing.large
-                          : AppSpacing.extraLarge,
-                    ),
-                    AutofillGroup(
-                      child: ContactField(
-                        usingEmail: _usingEmail,
-                        controller: _input,
-                        focusNode: _focus,
-                        country: _country,
-                        onCountryPressed: _pickCountry,
-                        onSubmitted: _createAccount,
-                        error: _errorText(strings, check),
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          top: AppSpacing.extraLarge,
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              strings.verificationNote,
+                              style: theme.textTheme.bodySmall,
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: AppSpacing.small),
+                            const LegalNotice(),
+                          ],
+                        ),
                       ),
-                    ),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: WeCanButton(
-                        label: _usingEmail
-                            ? strings.usePhoneInstead
-                            : strings.useEmailInstead,
-                        kind: WeCanButtonKind.text,
-                        onPressed: _toggleMode,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.small),
-                    WeCanButton(
-                      label: strings.createAccount,
-                      kind: WeCanButtonKind.dark,
-                      onPressed: check.isValid ? _createAccount : null,
-                    ),
-                    const SizedBox(height: AppSpacing.small),
-                    WeCanButton(
-                      label: strings.signInPrompt,
-                      kind: WeCanButtonKind.text,
-                      onPressed: _signIn,
-                    ),
-                    const SizedBox(height: AppSpacing.medium),
-                    OrDivider(label: strings.orDivider),
-                    const SizedBox(height: AppSpacing.mediumLarge),
-                    WeCanButton(
-                      label: strings.continueWithApple,
-                      kind: WeCanButtonKind.tonal,
-                      icon: const ProviderLogo(IdentityProvider.apple),
-                      onPressed: () =>
-                          widget.onProvider(IdentityProvider.apple),
-                    ),
-                    const SizedBox(height: AppSpacing.smallMedium),
-                    WeCanButton(
-                      label: strings.continueWithGoogle,
-                      kind: WeCanButtonKind.tonal,
-                      icon: const ProviderLogo(IdentityProvider.google),
-                      onPressed: () =>
-                          widget.onProvider(IdentityProvider.google),
-                    ),
-                    const SizedBox(height: AppSpacing.large),
-                    Text(
-                      strings.verificationNote,
-                      style: theme.textTheme.bodySmall,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: AppSpacing.smallMedium),
-                    const LegalNotice(),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
