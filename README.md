@@ -2,7 +2,7 @@
 
 Life Happens Around You. Mobile frontend for CAN Technologies Pvt. Ltd., targeting Android and iOS. Discover → Connect → Plan → Experience.
 
-The app currently has its engineering setup and one start screen, and runs without a backend. Login and registration come next, using the API in [WeCan-Backend](https://github.com/prashishhh/WeCan-Backend). A separate login prototype can be run with `flutter run -t lib/login_prototype.dart`.
+The app opens with the WE CAN logo animation, then shows Get Started on a device that has not seen it before, and runs without a backend. Login and registration come next, using the API in [WeCan-Backend](https://github.com/prashishhh/WeCan-Backend). A separate login prototype can be run with `flutter run -t lib/login_prototype.dart`.
 
 ## Prerequisites and setup
 
@@ -36,7 +36,7 @@ For an iPhone, connect with USB, pair it for development, enable Developer Mode,
 
 ## Configuration
 
-`APP_ENV`: development (default), staging, production. `API_BASE_URL`: absolute HTTP(S) endpoint; development defaults to the nonresolving `https://api.example.invalid/`. Staging and production require an explicit HTTPS endpoint. `ENABLE_LOGGING`: literal true/false, default false; prohibited in production and effective only in debug builds. No feature flags are necessary yet.
+`APP_ENV`: development (default), staging, production. `API_BASE_URL`: absolute HTTP(S) endpoint; development defaults to the nonresolving `https://api.example.invalid/`. Staging and production require an explicit HTTPS endpoint. `ENABLE_LOGGING`: literal true/false, default false; prohibited in production and effective only in debug builds. `PRIVACY_POLICY_URL` and `TERMS_OF_SERVICE_URL`: the legal pages linked from Get Started; HTTPS only, without credentials or fragments. Development defaults to nonresolving `.invalid` pages; staging and production must set real ones. The app opens only these two pages' hosts. No feature flags are necessary yet.
 
 ```sh
 cp config/staging.example.json config/staging.local.json

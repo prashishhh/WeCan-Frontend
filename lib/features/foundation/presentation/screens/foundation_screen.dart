@@ -7,6 +7,8 @@ import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/feedback/staggered_entrance.dart';
 import 'package:we_can/design_system/widgets/layout/we_can_scaffold.dart';
 
+/// Shows that the app is running. It stands in for the home screen until
+/// sign-in exists, and is where the launch flow currently hands over.
 class FoundationScreen extends StatelessWidget {
   const FoundationScreen({super.key});
 

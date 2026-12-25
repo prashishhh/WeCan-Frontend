@@ -41,8 +41,8 @@ abstract final class AppTheme {
     outlineVariant: AppColors.borderSoft,
     shadow: AppColors.black,
     scrim: AppColors.black,
-    inverseSurface: AppColors.graphite,
-    onInverseSurface: AppColors.paleGray,
+    inverseSurface: AppColors.ink,
+    onInverseSurface: AppColors.white,
     inversePrimary: AppColors.navyOnDark,
   );
 

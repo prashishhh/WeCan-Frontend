@@ -2,6 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/config/app_environment.dart';
 
+const _legal = (
+  privacy: 'https://we-can.test/privacy',
+  terms: 'https://we-can.test/terms',
+);
+
 void main() {
   test('development defaults are safe and logging is opt-in', () {
     final config = AppConfig.fromValues();
@@ -14,6 +19,8 @@ void main() {
     final config = AppConfig.fromValues(
       environment: 'production',
       apiBaseUrl: 'https://api.we-can.test/v1',
+      privacyPolicyUrl: _legal.privacy,
+      termsOfServiceUrl: _legal.terms,
     );
     expect(config.apiBaseUrl.toString(), 'https://api.we-can.test/v1/');
   });
@@ -67,5 +74,39 @@ void main() {
       ),
       throwsFormatException,
     );
+  });
+
+  test('legal pages default safely in development only', () {
+    final config = AppConfig.fromValues();
+    expect(config.privacyPolicyUrl.scheme, 'https');
+    expect(config.termsOfServiceUrl.scheme, 'https');
+    expect(
+      () => AppConfig.fromValues(
+        environment: 'production',
+        apiBaseUrl: 'https://api.we-can.test',
+      ),
+      throwsFormatException,
+    );
+  });
+
+  test('legal pages must be HTTPS without credentials', () {
+    for (final url in [
+      'http://we-can.test/privacy',
+      'https://user:secret@we-can.test/privacy',
+      'https://we-can.test/privacy#top',
+      'javascript:alert(1)',
+      'https://wecan.example.invalid/privacy',
+    ]) {
+      expect(
+        () => AppConfig.fromValues(
+          environment: 'production',
+          apiBaseUrl: 'https://api.we-can.test',
+          privacyPolicyUrl: url,
+          termsOfServiceUrl: _legal.terms,
+        ),
+        throwsFormatException,
+        reason: url,
+      );
+    }
   });
 }

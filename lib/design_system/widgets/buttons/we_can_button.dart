@@ -2,9 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/tokens/app_haptics.dart';
 import 'package:we_can/design_system/widgets/feedback/press_feedback.dart';
 
+/// The look of a [WeCanButton], chosen by how important its action is.
 enum WeCanButtonKind {
   /// Navy pill: the one main action on a screen.
   primary,
+
+  /// Ink pill (near-black; light in dark mode): a main action where the
+  /// screen's design calls for black instead of navy.
+  dark,
 
   /// Outlined pill: an alternative action.
   secondary,
@@ -55,7 +60,8 @@ class _WeCanButtonState extends State<WeCanButton> {
   }
 
   void _handlePressed() {
-    if (widget.kind == WeCanButtonKind.primary) {
+    if (widget.kind == WeCanButtonKind.primary ||
+        widget.kind == WeCanButtonKind.dark) {
       AppHaptics.tap();
     }
     widget.onPressed?.call();
@@ -69,6 +75,15 @@ class _WeCanButtonState extends State<WeCanButton> {
       WeCanButtonKind.primary => FilledButton(
         onPressed: onPressed,
         statesController: _states,
+        child: label,
+      ),
+      WeCanButtonKind.dark => FilledButton(
+        onPressed: onPressed,
+        statesController: _states,
+        style: FilledButton.styleFrom(
+          backgroundColor: Theme.of(context).colorScheme.inverseSurface,
+          foregroundColor: Theme.of(context).colorScheme.onInverseSurface,
+        ),
         child: label,
       ),
       WeCanButtonKind.secondary => OutlinedButton(

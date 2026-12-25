@@ -10,7 +10,7 @@ void main() {
   testWidgets(
     'application starts at named foundation route without a backend',
     (tester) async {
-      final router = createAppRouter();
+      final router = createAppRouter(initialLocation: RoutePaths.foundation);
       await tester.pumpWidget(
         ProviderScope(
           overrides: [appRouterProvider.overrideWithValue(router)],
@@ -80,7 +80,14 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await tester.pumpWidget(const ProviderScope(child: WeCanApp()));
+    final router = createAppRouter(initialLocation: RoutePaths.foundation);
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appRouterProvider.overrideWithValue(router)],
+        child: const WeCanApp(),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Verify foundation'));
     expect(tester.takeException(), isNull);

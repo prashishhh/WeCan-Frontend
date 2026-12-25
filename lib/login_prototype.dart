@@ -4,7 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
+import 'package:we_can/get_started_prototype.dart';
 import 'package:we_can/login_intro.dart';
+import 'package:we_can/we_can_logo.dart';
 
 const _ink = Color(0xFF111317);
 const _paper = Color(0xFFF5F5F7);
@@ -41,9 +43,32 @@ void main() => runApp(
           fontFamily: _loginFont,
           colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF123671)),
         ),
-        home: LoginIntro(builder: (logo) => _LoginPage(logo: logo)),
+        home: Builder(
+          builder: (context) => LoginIntro(
+            // Slightly smaller logo on short phones.
+            logoHeight: MediaQuery.sizeOf(context).height < 700 ? 60 : 76,
+            builder: (logo) => Builder(
+              builder: (context) {
+                void openLogin() => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (context) => const _LoginPage(logo: _landedLogo),
+                  ),
+                );
+                return GetStartedPrototype(logo: logo, onContinue: openLogin);
+              },
+            ),
+          ),
+        ),
       ),
     ),
+  ),
+);
+
+const _landedLogo = Center(
+  child: SizedBox(
+    width: 48 * WeCanLogo.aspectRatio,
+    height: 48,
+    child: CustomPaint(painter: WeCanLogo()),
   ),
 );
 

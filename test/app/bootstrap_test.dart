@@ -2,34 +2,38 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/config/app_environment.dart';
-import 'package:we_can/features/foundation/presentation/screens/foundation_screen.dart';
+import 'package:we_can/features/welcome/presentation/launch/launch_screen.dart';
 import 'package:we_can/main.dart' as app;
 
 void main() {
-  testWidgets(
-    'real entry point validates config and bootstraps ProviderScope',
-    (tester) async {
-      final flutterHandler = FlutterError.onError;
-      final platformHandler = PlatformDispatcher.instance.onError;
-      try {
-        app.main();
-      } finally {
-        // Preserve framework capture so failures still fail this test.
-        FlutterError.onError = flutterHandler;
-        PlatformDispatcher.instance.onError = platformHandler;
-      }
-      await tester.pumpAndSettle();
-      final screen = find.byType(FoundationScreen);
-      expect(screen, findsOneWidget);
-      final container = ProviderScope.containerOf(tester.element(screen));
-      expect(
-        container.read(appConfigProvider).environment,
-        AppEnvironment.development,
-      );
-      expect(find.text('WE CAN'), findsOneWidget);
-      await tester.pumpWidget(const SizedBox.shrink());
-    },
-  );
+  testWidgets('real entry point validates config and opens the launch flow', (
+    tester,
+  ) async {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    final flutterHandler = FlutterError.onError;
+    final platformHandler = PlatformDispatcher.instance.onError;
+    try {
+      app.main();
+    } finally {
+      // Preserve framework capture so failures still fail this test.
+      FlutterError.onError = flutterHandler;
+      PlatformDispatcher.instance.onError = platformHandler;
+    }
+    await tester.pumpAndSettle();
+    final screen = find.byType(LaunchScreen);
+    expect(screen, findsOneWidget);
+    final container = ProviderScope.containerOf(tester.element(screen));
+    expect(
+      container.read(appConfigProvider).environment,
+      AppEnvironment.development,
+    );
+    // A new device lands on Get Started after the logo animation.
+    expect(find.text('Continue'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 }

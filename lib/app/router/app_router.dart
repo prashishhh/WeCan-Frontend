@@ -9,17 +9,31 @@ import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/layout/we_can_scaffold.dart';
 import 'package:we_can/features/foundation/presentation/screens/foundation_screen.dart';
+import 'package:we_can/features/welcome/presentation/launch/launch_screen.dart';
 
+/// Supplies the app's router and disposes of it with the app.
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = createAppRouter();
   ref.onDispose(router.dispose);
   return router;
 });
 
-GoRouter createAppRouter({String initialLocation = RoutePaths.foundation}) {
+/// Builds the router. The app opens on the launch flow, which hands over
+/// to the foundation screen until sign-in exists.
+GoRouter createAppRouter({String initialLocation = RoutePaths.launch}) {
   return GoRouter(
     initialLocation: initialLocation,
     routes: [
+      GoRoute(
+        path: RoutePaths.launch,
+        name: RouteNames.launch,
+        // No transition: the launch flow fades into the next screen itself.
+        pageBuilder: (context, state) => NoTransitionPage(
+          child: LaunchScreen(
+            onDone: () => context.goNamed(RouteNames.foundation),
+          ),
+        ),
+      ),
       GoRoute(
         path: RoutePaths.foundation,
         name: RouteNames.foundation,

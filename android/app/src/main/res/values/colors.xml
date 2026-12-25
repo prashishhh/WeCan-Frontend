@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Matches AppColors.paleGray, the background of the launch animation. -->
+    <color name="launch_background">#F5F5F7</color>
+</resources>
