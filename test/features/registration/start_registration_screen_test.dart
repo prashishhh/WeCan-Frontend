@@ -7,6 +7,14 @@ import 'package:we_can/features/registration/domain/identity_provider.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/presentation/start/start_registration_screen.dart';
 
+/// Lets transitions finish. The wordmark's eyes keep moving on this screen,
+/// so the test cannot wait for every animation to stop.
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 void main() {
   late List<(String, RegistrationChannel)> created;
   late List<String> signIns;
@@ -35,7 +43,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await _settle(tester);
   }
 
   Finder createButton() => find.widgetWithText(FilledButton, 'Create account');
@@ -89,7 +97,7 @@ void main() {
     await pumpScreen(tester);
     await tester.enterText(find.byType(TextField), '9841234567');
     await tester.tap(find.text('Use email instead'));
-    await tester.pumpAndSettle();
+    await _settle(tester);
     expect(find.text('Email'), findsOneWidget);
     expect(find.text('+977'), findsNothing);
     expect(createEnabled(tester), isFalse);
@@ -100,7 +108,7 @@ void main() {
     expect(created, [('sita@mail.com', RegistrationChannel.email)]);
 
     await tester.tap(find.text('Use mobile number instead'));
-    await tester.pumpAndSettle();
+    await _settle(tester);
     expect(find.text('9841234567'), findsOneWidget);
   });
 
@@ -137,12 +145,12 @@ void main() {
   ) async {
     await pumpScreen(tester);
     await tester.tap(find.text('+977'));
-    await tester.pumpAndSettle();
+    await _settle(tester);
     expect(find.text('Country or region'), findsOneWidget);
     await tester.enterText(find.byType(TextField).last, 'india');
-    await tester.pumpAndSettle();
+    await _settle(tester);
     await tester.tap(find.text('India'));
-    await tester.pumpAndSettle();
+    await _settle(tester);
     expect(find.text('+91'), findsOneWidget);
     await tester.enterText(find.byType(TextField), '9812345678');
     await tester.pump();

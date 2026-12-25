@@ -6,6 +6,14 @@ import 'package:we_can/app/router/app_router.dart';
 import 'package:we_can/app/router/route_names.dart';
 import 'package:we_can/design_system/theme/app_theme.dart';
 
+/// Lets transitions finish. The wordmark's eyes keep moving on this screen,
+/// so the test cannot wait for every animation to stop.
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 Future<void> _pumpAt(WidgetTester tester, String location) async {
   final router = createAppRouter(initialLocation: location);
   addTearDown(router.dispose);
@@ -15,7 +23,7 @@ Future<void> _pumpAt(WidgetTester tester, String location) async {
       child: const WeCanApp(),
     ),
   );
-  await tester.pumpAndSettle();
+  await _settle(tester);
 }
 
 void main() {
@@ -31,7 +39,7 @@ void main() {
     await _pumpAt(tester, '/missing');
     expect(find.text('Page not found'), findsOneWidget);
     await tester.tap(find.text('Go to start'));
-    await tester.pumpAndSettle();
+    await _settle(tester);
     expect(find.text('Get started with'), findsOneWidget);
   });
 
