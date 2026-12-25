@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
+import 'package:we_can/design_system/tokens/app_motion.dart';
 import 'package:we_can/design_system/tokens/app_radius.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/features/registration/presentation/start/contact_check.dart';
@@ -74,8 +75,9 @@ class ContactField extends StatelessWidget {
         hintText: usingEmail
             ? strings.emailHint
             : ContactCheck.exampleFor(country),
-        errorText: error,
-        errorMaxLines: 2,
+        // The message is drawn below the whole row instead, so the
+        // country box and the field always keep the same height.
+        error: error == null ? null : const SizedBox.shrink(),
       ),
     );
 
@@ -93,17 +95,33 @@ class ContactField extends StatelessWidget {
         if (usingEmail)
           field
         else
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _CountryButton(
-                country: country,
-                fill: fill,
-                onPressed: onCountryPressed,
-              ),
-              const SizedBox(width: AppSpacing.small),
-              Expanded(child: field),
-            ],
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _CountryButton(
+                  country: country,
+                  fill: fill,
+                  hasError: error != null,
+                  onPressed: onCountryPressed,
+                ),
+                const SizedBox(width: AppSpacing.small),
+                Expanded(child: field),
+              ],
+            ),
+          ),
+        if (error case final message?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.medium,
+              AppSpacing.small,
+              AppSpacing.medium,
+              0,
+            ),
+            child: Text(
+              message,
+              style: theme.textTheme.bodySmall?.copyWith(color: scheme.error),
+            ),
           ),
       ],
     );
@@ -111,59 +129,82 @@ class ContactField extends StatelessWidget {
 }
 
 /// The flag and dialling code in front of the phone field; opens the
-/// country picker.
-class _CountryButton extends StatelessWidget {
+/// country picker. It copies the field's fill and outline so the two read
+/// as a pair, and dims while pressed instead of showing a grey highlight.
+class _CountryButton extends StatefulWidget {
   const _CountryButton({
     required this.country,
     required this.fill,
+    required this.hasError,
     required this.onPressed,
   });
 
   final Country country;
   final Color fill;
+  final bool hasError;
   final VoidCallback onPressed;
+
+  @override
+  State<_CountryButton> createState() => _CountryButtonState();
+}
+
+class _CountryButtonState extends State<_CountryButton> {
+  var _pressed = false;
+
+  void _setPressed(bool value) {
+    if (value != _pressed) setState(() => _pressed = value);
+  }
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final country = widget.country;
     return Semantics(
       button: true,
       label: strings.countryButtonLabel(country.name, country.dialCode),
       excludeSemantics: true,
-      child: Material(
-        color: fill,
-        // The same outline as the text field beside it.
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.medium),
-          side: BorderSide(color: theme.colorScheme.outline),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.medium),
-          onTap: onPressed,
-          child: SizedBox(
-            // Matches the text field's height with the theme's padding.
-            height: 56,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.smallMedium,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => _setPressed(true),
+          onTapUp: (_) => _setPressed(false),
+          onTapCancel: () => _setPressed(false),
+          onTap: widget.onPressed,
+          child: AnimatedOpacity(
+            opacity: _pressed ? .6 : 1,
+            duration: AppMotion.fast,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: widget.fill,
+                borderRadius: BorderRadius.circular(AppRadius.medium),
+                border: Border.all(
+                  color: widget.hasError ? scheme.error : scheme.outline,
+                ),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(country.flag, style: const TextStyle(fontSize: 22)),
-                  const SizedBox(width: AppSpacing.small),
-                  Text(
-                    '+${country.dialCode}',
-                    style: theme.textTheme.bodyLarge,
-                  ),
-                  const SizedBox(width: AppSpacing.extraSmall),
-                  Icon(
-                    Icons.keyboard_arrow_down,
-                    size: 20,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.smallMedium,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(country.flag, style: const TextStyle(fontSize: 22)),
+                    const SizedBox(width: AppSpacing.small),
+                    Text(
+                      '+${country.dialCode}',
+                      style: theme.textTheme.bodyLarge,
+                    ),
+                    const SizedBox(width: AppSpacing.extraSmall),
+                    Icon(
+                      Icons.keyboard_arrow_down,
+                      size: 20,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
