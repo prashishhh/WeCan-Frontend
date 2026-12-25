@@ -33,7 +33,6 @@
   "orDivider": "or",
   "continueWithApple": "Continue with Apple",
   "continueWithGoogle": "Continue with Google",
-  "verificationNote": "We'll send a verification code by WhatsApp (phone) or email.",
   "phoneInvalid": "Enter a valid mobile number for {country}.",
   "@phoneInvalid": {
     "placeholders": {
@@ -64,5 +63,7 @@
   "startTitleLead": "Get started with",
   "@startTitleLead": {
     "description": "Shown above the 'we can' wordmark on the sign-up screen."
-  }
+  },
+  "codeByWhatsApp": "We'll send a code to this number on WhatsApp.",
+  "codeByEmail": "We'll send a code to this email."
 }

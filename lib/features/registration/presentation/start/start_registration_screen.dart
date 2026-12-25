@@ -261,17 +261,7 @@ class _StartRegistrationScreenState extends State<StartRegistrationScreen> {
                         padding: const EdgeInsets.only(
                           top: AppSpacing.extraLarge,
                         ),
-                        child: Column(
-                          children: [
-                            Text(
-                              strings.verificationNote,
-                              style: theme.textTheme.bodySmall,
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: AppSpacing.small),
-                            const LegalNotice(),
-                          ],
-                        ),
+                        child: const LegalNotice(),
                       ),
                     ],
                   ),

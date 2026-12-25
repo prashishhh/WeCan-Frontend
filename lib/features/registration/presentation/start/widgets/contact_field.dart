@@ -110,19 +110,22 @@ class ContactField extends StatelessWidget {
               ],
             ),
           ),
-        if (error case final message?)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.medium,
-              AppSpacing.small,
-              AppSpacing.medium,
-              0,
-            ),
-            child: Text(
-              message,
-              style: theme.textTheme.bodySmall?.copyWith(color: scheme.error),
-            ),
+        // An error replaces the note about where the code goes.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.medium,
+            AppSpacing.small,
+            AppSpacing.medium,
+            0,
           ),
+          child: Text(
+            error ??
+                (usingEmail ? strings.codeByEmail : strings.codeByWhatsApp),
+            style: error == null
+                ? theme.textTheme.bodySmall
+                : theme.textTheme.bodySmall?.copyWith(color: scheme.error),
+          ),
+        ),
       ],
     );
   }
