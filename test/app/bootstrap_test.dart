@@ -45,4 +45,10 @@ void main() {
     expect(showDevicePreview(platform: TargetPlatform.android), isFalse);
     expect(showDevicePreview(debug: false, web: true), isFalse);
   });
+
+  test('demo sign-up only runs in debug builds that ask for it', () {
+    expect(useDemoRegistration(debug: true, requested: true), isTrue);
+    expect(useDemoRegistration(debug: true, requested: false), isFalse);
+    expect(useDemoRegistration(debug: false, requested: true), isFalse);
+  });
 }

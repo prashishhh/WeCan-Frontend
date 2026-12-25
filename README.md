@@ -36,6 +36,8 @@ For an iPhone, connect with USB, pair it for development, enable Developer Mode,
 
 ## Configuration
 
+To try sign-up without the backend (on a phone or in Chrome), run a debug build with `--dart-define=DEMO_REGISTRATION=true`: code `123456` verifies, `000000` shows "You already have an account", any other code is wrong. Release builds ignore it.
+
 `APP_ENV`: development (default), staging, production. `API_BASE_URL`: absolute HTTP(S) endpoint; development defaults to the local backend at `http://127.0.0.1:5080/` (`http://10.0.2.2:5080/` on the Android emulator). Staging and production require an explicit HTTPS endpoint. `ENABLE_LOGGING`: literal true/false, default false; prohibited in production and effective only in debug builds. `PRIVACY_POLICY_URL` and `TERMS_OF_SERVICE_URL`: the legal pages linked from Get Started; HTTPS only, without credentials or fragments. Development defaults to nonresolving `.invalid` pages; staging and production must set real ones. The app opens only these two pages' hosts. No feature flags are necessary yet.
 
 ```sh

@@ -1,0 +1,45 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:we_can/core/errors/app_exception.dart';
+import 'package:we_can/features/registration/data/demo_registration_repository.dart';
+import 'package:we_can/features/registration/domain/code_verification.dart';
+import 'package:we_can/features/registration/domain/registration_channel.dart';
+
+void main() {
+  final demo = DemoRegistrationRepository();
+
+  test('masks the destination and keeps the channel on resend', () async {
+    final sent = await demo.start(
+      destination: 'prashish@example.com',
+      channel: RegistrationChannel.email,
+      idempotencyKey: 'k',
+    );
+    expect(sent.maskedDestination, 'p•••@example.com');
+    final again = await demo.resendCode(
+      registrationId: sent.registrationId,
+      idempotencyKey: 'k2',
+    );
+    expect(again.channel, RegistrationChannel.email);
+    expect(again.maskedDestination, sent.maskedDestination);
+  });
+
+  test('123456 verifies, 000000 has an account, others are wrong', () async {
+    expect(
+      await demo.verifyCode(registrationId: 'r', code: '123456'),
+      isA<CodeVerified>(),
+    );
+    expect(
+      await demo.verifyCode(registrationId: 'r', code: '000000'),
+      isA<AccountAlreadyExists>(),
+    );
+    await expectLater(
+      demo.verifyCode(registrationId: 'r', code: '111111'),
+      throwsA(
+        isA<AppException>().having(
+          (e) => e.code,
+          'code',
+          'invalid_or_expired_code',
+        ),
+      ),
+    );
+  });
+}
