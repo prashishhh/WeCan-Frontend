@@ -3,10 +3,9 @@ import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/brand/we_can_wordmark.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
-import 'package:we_can/features/welcome/presentation/get_started/widgets/legal_notice.dart';
 
-/// Lays out Get Started: the logo above the wordmark in the middle, and the
-/// legal notice with Continue at the bottom.
+/// Lays out Get Started: the logo above the wordmark in the middle, and
+/// Continue at the bottom.
 ///
 /// The logo arrives as [logoSlot], where the launch animation lands it.
 /// [onContinue] is null while completing, which disables the button.
@@ -69,8 +68,6 @@ class GetStartedView extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const LegalNotice(),
-                  const SizedBox(height: AppSpacing.mediumLarge),
                   WeCanButton(
                     label: strings.continueAction,
                     kind: WeCanButtonKind.dark,
