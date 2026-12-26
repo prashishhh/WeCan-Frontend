@@ -214,5 +214,7 @@
   },
   "homeComingSoon": "Your home is on its way.",
   "signOut": "Sign out",
-  "sessionEnded": "You were signed out. Sign in again to continue."
+  "sessionEnded": "You were signed out. Sign in again to continue.",
+  "pasteCode": "Paste code",
+  "noCodeToPaste": "No code found to paste"
 }

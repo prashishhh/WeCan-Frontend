@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +12,7 @@ import 'package:we_can/design_system/theme/app_theme.dart';
 import 'package:we_can/features/registration/domain/code_verification.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/presentation/registration_providers.dart';
+import 'package:we_can/features/registration/presentation/verify/pasted_code.dart';
 import 'package:we_can/features/registration/presentation/verify/verify_code_args.dart';
 import 'package:we_can/features/registration/presentation/verify/verify_code_screen.dart';
 
@@ -281,5 +283,72 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.tap(find.text('Change number'));
     expect(changes, 2);
+  });
+
+  group('Paste code', () {
+    late List<String?> clipboard;
+    late int reads;
+
+    setUp(() {
+      clipboard = [];
+      reads = 0;
+    });
+
+    void mockClipboard(WidgetTester tester) {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method != 'Clipboard.getData') return null;
+          reads++;
+          final text = clipboard.removeAt(0);
+          return text == null ? null : {'text': text};
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+    }
+
+    testWidgets('fills the boxes and submits a copied code', (tester) async {
+      mockClipboard(tester);
+      repository.verifyResults.add(
+        const CodeVerified(nextStep: 'personalDetails', resumed: false),
+      );
+      await pumpScreen(tester);
+      // The clipboard is never read just by opening the screen.
+      expect(reads, 0);
+
+      clipboard.add('654 321');
+      await tester.tap(find.text('Paste code'));
+      await tester.pump();
+      await tester.pump();
+      expect(reads, 1);
+      expect(repository.verifiedCodes, ['654321']);
+    });
+
+    testWidgets('anything but a code says so and submits nothing', (
+      tester,
+    ) async {
+      mockClipboard(tester);
+      await pumpScreen(tester);
+      clipboard.add('Your WeCan code is 654321');
+      await tester.tap(find.text('Paste code'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('No code found to paste'), findsOneWidget);
+      expect(repository.verifiedCodes, isEmpty);
+    });
+
+    test('only exactly six digits count', () {
+      expect(pastedCode('123456'), '123456');
+      expect(pastedCode(' 12 34 56\n'), '123456');
+      expect(pastedCode('12345'), isNull);
+      expect(pastedCode('1234567'), isNull);
+      expect(pastedCode('code 123456'), isNull);
+      expect(pastedCode(null), isNull);
+    });
   });
 }
