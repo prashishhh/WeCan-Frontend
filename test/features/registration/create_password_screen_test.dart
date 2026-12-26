@@ -78,7 +78,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: CreatePasswordScreen(
             onBack: () {},
-            onCreated: () => created++,
+            onCreated: (_) => created++,
             onDetour: detours.add,
           ),
         ),

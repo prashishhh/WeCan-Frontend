@@ -190,8 +190,29 @@
   "passwordTooCommon": "This password is too common. Try a longer phrase.",
   "showPassword": "Show password",
   "hidePassword": "Hide password",
-  "accountCreated": "Your account is ready. Sign in to start.",
   "usernameTakenAgain": "Your username was just taken. Please pick another.",
   "accountExistsSignIn": "You already have an account. Sign in instead.",
-  "reviewRequired": "Our team needs to review this sign-up. We'll be in touch."
+  "reviewRequired": "Our team needs to review this sign-up. We'll be in touch.",
+  "welcomeTo": "Welcome to",
+  "@welcomeTo": {
+    "description": "Shown above the WeCan wordmark after the first sign-in."
+  },
+  "welcomeBack": "Welcome back",
+  "@welcomeBack": {
+    "description": "Shown above the WeCan wordmark after later sign-ins."
+  },
+  "signInFailedTitle": "Couldn't sign you in",
+  "tryAgain": "Try again",
+  "homeGreeting": "Hi there",
+  "homeGreetingName": "Hi, {name}",
+  "@homeGreetingName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeComingSoon": "Your home is on its way.",
+  "signOut": "Sign out",
+  "sessionEnded": "You were signed out. Sign in again to continue."
 }

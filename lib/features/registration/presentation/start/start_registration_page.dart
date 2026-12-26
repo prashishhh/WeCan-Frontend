@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/features/registration/domain/identity_provider.dart';
+import 'package:we_can/features/registration/presentation/registration_providers.dart';
 import 'package:we_can/features/registration/presentation/start/start_registration_controller.dart';
 import 'package:we_can/features/registration/presentation/start/start_registration_screen.dart';
 import 'package:we_can/features/registration/presentation/verify/verify_code_args.dart';
@@ -31,6 +32,7 @@ class StartRegistrationPage extends ConsumerWidget {
       onCreateAccount: (destination, channel) async {
         final delivery = await controller.createAccount(destination, channel);
         if (delivery == null || !context.mounted) return;
+        ref.read(signUpContactProvider.notifier).remember(destination);
         onCodeSent(
           VerifyCodeArgs(delivery: delivery, destination: destination),
         );

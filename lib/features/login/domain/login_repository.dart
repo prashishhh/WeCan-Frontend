@@ -1,0 +1,28 @@
+import 'package:we_can/features/login/domain/account.dart';
+
+/// Signs the person in and out and keeps their session.
+///
+/// Signing in happens on the backend's own page in the system's secure
+/// browser sheet, so the app never sees the password; it only receives
+/// tokens, which stay inside the implementation.
+///
+/// Failures are thrown as `AppException`; a closed or refused sign-in page
+/// as `SignInCancelled`.
+abstract interface class LoginRepository {
+  /// Opens the sign-in page, prefilled with [loginHint] when given, and
+  /// keeps the session that results.
+  Future<void> signIn({String? loginHint});
+
+  /// Whether a session is stored on this device. It may still have ended
+  /// on the server; [currentAccount] finds out.
+  Future<bool> hasSession();
+
+  /// The signed-in person. Throws `AppException` with
+  /// `AppFailure.unauthorized` once the session has ended, after
+  /// forgetting it.
+  Future<Account> currentAccount();
+
+  /// Ends this device's session on the server and forgets it here. The
+  /// local session is forgotten even when the server cannot be reached.
+  Future<void> signOut();
+}

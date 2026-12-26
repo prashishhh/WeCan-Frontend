@@ -8,6 +8,12 @@ import 'package:we_can/app/app.dart';
 import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/logging/app_logger.dart';
 import 'package:we_can/core/network/api_client.dart';
+import 'package:we_can/features/login/data/demo_login_repository.dart';
+import 'package:we_can/features/login/data/login_api.dart';
+import 'package:we_can/features/login/data/remote_login_repository.dart';
+import 'package:we_can/features/login/data/session_vault.dart';
+import 'package:we_can/features/login/data/web_authenticator.dart';
+import 'package:we_can/features/login/presentation/login_providers.dart';
 import 'package:we_can/features/registration/data/demo_registration_repository.dart';
 import 'package:we_can/features/registration/data/registration_api.dart';
 import 'package:we_can/features/registration/data/registration_vault.dart';
@@ -50,6 +56,16 @@ void bootstrap(AppConfig config) {
                   RegistrationVault(),
                 ),
         ),
+        loginRepositoryProvider.overrideWith(
+          (ref) => useDemoRegistration()
+              ? DemoLoginRepository()
+              : RemoteLoginRepository(
+                  api: LoginApi(ref.watch(apiClientProvider)),
+                  vault: SessionVault(),
+                  browser: const SystemWebAuthenticator(),
+                  issuer: config.apiBaseUrl,
+                ),
+        ),
       ],
       child: DevicePreview(
         enabled: showDevicePreview(),
@@ -74,8 +90,8 @@ void _registerFontLicences() {
   });
 }
 
-/// Whether sign-up uses [DemoRegistrationRepository] instead of the
-/// backend. Debug and profile builds honour `DEMO_REGISTRATION=true`, so
+/// Whether sign-up and sign-in use [DemoRegistrationRepository] and
+/// [DemoLoginRepository] instead of the backend. Debug and profile builds honour `DEMO_REGISTRATION=true`, so
 /// smoothness can be judged at full speed; a release build always talks to
 /// the real server.
 @visibleForTesting

@@ -12,6 +12,7 @@ import 'package:we_can/features/registration/domain/registration_document.dart';
 import 'package:we_can/features/registration/presentation/password/create_password_controller.dart';
 import 'package:we_can/features/registration/presentation/password/widgets/account_terms.dart';
 import 'package:we_can/features/registration/presentation/password/widgets/opt_in_check.dart';
+import 'package:we_can/features/registration/presentation/registration_providers.dart';
 import 'package:we_can/features/registration/presentation/registration_step_outcome.dart';
 
 /// The last step of sign-up: sets the password, records the agreements and
@@ -31,8 +32,9 @@ class CreatePasswordScreen extends ConsumerStatefulWidget {
 
   final VoidCallback onBack;
 
-  /// Called once the account exists.
-  final VoidCallback onCreated;
+  /// Called once the account exists, with the email address or phone
+  /// number the sign-up started with, to prefill signing in.
+  final void Function(String? loginHint) onCreated;
 
   /// Called when sign-up must go elsewhere, such as after the token expired.
   final void Function(RegistrationDetour detour) onDetour;
@@ -66,7 +68,7 @@ class _CreatePasswordScreenState extends ConsumerState<CreatePasswordScreen> {
   void _onState(CreatePasswordState? previous, CreatePasswordState next) {
     if (next.created && previous?.created != true) {
       _password.clear();
-      widget.onCreated();
+      widget.onCreated(ref.read(signUpContactProvider));
     }
     if (next.detour case final detour? when previous?.detour == null) {
       widget.onDetour(detour);
