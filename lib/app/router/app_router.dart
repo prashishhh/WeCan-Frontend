@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:we_can/app/router/route_names.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/preview/style_guide_screen.dart';
+import 'package:we_can/design_system/tokens/app_motion.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/layout/we_can_scaffold.dart';
@@ -165,10 +166,16 @@ GoRouter createAppRouter({
       GoRoute(
         path: RoutePaths.home,
         name: RouteNames.home,
-        builder: (context, state) => SignedInScreen(
-          onSignedOut: () => context.goNamed(RouteNames.startRegistration),
-          onSessionEnded: () =>
-              _restart(context, AppLocalizations.of(context).sessionEnded),
+        // Fades in, so the welcome dissolves into home instead of sliding.
+        pageBuilder: (context, state) => CustomTransitionPage(
+          transitionDuration: AppMotion.slow,
+          transitionsBuilder: (_, animation, _, child) =>
+              FadeTransition(opacity: animation, child: child),
+          child: SignedInScreen(
+            onSignedOut: () => context.goNamed(RouteNames.startRegistration),
+            onSessionEnded: () =>
+                _restart(context, AppLocalizations.of(context).sessionEnded),
+          ),
         ),
       ),
       if (kDebugMode)
