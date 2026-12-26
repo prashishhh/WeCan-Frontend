@@ -45,4 +45,7 @@ Then add the route in `lib/app/router`, connect the repository in `lib/app`, and
 
 ## 4. Finish
 
-Run `bash tool/check.sh`. In the pull request, say what changed, which checks ran and what is still open.
+1. Update the feature's page in `docs/features/<feature>/`, and add a record in `docs/decisions/` for any new dependency or security choice.
+2. Extend `test/flows` when the change alters a journey across screens.
+3. Run `bash tool/check.sh`. In the pull request, say what changed, which checks ran and what is still open.
+4. Merge only when all three GitHub checks are green: Frontend standards, Android build and iPhone build.

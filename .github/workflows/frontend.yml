@@ -6,9 +6,11 @@ on:
 permissions:
   contents: read
 
+# A new push to a branch replaces its running checks. Runs on main always
+# finish, so every merged commit keeps a result.
 concurrency:
   group: frontend-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   FLUTTER_VERSION: 3.50.1
@@ -53,6 +55,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
       - name: Install pinned Flutter
         run: |
           git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter "$RUNNER_TEMP/flutter"
@@ -64,8 +67,20 @@ jobs:
           flutter gen-l10n
           dart run tool/prepare_localizations.dart
       # Without --no-pub, so that test-only plugins are left out of the release.
+      # Retried once only when Gradle could not download from the network,
+      # which is an outage outside this repository; a build error fails at once.
       - name: Build unsigned release
-        run: flutter build apk --release --dart-define-from-file=config/development.example.json
+        run: |
+          set -o pipefail
+          for attempt in 1 2; do
+            if flutter build apk --release --dart-define-from-file=config/development.example.json 2>&1 | tee "$RUNNER_TEMP/build.log"; then
+              exit 0
+            fi
+            grep -q "Gradle threw an error while downloading artifacts from the network" "$RUNNER_TEMP/build.log" || exit 1
+            [ "$attempt" = 2 ] && exit 1
+            echo "::warning::Gradle download failed; retrying once."
+            sleep 30
+          done
 
   ios:
     name: iPhone build

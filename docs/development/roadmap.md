@@ -19,6 +19,6 @@ Source: supplied product brief; confidential PDF unavailable. This list is plann
 | safety | Privacy, reporting, blocking and account safety |
 | settings | Account, locale, privacy and preferences |
 
-Next: registration and login, against the backend's existing [OpenAPI contract](https://github.com/prashishhh/WeCan-Backend/blob/main/contracts/openapi.json). Do not scaffold every module in advance.
+Done: [registration](../features/registration/SIGN_UP.md) and [sign-in](../features/login/SIGN_IN.md). Next, before release: Sign in with Apple and Google, password reset, and account deletion in `users`. Do not scaffold every module in advance.
 
-Future dependencies are evaluated at the point of use: freezed/freezed_annotation for complex immutable unions; json_serializable/json_annotation for agreed DTOs; flutter_secure_storage for reviewed token handling; drift for an actual offline persistence requirement; cached_network_image and image_picker for media; web_socket_channel only if the chat contract requires it. Firebase, location and payment SDKs require separate approved integration work. None is installed now.
+Future dependencies are evaluated at the point of use: freezed/freezed_annotation for complex immutable unions; json_serializable/json_annotation for agreed DTOs; drift for an actual offline persistence requirement; cached_network_image and image_picker for media; web_socket_channel only if the chat contract requires it. Firebase, location and payment SDKs require separate approved integration work. flutter_secure_storage and flutter_web_auth_2 are in use for sign-up and sign-in.
