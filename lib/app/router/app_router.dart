@@ -8,6 +8,10 @@ import 'package:we_can/design_system/preview/style_guide_screen.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/layout/we_can_scaffold.dart';
+import 'package:we_can/features/login/presentation/login_providers.dart';
+import 'package:we_can/features/login/presentation/sign_in/sign_in_args.dart';
+import 'package:we_can/features/login/presentation/sign_in/sign_in_screen.dart';
+import 'package:we_can/features/login/presentation/signed_in/signed_in_screen.dart';
 import 'package:we_can/features/registration/presentation/about/about_you_screen.dart';
 import 'package:we_can/features/registration/presentation/password/create_password_screen.dart';
 import 'package:we_can/features/registration/presentation/registration_step_outcome.dart';
@@ -19,14 +23,31 @@ import 'package:we_can/features/welcome/presentation/launch/launch_screen.dart';
 
 /// Supplies the app's router and disposes of it with the app.
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final router = createAppRouter();
+  final router = createAppRouter(
+    hasSession: () => ref.read(loginRepositoryProvider).hasSession(),
+  );
   ref.onDispose(router.dispose);
   return router;
 });
 
 /// Builds the router. The app opens on the launch flow, which hands over
-/// to the screen that starts registration or sign-in.
-GoRouter createAppRouter({String initialLocation = RoutePaths.launch}) {
+/// to home when [hasSession] finds a stored sign-in, and otherwise to the
+/// screen that starts registration or sign-in.
+GoRouter createAppRouter({
+  String initialLocation = RoutePaths.launch,
+  Future<bool> Function()? hasSession,
+}) {
+  Future<void> leaveLaunch(BuildContext context) async {
+    var signedIn = false;
+    try {
+      signedIn = await hasSession?.call() ?? false;
+    } on Object {
+      // Unreadable storage counts as signed out; signing in fixes it.
+    }
+    if (!context.mounted) return;
+    context.goNamed(signedIn ? RouteNames.home : RouteNames.startRegistration);
+  }
+
   return GoRouter(
     initialLocation: initialLocation,
     routes: [
@@ -35,20 +56,18 @@ GoRouter createAppRouter({String initialLocation = RoutePaths.launch}) {
         name: RouteNames.launch,
         // No transition: the launch flow fades into the next screen itself.
         pageBuilder: (context, state) => NoTransitionPage(
-          child: LaunchScreen(
-            onDone: () => context.goNamed(RouteNames.startRegistration),
-          ),
+          child: LaunchScreen(onDone: () => leaveLaunch(context)),
         ),
       ),
       GoRoute(
         path: RoutePaths.startRegistration,
         name: RouteNames.startRegistration,
-        // TODO(prashishhh): connect sign-in and the Apple and Google
-        // buttons once those features exist; they do nothing for now.
+        // TODO(prashishhh): connect the Apple and Google buttons once those
+        // features exist; they do nothing for now.
         builder: (context, state) => StartRegistrationPage(
           onCodeSent: (args) =>
               context.pushNamed(RouteNames.verifyCode, extra: args),
-          onSignIn: (loginHint) {},
+          onSignIn: (loginHint) => _signIn(context, loginHint: loginHint),
           onProvider: (provider) {},
         ),
       ),
@@ -74,8 +93,7 @@ GoRouter createAppRouter({String initialLocation = RoutePaths.launch}) {
                   : result.nextStep,
               replace: true,
             ),
-            // TODO(prashishhh): open the sign-in page with this login_hint.
-            onSignIn: (loginHint) {},
+            onSignIn: (loginHint) => _signIn(context, loginHint: loginHint),
             onChangeDestination: backToStart,
             onRegistrationExpired: backToStart,
           );
@@ -113,10 +131,44 @@ GoRouter createAppRouter({String initialLocation = RoutePaths.launch}) {
         name: RouteNames.createPassword,
         builder: (context, state) => CreatePasswordScreen(
           onBack: () => _back(context, RouteNames.chooseUsername),
-          // TODO(prashishhh): open the sign-in page once it is built.
-          onCreated: () =>
-              _restart(context, AppLocalizations.of(context).accountCreated),
+          onCreated: (loginHint) =>
+              _signIn(context, loginHint: loginHint, firstTime: true),
           onDetour: (detour) => _detour(context, detour),
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.signIn,
+        name: RouteNames.signIn,
+        // See-through and without a transition, so the screen that opened
+        // sign-in stays under the browser sheet until the welcome fades in.
+        pageBuilder: (context, state) {
+          final args = state.extra is SignInArgs
+              ? state.extra! as SignInArgs
+              : const SignInArgs();
+          return CustomTransitionPage(
+            opaque: false,
+            transitionDuration: Duration.zero,
+            reverseTransitionDuration: Duration.zero,
+            transitionsBuilder: (_, _, _, child) => child,
+            child: SignInScreen(
+              args: args,
+              // A finished sign-up cannot be returned to, so closing the page
+              // after it starts over at Get started.
+              onCancelled: () => args.firstTime
+                  ? context.goNamed(RouteNames.startRegistration)
+                  : _back(context, RouteNames.startRegistration),
+              onSignedIn: () => context.goNamed(RouteNames.home),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: RoutePaths.home,
+        name: RouteNames.home,
+        builder: (context, state) => SignedInScreen(
+          onSignedOut: () => context.goNamed(RouteNames.startRegistration),
+          onSessionEnded: () =>
+              _restart(context, AppLocalizations.of(context).sessionEnded),
         ),
       ),
       if (kDebugMode)
@@ -174,6 +226,22 @@ void _openStep(BuildContext context, String nextStep, {bool replace = false}) {
   } else {
     context.pushNamed(route);
   }
+}
+
+/// Opens the sign-in page over the current screen.
+void _signIn(
+  BuildContext context, {
+  String? loginHint,
+  bool firstTime = false,
+}) {
+  final hint = loginHint?.trim();
+  context.pushNamed(
+    RouteNames.signIn,
+    extra: SignInArgs(
+      loginHint: hint == null || hint.isEmpty ? null : hint,
+      firstTime: firstTime,
+    ),
+  );
 }
 
 /// Returns to the previous step, or opens [fallback] when there is none,

@@ -6,6 +6,8 @@ abstract final class RouteNames {
   static const aboutYou = 'aboutYou';
   static const chooseUsername = 'chooseUsername';
   static const createPassword = 'createPassword';
+  static const signIn = 'signIn';
+  static const home = 'home';
   static const styleGuide = 'styleGuide';
 }
 
@@ -17,5 +19,7 @@ abstract final class RoutePaths {
   static const aboutYou = '/about';
   static const chooseUsername = '/username';
   static const createPassword = '/password';
+  static const signIn = '/sign-in';
+  static const home = '/home';
   static const styleGuide = '/styles';
 }
