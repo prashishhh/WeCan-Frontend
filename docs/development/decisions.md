@@ -1,5 +1,7 @@
 # Setup decisions and open questions
 
+Later decisions have their own records in [docs/decisions](../decisions).
+
 ## Audit
 
 The directory was empty at inspection, was not a Git repository and contained no source, tests, assets, platform configuration, local edits or specification PDF. There was no existing functionality to preserve. A new main-branch Git repository was initialized without commits or a remote. No destructive reinitialization or Git reset was used. Product context is the supplied brief only; the confidential specification was not reviewed, copied or committed.
@@ -28,8 +30,8 @@ No Flutter/Dart executable was initially installed or available on PATH. Xcode w
 | --- | --- |
 | Production Android application ID / Apple bundle ID | Owner approval required |
 | Final branding, colors, typography, logo and assets | Not approved |
-| Authentication | Decided in the backend: browser sign-in with PKCE, see [SIGN_IN.md](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/login/SIGN_IN.md). On-device token storage is not selected |
-| Navigation, deep links, auth redirects and tabs | Not approved |
+| Authentication | Decided: [0001 browser sign-in](../decisions/0001-browser-sign-in.md) and [0002 session storage](../decisions/0002-session-storage.md) |
+| Navigation, deep links, auth redirects and tabs | Launch opens home when signed in; tabs and deep links are not approved |
 | Backend API and errors | [OpenAPI contract](https://github.com/prashishhh/WeCan-Backend/blob/main/contracts/openapi.json) and [ERRORS.md](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/ERRORS.md). Hosted base URLs are not fixed |
 | Chat transport and message lifecycle | Not selected |
 | Analytics, crash monitoring, consent and data retention | Not selected |

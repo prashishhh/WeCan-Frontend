@@ -1,0 +1,121 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:we_can/app/app.dart';
+import 'package:we_can/app/router/app_router.dart';
+import 'package:we_can/app/router/route_names.dart';
+import 'package:we_can/core/config/app_config.dart';
+import 'package:we_can/core/time/clock.dart';
+import 'package:we_can/features/login/data/demo_login_repository.dart';
+import 'package:we_can/features/login/presentation/login_providers.dart';
+import 'package:we_can/features/registration/data/demo_registration_repository.dart';
+import 'package:we_can/features/registration/presentation/registration_providers.dart';
+
+/// Runs the whole journey through the real router and screens, with the
+/// demo repositories standing in for the backend: sign up, get welcomed,
+/// sign out, and sign in again.
+void main() {
+  late DemoLoginRepository login;
+
+  Future<void> wait(WidgetTester tester, [int steps = 12]) async {
+    // The wordmark's eyes never stop moving, so settle in fixed steps.
+    for (var i = 0; i < steps; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> start(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    login = DemoLoginRepository();
+    final router = createAppRouter(
+      initialLocation: RoutePaths.startRegistration,
+      hasSession: login.hasSession,
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appRouterProvider.overrideWithValue(router),
+          appConfigProvider.overrideWithValue(AppConfig.fromValues()),
+          clockProvider.overrideWithValue(() => DateTime(2026, 6)),
+          registrationRepositoryProvider.overrideWithValue(
+            DemoRegistrationRepository(
+              termsUrl: Uri.parse('https://we-can.test/terms'),
+              privacyUrl: Uri.parse('https://we-can.test/privacy'),
+            ),
+          ),
+          loginRepositoryProvider.overrideWithValue(login),
+        ],
+        child: const WeCanApp(),
+      ),
+    );
+    await wait(tester);
+  }
+
+  Future<void> tapButton(WidgetTester tester, String label) async {
+    await tester.tap(find.widgetWithText(FilledButton, label));
+    await wait(tester, 15);
+  }
+
+  testWidgets('a new person signs up, is welcomed and reaches home', (
+    tester,
+  ) async {
+    await start(tester);
+
+    // Get started.
+    await tester.enterText(find.byType(TextField), '9841234567');
+    await tester.pump();
+    await tapButton(tester, 'Create account');
+
+    // Verify code.
+    expect(find.text('Enter the code'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '123456');
+    await wait(tester, 15);
+
+    // Step 1: About you.
+    expect(find.bySemanticsLabel('Step 1 of 3'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(0), 'Alex Morgan');
+    await tester.enterText(find.byType(TextField).at(1), 'Alex');
+    await tester.tap(find.text('Select your birth date'));
+    await wait(tester);
+    await tapButton(tester, 'Continue');
+
+    // Step 2: Pick a username.
+    expect(find.bySemanticsLabel('Step 2 of 3'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'alex.morgan');
+    await wait(tester, 15);
+    await tapButton(tester, 'Continue');
+
+    // Step 3: Create password, which also accepts the agreements.
+    expect(find.bySemanticsLabel('Step 3 of 3'), findsOneWidget);
+    expect(find.textContaining('By creating an account'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'river stone lamp');
+    await tester.pump();
+    await tapButton(tester, 'Create account');
+    // Saving the agreements, creating the account and signing in.
+    await wait(tester, 15);
+
+    // Signed in: welcome, then home.
+    expect(find.text('Welcome to'), findsOneWidget);
+    expect(await login.hasSession(), isTrue);
+    await wait(tester, 30);
+    expect(find.text('Hi, Alex'), findsOneWidget);
+
+    // Sign out returns to Get started.
+    await tester.tap(find.text('Sign out'));
+    await wait(tester);
+    expect(find.text('Get started with'), findsOneWidget);
+    expect(await login.hasSession(), isFalse);
+  });
+
+  testWidgets('a returning person is welcomed back', (tester) async {
+    await start(tester);
+    await tester.tap(find.text('Already have an account? Sign in'));
+    await wait(tester, 10);
+    expect(find.text('Welcome back'), findsOneWidget);
+    await wait(tester, 30);
+    expect(find.text('Hi, Alex'), findsOneWidget);
+  });
+}

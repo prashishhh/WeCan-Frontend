@@ -16,13 +16,13 @@ The enforced import rules are in the [coding standard](../CODING_STANDARD.md#2-l
 
 ## Transport and errors
 
-One Dio provider configures URL, JSON expectations and timeouts. `ApiClient` supports generic responses, cancellation and explicit HTTP methods, with no assumed response envelope, auth or retry policy. Requests must use relative API paths. Redirect following is disabled; future authorization needs a reviewed interceptor and single refresh coordinator before storing credentials. Add correlation handling only after the API contract defines it. No requests are made at startup.
+One Dio provider configures URL, JSON expectations and timeouts. `ApiClient` supports generic responses, cancellation, explicit HTTP methods and per-request headers, with no assumed response envelope or retry policy. Credentials are added by the feature that owns them: the registration token by `RegistrationApi`, the access token by the login feature ([SIGN_IN.md](../features/login/SIGN_IN.md)). Requests must use relative API paths. Redirect following is disabled. Token renewal is coordinated once, in `RemoteLoginRepository`. Add correlation handling only after the API contract defines it. No requests are made at startup.
 
 The transport maps Dio failures once into `AppException` carrying an `AppFailure` category and optional HTTP status. It preserves the stack without retaining raw request/server data. Cancellation is separate from connectivity failure. 400/422 are provisional validation categories, not invented server codes. Presentation must translate categories into approved localized messages; never display exception text. Future repositories may expose domain outcomes where needed without adding a redundant exception hierarchy.
 
 ## Routing and shell
 
-The router owns route construction, names and fallback handling. The root is the only implemented named route. `WeCanScaffold` supplies a shared accessible, scrollable application shell; a ShellRoute and tab scaffold are unnecessary until navigation is approved. Add auth redirection as a testable function of actual authentication state later, with safe deep-link handling. Do not simulate auth state.
+The router owns route construction, names and fallback handling: launch, the sign-up steps, sign-in and the signed-in home. Launch opens home when a session is stored, otherwise Get started. Screens receive callbacks and never navigate by themselves, so features stay independent of each other's routes. A ShellRoute and tab scaffold wait until navigation is approved.
 
 Planned groupings: login, registration, users, discover, connections, vibe-now, explore, bookings, profile and settings. These are proposals, not registered routes or approved navigation. Additional modules are in the roadmap.
 
