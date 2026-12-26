@@ -14,6 +14,12 @@ Sign-up runs as native screens over the backend's `/api/v1/registration` routes,
 
 Phone numbers are sent in E.164 form and receive their code on WhatsApp; email addresses receive it by email. A resumed sign-up (`registrationPending`) starts again at About you, and the server answers with the step after it. `accountExists` offers sign-in instead.
 
+## Entering the code
+
+- The code boxes are one field with the one-time-code autofill hint and a number keyboard, so iOS can offer a code from Messages or Mail. iOS never autofills from WhatsApp.
+- Typing or pasting into the boxes keeps only the digits; the sixth digit submits.
+- **Paste code** reads the clipboard once, only when tapped; the screen never reads it on its own. Exactly six digits, spaces ignored, fill the boxes and submit, which suits WhatsApp's "Copy code" button. Anything else shows "No code found to paste". iOS may ask the person to allow the paste.
+
 ## Rules checked before sending
 
 - **About you.** Full name and display name are trimmed and required. The person must be 18 or older on the server's calendar date; the date wheel never allows a future date.
