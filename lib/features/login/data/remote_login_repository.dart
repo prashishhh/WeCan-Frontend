@@ -10,6 +10,9 @@ import 'package:we_can/features/login/domain/account.dart';
 import 'package:we_can/features/login/domain/login_repository.dart';
 import 'package:we_can/features/login/domain/password_reset_requested.dart';
 import 'package:we_can/features/login/domain/sign_in_cancelled.dart';
+import 'package:we_can/features/login/domain/sign_up_needed.dart';
+import 'package:we_can/features/registration/domain/identity_provider.dart';
+import 'package:we_can/features/registration/domain/provider_handoff.dart';
 
 /// Signs in with the authorization code flow and PKCE (RFC 8252), keeping
 /// the refresh token in [SessionVault] and the access token in memory.
@@ -35,7 +38,7 @@ final class RemoteLoginRepository implements LoginRepository {
   Future<String>? _refreshing;
 
   @override
-  Future<void> signIn({String? loginHint}) async {
+  Future<void> signIn({String? loginHint, IdentityProvider? provider}) async {
     final pkce = Pkce.generate();
     final state = Pkce.randomToken();
     final hint = loginHint?.trim();
@@ -51,6 +54,8 @@ final class RemoteLoginRepository implements LoginRepository {
             'code_challenge': pkce.challenge,
             'code_challenge_method': Pkce.method,
             if (hint != null && hint.isNotEmpty) 'login_hint': hint,
+            // Skips the page. A backend that does not know it shows the page.
+            'provider': ?provider?.name,
           },
         );
     final result = await _browser.authenticate(
@@ -83,6 +88,20 @@ final class RemoteLoginRepository implements LoginRepository {
           typed.length <= LoginClient.maxLoginHintLength &&
           !typed.contains(RegExp(r'[\x00-\x1F\x7F]'));
       throw PasswordResetRequested(loginHint: usable ? typed : hint);
+    }
+    // A new person used Apple or Google: there is no account to sign in to
+    // yet, and this code starts one.
+    final registrationCode = query['registration_code'];
+    if (registrationCode != null && registrationCode.isNotEmpty) {
+      throw SignUpNeeded(
+        ProviderHandoff(
+          code: registrationCode,
+          verifier: pkce.verifier,
+          // Not what the app asked for: the person may have changed their
+          // mind on the page.
+          provider: IdentityProvider.tryParse(query['provider']),
+        ),
+      );
     }
     final code = query['code'];
     if (code == null || code.isEmpty) {

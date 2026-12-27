@@ -16,7 +16,10 @@ import 'package:we_can/features/login/presentation/reset/reset_start_screen.dart
 import 'package:we_can/features/login/presentation/sign_in/sign_in_args.dart';
 import 'package:we_can/features/login/presentation/sign_in/sign_in_screen.dart';
 import 'package:we_can/features/login/presentation/signed_in/signed_in_screen.dart';
+import 'package:we_can/features/registration/domain/identity_provider.dart';
+import 'package:we_can/features/registration/domain/provider_handoff.dart';
 import 'package:we_can/features/registration/presentation/about/about_you_screen.dart';
+import 'package:we_can/features/registration/presentation/handoff/provider_handoff_screen.dart';
 import 'package:we_can/features/registration/presentation/password/create_password_screen.dart';
 import 'package:we_can/features/registration/presentation/registration_step_outcome.dart';
 import 'package:we_can/features/registration/presentation/start/start_registration_page.dart';
@@ -66,13 +69,13 @@ GoRouter createAppRouter({
       GoRoute(
         path: RoutePaths.startRegistration,
         name: RouteNames.startRegistration,
-        // TODO(prashishhh): connect the Apple and Google buttons once those
-        // features exist; they do nothing for now.
         builder: (context, state) => StartRegistrationPage(
           onCodeSent: (args) =>
               context.pushNamed(RouteNames.verifyCode, extra: args),
           onSignIn: (loginHint) => _signIn(context, loginHint: loginHint),
-          onProvider: (provider) {},
+          // New and returning people take the same way; the reply says
+          // which one this is.
+          onProvider: (provider) => _signIn(context, provider: provider),
         ),
       ),
       GoRoute(
@@ -88,15 +91,8 @@ GoRouter createAppRouter({
               : context.goNamed(RouteNames.startRegistration);
           return VerifyCodeScreen(
             args: state.extra! as VerifyCodeArgs,
-            // A resumed sign-up also starts at About you; saving it again
-            // lets the server name the step after it.
-            onVerified: (result) => _openStep(
-              context,
-              result.nextStep == 'resumeRegistration'
-                  ? 'personalDetails'
-                  : result.nextStep,
-              replace: true,
-            ),
+            onVerified: (result) =>
+                _openStep(context, result.nextStep, replace: true),
             onSignIn: (loginHint) => _signIn(context, loginHint: loginHint),
             onForgotPassword: (loginHint) =>
                 context.pushNamed(RouteNames.resetPassword, extra: loginHint),
@@ -137,8 +133,12 @@ GoRouter createAppRouter({
         name: RouteNames.createPassword,
         builder: (context, state) => CreatePasswordScreen(
           onBack: () => _back(context, RouteNames.chooseUsername),
-          onCreated: (loginHint) =>
-              _signIn(context, loginHint: loginHint, firstTime: true),
+          onCreated: (origin) => _signIn(
+            context,
+            loginHint: origin.contact,
+            provider: origin.provider,
+            firstTime: true,
+          ),
           onDetour: (detour) => _detour(context, detour),
         ),
       ),
@@ -168,9 +168,26 @@ GoRouter createAppRouter({
                 RouteNames.resetPassword,
                 extra: loginHint,
               ),
+              onSignUpNeeded: (handoff) => context.pushReplacementNamed(
+                RouteNames.providerHandoff,
+                extra: handoff,
+              ),
             ),
           );
         },
+      ),
+      GoRoute(
+        path: RoutePaths.providerHandoff,
+        name: RouteNames.providerHandoff,
+        // The hand-off lives in memory only and works once.
+        redirect: (context, state) => state.extra is ProviderHandoff
+            ? null
+            : RoutePaths.startRegistration,
+        builder: (context, state) => ProviderHandoffScreen(
+          handoff: state.extra! as ProviderHandoff,
+          onContinue: (nextStep) => _openStep(context, nextStep, replace: true),
+          onBack: () => context.goNamed(RouteNames.startRegistration),
+        ),
       ),
       GoRoute(
         path: RoutePaths.resetPassword,
@@ -276,7 +293,9 @@ void _showMessage(BuildContext context, String message) {
 /// after verification.
 void _openStep(BuildContext context, String nextStep, {bool replace = false}) {
   final route = switch (nextStep) {
-    'personalDetails' => RouteNames.aboutYou,
+    // A resumed sign-up also starts at About you; saving it again lets the
+    // server name the step after it.
+    'personalDetails' || 'resumeRegistration' => RouteNames.aboutYou,
     'username' => RouteNames.chooseUsername,
     // The agreements are recorded on the password step.
     'consents' || 'complete' => RouteNames.createPassword,
@@ -298,6 +317,7 @@ const _resetFlow = 'passwordReset';
 void _signIn(
   BuildContext context, {
   String? loginHint,
+  IdentityProvider? provider,
   bool firstTime = false,
 }) {
   final hint = loginHint?.trim();
@@ -305,6 +325,7 @@ void _signIn(
     RouteNames.signIn,
     extra: SignInArgs(
       loginHint: hint == null || hint.isEmpty ? null : hint,
+      provider: provider,
       firstTime: firstTime,
     ),
   );

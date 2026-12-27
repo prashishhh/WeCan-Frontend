@@ -14,6 +14,17 @@ Sign-up runs as native screens over the backend's `/api/v1/registration` routes,
 
 Phone numbers are sent in E.164 form and receive their code on WhatsApp; email addresses receive it by email. A resumed sign-up (`registrationPending`) starts again at About you, and the server answers with the step after it. `accountExists` offers sign-in instead.
 
+## Sign-up with Apple or Google
+
+A new person who uses Apple or Google on the [sign-in page](../login/SIGN_IN.md#apple-and-google) skips the first two screens.
+
+1. `ProviderHandoffScreen` (`presentation/handoff`, `/sign-up/continue`) posts `{"registrationCode", "codeVerifier"}` to `POST provider-handoff`. The code works once, for two minutes, and only with the verifier of the same request. The answer is a registration token, stored like the one from a verified code.
+2. About you and Pick a username run as usual.
+3. The last step has no password field. It keeps the agreements and the marketing opt-in, and `POST complete` sends `{}`; the server refuses a password here.
+4. The sign-in page opens, and the person signs in with the same provider.
+
+A used or expired code shows "That took too long" and goes back to Get started. A lost connection can be retried. `signUpOriginProvider` remembers in memory how the sign-up began.
+
 ## Entering the code
 
 - The code boxes are one field with the one-time-code autofill hint and a number keyboard, so iOS can offer a code from Messages or Mail. iOS never autofills from WhatsApp.
@@ -47,6 +58,7 @@ The Create password step records the agreements; there is no separate page. The 
 
 - `RegistrationVault` keeps the registration id and the registration token in the Keychain (`unlocked_this_device`, not backed up) or Android's encrypted storage. Screens never see the token; it is sent only as a Bearer credential by `RegistrationApi`.
 - The token is forgotten on 401, after completion, and when the sign-up expires.
+- The provider code and verifier are held in memory only; `ProviderHandoff.toString` hides them.
 - The address the sign-up started with is held in memory only, to prefill signing in afterwards.
 - Codes, tokens, names, addresses and passwords never reach a log. `PersonalDetails` hides its values in `toString`.
 

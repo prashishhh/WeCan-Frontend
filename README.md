@@ -2,7 +2,7 @@
 
 Life Happens Around You. Mobile frontend for CAN Technologies Pvt. Ltd., targeting Android and iOS. Discover → Connect → Plan → Experience.
 
-The app opens with the WE CAN logo animation, then shows Get Started on a device that has not seen it before, then the "Get started with WeCan" screen (mobile number or email, Apple, Google, Sign in). It runs without a backend; the buttons on that screen are not connected to the API yet. Login and registration come next, using the API in [WeCan-Backend](https://github.com/prashishhh/WeCan-Backend).
+The app opens with the WE CAN logo animation, then shows Get Started on a device that has not seen it before, then the "Get started with WeCan" screen (mobile number or email, Apple, Google, Sign in). From there people sign up, sign in or reset their password, using the API in [WeCan-Backend](https://github.com/prashishhh/WeCan-Backend).
 
 ## Prerequisites and setup
 
@@ -36,7 +36,7 @@ For an iPhone, connect with USB, pair it for development, enable Developer Mode,
 
 ## Configuration
 
-To try sign-up without the backend (on a phone or in Chrome), run a debug or profile build with `--dart-define=DEMO_REGISTRATION=true`: code `123456` verifies and opens About you, then Pick a username; `000000` shows "You already have an account", any other code is wrong. The usernames `taken`, `admin` and `wecan` are unavailable, and the password `password123456789` is refused as too common. Creating the account then signs in without opening the browser page; Sign in on Get started does the same. For Forgot password, use `000000`, then Forgot password?: code `123456` works and the new password must be 15 characters or more. The demo session lasts until the app closes. Release builds ignore it.
+To try sign-up without the backend (on a phone or in Chrome), run a debug or profile build with `--dart-define=DEMO_REGISTRATION=true`: code `123456` verifies and opens About you, then Pick a username; `000000` shows "You already have an account", any other code is wrong. The usernames `taken`, `admin` and `wecan` are unavailable, and the password `password123456789` is refused as too common. Creating the account then signs in without opening the browser page; Sign in on Get started does the same. Continue with Apple or Google first acts as a new person and opens About you, with no password at the end; after that it signs in. For Forgot password, use `000000`, then Forgot password?: code `123456` works and the new password must be 15 characters or more. The demo session lasts until the app closes. Release builds ignore it.
 
 `APP_ENV`: development (default), staging, production. `API_BASE_URL`: absolute HTTP(S) endpoint; development defaults to the local backend at `http://127.0.0.1:5080/` (`http://10.0.2.2:5080/` on the Android emulator). Staging and production require an explicit HTTPS endpoint. `ENABLE_LOGGING`: literal true/false, default false; prohibited in production and effective only in debug builds. `PRIVACY_POLICY_URL` and `TERMS_OF_SERVICE_URL`: the legal pages linked from Get Started; HTTPS only, without credentials or fragments. Development defaults to nonresolving `.invalid` pages; staging and production must set real ones. The app opens only these two pages' hosts. No feature flags are necessary yet.
 

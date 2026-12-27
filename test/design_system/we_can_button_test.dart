@@ -25,4 +25,28 @@ void main() {
     await tester.tap(find.text('Action'));
     expect(calls, 1);
   });
+
+  testWidgets('provider buttons are white with a thin border in both modes', (
+    tester,
+  ) async {
+    for (final theme in [AppTheme.light, AppTheme.dark]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: Scaffold(
+            body: WeCanButton(
+              label: 'Continue with Google',
+              kind: WeCanButtonKind.provider,
+              onPressed: () {},
+            ),
+          ),
+        ),
+      );
+      final style = tester
+          .widget<OutlinedButton>(find.byType(OutlinedButton))
+          .style!;
+      expect(style.backgroundColor!.resolve({}), const Color(0xFFFFFFFF));
+      expect(style.side!.resolve({})!.color, const Color(0xFF747775));
+    }
+  });
 }

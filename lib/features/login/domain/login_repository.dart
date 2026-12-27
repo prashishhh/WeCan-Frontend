@@ -1,4 +1,5 @@
 import 'package:we_can/features/login/domain/account.dart';
+import 'package:we_can/features/registration/domain/identity_provider.dart';
 
 /// Signs the person in and out and keeps their session.
 ///
@@ -7,12 +8,16 @@ import 'package:we_can/features/login/domain/account.dart';
 /// tokens, which stay inside the implementation.
 ///
 /// Failures are thrown as `AppException`; a closed or refused sign-in page
-/// as `SignInCancelled`, and a tap on "Forgot password?" there as
-/// `PasswordResetRequested`.
+/// as `SignInCancelled`, a tap on "Forgot password?" there as
+/// `PasswordResetRequested`, and a new person who used Apple or Google
+/// there as `SignUpNeeded`.
 abstract interface class LoginRepository {
   /// Opens the sign-in page, prefilled with [loginHint] when given, and
   /// keeps the session that results.
-  Future<void> signIn({String? loginHint});
+  ///
+  /// [provider] is the Apple or Google button that led here, if any. The
+  /// page then opens that provider straight away, without a second tap.
+  Future<void> signIn({String? loginHint, IdentityProvider? provider});
 
   /// Whether a session is stored on this device. It may still have ended
   /// on the server; [currentAccount] finds out.

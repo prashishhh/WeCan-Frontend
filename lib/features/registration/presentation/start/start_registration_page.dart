@@ -32,7 +32,7 @@ class StartRegistrationPage extends ConsumerWidget {
       onCreateAccount: (destination, channel) async {
         final delivery = await controller.createAccount(destination, channel);
         if (delivery == null || !context.mounted) return;
-        ref.read(signUpContactProvider.notifier).remember(destination);
+        ref.read(signUpOriginProvider.notifier).startedWithContact(destination);
         onCodeSent(
           VerifyCodeArgs(delivery: delivery, destination: destination),
         );

@@ -13,6 +13,7 @@ import 'package:we_can/features/registration/data/remote_registration_repository
 import 'package:we_can/features/registration/domain/code_verification.dart';
 import 'package:we_can/features/registration/domain/idempotency_key.dart';
 import 'package:we_can/features/registration/domain/personal_details.dart';
+import 'package:we_can/features/registration/domain/provider_handoff.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/domain/registration_document.dart';
 import 'package:we_can/features/registration/domain/username_availability.dart';
@@ -440,10 +441,67 @@ void main() {
     await RemoteRegistrationRepository(
       _api(backend),
       vault,
-    ).completeRegistration('river stone lamp');
+    ).completeRegistration(password: 'river stone lamp');
     expect(backend.request.path, 'api/v1/registration/complete');
     expect(backend.sentBody, {'password': 'river stone lamp'});
     expect(await vault.readRegistrationToken(), isNull);
     expect(await vault.readRegistrationId(), isNull);
+  });
+
+  group('A new person from Apple or Google', () {
+    const handoff = ProviderHandoff(code: 'r1', verifier: 'v1');
+
+    test('swaps the code and verifier for a stored token', () async {
+      FlutterSecureStorage.setMockInitialValues({
+        RegistrationVault.registrationIdKey: 'older-sign-up',
+      });
+      final backend = _Backend(200, {
+        'status': 'verified',
+        'nextStep': 'resumeRegistration',
+        'registrationToken': 'secret-token',
+        'tokenExpiresAt': '2027-01-01T10:32:00Z',
+        'draftExpiresAt': '2027-01-02T10:00:00Z',
+      });
+      final vault = RegistrationVault();
+      final next = await RemoteRegistrationRepository(
+        _api(backend),
+        vault,
+      ).redeemProviderHandoff(handoff);
+      expect(backend.request.path, 'api/v1/registration/provider-handoff');
+      expect(backend.request.headers, isNot(contains('Authorization')));
+      expect(backend.sentBody, {
+        'registrationCode': 'r1',
+        'codeVerifier': 'v1',
+      });
+      expect(next, 'resumeRegistration');
+      expect(await vault.readRegistrationToken(), 'secret-token');
+      expect(await vault.readRegistrationId(), isNull);
+      expect(handoff.toString(), isNot(contains('v1')));
+    });
+
+    test('a refused code stores nothing', () async {
+      FlutterSecureStorage.setMockInitialValues({});
+      final vault = RegistrationVault();
+      await expectLater(
+        RemoteRegistrationRepository(
+          _api(_Backend(400, {'code': 'invalid_or_expired_code'})),
+          vault,
+        ).redeemProviderHandoff(handoff),
+        throwsA(isA<AppException>()),
+      );
+      expect(await vault.readRegistrationToken(), isNull);
+    });
+
+    test('completes with an empty body, never a null password', () async {
+      FlutterSecureStorage.setMockInitialValues({
+        RegistrationVault.tokenKey: 'secret-token',
+      });
+      final backend = _Backend(201, {'status': 'active', 'nextStep': 'signIn'});
+      await RemoteRegistrationRepository(
+        _api(backend),
+        RegistrationVault(),
+      ).completeRegistration();
+      expect(backend.sentBody, isEmpty);
+    });
   });
 }

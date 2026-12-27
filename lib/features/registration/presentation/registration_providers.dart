@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:we_can/features/registration/domain/identity_provider.dart';
 import 'package:we_can/features/registration/domain/registration_repository.dart';
 
 /// Supplies the registration repository. The app connects the backend
@@ -8,15 +9,34 @@ final registrationRepositoryProvider = Provider<RegistrationRepository>(
       throw StateError('RegistrationRepository must be supplied by the app.'),
 );
 
-/// The email address or phone number this sign-up started with, kept in
-/// memory only, so signing in afterwards can be prefilled with it.
-final signUpContactProvider = NotifierProvider<SignUpContact, String?>(
-  SignUpContact.new,
-);
+/// How this sign-up began, kept in memory only.
+final signUpOriginProvider =
+    NotifierProvider<SignUpOriginNotifier, SignUpOrigin>(
+      SignUpOriginNotifier.new,
+    );
 
-final class SignUpContact extends Notifier<String?> {
+final class SignUpOrigin {
+  const SignUpOrigin({this.contact, this.withProvider = false, this.provider});
+
+  /// The email address or phone number it started with, so signing in
+  /// afterwards can be prefilled with it.
+  final String? contact;
+
+  /// Whether it started with Apple or Google. Such an account has no
+  /// password.
+  final bool withProvider;
+
+  /// Which of the two it was, when known, to sign in with it afterwards.
+  final IdentityProvider? provider;
+}
+
+final class SignUpOriginNotifier extends Notifier<SignUpOrigin> {
   @override
-  String? build() => null;
+  SignUpOrigin build() => const SignUpOrigin();
 
-  void remember(String destination) => state = destination;
+  void startedWithContact(String destination) =>
+      state = SignUpOrigin(contact: destination);
+
+  void startedWithProvider(IdentityProvider? provider) =>
+      state = SignUpOrigin(withProvider: true, provider: provider);
 }

@@ -3,8 +3,10 @@ import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/features/login/domain/password_reset_requested.dart';
 import 'package:we_can/features/login/domain/sign_in_cancelled.dart';
+import 'package:we_can/features/login/domain/sign_up_needed.dart';
 import 'package:we_can/features/login/presentation/login_providers.dart';
 import 'package:we_can/features/login/presentation/sign_in/sign_in_args.dart';
+import 'package:we_can/features/registration/domain/provider_handoff.dart';
 
 /// Supplies the state of one sign-in.
 final signInControllerProvider = NotifierProvider.autoDispose
@@ -29,19 +31,26 @@ enum SignInPhase {
   /// "Forgot password?" was tapped on the page; see
   /// [SignInState.loginHint].
   resetRequested,
+
+  /// A new person used Apple or Google on the page; see
+  /// [SignInState.handoff].
+  signUpNeeded,
 }
 
 /// Why signing in failed.
 enum SignInProblem { tooManyRequests, connection }
 
 final class SignInState {
-  const SignInState(this.phase, {this.problem, this.loginHint});
+  const SignInState(this.phase, {this.problem, this.loginHint, this.handoff});
 
   final SignInPhase phase;
   final SignInProblem? problem;
 
   /// What was typed on the page before "Forgot password?", if anything.
   final String? loginHint;
+
+  /// What continues a new person's sign-up.
+  final ProviderHandoff? handoff;
 }
 
 /// Opens the sign-in page, then holds the welcome screen long enough to be
@@ -64,7 +73,15 @@ final class SignInController extends Notifier<SignInState> {
     state = const SignInState(SignInPhase.signingIn);
     final repository = ref.read(loginRepositoryProvider);
     try {
-      await repository.signIn(loginHint: args.loginHint);
+      await repository.signIn(
+        loginHint: args.loginHint,
+        provider: args.provider,
+      );
+    } on SignUpNeeded catch (request) {
+      if (ref.mounted) {
+        state = SignInState(SignInPhase.signUpNeeded, handoff: request.handoff);
+      }
+      return;
     } on PasswordResetRequested catch (request) {
       if (ref.mounted) {
         state = SignInState(

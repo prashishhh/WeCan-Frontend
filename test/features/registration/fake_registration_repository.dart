@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:we_can/features/registration/domain/code_delivery.dart';
 import 'package:we_can/features/registration/domain/code_verification.dart';
 import 'package:we_can/features/registration/domain/personal_details.dart';
+import 'package:we_can/features/registration/domain/provider_handoff.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/domain/registration_document.dart';
 import 'package:we_can/features/registration/domain/registration_repository.dart';
@@ -43,7 +44,9 @@ final class FakeRegistrationRepository implements RegistrationRepository {
   final consentResults = <Object>[];
   final completeResults = <Object>[];
   final savedDecisions = <List<ConsentDecision>>[];
-  final passwords = <String>[];
+  final passwords = <String?>[];
+  final handoffResults = <Object>[];
+  final handoffs = <ProviderHandoff>[];
 
   /// When set, verify waits for it, to observe the loading state.
   Completer<void>? verifyGate;
@@ -66,6 +69,12 @@ final class FakeRegistrationRepository implements RegistrationRepository {
     verifiedCodes.add(code);
     await verifyGate?.future;
     return _next(verifyResults) as CodeVerification;
+  }
+
+  @override
+  Future<String> redeemProviderHandoff(ProviderHandoff handoff) async {
+    handoffs.add(handoff);
+    return _next(handoffResults) as String;
   }
 
   @override
@@ -113,7 +122,7 @@ final class FakeRegistrationRepository implements RegistrationRepository {
   }
 
   @override
-  Future<void> completeRegistration(String password) async {
+  Future<void> completeRegistration({String? password}) async {
     passwords.add(password);
     _next(completeResults);
   }

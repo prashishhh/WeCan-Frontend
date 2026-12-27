@@ -165,6 +165,11 @@
   "aboutYouInvalid": "Check your details and try again.",
   "signUpClosedAge": "You need to be 18 or older to join WeCan.",
   "agreeMarketing": "Send me news and offers by email",
+  "createAccountTitle": "Create your account",
+  "noPasswordBody": "You'll sign in with Apple or Google, so there's no password to remember.",
+  "continuingSignUp": "Continuing your sign-up",
+  "signUpFailedTitle": "Couldn't continue sign-up",
+  "providerSignUpExpired": "That took too long. Continue with Apple or Google again.",
   "accountTermsLead": "By creating an account, you accept the",
   "@accountTermsLead": {
     "description": "Followed by the Terms of Service link, as in 'By creating an account, you accept the Terms of Service and confirm you've read the Privacy Policy.'"
