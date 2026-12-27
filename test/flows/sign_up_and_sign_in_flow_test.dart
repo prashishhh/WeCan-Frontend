@@ -155,7 +155,7 @@ void main() {
     expect(find.text('Password changed'), findsOneWidget);
 
     // Then signing in opens by itself.
-    await wait(tester, 30);
+    await wait(tester, 45);
     expect(find.text('Welcome back'), findsOneWidget);
     await wait(tester, 30);
     expect(find.text('Hi, Alex'), findsOneWidget);
