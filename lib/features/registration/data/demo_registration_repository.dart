@@ -4,6 +4,7 @@ import 'package:we_can/features/registration/domain/code_delivery.dart';
 import 'package:we_can/features/registration/domain/code_verification.dart';
 import 'package:we_can/features/registration/domain/password_rules.dart';
 import 'package:we_can/features/registration/domain/personal_details.dart';
+import 'package:we_can/features/registration/domain/provider_handoff.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/domain/registration_document.dart';
 import 'package:we_can/features/registration/domain/registration_repository.dart';
@@ -76,6 +77,12 @@ final class DemoRegistrationRepository implements RegistrationRepository {
         code: 'invalid_or_expired_code',
       ),
     };
+  }
+
+  @override
+  Future<String> redeemProviderHandoff(ProviderHandoff handoff) async {
+    await Future<void>.delayed(_delay);
+    return 'resumeRegistration';
   }
 
   @override
@@ -224,8 +231,9 @@ final class DemoRegistrationRepository implements RegistrationRepository {
   }
 
   @override
-  Future<void> completeRegistration(String password) async {
+  Future<void> completeRegistration({String? password}) async {
     await Future<void>.delayed(_delay);
+    if (password == null) return;
     if (!PasswordRules.hasValidLength(password)) {
       throw const AppException(
         AppFailure.validation,

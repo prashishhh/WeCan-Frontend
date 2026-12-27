@@ -160,4 +160,31 @@ void main() {
     await wait(tester, 30);
     expect(find.text('Hi, Alex'), findsOneWidget);
   });
+
+  testWidgets('a new person from Google signs up without a password', (
+    tester,
+  ) async {
+    await start(tester);
+    await tester.ensureVisible(find.text('Continue with Google'));
+    await tester.tap(find.text('Continue with Google'));
+    await wait(tester, 25);
+
+    expect(find.bySemanticsLabel('Step 1 of 3'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(0), 'Alex Morgan');
+    await tester.enterText(find.byType(TextField).at(1), 'Alex');
+    await tester.tap(find.text('Select your birth date'));
+    await wait(tester);
+    await tapButton(tester, 'Continue');
+    await tester.enterText(find.byType(TextField), 'alex.morgan');
+    await wait(tester, 15);
+    await tapButton(tester, 'Continue');
+
+    expect(find.text('Create your account'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    await tapButton(tester, 'Create account');
+    await wait(tester, 15);
+    expect(find.text('Welcome to'), findsOneWidget);
+    await wait(tester, 30);
+    expect(find.text('Hi, Alex'), findsOneWidget);
+  });
 }

@@ -13,7 +13,7 @@ import 'package:we_can/features/registration/presentation/start/countries.dart';
 import 'package:we_can/features/registration/presentation/start/widgets/contact_field.dart';
 import 'package:we_can/features/registration/presentation/start/widgets/country_picker_sheet.dart';
 import 'package:we_can/features/registration/presentation/start/widgets/legal_notice.dart';
-import 'package:we_can/features/registration/presentation/start/widgets/provider_logo.dart';
+import 'package:we_can/features/registration/presentation/start/widgets/provider_button.dart';
 
 /// Starts a new account with a mobile number or an email address, or sends
 /// people with an account to sign in.
@@ -271,18 +271,14 @@ class _StartRegistrationScreenState extends State<StartRegistrationScreen> {
                           const SizedBox(height: AppSpacing.medium),
                           OrDivider(label: strings.orDivider),
                           const SizedBox(height: AppSpacing.mediumLarge),
-                          WeCanButton(
-                            label: strings.continueWithApple,
-                            kind: WeCanButtonKind.tonal,
-                            icon: const ProviderLogo(IdentityProvider.apple),
+                          ProviderButton(
+                            IdentityProvider.apple,
                             onPressed: () =>
                                 widget.onProvider(IdentityProvider.apple),
                           ),
                           const SizedBox(height: AppSpacing.smallMedium),
-                          WeCanButton(
-                            label: strings.continueWithGoogle,
-                            kind: WeCanButtonKind.tonal,
-                            icon: const ProviderLogo(IdentityProvider.google),
+                          ProviderButton(
+                            IdentityProvider.google,
                             onPressed: () =>
                                 widget.onProvider(IdentityProvider.google),
                           ),

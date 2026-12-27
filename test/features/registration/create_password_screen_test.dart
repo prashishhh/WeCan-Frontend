@@ -61,7 +61,7 @@ void main() {
     created = 0;
   });
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(WidgetTester tester, {bool withProvider = false}) async {
     tester.view.physicalSize = const Size(393, 852);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -71,6 +71,10 @@ void main() {
           appConfigProvider.overrideWithValue(AppConfig.fromValues()),
           registrationRepositoryProvider.overrideWithValue(repository),
           externalLinkOpenerProvider.overrideWithValue(opener),
+          if (withProvider)
+            signUpOriginProvider.overrideWithBuild(
+              (_, _) => const SignUpOrigin(withProvider: true),
+            ),
         ],
         child: MaterialApp(
           theme: AppTheme.light,
@@ -146,6 +150,24 @@ void main() {
     await tester.pump();
     await submit(tester);
     expect(sent(0)['marketing-1'], ConsentAction.accept);
+  });
+
+  testWidgets('after Apple or Google no password is asked or sent', (
+    tester,
+  ) async {
+    repository
+      ..documentResults.add([_terms, _privacy, _marketing])
+      ..consentResults.add('complete')
+      ..completeResults.add('ok');
+    await pump(tester, withProvider: true);
+    expect(find.text('Create your account'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(AccountTerms), findsOneWidget);
+    expect(enabled(tester), isTrue);
+    await submit(tester);
+    expect(sent(0)['terms-1'], ConsentAction.accept);
+    expect(repository.passwords, [null]);
+    expect(created, 1);
   });
 
   testWidgets('no opt-in is shown without a marketing document', (

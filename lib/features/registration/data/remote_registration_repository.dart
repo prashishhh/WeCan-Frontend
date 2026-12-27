@@ -6,6 +6,7 @@ import 'package:we_can/features/registration/data/registration_vault.dart';
 import 'package:we_can/features/registration/domain/code_delivery.dart';
 import 'package:we_can/features/registration/domain/code_verification.dart';
 import 'package:we_can/features/registration/domain/personal_details.dart';
+import 'package:we_can/features/registration/domain/provider_handoff.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/domain/registration_document.dart';
 import 'package:we_can/features/registration/domain/registration_repository.dart';
@@ -57,6 +58,17 @@ final class RemoteRegistrationRepository implements RegistrationRepository {
       default:
         throw const AppException(AppFailure.unexpected);
     }
+  }
+
+  @override
+  Future<String> redeemProviderHandoff(ProviderHandoff handoff) async {
+    final response = await _api.redeemProviderHandoff(handoff);
+    final token = response.registrationToken;
+    if (token == null) throw const AppException(AppFailure.unexpected);
+    // Drops the identifier of any earlier sign-up by phone or email.
+    await _vault.clear();
+    await _vault.saveRegistrationToken(token, response.tokenExpiresAt);
+    return response.nextStep;
   }
 
   @override
@@ -132,7 +144,7 @@ final class RemoteRegistrationRepository implements RegistrationRepository {
       _withToken((token) => _api.saveConsents(token, decisions));
 
   @override
-  Future<void> completeRegistration(String password) async {
+  Future<void> completeRegistration({String? password}) async {
     await _withToken((token) => _api.complete(token, password));
     // The draft and its token are gone on the server; forget them here too.
     await _vault.clear();

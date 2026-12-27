@@ -15,6 +15,7 @@ import 'package:we_can/features/login/data/session_vault.dart';
 import 'package:we_can/features/login/data/web_authenticator.dart';
 import 'package:we_can/features/login/domain/password_reset_requested.dart';
 import 'package:we_can/features/login/domain/sign_in_cancelled.dart';
+import 'package:we_can/features/login/domain/sign_up_needed.dart';
 
 /// Answers queued responses in order and records each request.
 final class _Backend implements HttpClientAdapter {
@@ -233,6 +234,35 @@ void main() {
     await login.signIn();
     await login.signOut();
     expect(await SessionVault().readRefreshToken(), isNull);
+  });
+
+  test('a new person from Apple or Google continues to sign-up', () async {
+    browser.reply = (request) => Uri.parse(
+      'com.wecan.app:/oauth/callback?registration_code=r1'
+      '&state=${request.queryParameters['state']}',
+    );
+    late SignUpNeeded request;
+    try {
+      await repository().signIn();
+      fail('expected a hand-off');
+    } on SignUpNeeded catch (error) {
+      request = error;
+    }
+    expect(request.handoff.code, 'r1');
+    // The verifier handed over is the one behind this request's challenge.
+    final challenge = base64Url
+        .encode(sha256.convert(ascii.encode(request.handoff.verifier)).bytes)
+        .replaceAll('=', '');
+    expect(challenge, browser.opened!.queryParameters['code_challenge']);
+    expect(backend.requests, isEmpty);
+    expect(await SessionVault().readRefreshToken(), isNull);
+  });
+
+  test('a sign-up code with another state is ignored', () async {
+    browser.reply = (_) => Uri.parse(
+      'com.wecan.app:/oauth/callback?registration_code=r1&state=forged',
+    );
+    await expectLater(repository().signIn(), throwsA(isA<AppException>()));
   });
 
   group('Forgot password on the sign-in page', () {

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:we_can/design_system/tokens/app_colors.dart';
 import 'package:we_can/design_system/tokens/app_haptics.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/feedback/press_feedback.dart';
@@ -15,9 +16,12 @@ enum WeCanButtonKind {
   /// Outlined pill: an alternative action.
   secondary,
 
-  /// Grey pill with text-coloured label: equal alternatives listed
-  /// together, such as "Continue with Apple" and "Continue with Google".
+  /// Grey pill with text-coloured label: a quiet action.
   tonal,
+
+  /// White pill with a thin border, in light and dark mode: "Continue with
+  /// Apple" and "Continue with Google", whose brand rules set the colours.
+  provider,
 
   /// Navy text only: links such as "Forgot password?".
   text,
@@ -31,6 +35,7 @@ class WeCanButton extends StatefulWidget {
     required this.onPressed,
     this.kind = WeCanButtonKind.primary,
     this.icon,
+    this.iconGap = AppSpacing.small,
     this.loading = false,
     super.key,
   });
@@ -42,6 +47,10 @@ class WeCanButton extends StatefulWidget {
   /// Optional icon before the label, such as a sign-in provider's logo.
   /// Sized by the caller; 20 logical pixels suits the label.
   final Widget? icon;
+
+  /// Space between [icon] and the label. Zero suits artwork that brings its
+  /// own margins.
+  final double iconGap;
 
   /// Shows a spinner in place of the label and ignores taps while work
   /// runs. The button keeps its size and its label for screen readers.
@@ -91,6 +100,7 @@ class _WeCanButtonState extends State<WeCanButton> {
     final spinnerColor = switch (widget.kind) {
       WeCanButtonKind.primary => scheme.onPrimary,
       WeCanButtonKind.dark => scheme.onInverseSurface,
+      WeCanButtonKind.provider => AppColors.providerInk,
       _ => scheme.onSurface,
     };
     final icon = widget.icon;
@@ -100,7 +110,7 @@ class _WeCanButtonState extends State<WeCanButton> {
             mainAxisSize: MainAxisSize.min,
             children: [
               ExcludeSemantics(child: icon),
-              const SizedBox(width: AppSpacing.small),
+              SizedBox(width: widget.iconGap),
               Flexible(child: Text(widget.label)),
             ],
           );
@@ -151,6 +161,16 @@ class _WeCanButtonState extends State<WeCanButton> {
               .colorScheme
               .surfaceContainerHighest,
           foregroundColor: Theme.of(context).colorScheme.onSurface,
+        ),
+        child: label,
+      ),
+      WeCanButtonKind.provider => OutlinedButton(
+        onPressed: onPressed,
+        statesController: _states,
+        style: OutlinedButton.styleFrom(
+          backgroundColor: AppColors.white,
+          foregroundColor: AppColors.providerInk,
+          side: const BorderSide(color: AppColors.providerBorder),
         ),
         child: label,
       ),

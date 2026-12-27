@@ -9,11 +9,14 @@ import 'package:we_can/features/login/domain/account.dart';
 import 'package:we_can/features/login/domain/login_repository.dart';
 import 'package:we_can/features/login/domain/password_reset_requested.dart';
 import 'package:we_can/features/login/domain/sign_in_cancelled.dart';
+import 'package:we_can/features/login/domain/sign_up_needed.dart';
 import 'package:we_can/features/login/presentation/login_providers.dart';
 import 'package:we_can/features/login/presentation/sign_in/sign_in_args.dart';
 import 'package:we_can/features/login/presentation/sign_in/sign_in_controller.dart';
 import 'package:we_can/features/login/presentation/sign_in/sign_in_screen.dart';
 import 'package:we_can/features/login/presentation/signed_in/signed_in_screen.dart';
+import 'package:we_can/features/registration/domain/identity_provider.dart';
+import 'package:we_can/features/registration/domain/provider_handoff.dart';
 
 /// Answers each call from a queue: null for success, otherwise the error.
 final class _FakeLogin implements LoginRepository {
@@ -23,7 +26,7 @@ final class _FakeLogin implements LoginRepository {
   var signedOut = false;
 
   @override
-  Future<void> signIn({String? loginHint}) async {
+  Future<void> signIn({String? loginHint, IdentityProvider? provider}) async {
     hints.add(loginHint);
     final result = signInResults.removeAt(0);
     if (result != null) throw result;
@@ -71,12 +74,14 @@ void main() {
   }
 
   final resetHints = <String?>[];
+  final handoffs = <ProviderHandoff>[];
 
   Widget signIn(SignInArgs args) => SignInScreen(
     args: args,
     onCancelled: () => cancelled++,
     onSignedIn: () => signedIn++,
     onForgotPassword: (hint) => resetHints.add(hint),
+    onSignUpNeeded: handoffs.add,
   );
 
   testWidgets('a returning person is welcomed back, then sent home', (
@@ -109,6 +114,17 @@ void main() {
     login.signInResults.add(const PasswordResetRequested(loginHint: 'a@b.com'));
     await pump(tester, signIn(const SignInArgs()));
     expect(resetHints, ['a@b.com']);
+    expect(cancelled, 0);
+    expect(signedIn, 0);
+  });
+
+  testWidgets('a new person from Apple or Google goes to sign-up', (
+    tester,
+  ) async {
+    const handoff = ProviderHandoff(code: 'r1', verifier: 'v1');
+    login.signInResults.add(const SignUpNeeded(handoff));
+    await pump(tester, signIn(const SignInArgs()));
+    expect(handoffs, [handoff]);
     expect(cancelled, 0);
     expect(signedIn, 0);
   });

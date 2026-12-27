@@ -36,6 +36,11 @@ abstract final class AppColors {
   static const secondaryGrayOnDark = Color(0xFFA1A1A6);
   static const borderOnDark = Color(0xFF3A3A3C);
 
+  // Sign in with Apple and Google. Their brand rules fix these colours, the
+  // same in light and dark mode.
+  static const providerBorder = Color(0xFF747775);
+  static const providerInk = Color(0xFF1F1F1F);
+
   // Status. Provisional.
   static const errorRed = Color(0xFFD70015);
   static const errorRedOnDark = Color(0xFFFF6961);

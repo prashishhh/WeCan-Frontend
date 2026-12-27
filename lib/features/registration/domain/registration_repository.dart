@@ -1,6 +1,7 @@
 import 'package:we_can/features/registration/domain/code_delivery.dart';
 import 'package:we_can/features/registration/domain/code_verification.dart';
 import 'package:we_can/features/registration/domain/personal_details.dart';
+import 'package:we_can/features/registration/domain/provider_handoff.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/domain/registration_document.dart';
 import 'package:we_can/features/registration/domain/username_availability.dart';
@@ -30,6 +31,11 @@ abstract interface class RegistrationRepository {
     required String registrationId,
     required String code,
   });
+
+  /// Continues the sign-up of a new person who used Apple or Google on the
+  /// sign-in page. Stores the registration token like [verifyCode] and
+  /// returns the next step the server names.
+  Future<String> redeemProviderHandoff(ProviderHandoff handoff);
 
   /// Sends a fresh code to the same number or email; earlier codes stop
   /// working.
@@ -64,7 +70,8 @@ abstract interface class RegistrationRepository {
   /// the next step the server names, normally `complete`.
   Future<String> saveConsents(List<ConsentDecision> decisions);
 
-  /// Creates the account with [password]. Afterwards the registration
+  /// Creates the account with [password], or without one after Apple or
+  /// Google, when the server refuses a password. Afterwards the registration
   /// token no longer works and the stored sign-up is forgotten.
-  Future<void> completeRegistration(String password);
+  Future<void> completeRegistration({String? password});
 }

@@ -4,6 +4,7 @@ import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/core/network/api_client.dart';
 import 'package:we_can/features/registration/domain/code_delivery.dart';
 import 'package:we_can/features/registration/domain/personal_details.dart';
+import 'package:we_can/features/registration/domain/provider_handoff.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/domain/registration_document.dart';
 
@@ -55,18 +56,23 @@ final class RegistrationApi {
       method: 'POST',
       data: {'registrationId': registrationId, 'otp': otp},
     );
-    if (data is! Map) throw _malformed;
-    final status = data['status'];
-    final nextStep = data['nextStep'];
-    if (status is! String || nextStep is! String) throw _malformed;
-    final token = data['registrationToken'];
-    final expires = data['tokenExpiresAt'];
-    return VerifyOtpResponse(
-      status: status,
-      nextStep: nextStep,
-      registrationToken: token is String && token.isNotEmpty ? token : null,
-      tokenExpiresAt: expires is String ? DateTime.tryParse(expires) : null,
+    return _verified(data);
+  }
+
+  /// `POST /provider-handoff` with the code from the sign-in page and the
+  /// PKCE verifier of the same request. Answers 200 like a verified code.
+  Future<VerifyOtpResponse> redeemProviderHandoff(
+    ProviderHandoff handoff,
+  ) async {
+    final data = await _client.request<Object?>(
+      '$_base/provider-handoff',
+      method: 'POST',
+      data: {
+        'registrationCode': handoff.code,
+        'codeVerifier': handoff.verifier,
+      },
     );
+    return _verified(data);
   }
 
   /// `POST /resend-otp`. Answers 202 in the same shape as [start].
@@ -188,13 +194,14 @@ final class RegistrationApi {
     return next;
   }
 
-  /// `POST /complete` with the password. Answers 201 once the account
+  /// `POST /complete` with the password, or an empty body after Apple or
+  /// Google, where the server refuses one. Answers 201 once the account
   /// exists; no session or token is issued.
-  Future<void> complete(String token, String password) async {
+  Future<void> complete(String token, String? password) async {
     await _client.request<Object?>(
       '$_base/complete',
       method: 'POST',
-      data: {'password': password},
+      data: {'password': ?password},
       headers: _bearer(token),
     );
   }
@@ -236,6 +243,21 @@ final class RegistrationApi {
     'Authorization': 'Bearer $token',
   };
 
+  static VerifyOtpResponse _verified(Object? data) {
+    if (data is! Map) throw _malformed;
+    final status = data['status'];
+    final nextStep = data['nextStep'];
+    if (status is! String || nextStep is! String) throw _malformed;
+    final token = data['registrationToken'];
+    final expires = data['tokenExpiresAt'];
+    return VerifyOtpResponse(
+      status: status,
+      nextStep: nextStep,
+      registrationToken: token is String && token.isNotEmpty ? token : null,
+      tokenExpiresAt: expires is String ? DateTime.tryParse(expires) : null,
+    );
+  }
+
   static CodeDelivery _codeDelivery(Object? data) {
     if (data is! Map) throw _malformed;
     final id = data['registrationId'];
@@ -269,7 +291,7 @@ final class RegistrationApi {
   static const _malformed = AppException(AppFailure.unexpected);
 }
 
-/// The body of a successful `verify-otp` answer.
+/// The body of a successful `verify-otp` or `provider-handoff` answer.
 final class VerifyOtpResponse {
   const VerifyOtpResponse({
     required this.status,

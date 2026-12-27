@@ -7,6 +7,7 @@ abstract final class RouteNames {
   static const chooseUsername = 'chooseUsername';
   static const createPassword = 'createPassword';
   static const signIn = 'signIn';
+  static const providerHandoff = 'providerHandoff';
   static const resetPassword = 'resetPassword';
   static const resetCode = 'resetCode';
   static const resetNewPassword = 'resetNewPassword';
@@ -23,6 +24,7 @@ abstract final class RoutePaths {
   static const chooseUsername = '/username';
   static const createPassword = '/password';
   static const signIn = '/sign-in';
+  static const providerHandoff = '/sign-up/continue';
   static const resetPassword = '/reset';
   static const resetCode = '/reset/code';
   static const resetNewPassword = '/reset/password';

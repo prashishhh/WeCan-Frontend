@@ -103,9 +103,11 @@ final class CreatePasswordController extends Notifier<CreatePasswordState> {
 
   void toggleMarketing() => state = state.copyWith(marketing: !state.marketing);
 
-  Future<void> create(String password) async {
+  /// Creates the account with [password], or without one when the sign-up
+  /// started with Apple or Google.
+  Future<void> create({String? password}) async {
     if (state.creating) return;
-    if (!PasswordRules.hasValidLength(password)) {
+    if (password != null && !PasswordRules.hasValidLength(password)) {
       state = state.copyWith(problem: CreatePasswordProblem.length);
       return;
     }
@@ -124,7 +126,7 @@ final class CreatePasswordController extends Notifier<CreatePasswordState> {
       }
       await repository.saveConsents(_decisions());
       if (!ref.mounted) return;
-      await repository.completeRegistration(password);
+      await repository.completeRegistration(password: password);
       if (!ref.mounted) return;
       state = state.copyWith(creating: false, created: true);
     } on AppException catch (error) {

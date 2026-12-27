@@ -74,9 +74,11 @@ void main() {
     final documents = await demo.registrationDocuments();
     expect(documents.where((d) => d.required), hasLength(2));
     await expectLater(
-      demo.completeRegistration('password123456789'),
+      demo.completeRegistration(password: 'password123456789'),
       throwsA(isA<AppException>()),
     );
-    await demo.completeRegistration('river stone lamp');
+    await demo.completeRegistration(password: 'river stone lamp');
+    // After Apple or Google there is none.
+    await demo.completeRegistration();
   });
 }

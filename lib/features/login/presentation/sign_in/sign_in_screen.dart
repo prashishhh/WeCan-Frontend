@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
-import 'package:we_can/design_system/tokens/app_spacing.dart';
-import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
+import 'package:we_can/design_system/widgets/feedback/failure_view.dart';
 import 'package:we_can/features/login/presentation/sign_in/sign_in_args.dart';
 import 'package:we_can/features/login/presentation/sign_in/sign_in_controller.dart';
 import 'package:we_can/features/login/presentation/sign_in/widgets/welcome_view.dart';
+import 'package:we_can/features/registration/domain/provider_handoff.dart';
 
 /// Signs the person in on the backend's page, then welcomes them.
 ///
@@ -19,6 +19,7 @@ class SignInScreen extends ConsumerWidget {
     required this.onCancelled,
     required this.onSignedIn,
     required this.onForgotPassword,
+    required this.onSignUpNeeded,
     super.key,
   });
 
@@ -34,6 +35,10 @@ class SignInScreen extends ConsumerWidget {
   /// been typed there.
   final void Function(String? loginHint) onForgotPassword;
 
+  /// Called when a new person used Apple or Google on the page, to
+  /// continue with sign-up.
+  final void Function(ProviderHandoff handoff) onSignUpNeeded;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = signInControllerProvider(args);
@@ -44,79 +49,28 @@ class SignInScreen extends ConsumerWidget {
       if (next.phase == SignInPhase.resetRequested) {
         onForgotPassword(next.loginHint);
       }
+      if (next.handoff case final handoff?) onSignUpNeeded(handoff);
     });
     final state = ref.watch(provider);
+    final strings = AppLocalizations.of(context);
 
     return switch (state.phase) {
       SignInPhase.signingIn ||
       SignInPhase.cancelled ||
-      SignInPhase.resetRequested => const SizedBox.shrink(),
+      SignInPhase.resetRequested ||
+      SignInPhase.signUpNeeded => const SizedBox.shrink(),
       SignInPhase.welcome ||
       SignInPhase.done => WelcomeView(firstTime: args.firstTime),
-      SignInPhase.failed => _Failure(
-        problem: state.problem,
+      SignInPhase.failed => FailureView(
+        title: strings.signInFailedTitle,
+        message: state.problem == SignInProblem.tooManyRequests
+            ? strings.tooManyAttempts
+            : strings.connectionProblem,
+        retryLabel: strings.tryAgain,
         onRetry: ref.read(provider.notifier).start,
+        backLabel: strings.backLabel,
         onBack: onCancelled,
       ),
     };
-  }
-}
-
-/// Explains why signing in failed, with a retry and a way back.
-class _Failure extends StatelessWidget {
-  const _Failure({
-    required this.problem,
-    required this.onRetry,
-    required this.onBack,
-  });
-
-  final SignInProblem? problem;
-  final VoidCallback onRetry;
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.screenEdge),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Spacer(),
-              Text(
-                strings.signInFailedTitle,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.headlineMedium,
-              ),
-              const SizedBox(height: AppSpacing.small),
-              Text(
-                problem == SignInProblem.tooManyRequests
-                    ? strings.tooManyAttempts
-                    : strings.connectionProblem,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const Spacer(),
-              WeCanButton(
-                label: strings.tryAgain,
-                kind: WeCanButtonKind.dark,
-                onPressed: onRetry,
-              ),
-              const SizedBox(height: AppSpacing.small),
-              WeCanButton(
-                label: strings.backLabel,
-                kind: WeCanButtonKind.text,
-                onPressed: onBack,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }

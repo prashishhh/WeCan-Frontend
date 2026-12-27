@@ -89,10 +89,12 @@ A 4-point grid, mostly steps of 8: **4, 8, 12, 16, 20, 24, 32, 48** (`AppSpacing
 
 Use the design system's widgets, not raw Material ones, so the Apple-style behaviour comes with them.
 
-- **`WeCanButton`**, four kinds, all pill-shaped and 52 tall:
+- **`WeCanButton`**, six kinds, all pill-shaped and 52 tall:
   - `primary`: navy fill, white Button text. One per screen, for the main action.
   - `dark`: ink fill (near-black), white text; light fill in dark mode. A main action where the design calls for black, such as Continue on Get Started.
   - `secondary`: border outline, text colour. An alternative action.
+  - `tonal`: grey fill, text colour. A quiet action, such as Sign out.
+  - `provider`: white fill, 1px `#747775` border, `#1F1F1F` text, the same in dark mode. Only for Continue with Apple and Continue with Google, whose brand rules set these colours.
   - `text`: navy text, no fill. Links such as "Forgot password?".
   - Disabled: grey fill and grey text, same shape.
 - **`WeCanTextField`**: Footnote-size label (500) above the field, never inside it, indented 16 so it lines up with the typed text and helper text. 12 corners, field fill, 1px border; 2px navy when focused; red border with red Footnote error text below on error; helper text below in secondary colour.
