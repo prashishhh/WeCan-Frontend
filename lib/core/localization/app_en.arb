@@ -197,7 +197,16 @@
   "hidePassword": "Hide password",
   "usernameTakenAgain": "Your username was just taken. Please pick another.",
   "accountExistsSignIn": "You already have an account. Sign in instead.",
-  "reviewRequired": "Our team needs to review this sign-up. We'll be in touch.",
+  "reviewTitle": "One more check",
+  "reviewBody": "Our team has to look at this sign-up before your account opens. Tell us who you are and why you're joining.",
+  "reviewLabel": "Your message",
+  "reviewHint": "A few sentences are enough",
+  "reviewSend": "Send to our team",
+  "reviewSentTitle": "Our team has your request",
+  "reviewSentBody": "Come back later and sign up again the same way to see the answer.",
+  "reviewRefusedTitle": "We can't open this account",
+  "reviewRefusedBody": "Our team looked at this sign-up and said no. You can ask again after 30 days.",
+  "doneAction": "Done",
   "welcomeTo": "Welcome to",
   "@welcomeTo": {
     "description": "Shown above the WeCan wordmark after the first sign-in."

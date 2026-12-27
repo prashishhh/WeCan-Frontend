@@ -16,6 +16,8 @@ class WeCanTextField extends StatelessWidget {
     this.enabled = true,
     this.obscureText = false,
     this.autocorrect = true,
+    this.minLines,
+    this.maxLines = 1,
     this.textCapitalization = TextCapitalization.none,
     this.keyboardType,
     this.textInputAction,
@@ -37,6 +39,10 @@ class WeCanTextField extends StatelessWidget {
   final bool enabled;
   final bool obscureText;
   final bool autocorrect;
+
+  /// The field's height in lines; it grows from [minLines] to [maxLines].
+  final int? minLines;
+  final int? maxLines;
   final TextCapitalization textCapitalization;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
@@ -66,6 +72,8 @@ class WeCanTextField extends StatelessWidget {
           enabled: enabled,
           obscureText: obscureText,
           autocorrect: autocorrect,
+          minLines: minLines,
+          maxLines: maxLines,
           textCapitalization: textCapitalization,
           keyboardType: keyboardType,
           textInputAction: textInputAction,

@@ -3,11 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
-import 'package:we_can/design_system/theme/app_status_colors.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
+import 'package:we_can/design_system/widgets/feedback/rule_hint.dart';
 import 'package:we_can/design_system/widgets/layout/step_scaffold.dart';
 import 'package:we_can/features/registration/domain/password_rules.dart';
+import 'package:we_can/features/registration/domain/password_strength.dart';
 import 'package:we_can/features/registration/domain/registration_document.dart';
 import 'package:we_can/features/registration/presentation/password/create_password_controller.dart';
 import 'package:we_can/features/registration/presentation/password/widgets/account_terms.dart';
@@ -88,7 +89,8 @@ class _CreatePasswordScreenState extends ConsumerState<CreatePasswordScreen> {
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final longEnough = PasswordRules.hasValidLength(_password.text);
+    final strength = PasswordStrength.of(_password.text);
+    final longEnough = strength != PasswordStrength.tooShort;
 
     final problem = switch (state.problem) {
       CreatePasswordProblem.length => strings.passwordLength,
@@ -101,9 +103,6 @@ class _CreatePasswordScreenState extends ConsumerState<CreatePasswordScreen> {
       null => null,
     };
     final config = ref.watch(appConfigProvider);
-    final ruleColor = longEnough
-        ? AppStatusColors.of(context).success
-        : scheme.onSurfaceVariant;
 
     return StepScaffold(
       step: CreatePasswordScreen.step,
@@ -172,23 +171,15 @@ class _CreatePasswordScreenState extends ConsumerState<CreatePasswordScreen> {
                     )
                   : !_needsPassword
                   ? const SizedBox.shrink()
-                  : Row(
-                      children: [
-                        Icon(
-                          longEnough
-                              ? Icons.check_circle_rounded
-                              : Icons.circle_outlined,
-                          size: 14,
-                          color: ruleColor,
+                  : RuleHint(
+                      met: longEnough,
+                      text: switch (strength) {
+                        PasswordStrength.tooShort => strings.passwordRule(
+                          PasswordRules.minLength,
                         ),
-                        const SizedBox(width: AppSpacing.small - 2),
-                        Text(
-                          strings.passwordRule(PasswordRules.minLength),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: ruleColor,
-                          ),
-                        ),
-                      ],
+                        PasswordStrength.good => strings.passwordGood,
+                        PasswordStrength.strong => strings.passwordStrong,
+                      },
                     ),
             ),
             if (state.offersMarketing) ...[

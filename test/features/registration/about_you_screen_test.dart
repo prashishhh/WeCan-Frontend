@@ -7,6 +7,7 @@ import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/core/time/clock.dart';
 import 'package:we_can/design_system/theme/app_theme.dart';
 import 'package:we_can/features/registration/domain/personal_details.dart';
+import 'package:we_can/features/registration/domain/registration_progress.dart';
 import 'package:we_can/features/registration/presentation/about/about_you_screen.dart';
 import 'package:we_can/features/registration/presentation/registration_providers.dart';
 
@@ -82,6 +83,27 @@ void main() {
     expect(find.text('Display name'), findsOneWidget);
     expect(find.text('Date of birth'), findsOneWidget);
     expect(canContinue(tester), isFalse);
+  });
+
+  testWidgets('details saved earlier are filled in', (tester) async {
+    repository
+      ..savedProgress = RegistrationProgress(
+        nextStep: 'username',
+        details: PersonalDetails(
+          fullName: 'Sam Lee',
+          displayName: 'Sam',
+          dateOfBirth: DateTime.utc(1995, 2, 18),
+        ),
+      )
+      ..detailsResults.add('username');
+    await pumpScreen(tester);
+    await tester.pump();
+    expect(find.text('Sam Lee'), findsOneWidget);
+    expect(find.text('Sam'), findsOneWidget);
+    await tester.tap(continueButton());
+    await tester.pump();
+    expect(repository.savedDetails.single.dateOfBirthIso, '1995-02-18');
+    expect(saved, ['username']);
   });
 
   testWidgets('the wheels pick a date and Continue saves trimmed names', (

@@ -6,6 +6,7 @@ import 'package:we_can/features/registration/domain/personal_details.dart';
 import 'package:we_can/features/registration/domain/provider_handoff.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/domain/registration_document.dart';
+import 'package:we_can/features/registration/domain/registration_progress.dart';
 import 'package:we_can/features/registration/domain/registration_repository.dart';
 import 'package:we_can/features/registration/domain/username_availability.dart';
 
@@ -47,6 +48,11 @@ final class FakeRegistrationRepository implements RegistrationRepository {
   final passwords = <String?>[];
   final handoffResults = <Object>[];
   final handoffs = <ProviderHandoff>[];
+
+  /// What an earlier visit saved, or null for a new sign-up.
+  RegistrationProgress? savedProgress;
+  final reviewResults = <Object>[];
+  final explanations = <String>[];
 
   /// When set, verify waits for it, to observe the loading state.
   Completer<void>? verifyGate;
@@ -112,8 +118,20 @@ final class FakeRegistrationRepository implements RegistrationRepository {
   }
 
   @override
-  Future<List<RegistrationDocument>> registrationDocuments() async =>
-      _next(documentResults) as List<RegistrationDocument>;
+  Future<RegistrationProgress> progress() async => RegistrationProgress(
+    nextStep: 'personalDetails',
+    details: savedProgress?.details,
+    username: savedProgress?.username,
+    documents: documentResults.isEmpty
+        ? const []
+        : _next(documentResults) as List<RegistrationDocument>,
+  );
+
+  @override
+  Future<void> requestReview(String explanation) async {
+    explanations.add(explanation);
+    _next(reviewResults);
+  }
 
   @override
   Future<String> saveConsents(List<ConsentDecision> decisions) async {

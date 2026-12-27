@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:we_can/features/registration/domain/identity_provider.dart';
+import 'package:we_can/features/registration/domain/registration_progress.dart';
 import 'package:we_can/features/registration/domain/registration_repository.dart';
 
 /// Supplies the registration repository. The app connects the backend
@@ -8,6 +9,14 @@ final registrationRepositoryProvider = Provider<RegistrationRepository>(
   (ref) =>
       throw StateError('RegistrationRepository must be supplied by the app.'),
 );
+
+/// What the server has saved of this sign-up, to fill in a step the person
+/// returns to. A failure only leaves the fields empty.
+final registrationProgressProvider =
+    FutureProvider.autoDispose<RegistrationProgress>(
+      (ref) => ref.watch(registrationRepositoryProvider).progress(),
+      retry: (_, _) => null,
+    );
 
 /// How this sign-up began, kept in memory only.
 final signUpOriginProvider =

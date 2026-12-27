@@ -5,6 +5,7 @@ import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/layout/step_scaffold.dart';
 import 'package:we_can/features/registration/domain/username_rules.dart';
+import 'package:we_can/features/registration/presentation/registration_providers.dart';
 import 'package:we_can/features/registration/presentation/username/choose_username_controller.dart';
 import 'package:we_can/features/registration/presentation/username/widgets/suggestion_chips.dart';
 import 'package:we_can/features/registration/presentation/username/widgets/username_field.dart';
@@ -49,6 +50,22 @@ class _ChooseUsernameScreenState extends ConsumerState<ChooseUsernameScreen> {
 
   ChooseUsernameController get _controller =>
       ref.read(chooseUsernameControllerProvider.notifier);
+
+  @override
+  void initState() {
+    super.initState();
+    // The progress may already be loaded by the step the person came from.
+    ref.listenManual(registrationProgressProvider, (_, next) {
+      final saved = next.value?.username;
+      if (saved != null) Future.microtask(() => _restore(saved));
+    }, fireImmediately: true);
+  }
+
+  /// Fills in a name saved earlier, unless the person has started typing,
+  /// and checks it again.
+  void _restore(String saved) {
+    if (mounted && _username.text.isEmpty) _pick(saved);
+  }
 
   @override
   void dispose() {

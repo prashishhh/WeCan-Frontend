@@ -9,8 +9,7 @@ sealed class CodeVerification {
 final class CodeVerified extends CodeVerification {
   const CodeVerified({required this.nextStep, required this.resumed});
 
-  /// The step the server chose, such as `personalDetails`, or
-  /// `resumeRegistration` for a sign-up started earlier.
+  /// The first unfinished step, such as `personalDetails`.
   final String nextStep;
 
   /// Whether an earlier, unfinished sign-up for the same number or email

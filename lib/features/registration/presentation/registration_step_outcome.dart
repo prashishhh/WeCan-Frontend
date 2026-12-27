@@ -12,6 +12,12 @@ enum RegistrationDetour {
   /// The number or email already has an account; sign in instead.
   accountExists,
 
-  /// The team has to review this sign-up first.
+  /// The team has to look at this sign-up first, and nobody has asked yet.
   reviewRequired,
+
+  /// The team was asked and has not answered.
+  reviewWaiting,
+
+  /// The team said no.
+  reviewRefused,
 }
