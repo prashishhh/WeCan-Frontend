@@ -262,7 +262,7 @@ void main() {
     expect(find.text('Strong password'), findsOneWidget);
     await tapButton(tester, 'Change password');
     expect(find.text('Password changed'), findsOneWidget);
-    expect(find.textContaining('signed out on all devices'), findsOneWidget);
+    expect(find.text('Signed out on all devices.'), findsOneWidget);
     expect(reset.passwords, ['password123456789', 'river stone lamp']);
 
     await tester.pump(NewPasswordScreen.doneHold);
