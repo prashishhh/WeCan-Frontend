@@ -9,10 +9,10 @@ import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/core/time/clock.dart';
 import 'package:we_can/design_system/theme/app_theme.dart';
+import 'package:we_can/design_system/widgets/inputs/paste_code_button.dart';
 import 'package:we_can/features/registration/domain/code_verification.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/presentation/registration_providers.dart';
-import 'package:we_can/features/registration/presentation/verify/pasted_code.dart';
 import 'package:we_can/features/registration/presentation/verify/verify_code_args.dart';
 import 'package:we_can/features/registration/presentation/verify/verify_code_screen.dart';
 
@@ -65,6 +65,7 @@ void main() {
             ),
             onVerified: verified.add,
             onSignIn: signIns.add,
+            onForgotPassword: (_) {},
             onChangeDestination: () => changes++,
             onRegistrationExpired: () => expiries++,
           ),
@@ -343,12 +344,12 @@ void main() {
     });
 
     test('only exactly six digits count', () {
-      expect(pastedCode('123456'), '123456');
-      expect(pastedCode(' 12 34 56\n'), '123456');
-      expect(pastedCode('12345'), isNull);
-      expect(pastedCode('1234567'), isNull);
-      expect(pastedCode('code 123456'), isNull);
-      expect(pastedCode(null), isNull);
+      expect(PasteCodeButton.codeFrom('123456'), '123456');
+      expect(PasteCodeButton.codeFrom(' 12 34 56\n'), '123456');
+      expect(PasteCodeButton.codeFrom('12345'), isNull);
+      expect(PasteCodeButton.codeFrom('1234567'), isNull);
+      expect(PasteCodeButton.codeFrom('code 123456'), isNull);
+      expect(PasteCodeButton.codeFrom(null), isNull);
     });
   });
 }

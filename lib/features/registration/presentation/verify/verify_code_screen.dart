@@ -1,20 +1,19 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/core/time/clock.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
+import 'package:we_can/design_system/widgets/inputs/code_input.dart';
+import 'package:we_can/design_system/widgets/inputs/paste_code_button.dart';
 import 'package:we_can/features/registration/domain/code_verification.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/presentation/registration_problem.dart';
-import 'package:we_can/features/registration/presentation/verify/pasted_code.dart';
 import 'package:we_can/features/registration/presentation/verify/verify_code_args.dart';
 import 'package:we_can/features/registration/presentation/verify/verify_code_controller.dart';
-import 'package:we_can/features/registration/presentation/verify/widgets/code_input.dart';
 
 /// Asks for the six-digit code sent by WhatsApp or email.
 ///
@@ -26,6 +25,7 @@ class VerifyCodeScreen extends ConsumerStatefulWidget {
     required this.args,
     required this.onVerified,
     required this.onSignIn,
+    required this.onForgotPassword,
     required this.onChangeDestination,
     required this.onRegistrationExpired,
     super.key,
@@ -38,6 +38,10 @@ class VerifyCodeScreen extends ConsumerStatefulWidget {
 
   /// Called with the number or email when it already has an account.
   final void Function(String loginHint) onSignIn;
+
+  /// Called with the number or email to reset the password of the account
+  /// it already has.
+  final void Function(String loginHint) onForgotPassword;
 
   /// Goes back to Get started to use another number or email.
   final VoidCallback onChangeDestination;
@@ -78,23 +82,18 @@ class _VerifyCodeScreenState extends ConsumerState<VerifyCodeScreen> {
 
   void _verify() => _controller.verify(_code.text);
 
-  /// Reads the clipboard once, only because the person asked to, and
-  /// submits the code when it holds exactly one.
-  Future<void> _pasteCode() async {
-    final data = await Clipboard.getData(Clipboard.kTextPlain);
-    if (!mounted) return;
-    final code = pastedCode(data?.text);
-    if (code == null) {
-      ScaffoldMessenger.maybeOf(context)
-        ?..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context).noCodeToPaste)),
-        );
-      return;
-    }
+  void _pasted(String code) {
     _code.text = code;
     _controller.clearProblem();
     _verify();
+  }
+
+  void _nothingToPaste() {
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).noCodeToPaste)),
+      );
   }
 
   void _onOutcome(VerifyCodeState? previous, VerifyCodeState next) {
@@ -236,25 +235,18 @@ class _VerifyCodeScreenState extends ConsumerState<VerifyCodeScreen> {
                     ),
                   ),
                   if (!state.accountExists)
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton.icon(
-                        onPressed: state.verifying || expired
-                            ? null
-                            : _pasteCode,
-                        icon: const Icon(Icons.content_paste_rounded, size: 18),
-                        label: Text(strings.pasteCode),
-                        style: TextButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          minimumSize: const Size(0, AppSpacing.minTapTarget),
-                          tapTargetSize: MaterialTapTargetSize.padded,
-                        ),
-                      ),
+                    PasteCodeButton(
+                      label: strings.pasteCode,
+                      enabled: !state.verifying && !expired,
+                      onPasted: _pasted,
+                      onNothingToPaste: _nothingToPaste,
                     ),
                   const SizedBox(height: AppSpacing.medium),
                   if (state.accountExists)
                     _AccountExists(
                       onSignIn: () => widget.onSignIn(widget.args.destination),
+                      onForgotPassword: () =>
+                          widget.onForgotPassword(widget.args.destination),
                     )
                   else
                     WeCanButton(
@@ -295,9 +287,13 @@ class _VerifyCodeScreenState extends ConsumerState<VerifyCodeScreen> {
 /// Shown instead of Verify when the number or email already has an
 /// account.
 class _AccountExists extends StatelessWidget {
-  const _AccountExists({required this.onSignIn});
+  const _AccountExists({
+    required this.onSignIn,
+    required this.onForgotPassword,
+  });
 
   final VoidCallback onSignIn;
+  final VoidCallback onForgotPassword;
 
   @override
   Widget build(BuildContext context) {
@@ -319,6 +315,12 @@ class _AccountExists extends StatelessWidget {
           label: strings.signIn,
           kind: WeCanButtonKind.dark,
           onPressed: onSignIn,
+        ),
+        const SizedBox(height: AppSpacing.small),
+        WeCanButton(
+          label: strings.forgotPassword,
+          kind: WeCanButtonKind.text,
+          onPressed: onForgotPassword,
         ),
       ],
     );

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
+import 'package:we_can/features/login/domain/password_reset_requested.dart';
 import 'package:we_can/features/login/domain/sign_in_cancelled.dart';
 import 'package:we_can/features/login/presentation/login_providers.dart';
 import 'package:we_can/features/login/presentation/sign_in/sign_in_args.dart';
@@ -24,16 +25,23 @@ enum SignInPhase {
 
   /// The welcome has been shown; home comes next.
   done,
+
+  /// "Forgot password?" was tapped on the page; see
+  /// [SignInState.loginHint].
+  resetRequested,
 }
 
 /// Why signing in failed.
 enum SignInProblem { tooManyRequests, connection }
 
 final class SignInState {
-  const SignInState(this.phase, {this.problem});
+  const SignInState(this.phase, {this.problem, this.loginHint});
 
   final SignInPhase phase;
   final SignInProblem? problem;
+
+  /// What was typed on the page before "Forgot password?", if anything.
+  final String? loginHint;
 }
 
 /// Opens the sign-in page, then holds the welcome screen long enough to be
@@ -57,6 +65,14 @@ final class SignInController extends Notifier<SignInState> {
     final repository = ref.read(loginRepositoryProvider);
     try {
       await repository.signIn(loginHint: args.loginHint);
+    } on PasswordResetRequested catch (request) {
+      if (ref.mounted) {
+        state = SignInState(
+          SignInPhase.resetRequested,
+          loginHint: request.loginHint,
+        );
+      }
+      return;
     } on SignInCancelled {
       if (ref.mounted) state = const SignInState(SignInPhase.cancelled);
       return;

@@ -8,6 +8,7 @@ import 'package:we_can/features/login/data/token_set.dart';
 import 'package:we_can/features/login/data/web_authenticator.dart';
 import 'package:we_can/features/login/domain/account.dart';
 import 'package:we_can/features/login/domain/login_repository.dart';
+import 'package:we_can/features/login/domain/password_reset_requested.dart';
 import 'package:we_can/features/login/domain/sign_in_cancelled.dart';
 
 /// Signs in with the authorization code flow and PKCE (RFC 8252), keeping
@@ -71,6 +72,17 @@ final class RemoteLoginRepository implements LoginRepository {
         throw const AppException(AppFailure.server);
       default:
         throw const AppException(AppFailure.unexpected);
+    }
+    // "Forgot password?" on the page returns here instead of a code.
+    if (query['password_reset'] == 'requested') {
+      // The hint arrives in a URL anyone could craft: it only prefills a
+      // field, and anything long or with control characters is dropped.
+      final typed = query['login_hint']?.trim() ?? '';
+      final usable =
+          typed.isNotEmpty &&
+          typed.length <= LoginClient.maxLoginHintLength &&
+          !typed.contains(RegExp(r'[\x00-\x1F\x7F]'));
+      throw PasswordResetRequested(loginHint: usable ? typed : hint);
     }
     final code = query['code'];
     if (code == null || code.isEmpty) {

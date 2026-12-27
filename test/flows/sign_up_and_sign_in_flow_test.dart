@@ -7,6 +7,7 @@ import 'package:we_can/app/router/route_names.dart';
 import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/time/clock.dart';
 import 'package:we_can/features/login/data/demo_login_repository.dart';
+import 'package:we_can/features/login/data/demo_password_reset_repository.dart';
 import 'package:we_can/features/login/presentation/login_providers.dart';
 import 'package:we_can/features/registration/data/demo_registration_repository.dart';
 import 'package:we_can/features/registration/presentation/registration_providers.dart';
@@ -47,6 +48,9 @@ void main() {
             ),
           ),
           loginRepositoryProvider.overrideWithValue(login),
+          passwordResetRepositoryProvider.overrideWithValue(
+            DemoPasswordResetRepository(),
+          ),
         ],
         child: const WeCanApp(),
       ),
@@ -114,6 +118,44 @@ void main() {
     await start(tester);
     await tester.tap(find.text('Already have an account? Sign in'));
     await wait(tester, 10);
+    expect(find.text('Welcome back'), findsOneWidget);
+    await wait(tester, 30);
+    expect(find.text('Hi, Alex'), findsOneWidget);
+  });
+
+  testWidgets('a person who forgot their password resets it and signs in', (
+    tester,
+  ) async {
+    await start(tester);
+    await tester.enterText(find.byType(TextField), '9841234567');
+    await tester.pump();
+    await tapButton(tester, 'Create account');
+
+    // The demo code 000000 means the number already has an account.
+    await tester.enterText(find.byType(TextField), '000000');
+    await wait(tester, 15);
+    await tester.tap(find.widgetWithText(TextButton, 'Forgot password?'));
+    await wait(tester);
+
+    // Step 1: the number is already filled in.
+    expect(find.text('Reset your password'), findsOneWidget);
+    expect(find.text('+9779841234567'), findsOneWidget);
+    await tapButton(tester, 'Send code');
+
+    // Step 2.
+    expect(find.textContaining('If an account exists'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '123456');
+    await wait(tester, 15);
+
+    // Step 3.
+    expect(find.text('Choose a new password'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'river stone lamp');
+    await tester.pump();
+    await tapButton(tester, 'Change password');
+    expect(find.text('Password changed'), findsOneWidget);
+
+    // Then signing in opens by itself.
+    await wait(tester, 30);
     expect(find.text('Welcome back'), findsOneWidget);
     await wait(tester, 30);
     expect(find.text('Hi, Alex'), findsOneWidget);

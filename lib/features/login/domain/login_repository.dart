@@ -7,7 +7,8 @@ import 'package:we_can/features/login/domain/account.dart';
 /// tokens, which stay inside the implementation.
 ///
 /// Failures are thrown as `AppException`; a closed or refused sign-in page
-/// as `SignInCancelled`.
+/// as `SignInCancelled`, and a tap on "Forgot password?" there as
+/// `PasswordResetRequested`.
 abstract interface class LoginRepository {
   /// Opens the sign-in page, prefilled with [loginHint] when given, and
   /// keeps the session that results.
