@@ -213,6 +213,48 @@ void main() {
     expect(opener.opened, [_terms.url, _privacy.url]);
   });
 
+  testWidgets('the line under the password rates its strength', (tester) async {
+    repository.documentResults.add([_terms, _privacy]);
+    await pump(tester);
+    for (final (password, hint) in [
+      ('short', 'At least 15 characters'),
+      ('abcdefghijklmno', 'Good. A few more characters make it stronger.'),
+      ('river stone lamp', 'Strong password'),
+    ]) {
+      await tester.enterText(find.byType(TextField), password);
+      await tester.pump();
+      expect(find.text(hint), findsOneWidget);
+    }
+  });
+
+  testWidgets('a held sign-up says where the review stands', (tester) async {
+    AppException held(String status) => AppException(
+      AppFailure.unexpected,
+      statusCode: 409,
+      code: 'review_required',
+      reviewStatus: status,
+    );
+    repository
+      ..documentResults.add([_terms, _privacy])
+      ..consentResults.addAll(['complete', 'complete', 'complete'])
+      ..completeResults.addAll([
+        held('none'),
+        held('waiting'),
+        held('refused'),
+      ]);
+    await pump(tester);
+    await tester.enterText(find.byType(TextField), 'river stone lamp');
+    await tester.pump();
+    await submit(tester);
+    await submit(tester);
+    await submit(tester);
+    expect(detours, [
+      RegistrationDetour.reviewRequired,
+      RegistrationDetour.reviewWaiting,
+      RegistrationDetour.reviewRefused,
+    ]);
+  });
+
   testWidgets('the password is hidden until shown', (tester) async {
     repository.documentResults.add([_terms, _privacy]);
     await pump(tester);

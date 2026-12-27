@@ -4,6 +4,7 @@ import 'package:we_can/features/registration/domain/personal_details.dart';
 import 'package:we_can/features/registration/domain/provider_handoff.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/domain/registration_document.dart';
+import 'package:we_can/features/registration/domain/registration_progress.dart';
 import 'package:we_can/features/registration/domain/username_availability.dart';
 
 /// Starts a sign-up, checks its verification code and saves the steps
@@ -62,9 +63,9 @@ abstract interface class RegistrationRepository {
   /// `consents`.
   Future<String> saveUsername(String username);
 
-  /// Returns the current policy documents to agree to, from the sign-up's
-  /// progress.
-  Future<List<RegistrationDocument>> registrationDocuments();
+  /// Returns what is saved of this sign-up, with the current policy
+  /// documents to agree to.
+  Future<RegistrationProgress> progress();
 
   /// Saves every decision at once, replacing any saved before, and returns
   /// the next step the server names, normally `complete`.
@@ -73,5 +74,12 @@ abstract interface class RegistrationRepository {
   /// Creates the account with [password], or without one after Apple or
   /// Google, when the server refuses a password. Afterwards the registration
   /// token no longer works and the stored sign-up is forgotten.
+  ///
+  /// A `review_required` failure keeps the sign-up; its `reviewStatus` says
+  /// whether [requestReview] helps.
   Future<void> completeRegistration({String? password});
+
+  /// Asks the team to look at a sign-up the server holds back, with the
+  /// person's [explanation].
+  Future<void> requestReview(String explanation);
 }

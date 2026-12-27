@@ -10,10 +10,12 @@ import 'package:we_can/design_system/widgets/layout/step_scaffold.dart';
 import 'package:we_can/features/registration/domain/personal_details.dart';
 import 'package:we_can/features/registration/presentation/about/about_you_controller.dart';
 import 'package:we_can/features/registration/presentation/about/widgets/birth_date_field.dart';
+import 'package:we_can/features/registration/presentation/registration_providers.dart';
 
 /// Step 1 of sign-up: full name, display name and date of birth.
 ///
 /// The full name and birthday stay private; the display name is public.
+/// Details saved earlier are filled in when the person comes back.
 /// Age is checked on the device before anything is sent, because the
 /// server permanently closes a sign-up that declares an age under 18.
 class AboutYouScreen extends ConsumerStatefulWidget {
@@ -61,6 +63,12 @@ class _AboutYouScreenState extends ConsumerState<AboutYouScreen> {
   @override
   void initState() {
     super.initState();
+    // The progress may already be loaded by the step the person came from.
+    ref.listenManual(
+      registrationProgressProvider,
+      (_, next) => _restore(next.value?.details),
+      fireImmediately: true,
+    );
     for (final (key, node) in [
       ('full', _fullNameFocus),
       ('display', _displayNameFocus),
@@ -127,6 +135,21 @@ class _AboutYouScreenState extends ConsumerState<AboutYouScreen> {
   void _onEdited() {
     _controller.clearProblem();
     setState(() {});
+  }
+
+  /// Fills in saved [details] unless the person has started typing.
+  void _restore(PersonalDetails? details) {
+    if (details == null ||
+        _fullName.text.isNotEmpty ||
+        _displayName.text.isNotEmpty ||
+        _birthDate != null) {
+      return;
+    }
+    setState(() {
+      _fullName.text = details.fullName;
+      _displayName.text = details.displayName;
+      _birthDate = details.dateOfBirth;
+    });
   }
 
   void _togglePicker() {

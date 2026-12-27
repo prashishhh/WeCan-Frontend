@@ -18,10 +18,12 @@ import 'package:we_can/features/login/presentation/sign_in/sign_in_screen.dart';
 import 'package:we_can/features/login/presentation/signed_in/signed_in_screen.dart';
 import 'package:we_can/features/registration/domain/identity_provider.dart';
 import 'package:we_can/features/registration/domain/provider_handoff.dart';
+import 'package:we_can/features/registration/domain/sign_up_review.dart';
 import 'package:we_can/features/registration/presentation/about/about_you_screen.dart';
 import 'package:we_can/features/registration/presentation/handoff/provider_handoff_screen.dart';
 import 'package:we_can/features/registration/presentation/password/create_password_screen.dart';
 import 'package:we_can/features/registration/presentation/registration_step_outcome.dart';
+import 'package:we_can/features/registration/presentation/review/sign_up_review_screen.dart';
 import 'package:we_can/features/registration/presentation/start/start_registration_page.dart';
 import 'package:we_can/features/registration/presentation/username/choose_username_screen.dart';
 import 'package:we_can/features/registration/presentation/verify/verify_code_args.dart';
@@ -140,6 +142,22 @@ GoRouter createAppRouter({
             firstTime: true,
           ),
           onDetour: (detour) => _detour(context, detour),
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.signUpReview,
+        name: RouteNames.signUpReview,
+        // The status comes from the server's last answer only.
+        redirect: (context, state) => state.extra is SignUpReviewStatus
+            ? null
+            : RoutePaths.startRegistration,
+        builder: (context, state) => SignUpReviewScreen(
+          status: state.extra! as SignUpReviewStatus,
+          onBack: () => _back(context, RouteNames.createPassword),
+          onDone: () => context.goNamed(RouteNames.startRegistration),
+          onNotNeeded: () => _back(context, RouteNames.createPassword),
+          onSessionExpired: () =>
+              _detour(context, RegistrationDetour.sessionExpired),
         ),
       ),
       GoRoute(
@@ -293,9 +311,7 @@ void _showMessage(BuildContext context, String message) {
 /// after verification.
 void _openStep(BuildContext context, String nextStep, {bool replace = false}) {
   final route = switch (nextStep) {
-    // A resumed sign-up also starts at About you; saving it again lets the
-    // server name the step after it.
-    'personalDetails' || 'resumeRegistration' => RouteNames.aboutYou,
+    'personalDetails' => RouteNames.aboutYou,
     'username' => RouteNames.chooseUsername,
     // The agreements are recorded on the password step.
     'consents' || 'complete' => RouteNames.createPassword,
@@ -351,9 +367,17 @@ void _detour(BuildContext context, RegistrationDetour detour) {
     case RegistrationDetour.accountExists:
       _restart(context, strings.accountExistsSignIn);
     case RegistrationDetour.reviewRequired:
-      _restart(context, strings.reviewRequired);
+      _review(context, SignUpReviewStatus.notRequested);
+    case RegistrationDetour.reviewWaiting:
+      _review(context, SignUpReviewStatus.waiting);
+    case RegistrationDetour.reviewRefused:
+      _review(context, SignUpReviewStatus.refused);
   }
 }
+
+/// Opens the review over Create password, so back returns to it.
+void _review(BuildContext context, SignUpReviewStatus status) =>
+    context.pushNamed(RouteNames.signUpReview, extra: status);
 
 /// Shows [message] and goes back to Get started.
 void _restart(BuildContext context, String message) {

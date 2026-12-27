@@ -114,6 +114,57 @@ void main() {
     expect(await login.hasSession(), isFalse);
   });
 
+  testWidgets('an unfinished sign-up continues where it stopped, and a held '
+      'one reaches the team', (tester) async {
+    Future<void> verify() async {
+      await tapButton(tester, 'Create account');
+      await tester.enterText(find.byType(TextField), '123456');
+      await wait(tester, 20);
+    }
+
+    await start(tester);
+    await tester.enterText(find.byType(TextField), '9841234567');
+    await tester.pump();
+    await verify();
+    await tester.enterText(find.byType(TextField).at(0), 'Alex Morgan');
+    await tester.enterText(find.byType(TextField).at(1), 'Alex');
+    await tester.tap(find.text('Select your birth date'));
+    await wait(tester);
+    await tapButton(tester, 'Continue');
+    expect(find.bySemanticsLabel('Step 2 of 3'), findsOneWidget);
+
+    // Leaves, then verifies the same number again.
+    await tester.tap(find.byTooltip('Back'));
+    await wait(tester);
+    await tester.tap(find.byTooltip('Back'));
+    await wait(tester);
+    await tester.enterText(find.byType(TextField), '9841234567');
+    await tester.pump();
+    await verify();
+    expect(find.bySemanticsLabel('Step 2 of 3'), findsOneWidget);
+
+    // Back shows what was saved.
+    await tester.tap(find.byTooltip('Back'));
+    await wait(tester);
+    expect(find.text('Alex Morgan'), findsOneWidget);
+    await tapButton(tester, 'Continue');
+
+    // This demo name makes the team look at the sign-up first.
+    await tester.enterText(find.byType(TextField), 'review');
+    await wait(tester, 15);
+    await tapButton(tester, 'Continue');
+    await tester.enterText(find.byType(TextField), 'river stone lamp');
+    await tester.pump();
+    await tapButton(tester, 'Create account');
+    await wait(tester, 15);
+    expect(find.text('One more check'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'This number is new.');
+    await tester.pump();
+    await tapButton(tester, 'Send to our team');
+    await tapButton(tester, 'Done');
+    expect(find.text('Get started with'), findsOneWidget);
+  });
+
   testWidgets('a returning person is welcomed back', (tester) async {
     await start(tester);
     await tester.tap(find.text('Already have an account? Sign in'));

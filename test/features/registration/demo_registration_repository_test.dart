@@ -70,8 +70,41 @@ void main() {
     },
   );
 
+  test('verifying again continues where the sign-up stopped', () async {
+    Future<CodeVerified> verify() async =>
+        await demo.verifyCode(registrationId: 'again', code: '123456')
+            as CodeVerified;
+    expect((await verify()).nextStep, 'personalDetails');
+    final details = PersonalDetails(
+      fullName: 'Sam Lee',
+      displayName: 'Sam',
+      dateOfBirth: DateTime.utc(1995, 2, 18),
+    );
+    await demo.savePersonalDetails(details);
+    final back = await verify();
+    expect(back.resumed, isTrue);
+    expect(back.nextStep, 'username');
+    expect((await demo.progress()).details, details);
+
+    // This name makes the team look at the sign-up first.
+    await demo.saveUsername('review');
+    Matcher held(String status) => throwsA(
+      isA<AppException>().having((e) => e.reviewStatus, 'status', status),
+    );
+    await expectLater(
+      demo.completeRegistration(password: 'river stone lamp'),
+      held('none'),
+    );
+    await demo.requestReview('Hello');
+    await expectLater(
+      demo.completeRegistration(password: 'river stone lamp'),
+      held('waiting'),
+    );
+    await demo.saveUsername('sam.lee');
+  });
+
   test('demo agreements and password', () async {
-    final documents = await demo.registrationDocuments();
+    final documents = (await demo.progress()).documents;
     expect(documents.where((d) => d.required), hasLength(2));
     await expectLater(
       demo.completeRegistration(password: 'password123456789'),

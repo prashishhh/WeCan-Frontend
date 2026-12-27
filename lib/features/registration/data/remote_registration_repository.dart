@@ -9,6 +9,7 @@ import 'package:we_can/features/registration/domain/personal_details.dart';
 import 'package:we_can/features/registration/domain/provider_handoff.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/domain/registration_document.dart';
+import 'package:we_can/features/registration/domain/registration_progress.dart';
 import 'package:we_can/features/registration/domain/registration_repository.dart';
 import 'package:we_can/features/registration/domain/username_availability.dart';
 
@@ -52,7 +53,7 @@ final class RemoteRegistrationRepository implements RegistrationRepository {
         if (token == null) throw const AppException(AppFailure.unexpected);
         await _vault.saveRegistrationToken(token, response.tokenExpiresAt);
         return CodeVerified(
-          nextStep: response.nextStep,
+          nextStep: await _firstStep(response.nextStep),
           resumed: response.status != 'verified',
         );
       default:
@@ -68,7 +69,7 @@ final class RemoteRegistrationRepository implements RegistrationRepository {
     // Drops the identifier of any earlier sign-up by phone or email.
     await _vault.clear();
     await _vault.saveRegistrationToken(token, response.tokenExpiresAt);
-    return response.nextStep;
+    return _firstStep(response.nextStep);
   }
 
   @override
@@ -136,8 +137,7 @@ final class RemoteRegistrationRepository implements RegistrationRepository {
       _withToken((token) => _api.saveUsername(token, username));
 
   @override
-  Future<List<RegistrationDocument>> registrationDocuments() =>
-      _withToken(_api.documents);
+  Future<RegistrationProgress> progress() => _withToken(_api.progress);
 
   @override
   Future<String> saveConsents(List<ConsentDecision> decisions) =>
@@ -148,6 +148,22 @@ final class RemoteRegistrationRepository implements RegistrationRepository {
     await _withToken((token) => _api.complete(token, password));
     // The draft and its token are gone on the server; forget them here too.
     await _vault.clear();
+  }
+
+  @override
+  Future<void> requestReview(String explanation) =>
+      _withToken((token) => _api.requestReview(token, explanation));
+
+  /// Turns `resumeRegistration` into the first unfinished step, read from
+  /// the progress. The credential is already stored, so a failure here opens
+  /// About you, and saving that names the step after it.
+  Future<String> _firstStep(String nextStep) async {
+    if (nextStep != 'resumeRegistration') return nextStep;
+    try {
+      return (await progress()).nextStep;
+    } on AppException {
+      return 'personalDetails';
+    }
   }
 
   /// Runs [call] with the stored registration token. A missing token, or a

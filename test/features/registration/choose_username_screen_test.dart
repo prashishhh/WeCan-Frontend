@@ -6,6 +6,7 @@ import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/core/time/clock.dart';
 import 'package:we_can/design_system/theme/app_theme.dart';
+import 'package:we_can/features/registration/domain/registration_progress.dart';
 import 'package:we_can/features/registration/domain/username_availability.dart';
 import 'package:we_can/features/registration/domain/username_rules.dart';
 import 'package:we_can/features/registration/presentation/registration_providers.dart';
@@ -105,6 +106,22 @@ void main() {
     await tester.pump();
     expect(repository.savedNames, ['prashish']);
     expect(saved, ['consents']);
+  });
+
+  testWidgets('a name saved earlier is filled in and checked again', (
+    tester,
+  ) async {
+    repository
+      ..savedProgress = const RegistrationProgress(
+        nextStep: 'consents',
+        username: 'sam.lee',
+      )
+      ..checkResults.add(UsernameAvailability.available);
+    await pumpScreen(tester);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+    expect(find.text('sam.lee'), findsOneWidget);
+    expect(repository.checkedNames, ['sam.lee']);
   });
 
   testWidgets('rules are explained on the device without a request', (

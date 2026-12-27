@@ -3,6 +3,7 @@ import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/features/registration/domain/password_rules.dart';
 import 'package:we_can/features/registration/domain/registration_document.dart';
+import 'package:we_can/features/registration/domain/sign_up_review.dart';
 import 'package:we_can/features/registration/presentation/registration_providers.dart';
 import 'package:we_can/features/registration/presentation/registration_step_outcome.dart';
 
@@ -167,11 +168,11 @@ final class CreatePasswordController extends Notifier<CreatePasswordState> {
   /// leaves the step.
   Future<bool> _loadDocuments({bool quiet = false}) async {
     try {
-      final documents = await ref
+      final progress = await ref
           .read(registrationRepositoryProvider)
-          .registrationDocuments();
+          .progress();
       if (!ref.mounted) return false;
-      state = state.copyWith(documents: documents);
+      state = state.copyWith(documents: progress.documents);
       return true;
     } on AppException catch (error) {
       if (!ref.mounted) return false;
@@ -191,8 +192,13 @@ final class CreatePasswordController extends Notifier<CreatePasswordState> {
       AppException(code: 'username_unavailable') => RegistrationDetour.username,
       AppException(code: 'identity_conflict') =>
         RegistrationDetour.accountExists,
-      AppException(code: 'review_required') =>
-        RegistrationDetour.reviewRequired,
+      AppException(code: 'review_required') => switch (SignUpReviewStatus.parse(
+        error.reviewStatus,
+      )) {
+        SignUpReviewStatus.notRequested => RegistrationDetour.reviewRequired,
+        SignUpReviewStatus.waiting => RegistrationDetour.reviewWaiting,
+        SignUpReviewStatus.refused => RegistrationDetour.reviewRefused,
+      },
       _ => null,
     };
     if (detour != null) {

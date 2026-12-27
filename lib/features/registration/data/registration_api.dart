@@ -7,6 +7,7 @@ import 'package:we_can/features/registration/domain/personal_details.dart';
 import 'package:we_can/features/registration/domain/provider_handoff.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/domain/registration_document.dart';
+import 'package:we_can/features/registration/domain/registration_progress.dart';
 
 /// Calls `/api/v1/registration`: start, verify-otp and resend-otp before
 /// verification, and the username steps after it with the registration
@@ -157,16 +158,25 @@ final class RegistrationApi {
     return next;
   }
 
-  /// `GET /progress`, read here for its list of policy documents.
-  /// Documents of an unknown type or with an unsafe address are skipped.
-  Future<List<RegistrationDocument>> documents(String token) async {
+  /// `GET /progress`: the first unfinished step, the saved values and the
+  /// policy documents. Documents of an unknown type or with an unsafe
+  /// address are skipped.
+  Future<RegistrationProgress> progress(String token) async {
     final data = await _client.request<Object?>(
       '$_base/progress',
       headers: _bearer(token),
     );
-    final list = data is Map ? data['documents'] : null;
-    if (list is! List) throw _malformed;
-    return [for (final item in list) ?_document(item)];
+    if (data is! Map) throw _malformed;
+    final next = data['nextStep'];
+    final documents = data['documents'];
+    if (next is! String || documents is! List) throw _malformed;
+    final username = data['username'];
+    return RegistrationProgress(
+      nextStep: next,
+      details: _details(data),
+      username: username is String && username.isNotEmpty ? username : null,
+      documents: [for (final item in documents) ?_document(item)],
+    );
   }
 
   /// `PUT /consents` with every decision. Answers 200 with the next step.
@@ -203,6 +213,34 @@ final class RegistrationApi {
       method: 'POST',
       data: {'password': ?password},
       headers: _bearer(token),
+    );
+  }
+
+  /// `POST /review` with the person's [explanation]. Answers 202, also
+  /// when a request already waits.
+  Future<void> requestReview(String token, String explanation) async {
+    await _client.request<Object?>(
+      '$_base/review',
+      method: 'POST',
+      data: {'explanation': explanation},
+      headers: _bearer(token),
+    );
+  }
+
+  /// The server saves the three values together, so a missing one means
+  /// About you is not done.
+  static PersonalDetails? _details(Map<Object?, Object?> data) {
+    final fullName = data['fullName'];
+    final displayName = data['displayName'];
+    final date = data['dateOfBirth'];
+    final birthDate = date is String ? DateTime.tryParse(date) : null;
+    if (fullName is! String || displayName is! String || birthDate == null) {
+      return null;
+    }
+    return PersonalDetails(
+      fullName: fullName,
+      displayName: displayName,
+      dateOfBirth: DateTime.utc(birthDate.year, birthDate.month, birthDate.day),
     );
   }
 

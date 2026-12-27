@@ -7,6 +7,7 @@ import 'package:we_can/features/registration/domain/personal_details.dart';
 import 'package:we_can/features/registration/domain/provider_handoff.dart';
 import 'package:we_can/features/registration/domain/registration_channel.dart';
 import 'package:we_can/features/registration/domain/registration_document.dart';
+import 'package:we_can/features/registration/domain/registration_progress.dart';
 import 'package:we_can/features/registration/domain/registration_repository.dart';
 import 'package:we_can/features/registration/domain/username_availability.dart';
 import 'package:we_can/features/registration/domain/username_rules.dart';
@@ -23,8 +24,12 @@ import 'package:we_can/features/registration/domain/username_rules.dart';
 /// `password123456789` is refused as too common.
 ///
 /// The usernames in [takenUsernames] are taken; every other valid name is
-/// free. Suggestions come from the full name saved in About you, kept in
-/// memory only.
+/// free. The username [reviewedUsername] makes the server hold the finished
+/// sign-up for the team. Suggestions come from the full name saved in About
+/// you.
+///
+/// Verifying the same number or email again continues its sign-up where it
+/// stopped. Drafts are kept in memory only, until the app closes.
 final class DemoRegistrationRepository implements RegistrationRepository {
   DemoRegistrationRepository({
     required this.termsUrl,
@@ -44,10 +49,15 @@ final class DemoRegistrationRepository implements RegistrationRepository {
   /// Display names the demo refuses, like the server's banned words.
   static const refusedDisplayNames = {'wecan', 'admin'};
 
-  String _fullName = defaultFullName;
+  /// Unfinished sign-ups by registration id, and the one in use.
+  final _drafts = <String, _DemoDraft>{};
+  _DemoDraft _draft = _DemoDraft();
 
   /// Usernames the demo reports as taken.
   static const takenUsernames = {'taken', 'admin', 'wecan'};
+
+  /// The username whose sign-up the team has to look at first.
+  static const reviewedUsername = 'review';
 
   @override
   Future<CodeDelivery> start({
@@ -66,10 +76,7 @@ final class DemoRegistrationRepository implements RegistrationRepository {
   }) async {
     await Future<void>.delayed(_delay);
     return switch (code) {
-      '123456' => const CodeVerified(
-        nextStep: 'personalDetails',
-        resumed: false,
-      ),
+      '123456' => _open(registrationId),
       '000000' => const AccountAlreadyExists(),
       _ => throw const AppException(
         AppFailure.validation,
@@ -79,10 +86,17 @@ final class DemoRegistrationRepository implements RegistrationRepository {
     };
   }
 
+  CodeVerified _open(String registrationId) {
+    final resumed = _drafts.containsKey(registrationId);
+    _draft = _drafts.putIfAbsent(registrationId, _DemoDraft.new);
+    return CodeVerified(nextStep: _draft.nextStep, resumed: resumed);
+  }
+
   @override
   Future<String> redeemProviderHandoff(ProviderHandoff handoff) async {
     await Future<void>.delayed(_delay);
-    return 'resumeRegistration';
+    _draft = _DemoDraft();
+    return _draft.nextStep;
   }
 
   @override
@@ -142,14 +156,14 @@ final class DemoRegistrationRepository implements RegistrationRepository {
         code: 'name_not_allowed',
       );
     }
-    _fullName = details.fullName;
-    return 'username';
+    _draft.details = details;
+    return _draft.nextStep;
   }
 
   @override
   Future<List<String>> suggestUsernames() async {
     await Future<void>.delayed(_delay);
-    final parts = _fullName
+    final parts = (_draft.details?.fullName ?? defaultFullName)
         .toLowerCase()
         .split(RegExp(r'\s+'))
         .map((part) => part.replaceAll(RegExp('[^a-z0-9]'), ''))
@@ -194,35 +208,43 @@ final class DemoRegistrationRepository implements RegistrationRepository {
         code: 'username_unavailable',
       );
     }
+    _draft.username = username;
     return 'consents';
   }
 
   @override
-  Future<List<RegistrationDocument>> registrationDocuments() async {
+  Future<RegistrationProgress> progress() async {
     await Future<void>.delayed(_delay);
-    return [
-      RegistrationDocument(
-        id: 'demo-terms',
-        type: DocumentType.terms,
-        version: '1',
-        url: termsUrl,
-        requiredAction: ConsentAction.accept,
-      ),
-      RegistrationDocument(
-        id: 'demo-privacy',
-        type: DocumentType.privacy,
-        version: '1',
-        url: privacyUrl,
-        requiredAction: ConsentAction.acknowledge,
-      ),
-      RegistrationDocument(
-        id: 'demo-marketing',
-        type: DocumentType.marketing,
-        version: '1',
-        url: privacyUrl,
-      ),
-    ];
+    return RegistrationProgress(
+      nextStep: _draft.nextStep,
+      details: _draft.details,
+      username: _draft.username,
+      documents: _documents,
+    );
   }
+
+  List<RegistrationDocument> get _documents => [
+    RegistrationDocument(
+      id: 'demo-terms',
+      type: DocumentType.terms,
+      version: '1',
+      url: termsUrl,
+      requiredAction: ConsentAction.accept,
+    ),
+    RegistrationDocument(
+      id: 'demo-privacy',
+      type: DocumentType.privacy,
+      version: '1',
+      url: privacyUrl,
+      requiredAction: ConsentAction.acknowledge,
+    ),
+    RegistrationDocument(
+      id: 'demo-marketing',
+      type: DocumentType.marketing,
+      version: '1',
+      url: privacyUrl,
+    ),
+  ];
 
   @override
   Future<String> saveConsents(List<ConsentDecision> decisions) async {
@@ -233,7 +255,26 @@ final class DemoRegistrationRepository implements RegistrationRepository {
   @override
   Future<void> completeRegistration({String? password}) async {
     await Future<void>.delayed(_delay);
-    if (password == null) return;
+    if (password != null) _checkPassword(password);
+    if (_draft.username == reviewedUsername) {
+      throw AppException(
+        AppFailure.unexpected,
+        statusCode: 409,
+        code: 'review_required',
+        reviewStatus: _draft.reviewAsked ? 'waiting' : 'none',
+      );
+    }
+    _drafts.removeWhere((_, draft) => identical(draft, _draft));
+    _draft = _DemoDraft();
+  }
+
+  @override
+  Future<void> requestReview(String explanation) async {
+    await Future<void>.delayed(_delay);
+    _draft.reviewAsked = true;
+  }
+
+  static void _checkPassword(String password) {
     if (!PasswordRules.hasValidLength(password)) {
       throw const AppException(
         AppFailure.validation,
@@ -249,4 +290,17 @@ final class DemoRegistrationRepository implements RegistrationRepository {
       );
     }
   }
+}
+
+/// One unfinished demo sign-up.
+final class _DemoDraft {
+  PersonalDetails? details;
+  String? username;
+  bool reviewAsked = false;
+
+  String get nextStep => details == null
+      ? 'personalDetails'
+      : username == null
+      ? 'username'
+      : 'consents';
 }

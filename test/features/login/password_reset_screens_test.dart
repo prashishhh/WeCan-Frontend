@@ -12,10 +12,10 @@ import 'package:we_can/features/login/domain/password_reset_repository.dart';
 import 'package:we_can/features/login/domain/reset_code_sent.dart';
 import 'package:we_can/features/login/presentation/login_providers.dart';
 import 'package:we_can/features/login/presentation/reset/new_password_screen.dart';
-import 'package:we_can/features/login/presentation/reset/password_strength.dart';
 import 'package:we_can/features/login/presentation/reset/reset_code_screen.dart';
 import 'package:we_can/features/login/presentation/reset/reset_login.dart';
 import 'package:we_can/features/login/presentation/reset/reset_start_screen.dart';
+import 'package:we_can/features/registration/domain/password_strength.dart';
 
 /// Records calls and answers each with the next queued result, where a
 /// result is either a value or an [AppException] to throw.

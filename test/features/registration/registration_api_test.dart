@@ -25,6 +25,9 @@ final class _Backend implements HttpClientAdapter {
   final int status;
   final Object body;
   final Map<String, List<String>> headers;
+
+  /// The answer to `GET progress` after another call, when it matters.
+  Object? progress;
   late RequestOptions request;
   Object? sentBody;
 
@@ -34,6 +37,16 @@ final class _Backend implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<Object?>? cancelFuture,
   ) async {
+    if (progress case final saved? when options.path.endsWith('/progress')) {
+      expect(options.headers['Authorization'], 'Bearer secret-token');
+      return ResponseBody.fromString(
+        jsonEncode(saved),
+        200,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
+      );
+    }
     request = options;
     if (requestStream != null) {
       final bytes = await requestStream.expand((chunk) => chunk).toList();
@@ -170,7 +183,7 @@ void main() {
         'registrationToken': 'secret-token',
         'tokenExpiresAt': '2027-01-01T10:32:00Z',
         'draftExpiresAt': '2027-01-02T10:00:00Z',
-      });
+      })..progress = {'nextStep': 'username', 'documents': <Object>[]};
       final vault = RegistrationVault();
       final repository = RemoteRegistrationRepository(_api(backend), vault);
       final result = await repository.verifyCode(
@@ -374,8 +387,12 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({
       RegistrationVault.tokenKey: 'secret-token',
     });
-    final progress = _Backend(200, {
+    final backend = _Backend(200, {
       'nextStep': 'consents',
+      'fullName': 'Alex Morgan',
+      'displayName': 'Alex',
+      'dateOfBirth': '2000-02-29',
+      'username': 'alex.morgan',
       'documents': [
         {
           'documentId': 'd1',
@@ -401,11 +418,17 @@ void main() {
         },
       ],
     });
-    final documents = await RemoteRegistrationRepository(
-      _api(progress),
+    final progress = await RemoteRegistrationRepository(
+      _api(backend),
       RegistrationVault(),
-    ).registrationDocuments();
-    expect(progress.request.path, 'api/v1/registration/progress');
+    ).progress();
+    final documents = progress.documents;
+    expect(backend.request.path, 'api/v1/registration/progress');
+    expect(progress.nextStep, 'consents');
+    expect(progress.details?.fullName, 'Alex Morgan');
+    expect(progress.details?.dateOfBirthIso, '2000-02-29');
+    expect(progress.username, 'alex.morgan');
+    expect(progress.toString(), isNot(contains('lex')));
     expect([for (final d in documents) d.id], ['d1', 'd2']);
     expect(documents.first.required, isTrue);
     expect(documents.last.required, isFalse);
@@ -429,6 +452,51 @@ void main() {
         {'documentId': 'd2', 'version': '1', 'action': 'decline'},
       ],
     });
+  });
+
+  test('a resumed sign-up without readable progress opens About you', () async {
+    final result = await RemoteRegistrationRepository(
+      _api(
+        _Backend(200, {
+          'status': 'registrationPending',
+          'nextStep': 'resumeRegistration',
+          'registrationToken': 'secret-token',
+        })..progress = {'unexpected': true},
+      ),
+      RegistrationVault(),
+    ).verifyCode(registrationId: 'r', code: '123456');
+    expect((result as CodeVerified).nextStep, 'personalDetails');
+  });
+
+  test('a held sign-up is kept, and the team can be asked', () async {
+    FlutterSecureStorage.setMockInitialValues({
+      RegistrationVault.tokenKey: 'secret-token',
+    });
+    final vault = RegistrationVault();
+    await expectLater(
+      RemoteRegistrationRepository(
+        _api(
+          _Backend(409, {'code': 'review_required', 'reviewStatus': 'none'}),
+        ),
+        vault,
+      ).completeRegistration(password: 'river stone lamp'),
+      throwsA(
+        isA<AppException>()
+            .having((e) => e.code, 'code', 'review_required')
+            .having((e) => e.reviewStatus, 'reviewStatus', 'none'),
+      ),
+    );
+    expect(await vault.readRegistrationToken(), 'secret-token');
+
+    final backend = _Backend(202, <String, Object>{});
+    await RemoteRegistrationRepository(
+      _api(backend),
+      vault,
+    ).requestReview('Hello');
+    expect(backend.request.method, 'POST');
+    expect(backend.request.path, 'api/v1/registration/review');
+    expect(backend.request.headers['Authorization'], 'Bearer secret-token');
+    expect(backend.sentBody, {'explanation': 'Hello'});
   });
 
   test('completing the account forgets the sign-up', () async {
@@ -461,7 +529,7 @@ void main() {
         'registrationToken': 'secret-token',
         'tokenExpiresAt': '2027-01-01T10:32:00Z',
         'draftExpiresAt': '2027-01-02T10:00:00Z',
-      });
+      })..progress = {'nextStep': 'username', 'documents': <Object>[]};
       final vault = RegistrationVault();
       final next = await RemoteRegistrationRepository(
         _api(backend),
@@ -473,7 +541,7 @@ void main() {
         'registrationCode': 'r1',
         'codeVerifier': 'v1',
       });
-      expect(next, 'resumeRegistration');
+      expect(next, 'username');
       expect(await vault.readRegistrationToken(), 'secret-token');
       expect(await vault.readRegistrationId(), isNull);
       expect(handoff.toString(), isNot(contains('v1')));

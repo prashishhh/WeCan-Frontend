@@ -4,15 +4,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
-import 'package:we_can/design_system/theme/app_status_colors.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
+import 'package:we_can/design_system/widgets/feedback/rule_hint.dart';
 import 'package:we_can/design_system/widgets/layout/step_scaffold.dart';
 import 'package:we_can/features/login/presentation/reset/password_reset_controller.dart';
-import 'package:we_can/features/login/presentation/reset/password_strength.dart';
 import 'package:we_can/features/login/presentation/reset/reset_problem_text.dart';
 import 'package:we_can/features/login/presentation/reset/widgets/password_changed_view.dart';
 import 'package:we_can/features/registration/domain/password_rules.dart';
+import 'package:we_can/features/registration/domain/password_strength.dart';
 
 /// Step 3 of a password reset: sets the new password.
 ///
@@ -105,9 +105,6 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
     final problem = state.problem == ResetProblem.resetExpired
         ? null
         : state.problem?.message(strings);
-    final hintColor = longEnough
-        ? AppStatusColors.of(context).success
-        : scheme.onSurfaceVariant;
 
     return StepScaffold(
       step: NewPasswordScreen.step,
@@ -175,31 +172,15 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
                         color: scheme.error,
                       ),
                     )
-                  : Row(
-                      children: [
-                        Icon(
-                          longEnough
-                              ? Icons.check_circle_rounded
-                              : Icons.circle_outlined,
-                          size: 14,
-                          color: hintColor,
+                  : RuleHint(
+                      met: longEnough,
+                      text: switch (strength) {
+                        PasswordStrength.tooShort => strings.passwordRule(
+                          PasswordRules.minLength,
                         ),
-                        const SizedBox(width: AppSpacing.small - 2),
-                        Expanded(
-                          child: Text(
-                            switch (strength) {
-                              PasswordStrength.tooShort => strings.passwordRule(
-                                PasswordRules.minLength,
-                              ),
-                              PasswordStrength.good => strings.passwordGood,
-                              PasswordStrength.strong => strings.passwordStrong,
-                            },
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: hintColor,
-                            ),
-                          ),
-                        ),
-                      ],
+                        PasswordStrength.good => strings.passwordGood,
+                        PasswordStrength.strong => strings.passwordStrong,
+                      },
                     ),
             ),
           ],

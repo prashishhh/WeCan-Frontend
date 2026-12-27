@@ -7,6 +7,7 @@ final class AppException implements Exception {
     this.failure, {
     this.statusCode,
     this.code,
+    this.reviewStatus,
     this.retryAfter,
   });
 
@@ -16,6 +17,10 @@ final class AppException implements Exception {
   /// The backend's stable error code, such as `password_too_short`. Null when
   /// the response had none. Used to choose a message, never shown as text.
   final String? code;
+
+  /// Where a review stands, sent with `review_required`. A plain identifier
+  /// like [code], never shown as text.
+  final String? reviewStatus;
 
   /// How long the server asked the app to wait, from a `Retry-After`
   /// header in seconds. Null when the response did not say.
