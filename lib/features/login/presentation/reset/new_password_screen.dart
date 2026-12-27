@@ -11,6 +11,7 @@ import 'package:we_can/design_system/widgets/layout/step_scaffold.dart';
 import 'package:we_can/features/login/presentation/reset/password_reset_controller.dart';
 import 'package:we_can/features/login/presentation/reset/password_strength.dart';
 import 'package:we_can/features/login/presentation/reset/reset_problem_text.dart';
+import 'package:we_can/features/login/presentation/reset/widgets/password_changed_view.dart';
 import 'package:we_can/features/registration/domain/password_rules.dart';
 
 /// Step 3 of a password reset: sets the new password.
@@ -39,7 +40,7 @@ class NewPasswordScreen extends ConsumerStatefulWidget {
   static const totalSteps = 3;
 
   /// How long "Password changed" stays before signing in opens.
-  static const doneHold = Duration(milliseconds: 1800);
+  static const doneHold = Duration(milliseconds: 3000);
 
   @override
   ConsumerState<NewPasswordScreen> createState() => _NewPasswordScreenState();
@@ -95,7 +96,7 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
     final scheme = theme.colorScheme;
 
     if (state.stage == ResetStage.passwordChanged) {
-      return _PasswordChanged(onSignIn: _signIn);
+      return PasswordChangedView(onSignIn: _signIn);
     }
 
     final strength = PasswordStrength.of(_password.text);
@@ -208,65 +209,6 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
         kind: WeCanButtonKind.dark,
         loading: state.busy,
         onPressed: longEnough ? _save : null,
-      ),
-    );
-  }
-}
-
-/// Says the password changed and every device was signed out, just before
-/// signing in opens.
-class _PasswordChanged extends StatelessWidget {
-  const _PasswordChanged({required this.onSignIn});
-
-  final VoidCallback onSignIn;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Scaffold(
-      backgroundColor: scheme.surfaceContainer,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.screenEdge),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Spacer(),
-              Icon(
-                Icons.check_circle_rounded,
-                size: 56,
-                color: AppStatusColors.of(context).success,
-              ),
-              const SizedBox(height: AppSpacing.large),
-              Semantics(
-                header: true,
-                liveRegion: true,
-                child: Text(
-                  strings.passwordChangedTitle,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.headlineMedium,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.small),
-              Text(
-                strings.passwordChangedBody,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-              const Spacer(),
-              WeCanButton(
-                label: strings.signIn,
-                kind: WeCanButtonKind.dark,
-                onPressed: onSignIn,
-              ),
-              const SizedBox(height: AppSpacing.medium),
-            ],
-          ),
-        ),
       ),
     );
   }
