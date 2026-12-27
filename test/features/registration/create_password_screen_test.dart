@@ -8,6 +8,7 @@ import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/core/links/external_link_opener.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/theme/app_theme.dart';
+import 'package:we_can/features/registration/domain/identity_provider.dart';
 import 'package:we_can/features/registration/domain/password_rules.dart';
 import 'package:we_can/features/registration/domain/registration_document.dart';
 import 'package:we_can/features/registration/presentation/password/create_password_screen.dart';
@@ -53,6 +54,7 @@ void main() {
   late _Opener opener;
   late List<RegistrationDetour> detours;
   late int created;
+  SignUpOrigin? origin;
 
   setUp(() {
     repository = FakeRegistrationRepository();
@@ -73,7 +75,10 @@ void main() {
           externalLinkOpenerProvider.overrideWithValue(opener),
           if (withProvider)
             signUpOriginProvider.overrideWithBuild(
-              (_, _) => const SignUpOrigin(withProvider: true),
+              (_, _) => const SignUpOrigin(
+                withProvider: true,
+                provider: IdentityProvider.google,
+              ),
             ),
         ],
         child: MaterialApp(
@@ -82,7 +87,10 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: CreatePasswordScreen(
             onBack: () {},
-            onCreated: (_) => created++,
+            onCreated: (value) {
+              created++;
+              origin = value;
+            },
             onDetour: detours.add,
           ),
         ),
@@ -168,6 +176,9 @@ void main() {
     expect(sent(0)['terms-1'], ConsentAction.accept);
     expect(repository.passwords, [null]);
     expect(created, 1);
+    // Signing in goes back to the provider the sign-up started with.
+    expect(origin?.provider, IdentityProvider.google);
+    expect(origin?.contact, isNull);
   });
 
   testWidgets('no opt-in is shown without a marketing document', (

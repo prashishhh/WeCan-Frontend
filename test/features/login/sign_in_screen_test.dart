@@ -22,12 +22,14 @@ import 'package:we_can/features/registration/domain/provider_handoff.dart';
 final class _FakeLogin implements LoginRepository {
   final signInResults = <Object?>[];
   final hints = <String?>[];
+  final providers = <IdentityProvider?>[];
   Object? accountResult = const Account(id: 'u1', displayName: 'Alex');
   var signedOut = false;
 
   @override
   Future<void> signIn({String? loginHint, IdentityProvider? provider}) async {
     hints.add(loginHint);
+    providers.add(provider);
     final result = signInResults.removeAt(0);
     if (result != null) throw result;
   }
@@ -127,6 +129,19 @@ void main() {
     expect(handoffs, [handoff]);
     expect(cancelled, 0);
     expect(signedIn, 0);
+  });
+
+  testWidgets('a retry goes back to the same provider', (tester) async {
+    login.signInResults.addAll([const AppException(AppFailure.server), null]);
+    await pump(
+      tester,
+      signIn(const SignInArgs(provider: IdentityProvider.apple)),
+    );
+    await tester.tap(find.text('Try again'));
+    await tester.pump();
+    await tester.pump();
+    expect(login.providers, [IdentityProvider.apple, IdentityProvider.apple]);
+    await tester.pump(SignInController.welcomeHold);
   });
 
   testWidgets('a failure explains itself and can be retried', (tester) async {
