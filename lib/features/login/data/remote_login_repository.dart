@@ -54,6 +54,8 @@ final class RemoteLoginRepository implements LoginRepository {
             'code_challenge': pkce.challenge,
             'code_challenge_method': Pkce.method,
             if (hint != null && hint.isNotEmpty) 'login_hint': hint,
+            // Skips the page. A backend that does not know it shows the page.
+            'provider': ?provider?.name,
           },
         );
     final result = await _browser.authenticate(
@@ -92,7 +94,13 @@ final class RemoteLoginRepository implements LoginRepository {
     final registrationCode = query['registration_code'];
     if (registrationCode != null && registrationCode.isNotEmpty) {
       throw SignUpNeeded(
-        ProviderHandoff(code: registrationCode, verifier: pkce.verifier),
+        ProviderHandoff(
+          code: registrationCode,
+          verifier: pkce.verifier,
+          // Not what the app asked for: the person may have changed their
+          // mind on the page.
+          provider: IdentityProvider.tryParse(query['provider']),
+        ),
       );
     }
     final code = query['code'];

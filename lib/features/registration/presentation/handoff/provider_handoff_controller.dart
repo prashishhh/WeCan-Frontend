@@ -49,7 +49,9 @@ final class ProviderHandoffController extends Notifier<ProviderHandoffState> {
           .read(registrationRepositoryProvider)
           .redeemProviderHandoff(handoff);
       if (!ref.mounted) return;
-      ref.read(signUpOriginProvider.notifier).startedWithProvider();
+      ref
+          .read(signUpOriginProvider.notifier)
+          .startedWithProvider(handoff.provider);
       state = ProviderHandoffState(nextStep: nextStep);
     } on AppException catch (error) {
       if (!ref.mounted) return;

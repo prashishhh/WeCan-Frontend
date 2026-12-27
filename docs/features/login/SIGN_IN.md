@@ -25,9 +25,9 @@ The app signs in on the backend's own page, as the backend's [SIGN_IN.md](https:
 
 ## Apple and Google
 
-The backend talks to Apple and Google, never the app. The app's two buttons open the same sign-in page, where the person taps the provider again: the page takes no provider from the app.
+The backend talks to Apple and Google, never the app. The app's two buttons add `provider=apple` or `provider=google` to the authorization request, so the browser goes straight to that provider. A backend that does not know the parameter ignores it and shows the page, where the person taps the provider again.
 
-A person without an account comes back with `registration_code`. `RemoteLoginRepository` throws `SignUpNeeded` with the code and this request's verifier, and `ProviderHandoffScreen` in the registration feature exchanges them. See [SIGN_UP.md](../registration/SIGN_UP.md#sign-up-with-apple-or-google).
+A person without an account comes back with `registration_code`. `RemoteLoginRepository` throws `SignUpNeeded` with the code and this request's verifier, and `ProviderHandoffScreen` in the registration feature exchanges them. When the reply also names the `provider`, signing in after sign-up goes straight back to it. See [SIGN_UP.md](../registration/SIGN_UP.md#sign-up-with-apple-or-google).
 
 The buttons are white with a `#747775` border in light and dark mode, the same as on the page. The Apple logo is Apple's own artwork, with its margins. The Google "G" is rendered from Google's [branding file](https://developers.google.com/identity/branding-guidelines) at 1x to 4x, because its gradient uses blurs that `flutter_svg` cannot draw. Do not recolour, redraw or crop either.
 

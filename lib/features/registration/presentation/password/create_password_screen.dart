@@ -35,9 +35,9 @@ class CreatePasswordScreen extends ConsumerStatefulWidget {
 
   final VoidCallback onBack;
 
-  /// Called once the account exists, with the email address or phone
-  /// number the sign-up started with, to prefill signing in.
-  final void Function(String? loginHint) onCreated;
+  /// Called once the account exists, with how the sign-up began, so signing
+  /// in can be prefilled or go straight to Apple or Google.
+  final void Function(SignUpOrigin origin) onCreated;
 
   /// Called when sign-up must go elsewhere, such as after the token expired.
   final void Function(RegistrationDetour detour) onDetour;
@@ -74,7 +74,7 @@ class _CreatePasswordScreenState extends ConsumerState<CreatePasswordScreen> {
   void _onState(CreatePasswordState? previous, CreatePasswordState next) {
     if (next.created && previous?.created != true) {
       _password.clear();
-      widget.onCreated(ref.read(signUpOriginProvider).contact);
+      widget.onCreated(ref.read(signUpOriginProvider));
     }
     if (next.detour case final detour? when previous?.detour == null) {
       widget.onDetour(detour);

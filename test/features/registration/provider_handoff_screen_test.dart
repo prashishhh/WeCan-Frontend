@@ -5,6 +5,7 @@ import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/theme/app_theme.dart';
+import 'package:we_can/features/registration/domain/identity_provider.dart';
 import 'package:we_can/features/registration/domain/provider_handoff.dart';
 import 'package:we_can/features/registration/presentation/handoff/provider_handoff_screen.dart';
 import 'package:we_can/features/registration/presentation/registration_providers.dart';
@@ -12,7 +13,11 @@ import 'package:we_can/features/registration/presentation/registration_providers
 import 'fake_registration_repository.dart';
 
 void main() {
-  const handoff = ProviderHandoff(code: 'r1', verifier: 'v1');
+  const handoff = ProviderHandoff(
+    code: 'r1',
+    verifier: 'v1',
+    provider: IdentityProvider.google,
+  );
   late FakeRegistrationRepository repository;
   late List<String> steps;
   late int back;
@@ -57,6 +62,7 @@ void main() {
     expect(steps, ['resumeRegistration']);
     final origin = container.read(signUpOriginProvider);
     expect(origin.withProvider, isTrue);
+    expect(origin.provider, IdentityProvider.google);
     expect(origin.contact, isNull);
   });
 

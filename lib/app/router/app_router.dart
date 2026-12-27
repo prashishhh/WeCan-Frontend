@@ -73,8 +73,8 @@ GoRouter createAppRouter({
           onCodeSent: (args) =>
               context.pushNamed(RouteNames.verifyCode, extra: args),
           onSignIn: (loginHint) => _signIn(context, loginHint: loginHint),
-          // Both providers run on the sign-in page, for new and returning
-          // people alike; the page says which one this is.
+          // New and returning people take the same way; the reply says
+          // which one this is.
           onProvider: (provider) => _signIn(context, provider: provider),
         ),
       ),
@@ -133,8 +133,12 @@ GoRouter createAppRouter({
         name: RouteNames.createPassword,
         builder: (context, state) => CreatePasswordScreen(
           onBack: () => _back(context, RouteNames.chooseUsername),
-          onCreated: (loginHint) =>
-              _signIn(context, loginHint: loginHint, firstTime: true),
+          onCreated: (origin) => _signIn(
+            context,
+            loginHint: origin.contact,
+            provider: origin.provider,
+            firstTime: true,
+          ),
           onDetour: (detour) => _detour(context, detour),
         ),
       ),

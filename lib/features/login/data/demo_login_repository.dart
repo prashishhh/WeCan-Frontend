@@ -8,8 +8,8 @@ import 'package:we_can/features/registration/domain/provider_handoff.dart';
 /// a phone or in a browser without a running server.
 ///
 /// Signing in skips the browser page and succeeds after a short pause. The
-/// first time, Apple and Google act as for a new person and lead to
-/// sign-up; once anyone has signed in, they sign in too. The session lives in memory only, so it ends when the app is closed.
+/// first tap on Apple or Google acts as for a new person and leads to
+/// sign-up; after that, or once anyone has signed in, they sign in too. The session lives in memory only, so it ends when the app is closed.
 final class DemoLoginRepository implements LoginRepository {
   DemoLoginRepository({this.displayName = 'Alex'});
 
@@ -23,7 +23,10 @@ final class DemoLoginRepository implements LoginRepository {
   Future<void> signIn({String? loginHint, IdentityProvider? provider}) async {
     await Future<void>.delayed(_delay);
     if (provider != null && !_hasAccount) {
-      throw const SignUpNeeded(ProviderHandoff(code: 'demo', verifier: 'demo'));
+      _hasAccount = true;
+      throw SignUpNeeded(
+        ProviderHandoff(code: 'demo', verifier: 'demo', provider: provider),
+      );
     }
     _hasAccount = true;
     _signedIn = true;

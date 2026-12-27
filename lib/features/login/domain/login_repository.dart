@@ -16,7 +16,7 @@ abstract interface class LoginRepository {
   /// keeps the session that results.
   ///
   /// [provider] is the Apple or Google button that led here, if any. The
-  /// person still chooses on the page, which offers both.
+  /// page then opens that provider straight away, without a second tap.
   Future<void> signIn({String? loginHint, IdentityProvider? provider});
 
   /// Whether a session is stored on this device. It may still have ended

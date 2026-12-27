@@ -16,6 +16,7 @@ import 'package:we_can/features/login/data/web_authenticator.dart';
 import 'package:we_can/features/login/domain/password_reset_requested.dart';
 import 'package:we_can/features/login/domain/sign_in_cancelled.dart';
 import 'package:we_can/features/login/domain/sign_up_needed.dart';
+import 'package:we_can/features/registration/domain/identity_provider.dart';
 
 /// Answers queued responses in order and records each request.
 final class _Backend implements HttpClientAdapter {
@@ -130,6 +131,7 @@ void main() {
     expect(query['code_challenge_method'], 'S256');
     expect(query['login_hint'], 'alex@example.com');
     expect(query['state'], hasLength(43));
+    expect(query, isNot(contains('provider')));
 
     final form = Uri.splitQueryString(backend.bodies.single);
     expect(backend.requests.single.path, 'connect/token');
@@ -238,17 +240,20 @@ void main() {
 
   test('a new person from Apple or Google continues to sign-up', () async {
     browser.reply = (request) => Uri.parse(
-      'com.wecan.app:/oauth/callback?registration_code=r1'
+      'com.wecan.app:/oauth/callback?registration_code=r1&provider=google'
       '&state=${request.queryParameters['state']}',
     );
     late SignUpNeeded request;
     try {
-      await repository().signIn();
+      await repository().signIn(provider: IdentityProvider.apple);
       fail('expected a hand-off');
     } on SignUpNeeded catch (error) {
       request = error;
     }
+    expect(browser.opened!.queryParameters['provider'], 'apple');
     expect(request.handoff.code, 'r1');
+    // The page's word wins: the person switched to Google there.
+    expect(request.handoff.provider, IdentityProvider.google);
     // The verifier handed over is the one behind this request's challenge.
     final challenge = base64Url
         .encode(sha256.convert(ascii.encode(request.handoff.verifier)).bytes)

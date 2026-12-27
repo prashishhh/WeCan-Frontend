@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:we_can/features/registration/domain/identity_provider.dart';
 import 'package:we_can/features/registration/domain/registration_repository.dart';
 
 /// Supplies the registration repository. The app connects the backend
@@ -15,7 +16,7 @@ final signUpOriginProvider =
     );
 
 final class SignUpOrigin {
-  const SignUpOrigin({this.contact, this.withProvider = false});
+  const SignUpOrigin({this.contact, this.withProvider = false, this.provider});
 
   /// The email address or phone number it started with, so signing in
   /// afterwards can be prefilled with it.
@@ -24,6 +25,9 @@ final class SignUpOrigin {
   /// Whether it started with Apple or Google. Such an account has no
   /// password.
   final bool withProvider;
+
+  /// Which of the two it was, when known, to sign in with it afterwards.
+  final IdentityProvider? provider;
 }
 
 final class SignUpOriginNotifier extends Notifier<SignUpOrigin> {
@@ -33,5 +37,6 @@ final class SignUpOriginNotifier extends Notifier<SignUpOrigin> {
   void startedWithContact(String destination) =>
       state = SignUpOrigin(contact: destination);
 
-  void startedWithProvider() => state = const SignUpOrigin(withProvider: true);
+  void startedWithProvider(IdentityProvider? provider) =>
+      state = SignUpOrigin(withProvider: true, provider: provider);
 }
