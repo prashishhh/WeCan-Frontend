@@ -10,4 +10,8 @@ abstract final class LoginClient {
 
   /// Reading the profile, managing devices, and a refresh token.
   static const scope = 'profile:read sessions:manage offline_access';
+
+  /// Longest login hint accepted back from the sign-in page: an email
+  /// address may be 254 characters, and anything longer is not one.
+  static const maxLoginHintLength = 254;
 }

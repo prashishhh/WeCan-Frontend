@@ -216,5 +216,35 @@
   "signOut": "Sign out",
   "sessionEnded": "You were signed out. Sign in again to continue.",
   "pasteCode": "Paste code",
-  "noCodeToPaste": "No code found to paste"
+  "noCodeToPaste": "No code found to paste",
+  "forgotPassword": "Forgot password?",
+  "resetTitle": "Reset your password",
+  "resetBody": "Enter the email or phone number on your account. We'll send you a code.",
+  "resetLoginLabel": "Email or phone number",
+  "resetLoginHint": "you@example.com or 98XXXXXXXX",
+  "resetInvalidLogin": "Enter an email address or a mobile number, like +977 98XXXXXXXX.",
+  "resetDeliveryUnavailable": "We couldn't send the code right now.",
+  "sendCode": "Send code",
+  "resetCodeSent": "If an account exists, we sent a code to {destination} on {channel, select, whatsApp{WhatsApp} other{email}}.",
+  "@resetCodeSent": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "resetWrongCode": "Wrong or expired code.",
+  "newPasswordTitle": "Choose a new password",
+  "newPasswordBody": "Use 15 to 128 characters. A few words together, like a short phrase, are easy to remember and hard to guess.",
+  "newPasswordLabel": "New password",
+  "passwordGood": "Good. A few more characters make it stronger.",
+  "passwordStrong": "Strong password",
+  "resetPasswordTooCommon": "This password is too common, pick another.",
+  "resetExpired": "This reset expired, start again.",
+  "changePassword": "Change password",
+  "passwordChangedTitle": "Password changed",
+  "passwordChangedBody": "You've been signed out on all devices. Sign in with your new password."
 }

@@ -9,8 +9,11 @@ import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/logging/app_logger.dart';
 import 'package:we_can/core/network/api_client.dart';
 import 'package:we_can/features/login/data/demo_login_repository.dart';
+import 'package:we_can/features/login/data/demo_password_reset_repository.dart';
 import 'package:we_can/features/login/data/login_api.dart';
+import 'package:we_can/features/login/data/password_reset_api.dart';
 import 'package:we_can/features/login/data/remote_login_repository.dart';
+import 'package:we_can/features/login/data/remote_password_reset_repository.dart';
 import 'package:we_can/features/login/data/session_vault.dart';
 import 'package:we_can/features/login/data/web_authenticator.dart';
 import 'package:we_can/features/login/presentation/login_providers.dart';
@@ -64,6 +67,13 @@ void bootstrap(AppConfig config) {
                   vault: SessionVault(),
                   browser: const SystemWebAuthenticator(),
                   issuer: config.apiBaseUrl,
+                ),
+        ),
+        passwordResetRepositoryProvider.overrideWith(
+          (ref) => useDemoRegistration()
+              ? DemoPasswordResetRepository()
+              : RemotePasswordResetRepository(
+                  api: PasswordResetApi(ref.watch(apiClientProvider)),
                 ),
         ),
       ],

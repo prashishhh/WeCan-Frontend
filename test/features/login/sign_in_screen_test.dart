@@ -7,6 +7,7 @@ import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/theme/app_theme.dart';
 import 'package:we_can/features/login/domain/account.dart';
 import 'package:we_can/features/login/domain/login_repository.dart';
+import 'package:we_can/features/login/domain/password_reset_requested.dart';
 import 'package:we_can/features/login/domain/sign_in_cancelled.dart';
 import 'package:we_can/features/login/presentation/login_providers.dart';
 import 'package:we_can/features/login/presentation/sign_in/sign_in_args.dart';
@@ -69,10 +70,13 @@ void main() {
     await tester.pump();
   }
 
+  final resetHints = <String?>[];
+
   Widget signIn(SignInArgs args) => SignInScreen(
     args: args,
     onCancelled: () => cancelled++,
     onSignedIn: () => signedIn++,
+    onForgotPassword: (hint) => resetHints.add(hint),
   );
 
   testWidgets('a returning person is welcomed back, then sent home', (
@@ -99,6 +103,14 @@ void main() {
     await pump(tester, signIn(const SignInArgs()));
     expect(cancelled, 1);
     expect(find.textContaining('Welcome'), findsNothing);
+  });
+
+  testWidgets('Forgot password on the page opens the reset', (tester) async {
+    login.signInResults.add(const PasswordResetRequested(loginHint: 'a@b.com'));
+    await pump(tester, signIn(const SignInArgs()));
+    expect(resetHints, ['a@b.com']);
+    expect(cancelled, 0);
+    expect(signedIn, 0);
   });
 
   testWidgets('a failure explains itself and can be retried', (tester) async {

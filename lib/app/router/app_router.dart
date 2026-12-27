@@ -10,6 +10,9 @@ import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/layout/we_can_scaffold.dart';
 import 'package:we_can/features/login/presentation/login_providers.dart';
+import 'package:we_can/features/login/presentation/reset/new_password_screen.dart';
+import 'package:we_can/features/login/presentation/reset/reset_code_screen.dart';
+import 'package:we_can/features/login/presentation/reset/reset_start_screen.dart';
 import 'package:we_can/features/login/presentation/sign_in/sign_in_args.dart';
 import 'package:we_can/features/login/presentation/sign_in/sign_in_screen.dart';
 import 'package:we_can/features/login/presentation/signed_in/signed_in_screen.dart';
@@ -95,6 +98,8 @@ GoRouter createAppRouter({
               replace: true,
             ),
             onSignIn: (loginHint) => _signIn(context, loginHint: loginHint),
+            onForgotPassword: (loginHint) =>
+                context.pushNamed(RouteNames.resetPassword, extra: loginHint),
             onChangeDestination: backToStart,
             onRegistrationExpired: backToStart,
           );
@@ -159,9 +164,60 @@ GoRouter createAppRouter({
                   ? context.goNamed(RouteNames.startRegistration)
                   : _back(context, RouteNames.startRegistration),
               onSignedIn: () => context.goNamed(RouteNames.home),
+              onForgotPassword: (loginHint) => context.pushReplacementNamed(
+                RouteNames.resetPassword,
+                extra: loginHint,
+              ),
             ),
           );
         },
+      ),
+      GoRoute(
+        path: RoutePaths.resetPassword,
+        name: RouteNames.resetPassword,
+        builder: (context, state) => ResetStartScreen(
+          loginHint: state.extra is String ? state.extra! as String : null,
+          onBack: () => _back(context, RouteNames.startRegistration),
+          onCodeSent: () =>
+              context.pushNamed(RouteNames.resetCode, extra: _resetFlow),
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.resetCode,
+        name: RouteNames.resetCode,
+        // The reset lives in memory only; opened on its own, for example by
+        // a reload in the browser, it starts again.
+        redirect: (context, state) =>
+            state.extra == _resetFlow ? null : RoutePaths.resetPassword,
+        builder: (context, state) => ResetCodeScreen(
+          onBack: () => _back(context, RouteNames.resetPassword),
+          onVerified: () => context.pushReplacementNamed(
+            RouteNames.resetNewPassword,
+            extra: _resetFlow,
+          ),
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.resetNewPassword,
+        name: RouteNames.resetNewPassword,
+        redirect: (context, state) =>
+            state.extra == _resetFlow ? null : RoutePaths.resetPassword,
+        builder: (context, state) => NewPasswordScreen(
+          onBack: () => _back(context, RouteNames.resetPassword),
+          onResetExpired: () => _back(context, RouteNames.resetPassword),
+          // Every session has ended, so signing in starts from Get started.
+          onPasswordChanged: (loginHint) {
+            final router = GoRouter.of(context)
+              ..goNamed(RouteNames.startRegistration);
+            final hint = loginHint?.trim();
+            router.pushNamed(
+              RouteNames.signIn,
+              extra: SignInArgs(
+                loginHint: hint == null || hint.isEmpty ? null : hint,
+              ),
+            );
+          },
+        ),
       ),
       GoRoute(
         path: RoutePaths.home,
@@ -234,6 +290,9 @@ void _openStep(BuildContext context, String nextStep, {bool replace = false}) {
     context.pushNamed(route);
   }
 }
+
+/// Marks a reset step opened from the step before it.
+const _resetFlow = 'passwordReset';
 
 /// Opens the sign-in page over the current screen.
 void _signIn(

@@ -13,6 +13,7 @@ import 'package:we_can/features/login/data/pkce.dart';
 import 'package:we_can/features/login/data/remote_login_repository.dart';
 import 'package:we_can/features/login/data/session_vault.dart';
 import 'package:we_can/features/login/data/web_authenticator.dart';
+import 'package:we_can/features/login/domain/password_reset_requested.dart';
 import 'package:we_can/features/login/domain/sign_in_cancelled.dart';
 
 /// Answers queued responses in order and records each request.
@@ -232,5 +233,77 @@ void main() {
     await login.signIn();
     await login.signOut();
     expect(await SessionVault().readRefreshToken(), isNull);
+  });
+
+  group('Forgot password on the sign-in page', () {
+    test('hands over what was typed there, and redeems nothing', () async {
+      browser.reply = (request) => Uri.parse(
+        'com.wecan.app:/oauth/callback?password_reset=requested'
+        '&state=${request.queryParameters['state']}'
+        '&login_hint=%2B9779841234567',
+      );
+      await expectLater(
+        repository().signIn(loginHint: 'alex@example.com'),
+        throwsA(
+          isA<PasswordResetRequested>().having(
+            (r) => r.loginHint,
+            'loginHint',
+            '+9779841234567',
+          ),
+        ),
+      );
+      expect(backend.requests, isEmpty);
+    });
+
+    test('falls back to the hint the app sent', () async {
+      browser.reply = (request) => Uri.parse(
+        'com.wecan.app:/oauth/callback?password_reset=requested'
+        '&state=${request.queryParameters['state']}',
+      );
+      await expectLater(
+        repository().signIn(loginHint: 'alex@example.com'),
+        throwsA(
+          isA<PasswordResetRequested>().having(
+            (r) => r.loginHint,
+            'loginHint',
+            'alex@example.com',
+          ),
+        ),
+      );
+    });
+
+    test('drops a hint that could not have been typed', () async {
+      browser.reply = (request) => Uri.parse(
+        'com.wecan.app:/oauth/callback?password_reset=requested'
+        '&state=${request.queryParameters['state']}'
+        '&login_hint=${'a' * 300}',
+      );
+      await expectLater(
+        repository().signIn(),
+        throwsA(
+          isA<PasswordResetRequested>().having(
+            (r) => r.loginHint,
+            'loginHint',
+            isNull,
+          ),
+        ),
+      );
+    });
+
+    test('ignores a hand-off whose state does not match', () async {
+      browser.reply = (_) => Uri.parse(
+        'com.wecan.app:/oauth/callback?password_reset=requested&state=forged',
+      );
+      await expectLater(
+        repository().signIn(),
+        throwsA(
+          isA<AppException>().having(
+            (e) => e.failure,
+            'failure',
+            AppFailure.unexpected,
+          ),
+        ),
+      );
+    });
   });
 }

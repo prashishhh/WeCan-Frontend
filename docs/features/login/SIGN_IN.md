@@ -11,6 +11,10 @@ The app signs in on the backend's own page, as the backend's [SIGN_IN.md](https:
 5. The code and verifier go to `/connect/token` (form-encoded). The answer is a 15-minute access token and a rotating refresh token.
 6. A short welcome shows: "Welcome to" with the wordmark after a new account, "Welcome back" otherwise. Then home.
 
+## Forgot password
+
+"Forgot password?" on the page returns with `password_reset=requested` instead of a code; after the `state` check the app opens its own reset screens. See [PASSWORD_RESET.md](PASSWORD_RESET.md).
+
 ## Session
 
 | Token | Where it lives |

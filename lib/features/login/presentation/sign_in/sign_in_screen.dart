@@ -18,6 +18,7 @@ class SignInScreen extends ConsumerWidget {
     required this.args,
     required this.onCancelled,
     required this.onSignedIn,
+    required this.onForgotPassword,
     super.key,
   });
 
@@ -29,6 +30,10 @@ class SignInScreen extends ConsumerWidget {
   /// Called after the welcome, to open home.
   final VoidCallback onSignedIn;
 
+  /// Called when "Forgot password?" was tapped on the page, with what had
+  /// been typed there.
+  final void Function(String? loginHint) onForgotPassword;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = signInControllerProvider(args);
@@ -36,11 +41,16 @@ class SignInScreen extends ConsumerWidget {
       if (previous?.phase == next.phase) return;
       if (next.phase == SignInPhase.cancelled) onCancelled();
       if (next.phase == SignInPhase.done) onSignedIn();
+      if (next.phase == SignInPhase.resetRequested) {
+        onForgotPassword(next.loginHint);
+      }
     });
     final state = ref.watch(provider);
 
     return switch (state.phase) {
-      SignInPhase.signingIn || SignInPhase.cancelled => const SizedBox.shrink(),
+      SignInPhase.signingIn ||
+      SignInPhase.cancelled ||
+      SignInPhase.resetRequested => const SizedBox.shrink(),
       SignInPhase.welcome ||
       SignInPhase.done => WelcomeView(firstTime: args.firstTime),
       SignInPhase.failed => _Failure(
