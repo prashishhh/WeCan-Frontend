@@ -245,7 +245,6 @@
   "resetPasswordTooCommon": "This password is too common, pick another.",
   "resetExpired": "This reset expired, start again.",
   "changePassword": "Change password",
-  "passwordChangedTitle": "Password changed!",
-  "passwordChangedBody": "You've been signed out on all devices. Sign in with your new password.",
-  "signInWithNewPassword": "Sign in with new password"
+  "passwordChangedTitle": "Password changed",
+  "passwordChangedBody": "Signed out on all devices."
 }

@@ -152,10 +152,10 @@ void main() {
     await tester.enterText(find.byType(TextField), 'river stone lamp');
     await tester.pump();
     await tapButton(tester, 'Change password');
-    expect(find.text('Password changed!'), findsOneWidget);
+    expect(find.text('Password changed'), findsOneWidget);
 
     // Then signing in opens by itself.
-    await wait(tester, 30);
+    await wait(tester, 45);
     expect(find.text('Welcome back'), findsOneWidget);
     await wait(tester, 30);
     expect(find.text('Hi, Alex'), findsOneWidget);

@@ -39,8 +39,9 @@ class NewPasswordScreen extends ConsumerStatefulWidget {
   static const step = 3;
   static const totalSteps = 3;
 
-  /// How long "Password changed" stays before signing in opens.
-  static const doneHold = Duration(milliseconds: 3000);
+  /// How long "Password changed!" stays before signing in opens, long
+  /// enough for its animation to finish and be read.
+  static const doneHold = Duration(milliseconds: 3500);
 
   @override
   ConsumerState<NewPasswordScreen> createState() => _NewPasswordScreenState();
