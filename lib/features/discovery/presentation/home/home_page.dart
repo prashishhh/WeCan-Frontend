@@ -7,7 +7,7 @@ import 'package:we_can/design_system/theme/app_theme.dart';
 import 'package:we_can/design_system/widgets/feedback/message_view.dart';
 import 'package:we_can/design_system/widgets/layout/top_fade.dart';
 import 'package:we_can/design_system/widgets/media/app_icon.dart';
-import 'package:we_can/features/discovery/presentation/area/area_picker.dart';
+import 'package:we_can/features/discovery/presentation/area/chosen_area.dart';
 import 'package:we_can/features/discovery/presentation/home/home_controller.dart';
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
 import 'package:we_can/features/discovery/presentation/home/widgets/home_content.dart';
@@ -31,15 +31,6 @@ class HomePage extends ConsumerWidget {
   /// Called when the server no longer accepts the session.
   final VoidCallback onSessionEnded;
   final ScrollController? scrollController;
-
-  Future<void> _chooseArea(BuildContext context, WidgetRef ref) async {
-    final choice = await showAreaPicker(
-      context,
-      isAway: ref.read(chosenAreaProvider) != null,
-    );
-    if (choice == null || !context.mounted) return;
-    ref.read(chosenAreaProvider.notifier).choose(choice.area);
-  }
 
   Future<void> _refresh(BuildContext context, WidgetRef ref) async {
     final worked = await ref.read(homeControllerProvider.notifier).refresh();
@@ -73,7 +64,7 @@ class HomePage extends ConsumerWidget {
                 data: data,
                 scrollController: scrollController,
                 onOpen: onOpen,
-                onChangeArea: () => _chooseArea(context, ref),
+                onChangeArea: () => chooseArea(context, ref),
               ),
             ),
           ),

@@ -8,7 +8,7 @@ import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 import 'package:we_can/features/discovery/presentation/item/item_facts.dart';
 import 'package:we_can/features/discovery/presentation/item/item_header.dart';
-import 'package:we_can/features/discovery/presentation/widgets/panel_link.dart';
+import 'package:we_can/features/discovery/presentation/widgets/small_link.dart';
 
 /// The words of the page. While [details] load, what the card already said
 /// stands here alone.
@@ -48,7 +48,7 @@ class ItemContent extends StatelessWidget {
     return Column(
       children: [
         if (credit != null)
-          PanelLink(label: credit.text, onTap: () => onOpenLink(credit.url)),
+          SmallLink(label: credit.text, onTap: () => onOpenLink(credit.url)),
         if (!hasPhoto && item is! Opportunity && item is! Place) ...[
           ItemMark(item: item, text: text),
           const SizedBox(height: AppSpacing.smallMedium),
@@ -167,7 +167,7 @@ class _Fact extends StatelessWidget {
             style: AppTypography.footnote.style(colors.onFeatureSecondary),
           ),
           if (link != null)
-            PanelLink(label: fact.value, onTap: () => onOpenLink(link))
+            SmallLink(label: fact.value, onTap: () => onOpenLink(link))
           else
             Text(
               fact.value,

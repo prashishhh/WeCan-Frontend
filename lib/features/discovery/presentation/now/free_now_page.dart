@@ -42,14 +42,8 @@ class FreeNowPage extends ConsumerWidget {
       title: strings.nowFreeTitle,
       emptyText: strings.nowFreeEmpty,
       // Whoever's time ran out leaves the list without a new request.
-      list: ref
-          .watch(freePeopleControllerProvider)
-          .whenData(
-            (loaded) => loaded.withItems([
-              for (final person in loaded.items)
-                if (person.isOpenAt(now)) person,
-            ]),
-          ),
+      isShown: (person) => person.isOpenAt(now),
+      list: ref.watch(freePeopleControllerProvider),
       itemBuilder: (context, person) => NowPersonRow(
         photo: person.photo?.small,
         title: strings.nowPersonFree(person.name),

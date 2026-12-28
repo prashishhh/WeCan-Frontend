@@ -11,6 +11,7 @@ import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/time/clock.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
 import 'package:we_can/features/discovery/data/demo_item_repository.dart';
+import 'package:we_can/features/discovery/data/demo_list_repository.dart';
 import 'package:we_can/features/discovery/data/demo_now_repository.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/login/data/demo_login_repository.dart';
@@ -61,6 +62,9 @@ void main() {
             discoveryRepositoryProvider.overrideWithValue(discovery),
             itemRepositoryProvider.overrideWithValue(items),
             safetyRepositoryProvider.overrideWithValue(items),
+            listRepositoryProvider.overrideWithValue(
+              DemoListRepository(discovery),
+            ),
             nowRepositoryProvider.overrideWithValue(
               DemoNowRepository(discovery),
             ),
@@ -212,6 +216,44 @@ void main() {
     unawaited(router.push('/now/people/riya'));
     await wait(tester, 20);
     expect(find.text('Riya is free now'), findsOneWidget);
+  });
+
+  testWidgets('someone looks through a whole list and joins from it', (
+    tester,
+  ) async {
+    await start(tester, withHome: true);
+    unawaited(login.signIn());
+    await wait(tester);
+    GoRouter.of(tester.element(find.byType(TextField).first))
+        .goNamed(RouteNames.home);
+    await wait(tester, 20);
+
+    Future<void> tap(Finder what) async {
+      await tester.ensureVisible(what);
+      await wait(tester, 3);
+      await tester.tap(what);
+      await wait(tester, 20);
+    }
+
+    await tap(find.text('Activities').first);
+    expect(find.text('Sketching in the park'), findsOneWidget);
+    await tap(find.text('Sketching in the park'));
+    expect(find.text('Bring a pencil. No talent needed.'), findsOneWidget);
+    await tap(find.bySemanticsLabel('Close').last);
+    await tap(find.bySemanticsLabel('Back').last);
+
+    // Communities are a tab; joining one moves it to the person's own.
+    await tap(find.text('Communities').last);
+    await tap(find.text('Trail Walkers'));
+    await tap(find.text('Join'));
+    await tap(find.bySemanticsLabel('Close').last);
+    expect(find.text('Member'), findsNWidgets(2));
+
+    // People have a page of their own, so this address leads home.
+    final router = GoRouter.of(tester.element(find.text('Trail Walkers')));
+    unawaited(router.push('/lists/people'));
+    await wait(tester, 20);
+    expect(find.text('Free right now?'), findsOneWidget);
   });
 
   testWidgets('an unfinished sign-up continues where it stopped, and a held '

@@ -115,6 +115,7 @@ Use the design system's widgets, not raw Material ones, so the Apple-style behav
 - **`showAppSheet`, `SheetBody`, `SheetRow`:** the app's bottom sheet: a title, a sentence, and choices. `showConfirmSheet` asks before a step that others notice or that is hard to undo.
 - **`PhotoOr`:** builds a card with its picture, and again without one when the picture is missing or does not load.
 - **`AppIcon`:** Phosphor icons. Outlines for controls, filled ones for the chosen tab and in place of a picture.
+- **`ListRow`** (in the discovery feature)**:** a row of a long list: a 52 picture with 12 corners, a face or a day, then a Headline, Subheadline lines, and a thin line below. The Large Title of a list grows to 1.3 times at most, so one long word stays whole.
 - **`CardRail`, `SectionHeader`:** a sideways row whose cards share one height and stop at the screen's edge, and the title above it.
 - **`AppTabBar`:** solid, a hairline on top, filled icon and primary colour for the chosen tab. No blur. On iPhone it reaches into the space around the home indicator, so it sits as low as in other apps.
 - **`TopFade`, `FadeEdge`:** let a page scroll behind the clock and battery and fade out there, instead of ending at a bar.

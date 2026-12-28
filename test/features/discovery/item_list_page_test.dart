@@ -1,0 +1,365 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:we_can/core/errors/app_exception.dart';
+import 'package:we_can/core/errors/app_failure.dart';
+import 'package:we_can/core/links/external_link_opener.dart';
+import 'package:we_can/core/localization/generated/app_localizations.dart';
+import 'package:we_can/core/time/clock.dart';
+import 'package:we_can/design_system/theme/app_theme.dart';
+import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
+import 'package:we_can/features/discovery/data/demo_list_repository.dart';
+import 'package:we_can/features/discovery/domain/area.dart';
+import 'package:we_can/features/discovery/domain/choice.dart';
+import 'package:we_can/features/discovery/domain/discovery_home.dart';
+import 'package:we_can/features/discovery/domain/discovery_item.dart';
+import 'package:we_can/features/discovery/domain/item_ref.dart';
+import 'package:we_can/features/discovery/domain/list_page.dart';
+import 'package:we_can/features/discovery/domain/list_repository.dart';
+import 'package:we_can/features/discovery/domain/own_entry.dart';
+import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
+import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
+import 'package:we_can/features/discovery/presentation/lists/item_list_page.dart';
+import 'package:we_can/features/discovery/presentation/lists/widgets/item_row.dart';
+import 'package:we_can/features/discovery/presentation/widgets/list_row.dart';
+
+import 'fake_discovery_repository.dart';
+import 'fake_list_repository.dart';
+
+const _bharatpur = Area(
+  code: 'bharatpur',
+  name: 'Bharatpur',
+  district: 'Chitwan',
+);
+const _pokhara = Area(code: 'pokhara', name: 'Pokhara', district: 'Kaski');
+
+final class _Links implements ExternalLinkOpener {
+  final opened = <Uri>[];
+
+  @override
+  Future<bool> open(Uri url) async {
+    opened.add(url);
+    return true;
+  }
+
+  @override
+  Future<bool> openChecked(Uri url) => open(url);
+}
+
+void main() {
+  // 10:00 on Sunday 27 December in Nepal.
+  final now = DateTime.utc(2026, 12, 27, 4, 15);
+  late FakeDiscoveryRepository discovery;
+  late FakeListRepository lists;
+  late _Links links;
+  late List<HomeDestination> opened;
+  late int sessionsEnded;
+
+  setUpAll(() async {
+    // Real letters, so overflow checks mean something.
+    for (final (family, file) in [
+      ('Inter', 'assets/fonts/Inter.ttf'),
+      ('Inter Tight', 'assets/fonts/InterTight.ttf'),
+    ]) {
+      await (FontLoader(family)..addFont(rootBundle.load(file))).load();
+    }
+  });
+
+  setUp(() {
+    discovery = FakeDiscoveryRepository(const DiscoveryHome(area: _bharatpur));
+    lists = FakeListRepository();
+    links = _Links();
+    opened = [];
+    sessionsEnded = 0;
+  });
+
+  List<Place> places(int count) => [
+    for (var i = 0; i < count; i++)
+      Place(
+        id: 'p$i',
+        name: 'Place $i',
+        category: const Choice(code: 'park', name: 'Parks and gardens'),
+        area: _bharatpur,
+      ),
+  ];
+
+  const bakers = Community(
+    id: 'bakers',
+    name: 'Home Bakers',
+    category: Choice(code: 'food', name: 'Food'),
+    members: 64,
+  );
+  const cyclists = Community(
+    id: 'cyclists',
+    name: 'Weekend Cyclists',
+    category: Choice(code: 'cycling', name: 'Cycling'),
+    members: 128,
+  );
+  const ownCyclists = OwnEntry(
+    ref: ItemRef(ItemType.community, 'cyclists'),
+    title: 'Weekend Cyclists',
+    standing: OwnStanding.member,
+  );
+
+  Future<void> show(
+    WidgetTester tester,
+    HomeSection section, {
+    ListRepository? from,
+    ThemeData? theme,
+    double textScale = 1,
+    Size size = const Size(390, 844),
+  }) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          clockProvider.overrideWithValue(() => now),
+          discoveryRepositoryProvider.overrideWithValue(discovery),
+          listRepositoryProvider.overrideWithValue(from ?? lists),
+          externalLinkOpenerProvider.overrideWithValue(links),
+        ],
+        child: MaterialApp(
+          theme: theme ?? AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
+          home: ItemListPage(
+            section: section,
+            onOpen: opened.add,
+            onBack: () {},
+            onSessionEnded: () => sessionsEnded++,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> toTheEnd(WidgetTester tester) async {
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -9000));
+    await tester.pumpAndSettle();
+  }
+
+  group('a long list', () {
+    testWidgets('loads 20 at a time and builds only what is near', (
+      tester,
+    ) async {
+      lists.items = places(45);
+      await show(tester, HomeSection.places);
+      expect(lists.asked, [(_bharatpur, null)]);
+      expect(tester.widgetList(find.byType(ItemRow)).length, lessThan(20));
+
+      for (var i = 0; i < 4; i++) {
+        await toTheEnd(tester);
+      }
+      expect(find.text('Place 44'), findsOneWidget);
+      expect(lists.asked, [
+        (_bharatpur, null),
+        (_bharatpur, '20'),
+        (_bharatpur, '40'),
+      ]);
+    });
+
+    testWidgets('asks again for a page only when told to', (tester) async {
+      lists
+        ..items = places(30)
+        ..moreFailure = const AppException(AppFailure.networkUnavailable);
+      await show(tester, HomeSection.places);
+      await toTheEnd(tester);
+      await toTheEnd(tester);
+      expect(lists.asked, hasLength(2));
+
+      lists.moreFailure = null;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      await toTheEnd(tester);
+      expect(find.text('Place 29'), findsOneWidget);
+    });
+
+    testWidgets('opens what is tapped', (tester) async {
+      lists.items = places(2);
+      await show(tester, HomeSection.places);
+      await tester.tap(find.text('Place 1'));
+      expect((opened.single as ItemDestination).item.id, 'p1');
+    });
+  });
+
+  group('places', () {
+    testWidgets('credit OpenStreetMap, also below a short list', (
+      tester,
+    ) async {
+      lists.items = places(3);
+      await show(tester, HomeSection.places);
+      await tester.tap(find.text('© OpenStreetMap contributors'));
+      expect(links.opened, [openStreetMapCopyright]);
+    });
+
+    testWidgets('no other list has that credit', (tester) async {
+      lists.items = [bakers];
+      await show(tester, HomeSection.communities);
+      expect(find.text('© OpenStreetMap contributors'), findsNothing);
+    });
+  });
+
+  group("the person's own", () {
+    testWidgets('communities come first and only once', (tester) async {
+      lists
+        ..items = [bakers, cyclists]
+        ..entries = [ownCyclists];
+      await show(tester, HomeSection.communities);
+      expect(find.text('Weekend Cyclists'), findsOneWidget);
+      expect(find.text('Member'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Yours')).dy,
+        lessThan(tester.getTopLeft(find.text('More to join')).dy),
+      );
+      await tester.tap(find.text('Weekend Cyclists'));
+      expect((opened.single as OwnEntryDestination).entry, ownCyclists);
+    });
+
+    testWidgets('alone need no title for the rest', (tester) async {
+      lists
+        ..items = [cyclists]
+        ..entries = [ownCyclists];
+      await show(tester, HomeSection.communities);
+      expect(find.text('Yours'), findsOneWidget);
+      expect(find.text('More to join'), findsNothing);
+      expect(find.text('No communities here yet.'), findsNothing);
+    });
+
+    testWidgets('that cannot be read leave the list as it is', (tester) async {
+      lists
+        ..items = [bakers]
+        ..ownFailure = const AppException(AppFailure.server);
+      await show(tester, HomeSection.communities);
+      expect(find.text('Home Bakers'), findsOneWidget);
+      expect(find.text('Yours'), findsNothing);
+    });
+  });
+
+  group('the area', () {
+    testWidgets('can be changed, which loads its list', (tester) async {
+      lists.items = places(1);
+      discovery.areas = [_pokhara];
+      await show(tester, HomeSection.places);
+      discovery.answer = const DiscoveryHome(area: _pokhara);
+      await tester.tap(find.bySemanticsLabel('Area: Bharatpur. Change'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'pok');
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      await tester.tap(find.textContaining('Pokhara').last);
+      await tester.pumpAndSettle();
+      expect(lists.asked.last, (_pokhara, null));
+      expect(find.text('Pokhara'), findsOneWidget);
+    });
+
+    testWidgets('may be all of Nepal', (tester) async {
+      discovery.answer = const DiscoveryHome(area: null);
+      await show(tester, HomeSection.events);
+      expect(lists.asked, [(null, null)]);
+      expect(find.text('All Nepal'), findsOneWidget);
+      expect(find.text('No events here yet.'), findsOneWidget);
+    });
+  });
+
+  group('failures', () {
+    testWidgets('offline, then works again', (tester) async {
+      lists
+        ..items = places(1)
+        ..failure = const AppException(AppFailure.networkUnavailable);
+      await show(tester, HomeSection.places);
+      expect(find.text("You're offline"), findsOneWidget);
+      lists.failure = null;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.text('Place 0'), findsOneWidget);
+    });
+
+    testWidgets('of the home page can be retried from here', (tester) async {
+      lists.items = places(1);
+      discovery.homeFailure = const AppException(AppFailure.timeout);
+      await show(tester, HomeSection.places);
+      expect(find.text("You're offline"), findsOneWidget);
+      discovery.homeFailure = null;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.text('Place 0'), findsOneWidget);
+    });
+
+    testWidgets('a failed refresh keeps the list', (tester) async {
+      lists.items = places(3);
+      await show(tester, HomeSection.places);
+      lists.failure = const AppException(AppFailure.server);
+      await tester.fling(find.text('Place 0'), const Offset(0, 400), 1000);
+      await tester.pumpAndSettle();
+      expect(find.text('Place 0'), findsOneWidget);
+      expect(find.textContaining("Couldn't refresh"), findsOneWidget);
+    });
+
+    testWidgets('an ended session leaves the page', (tester) async {
+      lists.failure = const AppException(AppFailure.unauthorized);
+      await show(tester, HomeSection.places);
+      expect(sessionsEnded, 1);
+    });
+  });
+
+  group('every list', () {
+    for (final (name, theme, scale, size) in [
+      ('in the light', AppTheme.light, 1.0, const Size(390, 844)),
+      (
+        'in the dark on a small phone',
+        AppTheme.dark,
+        1.0,
+        const Size(320, 568),
+      ),
+      ('in very large text', AppTheme.light, 3.0, const Size(320, 640)),
+    ]) {
+      testWidgets(name, (tester) async {
+        final semantics = tester.ensureSemantics();
+        final demo = DemoListRepository(
+          DemoDiscoveryRepository(clock: () => now, delay: Duration.zero),
+        );
+        for (final section in HomeSection.values) {
+          await show(
+            tester,
+            section,
+            from: demo,
+            theme: theme,
+            textScale: scale,
+            size: size,
+          );
+          expect(find.byType(ListRow), findsWidgets, reason: section.name);
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await tester.pumpWidget(const SizedBox());
+        }
+        semantics.dispose();
+      });
+    }
+  });
+
+  test('the demo has a second page of places, and hides other areas', () async {
+    final demo = DemoListRepository(
+      DemoDiscoveryRepository(clock: () => now, delay: Duration.zero),
+    );
+    final first = await demo.browse(ItemType.place, area: _bharatpur);
+    expect(first.items, hasLength(ListPage.size));
+    final second = await demo.browse(
+      ItemType.place,
+      area: _bharatpur,
+      cursor: first.nextCursor,
+    );
+    expect(second.items, isNotEmpty);
+    expect(second.nextCursor, isNull);
+    final elsewhere = await demo.browse(ItemType.place, area: _pokhara);
+    expect(elsewhere.items.single.id, 'sarangkot');
+    expect((await demo.browse(ItemType.event, area: _pokhara)).items, isEmpty);
+  });
+}

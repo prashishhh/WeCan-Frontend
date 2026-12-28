@@ -446,6 +446,22 @@ void main() {
       expect(find.text('Nima is free now'), findsOneWidget);
     });
 
+    testWidgets('stay on the page when a refresh fails', (tester) async {
+      repository.people = {
+        null: ListPage([person('Riya')]),
+      };
+      await show(tester, freeNowPage());
+      repository.loadFailure = const AppException(AppFailure.server);
+      await tester.fling(
+        find.text('Riya is free now'),
+        const Offset(0, 400),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      expect(repository.asked, hasLength(2));
+      expect(find.text('Riya is free now'), findsOneWidget);
+    });
+
     testWidgets('leave the list when their time is over', (tester) async {
       repository.people = {
         null: ListPage([person('Riya'), person('Priya', minutes: 1)]),

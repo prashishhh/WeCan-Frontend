@@ -8,6 +8,7 @@ import 'package:we_can/design_system/widgets/navigation/app_tab_bar.dart';
 import 'package:we_can/features/discovery/presentation/home/home_controller.dart';
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
 import 'package:we_can/features/discovery/presentation/home/home_page.dart';
+import 'package:we_can/features/discovery/presentation/lists/item_list_page.dart';
 
 /// The tabs of the signed-in app, in their order.
 enum HomeTab { home, people, plans, communities, chats }
@@ -35,6 +36,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   final _homeScroll = ScrollController();
   var _tab = HomeTab.home;
 
+  /// The tab loads its list when it is first opened, and keeps it.
+  var _communitiesSeen = false;
+
   @override
   void dispose() {
     _homeScroll.dispose();
@@ -46,7 +50,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       if (tab == HomeTab.home) _scrollHomeToTop();
       return;
     }
-    setState(() => _tab = tab);
+    setState(() {
+      _tab = tab;
+      _communitiesSeen |= tab == HomeTab.communities;
+    });
   }
 
   void _scrollHomeToTop() {
@@ -102,19 +109,24 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            // Kept alive, so Home is where it was when coming back to it.
-            Offstage(
-              offstage: current != HomeTab.home,
-              child: TickerMode(
-                enabled: current == HomeTab.home,
-                child: HomePage(
-                  scrollController: _homeScroll,
-                  onOpen: _open,
+            _kept(
+              isCurrent: current == HomeTab.home,
+              child: HomePage(
+                scrollController: _homeScroll,
+                onOpen: _open,
+                onSessionEnded: widget.onSessionEnded,
+              ),
+            ),
+            if (_communitiesSeen && !hideCommunities)
+              _kept(
+                isCurrent: current == HomeTab.communities,
+                child: ItemListPage(
+                  section: HomeSection.communities,
+                  onOpen: widget.onOpen,
                   onSessionEnded: widget.onSessionEnded,
                 ),
               ),
-            ),
-            if (current != HomeTab.home)
+            if (current != HomeTab.home && current != HomeTab.communities)
               SafeArea(
                 child: MessageView(
                   key: ValueKey(current),
@@ -133,6 +145,14 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       ),
     );
   }
+
+  /// Stays alive while another tab shows, so it is where it was when coming
+  /// back to it.
+  static Widget _kept({required bool isCurrent, required Widget child}) =>
+      Offstage(
+        offstage: !isCurrent,
+        child: TickerMode(enabled: isCurrent, child: child),
+      );
 
   static AppTab _look(HomeTab tab, AppLocalizations strings) => switch (tab) {
     HomeTab.home => (

@@ -7,6 +7,7 @@ import 'package:we_can/features/discovery/domain/item_repository.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/home/home_controller.dart';
 import 'package:we_can/features/discovery/presentation/item/item_header.dart';
+import 'package:we_can/features/discovery/presentation/lists/item_list_controller.dart';
 import 'package:we_can/features/discovery/presentation/photo_expiry.dart';
 
 /// What the page of one thing shows.
@@ -86,11 +87,12 @@ class ItemController extends AsyncNotifier<ItemPageData> {
     if (ref.mounted) await reload();
   }
 
-  /// Loads the page and the home page behind it again. What is on screen
+  /// Loads the page, the home page and the person's own lists again. What is on screen
   /// stays there, also when this fails.
   Future<void> reload() async {
     ref
       ..invalidate(homeControllerProvider)
+      ..invalidate(ownEntriesProvider)
       ..invalidateSelf();
     try {
       await future;

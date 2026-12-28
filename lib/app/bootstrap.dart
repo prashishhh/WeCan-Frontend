@@ -10,6 +10,7 @@ import 'package:we_can/core/logging/app_logger.dart';
 import 'package:we_can/core/network/api_client.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
 import 'package:we_can/features/discovery/data/demo_item_repository.dart';
+import 'package:we_can/features/discovery/data/demo_list_repository.dart';
 import 'package:we_can/features/discovery/data/demo_now_repository.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/login/data/demo_login_repository.dart';
@@ -94,8 +95,10 @@ void bootstrap(AppConfig config) {
           itemRepositoryProvider.overrideWithValue(demoItems),
           safetyRepositoryProvider.overrideWithValue(demoItems),
         ],
-        if (demo != null)
+        if (demo != null) ...[
+          listRepositoryProvider.overrideWithValue(DemoListRepository(demo)),
           nowRepositoryProvider.overrideWithValue(DemoNowRepository(demo)),
+        ],
       ],
       child: DevicePreview(
         enabled: showDevicePreview(),

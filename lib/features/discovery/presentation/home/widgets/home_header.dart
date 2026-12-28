@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/brand/dancing_wordmark.dart';
-import 'package:we_can/design_system/theme/app_panel_colors.dart';
 import 'package:we_can/design_system/theme/app_theme.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
@@ -11,6 +10,7 @@ import 'package:we_can/design_system/widgets/feedback/pressable.dart';
 import 'package:we_can/design_system/widgets/layout/top_fade.dart';
 import 'package:we_can/design_system/widgets/media/app_icon.dart';
 import 'package:we_can/design_system/widgets/media/avatar.dart';
+import 'package:we_can/features/discovery/presentation/area/area_button.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 import 'package:we_can/features/discovery/presentation/home/home_controller.dart';
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
@@ -126,37 +126,11 @@ class HomeHeader extends StatelessWidget {
                   ),
                 ],
               ),
-              Expanded(child: _area(context)),
+              Expanded(
+                child: AreaButton(area: data.home.area, onTap: onChangeArea),
+              ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _area(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final colors = AppPanelColors.of(context);
-    final area = data.home.area?.name ?? text.strings.homeAllNepal;
-    return Pressable(
-      onTap: onChangeArea,
-      label: text.strings.homeArea(area),
-      child: Align(
-        alignment: AlignmentDirectional.topStart,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: AppSpacing.extraSmall,
-          children: [
-            Flexible(
-              child: Text(
-                area,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.headline.style(scheme.onSurface),
-              ),
-            ),
-            AppIcon(AppIcons.chevronDown, size: 16, color: colors.secondary),
-          ],
         ),
       ),
     );

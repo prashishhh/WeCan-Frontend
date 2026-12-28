@@ -30,9 +30,10 @@ import 'package:we_can/features/discovery/presentation/item/widgets/item_content
 import 'package:we_can/features/discovery/presentation/item/widgets/item_layout.dart';
 import 'package:we_can/features/discovery/presentation/item/widgets/item_problem.dart';
 import 'package:we_can/features/discovery/presentation/item/widgets/item_toolbar.dart';
+import 'package:we_can/features/discovery/presentation/lists/item_list_controller.dart';
 import 'package:we_can/features/discovery/presentation/place_scene/place_picture.dart';
 import 'package:we_can/features/discovery/presentation/safety/safety_sheets.dart';
-import 'package:we_can/features/discovery/presentation/widgets/panel_link.dart';
+import 'package:we_can/features/discovery/presentation/widgets/small_link.dart';
 
 /// The page of one person, activity, event, community, place or
 /// opportunity: what it is, and the one thing to do with it.
@@ -256,7 +257,9 @@ class _ItemPageState extends ConsumerState<ItemPage> with ActionRunner {
       () => ref.read(safetyRepositoryProvider).block(_item.id),
     );
     if (!blocked || !mounted) return;
-    ref.invalidate(homeControllerProvider);
+    ref
+      ..invalidate(homeControllerProvider)
+      ..invalidate(itemListProvider);
     say(_strings.blocked);
     widget.onClose();
   }
@@ -358,7 +361,7 @@ class _ItemPageState extends ConsumerState<ItemPage> with ActionRunner {
                   onPressed: () => _press(details, offer),
                 ),
               if (details case PlaceDetails(creditsOpenStreetMap: true))
-                PanelLink(label: _strings.placesCredit, onTap: _openCredit),
+                SmallLink(label: _strings.placesCredit, onTap: _openCredit),
             ],
           ),
         ),

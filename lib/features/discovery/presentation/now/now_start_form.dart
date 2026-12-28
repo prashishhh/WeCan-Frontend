@@ -17,7 +17,7 @@ import 'package:we_can/features/discovery/presentation/now/widgets/category_chip
 import 'package:we_can/features/discovery/presentation/now/widgets/note_field.dart';
 import 'package:we_can/features/discovery/presentation/now/widgets/now_heading.dart';
 import 'package:we_can/features/discovery/presentation/now/widgets/now_layout.dart';
-import 'package:we_can/features/discovery/presentation/widgets/panel_link.dart';
+import 'package:we_can/features/discovery/presentation/widgets/small_link.dart';
 
 /// Says that the person is free: for how long, for what, and who may know.
 ///
@@ -118,7 +118,7 @@ class _NowStartFormState extends State<NowStartForm> {
           loading: widget.isBusy,
           onPressed: _start,
         ),
-        PanelLink(label: strings.nowSeeOthers, onTap: widget.onSeeOthers),
+        SmallLink(label: strings.nowSeeOthers, onTap: widget.onSeeOthers),
       ],
       children: [
         NowHeading(

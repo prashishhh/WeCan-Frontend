@@ -55,6 +55,15 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
     'bakers': 'Recipes, swaps and the occasional disaster.',
     'reading': 'Read with children for two hours every Saturday morning.',
     'guitar': 'I teach guitar and would love to practise English with you.',
+    'sketching': 'Bring a pencil. No talent needed.',
+    'football': 'One place left. Boots or trainers, both are fine.',
+    'book-swap': 'Bring one book, take another home.',
+    'ride': 'Twenty flat kilometres along the river, with a tea stop.',
+    'trail-walkers': 'A day walk on the first Saturday of every month.',
+    'board-gamers': 'Old favourites and new games, every Tuesday.',
+    'film-circle': 'One film a month, and a long talk after it.',
+    'mural': 'A blank wall, a permit and paint. Looking for two more hands.',
+    'study-group': 'Quiet work together, three evenings a week.',
     'river-clean-up': 'Gloves and bags are provided. Just bring yourself.',
   };
 
@@ -65,7 +74,13 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
     DemoDiscoveryRepository.ownActivityId: 'Riverside Café, upstairs',
   };
 
-  static const _organizers = {'mic': 'Priya', 'hike': 'Kiran', 'craft': 'Asha'};
+  static const _organizers = {
+    'mic': 'Priya',
+    'hike': 'Kiran',
+    'craft': 'Asha',
+    'book-swap': 'Riya',
+    'ride': 'Bikash',
+  };
 
   Future<void> _wait() => Future<void>.delayed(_discovery.delay);
 

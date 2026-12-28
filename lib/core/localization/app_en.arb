@@ -804,6 +804,18 @@
   "nowEndBody": "People can't see you any more, and waiting invitations end too.",
   "nowMatchedBody": "Your chat is open and nobody else sees you. If your plan falls through, show yourself again.",
   "nowFreeTitle": "Free now",
+  "listsYourCommunities": "Yours",
+  "listsMoreCommunities": "More to join",
+  "listsApplied": "You applied",
+  "listsOpenNow": "Open now",
+  "listsStanding": "{standing, select, runs{You help run it} member{Member} asked{Request sent} invited{You are invited} applied{Application sent} other{}}",
+  "@listsStanding": {
+    "placeholders": {
+      "standing": {
+        "type": "String"
+      }
+    }
+  },
   "nowFreeEmpty": "Nobody is free right now. Look again in a while.",
   "nowPersonFree": "{name} is free now",
   "@nowPersonFree": {

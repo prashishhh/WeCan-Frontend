@@ -14,7 +14,7 @@ import 'package:we_can/features/discovery/presentation/action_failure.dart';
 import 'package:we_can/features/discovery/presentation/paged/paged_items.dart';
 
 /// A page with one long list: a back button, a title, and rows that are
-/// built only when they come on screen. The next page loads before the
+/// built only when they come near the screen. The next page loads before the
 /// person reaches the end.
 class PagedListPage<T> extends StatelessWidget {
   const PagedListPage({
@@ -26,25 +26,47 @@ class PagedListPage<T> extends StatelessWidget {
     required this.onRefresh,
     required this.onLoadMore,
     required this.onFinishProfile,
+    this.isShown,
+    this.subtitle,
+    this.lead,
+    this.footer,
     super.key,
   });
 
   final String title;
 
-  /// Said when nothing fits. The app never fills the gap with samples.
-  final String emptyText;
+  /// Stands under the title, such as the area the list is about.
+  final Widget? subtitle;
+
+  /// Said when nothing fits. The app never fills the gap with samples. Null
+  /// when [lead] says enough.
+  final String? emptyText;
+
+  /// Comes before the first item, once the list has loaded.
+  final Widget? lead;
+
+  /// Comes after the last item, such as where the list is from. It shows as
+  /// soon as there are items, not only at the end of all pages.
+  final Widget? footer;
   final AsyncValue<PagedItems<T>> list;
+
+  /// Leaves out loaded items that do not belong here any more. Null shows
+  /// everything.
+  final bool Function(T item)? isShown;
   final Widget Function(BuildContext context, T item) itemBuilder;
-  final VoidCallback onBack;
+
+  /// Null when the list is a tab of its own.
+  final VoidCallback? onBack;
   final Future<void> Function() onRefresh;
-  final VoidCallback onLoadMore;
+  final void Function({bool again}) onLoadMore;
   final VoidCallback onFinishProfile;
 
   /// How far from the end the next page is asked for: about one screen.
   static const _ahead = 800.0;
+  static const _maxTitleScale = 1.3;
 
   bool _onScroll(ScrollMetrics metrics) {
-    final loaded = list.value;
+    final loaded = list.isReloading ? null : list.value;
     if (loaded != null &&
         loaded.nextCursor != null &&
         !loaded.isLoadingMore &&
@@ -59,24 +81,27 @@ class PagedListPage<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final loaded = list.value;
+    // Another area is another list, so the old one does not linger.
+    final loaded = list.isReloading ? null : list.value;
+    final onBack = this.onBack;
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.medium,
-                vertical: AppSpacing.extraSmall,
+            if (onBack != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.medium,
+                  vertical: AppSpacing.extraSmall,
+                ),
+                child: RoundIconButton(
+                  icon: AppIcons.back,
+                  label: strings.backLabel,
+                  onTap: onBack,
+                ),
               ),
-              child: RoundIconButton(
-                icon: AppIcons.back,
-                label: strings.backLabel,
-                onTap: onBack,
-              ),
-            ),
             Expanded(
               child: loaded != null
                   ? _list(context, loaded)
@@ -96,6 +121,14 @@ class PagedListPage<T> extends StatelessWidget {
 
   Widget _list(BuildContext context, PagedItems<T> loaded) {
     final secondary = AppPanelColors.of(context).secondary;
+    final isShown = this.isShown;
+    final items = isShown == null
+        ? loaded.items
+        : loaded.items.where(isShown).toList();
+    final subtitle = this.subtitle;
+    final emptyText = this.emptyText;
+    final lead = this.lead;
+    final footer = this.footer;
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: NotificationListener<ScrollMetricsNotification>(
@@ -116,40 +149,41 @@ class PagedListPage<T> extends StatelessWidget {
                 sliver: SliverToBoxAdapter(
                   child: Semantics(
                     header: true,
-                    child: Text(
-                      title,
-                      style: Theme.of(context).textTheme.headlineLarge,
+                    // A one-word title would otherwise break in the middle.
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: _maxTitleScale,
+                      child: Text(
+                        title,
+                        style: Theme.of(context).textTheme.headlineLarge,
+                      ),
                     ),
                   ),
                 ),
               ),
-              if (loaded.items.isEmpty && loaded.nextCursor == null)
-                SliverPadding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.screenEdge,
-                  ),
-                  sliver: SliverToBoxAdapter(
-                    child: Text(
-                      emptyText,
-                      style: AppTypography.body.style(secondary),
-                    ),
-                  ),
+              if (subtitle != null) _inset(subtitle),
+              if (lead != null) _inset(lead),
+              if (emptyText != null &&
+                  items.isEmpty &&
+                  loaded.nextCursor == null)
+                _inset(
+                  Text(emptyText, style: AppTypography.body.style(secondary)),
                 ),
               SliverPadding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.screenEdge,
                 ),
                 sliver: SliverList.builder(
-                  itemCount: loaded.items.length,
+                  itemCount: items.length,
                   itemBuilder: (context, index) =>
-                      itemBuilder(context, loaded.items[index]),
+                      itemBuilder(context, items[index]),
                 ),
               ),
+              if (footer != null && items.isNotEmpty) _inset(footer),
               SliverToBoxAdapter(
                 child: _ListEnd(
                   isLoading: loaded.isLoadingMore,
                   hasFailed: loaded.moreFailed,
-                  onRetry: onLoadMore,
+                  onRetry: () => onLoadMore(again: true),
                 ),
               ),
             ],
@@ -158,6 +192,11 @@ class PagedListPage<T> extends StatelessWidget {
       ),
     );
   }
+
+  static Widget _inset(Widget child) => SliverPadding(
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenEdge),
+    sliver: SliverToBoxAdapter(child: child),
+  );
 
   Widget _problem(AppLocalizations strings, Object? error) {
     final needsProfile =
