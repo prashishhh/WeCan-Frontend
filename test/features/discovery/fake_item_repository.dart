@@ -81,5 +81,9 @@ final class FakeItemRepository implements ItemRepository, SafetyRepository {
       _change('report ${target.kind.name} ${target.id}: ${reason.code}');
 
   @override
+  Future<void> reportMessage(String messageId, ReportReason reason) =>
+      _change('report message $messageId: ${reason.code}');
+
+  @override
   Future<void> block(String userId) => _change('block $userId');
 }

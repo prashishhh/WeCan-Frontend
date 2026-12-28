@@ -131,14 +131,17 @@ class NowCard extends ConsumerWidget {
     }
     switch (session.status) {
       case NowStatus.matched:
-        final name = session.match?.person.name;
+        final match = session.match;
+        final name = match?.person.name;
         return (
           title: name == null
               ? strings.nowMeetingSomeone
               : strings.nowMeeting(name),
           detail: strings.nowChatOpen,
           button: strings.nowOpenChat,
-          destination: const MatchChatDestination(),
+          destination: match == null
+              ? const NowDestination()
+              : ChatDestination(match.conversationId),
         );
       case NowStatus.paused:
         return (

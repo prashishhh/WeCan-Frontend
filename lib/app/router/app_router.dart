@@ -13,6 +13,7 @@ import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/now_people.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
+import 'package:we_can/features/discovery/presentation/chat/chat_page.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
 import 'package:we_can/features/discovery/presentation/item/item_page.dart';
@@ -464,9 +465,9 @@ void _openFromHome(BuildContext context, HomeDestination destination) {
       );
     case NowRequestsDestination():
       context.pushNamed(RouteNames.nowRequests);
+    case ChatDestination(:final conversationId):
+      _openChat(context, conversationId);
     case FinishProfileDestination() ||
-        MatchChatDestination() ||
-        ChatDestination() ||
         NoticeDestination() ||
         SectionDestination() ||
         PlansDestination():
@@ -477,8 +478,8 @@ void _openFromHome(BuildContext context, HomeDestination destination) {
 void _finishProfile(BuildContext context) =>
     _openFromHome(context, const FinishProfileDestination());
 
-void _openMatchChat(BuildContext context) =>
-    _openFromHome(context, const MatchChatDestination());
+void _openChat(BuildContext context, String conversationId) =>
+    context.pushNamed(RouteNames.chat, pathParameters: {'id': conversationId});
 
 /// Opens the main page of WE CAN NOW from one that lies above it.
 void _seeWhoIsFree(BuildContext context) =>
@@ -502,7 +503,7 @@ final _nowRoutes = [
       onOpenItem: (item) => _openItem(context, ItemRef.of(item), preview: item),
       onOpenRequests: () => context.pushNamed(RouteNames.nowRequests),
       onStart: () => context.pushNamed(RouteNames.nowStart),
-      onOpenChat: () => _openMatchChat(context),
+      onOpenChat: (id) => _openChat(context, id),
       onClose: () => _back(context, RouteNames.home),
       onFinishProfile: () => _finishProfile(context),
       onSessionEnded: () => _endSession(context),
@@ -546,7 +547,7 @@ final _nowRoutes = [
     name: RouteNames.nowRequests,
     builder: (context, state) => RequestsPage(
       onOpenProfile: (userId) => _openPerson(context, userId),
-      onOpenChat: () => _openMatchChat(context),
+      onOpenChat: (id) => _openChat(context, id),
       onBack: () => _back(context, RouteNames.now),
       onFinishProfile: () => _finishProfile(context),
       onSessionEnded: () => _endSession(context),
@@ -558,9 +559,20 @@ final _nowRoutes = [
     builder: (context, state) => RequestPage(
       requestId: state.pathParameters['id']!,
       onOpenProfile: (userId) => _openPerson(context, userId),
-      onOpenChat: () => _openMatchChat(context),
+      onOpenChat: (id) => _openChat(context, id),
       onSeeOthers: () => _seeWhoIsFree(context),
       onBack: () => _back(context, RouteNames.nowRequests),
+      onFinishProfile: () => _finishProfile(context),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  GoRoute(
+    path: RoutePaths.chat,
+    name: RouteNames.chat,
+    builder: (context, state) => ChatPage(
+      conversationId: state.pathParameters['id']!,
+      onOpenProfile: (userId) => _openPerson(context, userId),
+      onBack: () => _back(context, RouteNames.home),
       onFinishProfile: () => _finishProfile(context),
       onSessionEnded: () => _endSession(context),
     ),

@@ -4,7 +4,6 @@ import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/layout/page_bar.dart';
-import 'package:we_can/features/discovery/domain/now_people.dart';
 import 'package:we_can/features/discovery/presentation/action_runner.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
@@ -31,7 +30,9 @@ class RequestPage extends ConsumerStatefulWidget {
 
   /// Called with the id of the other person.
   final ValueChanged<String> onOpenProfile;
-  final VoidCallback onOpenChat;
+
+  /// Called with the id of the chat.
+  final ValueChanged<String> onOpenChat;
   final VoidCallback onSeeOthers;
   final VoidCallback onBack;
   final VoidCallback onFinishProfile;
@@ -53,7 +54,7 @@ class _RequestPageState extends ConsumerState<RequestPage>
   void finishProfile() => widget.onFinishProfile();
 
   @override
-  void openChat(NowInvitation request) => widget.onOpenChat();
+  void openChat(String conversationId) => widget.onOpenChat(conversationId);
 
   @override
   void openProfile(String userId) => widget.onOpenProfile(userId);

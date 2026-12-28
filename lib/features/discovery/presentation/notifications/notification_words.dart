@@ -43,7 +43,10 @@ extension NotificationWords on AppNotification {
       final actor? => RefDestination(ItemRef(ItemType.person, actor.userId)),
       null => null,
     },
-    NotificationKind.messageReceived => const ChatDestination(),
+    NotificationKind.messageReceived => switch (subjectId) {
+      final chat? => ChatDestination(chat),
+      null => null,
+    },
     NotificationKind.nowInvitationReceived ||
     NotificationKind.nowInvitationAccepted => NowRequestsDestination(
       requestId: subjectId,

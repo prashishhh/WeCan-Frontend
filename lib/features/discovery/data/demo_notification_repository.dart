@@ -1,3 +1,4 @@
+import 'package:we_can/features/discovery/data/demo_chat.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
 import 'package:we_can/features/discovery/domain/app_notification.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
@@ -23,7 +24,10 @@ final class DemoNotificationRepository implements NotificationRepository {
     await Future<void>.delayed(_discovery.delay);
     return ListPage([
       for (final one in _all)
-        if (!_discovery.participation.blocked.contains(one.actor?.userId))
+        if (!_discovery.participation.blocked.contains(one.actor?.userId) &&
+            // This one is taken back once the chat was read.
+            (one.kind != NotificationKind.messageReceived ||
+                _unread.contains(one.id)))
           _unread.contains(one.id) ? one : one.asRead(),
     ]);
   }
@@ -64,6 +68,13 @@ final class DemoNotificationRepository implements NotificationRepository {
     ),
     _one(
       discovery,
+      NotificationKind.messageReceived,
+      now.subtract(const Duration(hours: 3)),
+      from: DemoChat.earlierFriend,
+      subjectId: DemoChat.earlierFriend,
+    ),
+    _one(
+      discovery,
       NotificationKind.eventChanged,
       now.subtract(const Duration(days: 1)),
       about: const ItemRef(ItemType.event, 'hike'),
@@ -101,6 +112,7 @@ final class DemoNotificationRepository implements NotificationRepository {
     DateTime createdAt, {
     String? from,
     ItemRef? about,
+    String? subjectId,
   }) {
     final person = from == null
         ? null
@@ -116,6 +128,7 @@ final class DemoNotificationRepository implements NotificationRepository {
       createdAt: createdAt,
       createdAtText: createdAt.toUtc().toIso8601String(),
       isRead: false,
+      subjectId: subjectId,
       actor: person is Person
           ? (userId: person.id, name: person.displayName, photo: person.photo)
           : null,

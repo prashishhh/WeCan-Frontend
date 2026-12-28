@@ -26,7 +26,9 @@ class RequestEntry extends StatelessWidget {
   final DateTime now;
   final DiscoveryText text;
   final VoidCallback onOpenProfile;
-  final VoidCallback onOpenChat;
+
+  /// Null while there is no chat.
+  final VoidCallback? onOpenChat;
 
   /// The answers are null while one is on its way.
   final VoidCallback? onAccept;

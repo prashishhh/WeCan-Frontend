@@ -76,4 +76,4 @@ Run the demo as the [home page](HOME.md#trying-it) says. Badminton asks its host
 
 ## Open
 
-- Finishing the profile, editing an activity and chats have no page yet.
+- Finishing the profile and editing an activity have no page yet.

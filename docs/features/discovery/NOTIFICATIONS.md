@@ -25,7 +25,8 @@ What happened while the person was away, the newest first, in the groups Today, 
 | A request to meet, or a yes to one | That request, by its `subjectId` |
 | A cancelled plan, or time that runs out | We Can Now. A cancelled request can no longer be opened |
 | Photo, new name | The profile |
-| Message, warning, removed content | Pages still to come |
+| Message | The [chat](CHAT.md), by its `subjectId` |
+| Warning, removed content | Pages still to come |
 | `report_reviewed` | None |
 
 `subject` is null when the person may not open the page now. The sentence then names no title ("An activity was cancelled."), also when one was shown before, and a tap only marks it as read.

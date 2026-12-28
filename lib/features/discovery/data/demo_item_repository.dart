@@ -296,6 +296,9 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
       _wait();
 
   @override
+  Future<void> reportMessage(String messageId, ReportReason reason) => _wait();
+
+  @override
   Future<void> block(String userId) async {
     await _wait();
     _state.blocked.add(userId);

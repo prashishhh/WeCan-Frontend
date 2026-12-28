@@ -19,8 +19,8 @@ import 'package:we_can/features/discovery/presentation/now/widgets/request_entry
 /// the page of a single one.
 mixin RequestActions<T extends ConsumerStatefulWidget>
     on ActionRunner<T>, NowSafety<T> {
-  /// Opens the chat of an accepted request.
-  void openChat(NowInvitation request);
+  /// Called with the id of the chat of an accepted request.
+  void openChat(String conversationId);
 
   /// Called with the id of the other person.
   void openProfile(String userId);
@@ -34,7 +34,10 @@ mixin RequestActions<T extends ConsumerStatefulWidget>
       now: now,
       text: text,
       onOpenProfile: () => openProfile(request.person.userId),
-      onOpenChat: () => openChat(request),
+      onOpenChat: switch (request.conversationId) {
+        final chat? => () => openChat(chat),
+        null => null,
+      },
       onAccept: unlessBusy(() => _accept(request)),
       onDecline: unlessBusy(() => _decline(request)),
       onCancel: unlessBusy(() => _cancel(request)),

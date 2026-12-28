@@ -1,3 +1,4 @@
+import 'package:we_can/features/discovery/data/demo_chat.dart';
 import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/now_choices.dart';
@@ -26,6 +27,7 @@ final class DemoParticipation {
       'activityInvited',
       'connectionRequested',
       'communityReplied',
+      messageNotification,
     ]);
   }
 
@@ -44,6 +46,9 @@ final class DemoParticipation {
 
   /// Notifications that were not read yet, see `DemoNotificationRepository`.
   final unread = <String>{};
+
+  /// The unread message in the chat with [DemoChat.earlierFriend].
+  static const messageNotification = 'messageReceived';
   final blocked = <String>{};
 
   /// The person's own WE CAN NOW session as it was last changed, and what
@@ -59,6 +64,13 @@ final class DemoParticipation {
 
   /// Of those, the ones the person took back. They cannot be asked again.
   final cancelled = <String>{};
+
+  /// The chats that were opened, by the person they are with.
+  final chats = <String, DemoChat>{};
+
+  /// Opens the chat of a meeting that ends at [endsAt], or moves its end.
+  void openChat(String userId, {required DateTime endsAt}) =>
+      (chats[userId] ??= DemoChat()).meetingEndsAt = endsAt;
 
   /// The own session with the people who still wait. Blocking whom one is
   /// meeting hides the session, as on the backend.

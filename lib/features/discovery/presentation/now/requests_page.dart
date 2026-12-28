@@ -34,7 +34,9 @@ class RequestsPage extends ConsumerStatefulWidget {
 
   /// Called with the id of the other person.
   final ValueChanged<String> onOpenProfile;
-  final VoidCallback onOpenChat;
+
+  /// Called with the id of the chat.
+  final ValueChanged<String> onOpenChat;
   final VoidCallback onBack;
   final VoidCallback onFinishProfile;
   final VoidCallback onSessionEnded;
@@ -61,7 +63,7 @@ class _RequestsPageState extends ConsumerState<RequestsPage>
   void finishProfile() => widget.onFinishProfile();
 
   @override
-  void openChat(NowInvitation request) => widget.onOpenChat();
+  void openChat(String conversationId) => widget.onOpenChat(conversationId);
 
   @override
   void openProfile(String userId) => widget.onOpenProfile(userId);

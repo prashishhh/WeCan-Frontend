@@ -25,6 +25,7 @@ abstract final class RouteNames {
   static const freePerson = 'freePerson';
   static const nowRequests = 'nowRequests';
   static const nowRequest = 'nowRequest';
+  static const chat = 'chat';
   static const styleGuide = 'styleGuide';
 }
 
@@ -55,5 +56,6 @@ abstract final class RoutePaths {
   static const freePerson = '/now/people/:id';
   static const nowRequests = '/now/invitations';
   static const nowRequest = '/now/invitations/:id';
+  static const chat = '/chats/:id';
   static const styleGuide = '/styles';
 }

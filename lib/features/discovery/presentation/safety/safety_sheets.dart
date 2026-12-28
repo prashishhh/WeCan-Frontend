@@ -11,11 +11,12 @@ import 'package:we_can/features/discovery/domain/report_reason.dart';
 enum SafetyChoice { report, block }
 
 /// The menu behind the three dots. Only a person can be blocked; everything
-/// can be reported.
+/// can be reported. [message] replaces the usual sentence.
 Future<SafetyChoice?> showSafetyMenu(
   BuildContext context, {
   required String title,
   required ItemType type,
+  String? message,
 }) => showAppSheet<SafetyChoice>(
   context,
   builder: (context) {
@@ -24,7 +25,8 @@ Future<SafetyChoice?> showSafetyMenu(
     final isPerson = type == ItemType.person;
     return SheetBody(
       title: title,
-      message: isPerson ? strings.personMenuBody : strings.itemMenuBody,
+      message:
+          message ?? (isPerson ? strings.personMenuBody : strings.itemMenuBody),
       children: [
         SheetRow(
           label: strings.reportAction,

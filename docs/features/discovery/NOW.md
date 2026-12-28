@@ -82,5 +82,5 @@ Run the demo as the [home page](HOME.md#trying-it) says and press "I'm free". Tw
 
 ## Open
 
-- The chat is not built, so "Open chat" says that it is still being built. Its rules, such as writing until 24 hours after the end, belong to it.
+- "Open chat" opens the [chat](CHAT.md) by its `conversationId`. Its rules, such as writing until 24 hours after the end, are described there.
 - `NowRepository.changes` never fires in the demo, because its samples live on the phone.

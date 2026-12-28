@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:we_can/core/time/clock.dart';
 import 'package:we_can/core/time/nepal_time.dart';
+import 'package:we_can/features/discovery/domain/chat_repository.dart';
 import 'package:we_can/features/discovery/domain/discovery_repository.dart';
 import 'package:we_can/features/discovery/domain/item_repository.dart';
 import 'package:we_can/features/discovery/domain/list_repository.dart';
@@ -34,6 +35,12 @@ final listRepositoryProvider = Provider<ListRepository>(
 /// [discoveryRepositoryProvider].
 final nowRepositoryProvider = Provider<NowRepository>(
   (ref) => throw StateError('NowRepository must be supplied by the app.'),
+);
+
+/// Supplies the person's chats. Supplied together with
+/// [discoveryRepositoryProvider].
+final chatRepositoryProvider = Provider<ChatRepository>(
+  (ref) => throw StateError('ChatRepository must be supplied by the app.'),
 );
 
 /// Supplies reporting and blocking. Supplied together with

@@ -83,5 +83,6 @@ NowInvitation nowRequest(
   details: nowDetails(endsAt: endsAt, note: 'Tea by the river?'),
   sentAt: endsAt.subtract(const Duration(hours: 1, minutes: 5)),
   isAccepted: isAccepted,
+  conversationId: isAccepted ? 'c1' : null,
   note: note,
 );

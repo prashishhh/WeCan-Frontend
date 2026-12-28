@@ -83,7 +83,7 @@ final class DemoNowRepository implements NowRepository {
       .where((one) => one.code == code)
       .firstOrNull;
 
-  static NowPerson _person(DemoDiscoveryRepository discovery, String id) =>
+  static NowPerson person(DemoDiscoveryRepository discovery, String id) =>
       NowPerson(
         userId: id,
         name: '${id[0].toUpperCase()}${id.substring(1)}',
@@ -96,9 +96,17 @@ final class DemoNowRepository implements NowRepository {
 
   NowSession? get _open {
     final session = _state.nowSession;
-    return session != null && session.isOpenAt(_discovery.clock())
-        ? session
-        : null;
+    if (session == null || !session.isOpenAt(_discovery.clock())) return null;
+    final match = session.match;
+    if (match == null) return session;
+    // The two may have connected in their chat meanwhile.
+    return NowSession(
+      id: session.id,
+      status: session.status,
+      details: session.details,
+      waitingInvitations: session.waitingInvitations,
+      match: _match(match.person.userId),
+    );
   }
 
   /// The samples live on this phone, so nothing changes unseen.
@@ -191,11 +199,20 @@ final class DemoNowRepository implements NowRepository {
         endsAt: details.endsAtWith(minutes),
       ),
     );
+    if (session.match case final match?) {
+      _state.openChat(
+        match.conversationId,
+        endsAt: details.endsAtWith(minutes),
+      );
+    }
   }
 
   @override
   Future<void> end(String sessionId) async {
     await _wait();
+    if (_open?.match case final match?) {
+      _state.openChat(match.conversationId, endsAt: _discovery.clock());
+    }
     _state.ownSession = null;
   }
 
@@ -206,7 +223,7 @@ final class DemoNowRepository implements NowRepository {
         if (!_state.blocked.contains(one.person))
           FreePerson(
             sessionId: one.person,
-            person: _person(_discovery, one.person),
+            person: person(_discovery, one.person),
             contact: _contact(one.person),
             details: NowDetails(
               intents: one.intents,
@@ -227,6 +244,13 @@ final class DemoNowRepository implements NowRepository {
         invited != null &&
         !_state.cancelled.contains(id) &&
         _discovery.clock().difference(invited.at) >= _yesAfter;
+  }
+
+  /// Opens the chat of a request that was accepted meanwhile.
+  String? _chatOf(FreePerson free) {
+    if (!_isAccepted(free.sessionId)) return null;
+    _state.openChat(free.sessionId, endsAt: free.endsAt);
+    return free.sessionId;
   }
 
   @override
@@ -280,7 +304,7 @@ final class DemoNowRepository implements NowRepository {
           NowInvitation(
             id: one.person,
             direction: NowDirection.received,
-            person: _person(_discovery, one.person),
+            person: person(_discovery, one.person),
             contact: _contact(one.person),
             details: session.details,
             note: one.note,
@@ -304,7 +328,7 @@ final class DemoNowRepository implements NowRepository {
             note: invited.note,
             sentAt: invited.at,
             isAccepted: _isAccepted(one.sessionId),
-            conversationId: _isAccepted(one.sessionId) ? one.sessionId : null,
+            conversationId: _chatOf(one),
           ),
   ];
 
@@ -325,18 +349,23 @@ final class DemoNowRepository implements NowRepository {
     final session = await _change();
     if (session.status == NowStatus.paused) throw _refused('now_paused');
     if (session.status == NowStatus.matched) throw _refused('now_matched');
-    _state.waiting.remove(invitationId);
+    _state
+      ..waiting.remove(invitationId)
+      ..openChat(invitationId, endsAt: session.endsAt);
     _show(
       NowStatus.matched,
       details: session.details,
-      match: NowMatch(
-        invitationId: invitationId,
-        person: _person(_discovery, invitationId),
-        contact: _contact(invitationId),
-        conversationId: invitationId,
-      ),
+      match: _match(invitationId),
     );
   }
+
+  /// In the demo a request and a chat are named after their person.
+  NowMatch _match(String userId) => NowMatch(
+    invitationId: userId,
+    person: person(_discovery, userId),
+    contact: _contact(userId),
+    conversationId: userId,
+  );
 
   @override
   Future<void> decline(String invitationId) async {
