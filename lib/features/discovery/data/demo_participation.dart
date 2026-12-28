@@ -12,7 +12,19 @@ final class DemoParticipation {
       ItemRef(ItemType.event, 'hike'),
       ItemRef(ItemType.community, 'cyclists'),
     ]);
-    saved.add(const ItemRef(ItemType.event, 'hike'));
+    saved.addAll(const [
+      // Nothing has this name: it stands for something that was cancelled.
+      ItemRef(ItemType.activity, 'cancelled'),
+      ItemRef(ItemType.opportunity, 'reading'),
+      ItemRef(ItemType.activity, 'badminton'),
+      ItemRef(ItemType.place, 'city-park'),
+      ItemRef(ItemType.event, 'hike'),
+    ]);
+    unread.addAll(const [
+      'activityInvited',
+      'connectionRequested',
+      'communityReplied',
+    ]);
   }
 
   /// Activities, events and communities the person is in.
@@ -24,7 +36,12 @@ final class DemoParticipation {
 
   /// People whose request the person declined.
   final declined = <String>{};
+
+  /// In the order they were saved.
   final saved = <ItemRef>{};
+
+  /// Notifications that were not read yet, see `DemoNotificationRepository`.
+  final unread = <String>{};
   final blocked = <String>{};
 
   /// The person's own WE CAN NOW session as it was last changed, whom they

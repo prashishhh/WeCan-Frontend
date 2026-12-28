@@ -1,16 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:we_can/core/errors/app_exception.dart';
-import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/theme/app_panel_colors.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/design_system/widgets/buttons/round_icon_button.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
-import 'package:we_can/design_system/widgets/feedback/message_view.dart';
 import 'package:we_can/design_system/widgets/media/app_icon.dart';
-import 'package:we_can/features/discovery/presentation/action_failure.dart';
+import 'package:we_can/features/discovery/presentation/paged/load_problem.dart';
 import 'package:we_can/features/discovery/presentation/paged/paged_items.dart';
 
 /// A page with one long list: a back button, a title, and rows that are
@@ -203,7 +200,11 @@ class _PagedListPageState<T> extends State<PagedListPage<T>> {
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: widget.list.hasError && !widget.list.isLoading
-                    ? _problem(strings, widget.list.error)
+                    ? LoadProblem(
+                        error: widget.list.error,
+                        onRetry: widget.onRefresh,
+                        onFinishProfile: widget.onFinishProfile,
+                      )
                     : Center(
                         child: CircularProgressIndicator(
                           semanticsLabel: strings.homeLoading,
@@ -261,34 +262,6 @@ class _PagedListPageState<T> extends State<PagedListPage<T>> {
     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenEdge),
     sliver: SliverToBoxAdapter(child: child),
   );
-
-  Widget _problem(AppLocalizations strings, Object? error) {
-    final needsProfile =
-        error is AppException &&
-        ActionRefusal.of(error) == ActionRefusal.profileIncomplete;
-    if (needsProfile) {
-      return MessageView(
-        icon: AppIcons.person,
-        title: strings.needsProfileTitle,
-        message: strings.needsProfileBody,
-        actionLabel: strings.needsProfileAction,
-        onAction: widget.onFinishProfile,
-      );
-    }
-    final failure = error is AppException
-        ? error.failure
-        : AppFailure.unexpected;
-    final isOffline =
-        failure == AppFailure.networkUnavailable ||
-        failure == AppFailure.timeout;
-    return MessageView(
-      icon: isOffline ? AppIcons.offline : AppIcons.problem,
-      title: isOffline ? strings.offlineTitle : strings.homeFailedTitle,
-      message: isOffline ? strings.offlineBody : strings.homeFailedBody,
-      actionLabel: strings.tryAgain,
-      onAction: widget.onRefresh,
-    );
-  }
 }
 
 /// Room for the home bar of the phone, and how the next page is doing.

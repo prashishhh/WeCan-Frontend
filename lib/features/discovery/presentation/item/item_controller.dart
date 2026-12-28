@@ -9,6 +9,7 @@ import 'package:we_can/features/discovery/presentation/home/home_controller.dart
 import 'package:we_can/features/discovery/presentation/item/item_header.dart';
 import 'package:we_can/features/discovery/presentation/lists/item_list_controller.dart';
 import 'package:we_can/features/discovery/presentation/photo_expiry.dart';
+import 'package:we_can/features/discovery/presentation/saved/saved_controller.dart';
 
 /// What the page of one thing shows.
 final class ItemPageData {
@@ -66,6 +67,7 @@ class ItemController extends AsyncNotifier<ItemPageData> {
     _showSaved(!isSaved);
     try {
       await _repository.setSaved(itemRef, saved: !isSaved);
+      if (ref.mounted) ref.invalidate(savedItemsProvider);
     } on AppException {
       if (ref.mounted) _showSaved(isSaved);
       rethrow;

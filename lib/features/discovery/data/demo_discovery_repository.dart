@@ -120,7 +120,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
     return DiscoveryHome(
       area: chosen,
       missing: isNewcomer ? ProfileStep.values : const [],
-      unread: isNewcomer ? 0 : 3,
+      unread: participation.unread.length,
       nowSession: participation.nowSession,
       people: isNewcomer
           ? null

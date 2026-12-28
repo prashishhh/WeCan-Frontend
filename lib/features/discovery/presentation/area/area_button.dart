@@ -7,12 +7,24 @@ import 'package:we_can/design_system/widgets/feedback/pressable.dart';
 import 'package:we_can/design_system/widgets/media/app_icon.dart';
 import 'package:we_can/features/discovery/domain/area.dart';
 
+/// How large the name of the area stands on a page.
+enum AreaButtonSize {
+  /// The name alone, small, as on the home page.
+  plain,
+
+  /// "in Bharatpur" on a line of its own, as on the search page.
+  line,
+
+  /// The second line of a page's title, as in "Places in Bharatpur".
+  title,
+}
+
 /// The name of the area a page is about. A tap changes it.
 class AreaButton extends StatelessWidget {
   const AreaButton({
     required this.area,
     required this.onTap,
-    this.endsTitle = false,
+    this.size = AreaButtonSize.plain,
     super.key,
   });
 
@@ -20,9 +32,7 @@ class AreaButton extends StatelessWidget {
   final Area? area;
   final VoidCallback onTap;
 
-  /// Whether it is the second line of a page's title, as in "Places in
-  /// Bharatpur".
-  final bool endsTitle;
+  final AreaButtonSize size;
 
   /// As far as the title above it grows.
   static const maxTitleScale = 1.2;
@@ -42,12 +52,18 @@ class AreaButton extends StatelessWidget {
           spacing: AppSpacing.extraSmall,
           children: [
             Flexible(
-              child: endsTitle
+              child: size != AreaButtonSize.plain
                   ? Text(
                       area == null
                           ? strings.listsInNepal
                           : strings.listsInArea(area),
-                      style: AppTypography.largeTitle.style(secondary),
+                      style:
+                          (size == AreaButtonSize.title
+                                  ? AppTypography.largeTitle
+                                  : AppTypography.title2.withWeight(
+                                      FontWeight.w700,
+                                    ))
+                              .style(secondary),
                     )
                   : Text(
                       area ?? strings.homeAllNepal,
@@ -60,14 +76,14 @@ class AreaButton extends StatelessWidget {
             ),
             AppIcon(
               AppIcons.chevronDown,
-              size: endsTitle ? 20 : 16,
+              size: size == AreaButtonSize.plain ? 16 : 20,
               color: secondary,
             ),
           ],
         ),
       ),
     );
-    if (!endsTitle) return button;
+    if (size == AreaButtonSize.plain) return button;
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: maxTitleScale,
       child: button,

@@ -2,9 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
-import 'package:we_can/core/links/external_link_opener.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
-import 'package:we_can/core/time/nepal_time.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/inputs/choice_chips.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
@@ -22,10 +20,11 @@ import 'package:we_can/features/discovery/presentation/home/home_section_text.da
 import 'package:we_can/features/discovery/presentation/lists/item_list_controller.dart';
 import 'package:we_can/features/discovery/presentation/lists/list_filter.dart';
 import 'package:we_can/features/discovery/presentation/lists/widgets/item_entry.dart';
+import 'package:we_can/features/discovery/presentation/lists/widgets/listed_item.dart';
+import 'package:we_can/features/discovery/presentation/lists/widgets/places_credit.dart';
 import 'package:we_can/features/discovery/presentation/paged/paged_items.dart';
 import 'package:we_can/features/discovery/presentation/paged/paged_list_page.dart';
 import 'package:we_can/features/discovery/presentation/widgets/entries.dart';
-import 'package:we_can/features/discovery/presentation/widgets/small_link.dart';
 
 /// The whole list behind one row of the home page, in the same area.
 ///
@@ -46,9 +45,6 @@ class ItemListPage extends ConsumerWidget {
 
   /// Null when the list is a tab of its own.
   final VoidCallback? onBack;
-
-  /// Between two items. White space tells them apart, not a line.
-  static const _gap = AppSpacing.large;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -71,6 +67,7 @@ class ItemListPage extends ConsumerWidget {
       // The person's own have no request of their own: they are shown
       // without the rest of the whole list, which knows their pictures.
       filter: filter.isOwn ? ListFilter.none : filter,
+      text: null,
     );
     final AsyncValue<PagedItems<DiscoveryItem>> list;
     if (home.isReloading || (!home.hasValue && home.isLoading)) {
@@ -99,7 +96,7 @@ class ItemListPage extends ConsumerWidget {
         constraints: const BoxConstraints(minHeight: AppSpacing.minTapTarget),
         child: AreaButton(
           area: area,
-          endsTitle: true,
+          size: AreaButtonSize.title,
           onTap: () => chooseArea(context, ref),
         ),
       ),
@@ -122,15 +119,14 @@ class ItemListPage extends ConsumerWidget {
           ? const AsyncLoading()
           : list,
       isShown: (item) => !filter.isOwn && !ids.contains(item.id),
-      itemBuilder: (context, item, before) => _item(item, before, text),
+      itemBuilder: (context, item, before) => ListedItem(
+        item: item,
+        before: before,
+        text: text,
+        onTap: () => onOpen(ItemDestination(item)),
+      ),
       // The licence asks for the credit wherever the places are listed.
-      footer: type == ItemType.place
-          ? SmallLink(
-              label: strings.placesCredit,
-              onPanel: false,
-              onTap: () => _openCredit(context, ref),
-            )
-          : null,
+      footer: type == ItemType.place ? const PlacesCredit() : null,
       onBack: onBack,
       onRefresh: () => _refresh(context, ref, query),
       onLoadMore: ({again = false}) {
@@ -184,34 +180,6 @@ class ItemListPage extends ConsumerWidget {
     );
   }
 
-  Widget _item(DiscoveryItem item, DiscoveryItem? before, DiscoveryText text) {
-    final startsAt = _startOf(item);
-    final previous = before == null ? null : _startOf(before);
-    final beginsDay =
-        startsAt != null &&
-        (previous == null ||
-            NepalTime.dayOf(previous) != NepalTime.dayOf(startsAt));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (beginsDay)
-          Padding(
-            padding: EdgeInsets.only(
-              top: before == null ? 0 : AppSpacing.small,
-              bottom: AppSpacing.smallMedium,
-            ),
-            child: DayTitle(moment: startsAt, text: text),
-          ),
-        ItemEntry(
-          item: item,
-          text: text,
-          onTap: () => onOpen(ItemDestination(item)),
-        ),
-        const SizedBox(height: _gap),
-      ],
-    );
-  }
-
   Widget _own(
     BuildContext context,
     OwnEntry entry,
@@ -222,7 +190,7 @@ class ItemListPage extends ConsumerWidget {
     void open() => onOpen(OwnEntryDestination(entry));
     return Padding(
       key: ValueKey(entry.ref),
-      padding: const EdgeInsets.only(bottom: _gap),
+      padding: const EdgeInsets.only(bottom: ListedItem.gap),
       child: card != null
           ? ItemEntry(item: card, text: text, standing: standing, onTap: open)
           : TitleEntry(
@@ -231,11 +199,6 @@ class ItemListPage extends ConsumerWidget {
             ),
     );
   }
-
-  static DateTime? _startOf(DiscoveryItem item) => switch (item) {
-    Activity(:final startsAt) || Event(:final startsAt) => startsAt,
-    _ => null,
-  };
 
   Future<void> _refresh(
     BuildContext context,
@@ -255,14 +218,6 @@ class ItemListPage extends ConsumerWidget {
     // Without a list the page itself says what went wrong.
     if (worked || !hadList || !context.mounted) return;
     _say(context, AppLocalizations.of(context).refreshFailed);
-  }
-
-  Future<void> _openCredit(BuildContext context, WidgetRef ref) async {
-    final opened = await ref
-        .read(externalLinkOpenerProvider)
-        .open(openStreetMapCopyright);
-    if (opened || !context.mounted) return;
-    _say(context, AppLocalizations.of(context).linkOpenFailed);
   }
 
   static void _say(BuildContext context, String message) =>

@@ -1,0 +1,62 @@
+import 'package:intl/intl.dart';
+import 'package:we_can/core/localization/generated/app_localizations.dart';
+import 'package:we_can/features/discovery/domain/app_notification.dart';
+import 'package:we_can/features/discovery/domain/item_ref.dart';
+import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
+
+/// What a notification says, and where a tap on it leads.
+extension NotificationWords on AppNotification {
+  String sentence(AppLocalizations strings) {
+    final code = kind.name;
+    final name = actor?.name ?? strings.notificationSomeone;
+    final title =
+        subject?.title ?? strings.notificationSubject(kind.topic.name);
+    final sentence = switch (kind.topic) {
+      NotificationTopic.people => strings.notificationAboutPeople(code, name),
+      NotificationTopic.activity => strings.notificationAboutActivity(
+        code,
+        name,
+        title,
+      ),
+      NotificationTopic.event => strings.notificationAboutEvent(code, title),
+      NotificationTopic.community => strings.notificationAboutCommunity(
+        code,
+        name,
+        title,
+      ),
+      NotificationTopic.opportunity => strings.notificationAboutOpportunity(
+        code,
+        name,
+        title,
+      ),
+      NotificationTopic.account => strings.notificationAboutAccount(code),
+    };
+    // "An activity was cancelled", when its title is not known.
+    return subject?.title == null
+        ? toBeginningOfSentenceCase(sentence)
+        : sentence;
+  }
+
+  /// Null when there is nothing more to see.
+  HomeDestination? get destination => switch (kind) {
+    NotificationKind.connectionRequested ||
+    NotificationKind.connectionAccepted ||
+    NotificationKind.connectionMatched => switch (actor) {
+      final actor? => RefDestination(ItemRef(ItemType.person, actor.userId)),
+      null => null,
+    },
+    NotificationKind.messageReceived => const ChatDestination(),
+    NotificationKind.nowInvitationReceived => const InvitationsDestination(),
+    NotificationKind.nowInvitationAccepted ||
+    NotificationKind.nowEnding => const NowDestination(),
+    NotificationKind.photoApproved ||
+    NotificationKind.photoRefused ||
+    NotificationKind.newNameRequired => const ProfileDestination(),
+    NotificationKind.warningReceived ||
+    NotificationKind.contentRemoved => const NoticeDestination(),
+    _ => switch (subject) {
+      final subject? => RefDestination(subject.ref),
+      null => null,
+    },
+  };
+}

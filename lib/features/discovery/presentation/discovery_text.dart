@@ -50,6 +50,22 @@ final class DiscoveryText {
         _ => DateFormat.EEEE(_locale).format(NepalTime.of(moment)),
       };
 
+  /// "10 minutes ago" or "2 hours ago" today, "6:20 PM" yesterday, and
+  /// "24 December" before that.
+  String ago(DateTime moment, {required DateTime now}) {
+    switch (NepalTime.dayOf(moment).difference(today).inDays) {
+      case >= 0:
+        final past = now.difference(moment);
+        if (past.inMinutes < 1) return strings.agoNow;
+        if (past.inHours < 1) return strings.agoMinutes(past.inMinutes);
+        return strings.agoHours(past.inHours);
+      case -1:
+        return time(moment);
+      default:
+        return date(moment);
+    }
+  }
+
   /// "5:30 AM", or "05:30" when the phone uses a 24-hour clock.
   String time(DateTime moment) =>
       _clock(TimeOfDay.fromDateTime(NepalTime.of(moment)));
