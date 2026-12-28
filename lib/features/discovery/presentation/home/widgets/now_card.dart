@@ -50,6 +50,16 @@ class NowCard extends ConsumerWidget {
     final isTight =
         MediaQuery.textScalerOf(context).scale(1) >= _largeText ||
         MediaQuery.sizeOf(context).width < _narrowPhone;
+    final ring = TimeRing(
+      fraction: open?.ringAt(now) ?? 0,
+      size: isTight ? _smallRing : _ring,
+      color: colors.onFeature,
+      track: colors.featureTrack,
+      child: LayoutBuilder(
+        builder: (context, box) =>
+            Avatar(photo: face, size: box.biggest.shortestSide),
+      ),
+    );
     return Container(
       padding: const EdgeInsets.all(AppSpacing.mediumLarge),
       decoration: BoxDecoration(
@@ -93,16 +103,17 @@ class NowCard extends ConsumerWidget {
               ],
             ),
           ),
-          TimeRing(
-            fraction: open?.ringAt(now) ?? 0,
-            size: isTight ? _smallRing : _ring,
-            color: colors.onFeature,
-            track: colors.featureTrack,
-            child: LayoutBuilder(
-              builder: (context, box) =>
-                  Avatar(photo: face, size: box.biggest.shortestSide),
+          if (open == null)
+            ring
+          else
+            // The button may lead to the chat or to the invitations. The
+            // ring always leads to the session, where it can be ended.
+            Pressable(
+              onTap: () => onOpen(const NowDestination()),
+              label: text.strings.nowManage,
+              radius: AppRadius.pill,
+              child: ring,
             ),
-          ),
         ],
       ),
     );

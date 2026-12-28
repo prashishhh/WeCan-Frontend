@@ -2,8 +2,8 @@ import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 
-/// What the page does after the backend refused something.
-enum ItemRefusal {
+/// What a page does after the backend refused something.
+enum ActionRefusal {
   /// The profile has to be finished before anybody can take part.
   profileIncomplete,
 
@@ -14,11 +14,12 @@ enum ItemRefusal {
   /// Only a message helps.
   other;
 
-  static ItemRefusal of(AppException error) => switch (error.code) {
+  static ActionRefusal of(AppException error) => switch (error.code) {
     'profile_incomplete' => profileIncomplete,
     'activity_full' ||
     'activity_closed' ||
     'already_connected' ||
+    'already_invited' ||
     'already_member' ||
     'already_started' ||
     'application_closed' ||
@@ -27,6 +28,8 @@ enum ItemRefusal {
     'event_full' ||
     'listing_closed' ||
     'not_open' ||
+    'now_already_active' ||
+    'now_ended' ||
     'read_only' ||
     'registration_closed' ||
     'request_already_waiting' => changed,
@@ -35,11 +38,14 @@ enum ItemRefusal {
 }
 
 /// Explains [error] in a short sentence.
-String itemFailureText(AppException error, AppLocalizations strings) {
-  if (ItemRefusal.of(error) == ItemRefusal.changed) {
+String actionFailureText(AppException error, AppLocalizations strings) {
+  if (ActionRefusal.of(error) == ActionRefusal.changed) {
     return strings.actionChanged;
   }
   return switch (error.code) {
+    'contact_details_not_allowed' => strings.noteNoContactDetails,
+    'now_matched' => strings.nowMatchedFirst,
+    'now_paused' => strings.nowPausedFirst,
     'profile_hidden' => strings.actionProfileHidden,
     'saved_list_full' => strings.savedListFull,
     'text_not_allowed' => strings.applyTextNotAllowed,

@@ -77,6 +77,7 @@ void main() {
 
   test('a session empties its ring over two hours', () {
     NowSession session(int minutes) => NowSession(
+      id: 'own',
       status: NowStatus.active,
       endsAt: now.add(Duration(minutes: minutes)),
     );

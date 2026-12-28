@@ -249,6 +249,7 @@ void main() {
       await showSession(
         tester,
         NowSession(
+          id: 'own',
           status: NowStatus.active,
           endsAt: now.add(const Duration(minutes: 95)),
           category: 'Coffee and tea',
@@ -269,6 +270,7 @@ void main() {
       await showSession(
         tester,
         NowSession(
+          id: 'own',
           status: NowStatus.matched,
           endsAt: now.add(const Duration(hours: 1)),
           matchedName: 'Riya',
@@ -283,6 +285,7 @@ void main() {
       await showSession(
         tester,
         NowSession(
+          id: 'own',
           status: NowStatus.paused,
           endsAt: now.add(const Duration(hours: 1)),
         ),

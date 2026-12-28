@@ -17,13 +17,13 @@ import 'package:we_can/features/discovery/domain/item_offer.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/item_repository.dart';
 import 'package:we_can/features/discovery/domain/photo_links.dart';
+import 'package:we_can/features/discovery/presentation/action_runner.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 import 'package:we_can/features/discovery/presentation/home/home_controller.dart';
 import 'package:we_can/features/discovery/presentation/item/answer_sheet.dart';
 import 'package:we_can/features/discovery/presentation/item/apply_sheet.dart';
 import 'package:we_can/features/discovery/presentation/item/item_controller.dart';
-import 'package:we_can/features/discovery/presentation/item/item_failure.dart';
 import 'package:we_can/features/discovery/presentation/item/item_header.dart';
 import 'package:we_can/features/discovery/presentation/item/widgets/item_button.dart';
 import 'package:we_can/features/discovery/presentation/item/widgets/item_content.dart';
@@ -32,6 +32,7 @@ import 'package:we_can/features/discovery/presentation/item/widgets/item_problem
 import 'package:we_can/features/discovery/presentation/item/widgets/item_toolbar.dart';
 import 'package:we_can/features/discovery/presentation/place_scene/place_picture.dart';
 import 'package:we_can/features/discovery/presentation/safety/safety_sheets.dart';
+import 'package:we_can/features/discovery/presentation/widgets/panel_link.dart';
 
 /// The page of one person, activity, event, community, place or
 /// opportunity: what it is, and the one thing to do with it.
@@ -61,9 +62,7 @@ class ItemPage extends ConsumerStatefulWidget {
   ConsumerState<ItemPage> createState() => _ItemPageState();
 }
 
-class _ItemPageState extends ConsumerState<ItemPage> {
-  var _isBusy = false;
-
+class _ItemPageState extends ConsumerState<ItemPage> with ActionRunner {
   /// Faces sit in the upper part of a portrait.
   static const _onFace = Alignment(0, -0.56);
 
@@ -72,52 +71,17 @@ class _ItemPageState extends ConsumerState<ItemPage> {
   ItemController get _controller =>
       ref.read(itemControllerProvider(_item).notifier);
 
-  void _say(String message) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+  @override
+  void endSession() => widget.onSessionEnded();
 
-  /// Runs one request with the button waiting, and explains a refusal.
-  /// Returns whether it worked.
-  Future<bool> _run(Future<void> Function() send) async {
-    if (_isBusy) return false;
-    setState(() => _isBusy = true);
-    AppException? refusal;
-    try {
-      await send();
-    } on AppException catch (error) {
-      refusal = error;
-    }
-    if (!mounted) return false;
-    setState(() => _isBusy = false);
-    if (refusal != null) await _explain(refusal);
-    return refusal == null;
-  }
+  @override
+  void finishProfile() => widget.onFinishProfile();
+
+  @override
+  Future<void> reload() => _controller.reload();
 
   Future<void> _change(Future<void> Function(ItemRepository) send) =>
-      _run(() => _controller.change(send));
-
-  Future<void> _explain(AppException refusal) async {
-    if (refusal.failure == AppFailure.unauthorized) {
-      widget.onSessionEnded();
-      return;
-    }
-    switch (ItemRefusal.of(refusal)) {
-      case ItemRefusal.profileIncomplete:
-        final finish = await showConfirmSheet(
-          context,
-          title: _strings.needsProfileTitle,
-          message: _strings.needsProfileBody,
-          confirmLabel: _strings.needsProfileAction,
-          cancelLabel: _strings.notNow,
-        );
-        if (finish && mounted) widget.onFinishProfile();
-      case ItemRefusal.changed:
-        _say(itemFailureText(refusal, _strings));
-        await _controller.reload();
-      case ItemRefusal.other:
-        _say(itemFailureText(refusal, _strings));
-    }
-  }
+      run(() => _controller.change(send));
 
   Future<void> _press(ItemDetails details, ItemOffer offer) async {
     switch (offer) {
@@ -137,7 +101,7 @@ class _ItemPageState extends ConsumerState<ItemPage> {
                 repository.apply(_item.id, introduction: introduction),
           ),
         );
-        if (refusal != null && mounted) await _explain(refusal);
+        if (refusal != null && mounted) await explain(refusal);
       case ItemOffer.directions:
         await _openMap(details);
       case ItemOffer.joinedActivity ||
@@ -234,28 +198,28 @@ class _ItemPageState extends ConsumerState<ItemPage> {
           longitude: details.longitude,
           name: details.item.name,
         );
-    if (!opened && mounted) _say(_strings.mapOpenFailed);
+    if (!opened && mounted) say(_strings.mapOpenFailed);
   }
 
   /// Opens a link that the team checked: a photo's credit or an online
   /// event.
   Future<void> _openLink(Uri url) async {
     final opened = await ref.read(externalLinkOpenerProvider).openChecked(url);
-    if (!opened && mounted) _say(_strings.linkOpenFailed);
+    if (!opened && mounted) say(_strings.linkOpenFailed);
   }
 
   Future<void> _openCredit() async {
     final opened = await ref
         .read(externalLinkOpenerProvider)
         .open(openStreetMapCopyright);
-    if (!opened && mounted) _say(_strings.linkOpenFailed);
+    if (!opened && mounted) say(_strings.linkOpenFailed);
   }
 
   Future<void> _toggleSaved() async {
     try {
       await _controller.toggleSaved();
     } on AppException catch (error) {
-      if (mounted) await _explain(error);
+      if (mounted) await explain(error);
     }
   }
 
@@ -279,21 +243,21 @@ class _ItemPageState extends ConsumerState<ItemPage> {
   Future<void> _report() async {
     final reason = await chooseReportReason(context, type: _item.type);
     if (reason == null || !mounted) return;
-    final sent = await _run(
+    final sent = await run(
       () => ref.read(safetyRepositoryProvider).report(_item, reason),
     );
-    if (sent && mounted) _say(_strings.reportSent);
+    if (sent && mounted) say(_strings.reportSent);
   }
 
   Future<void> _block(String name) async {
     final sure = await confirmBlock(context, name: name);
     if (!sure || !mounted) return;
-    final blocked = await _run(
+    final blocked = await run(
       () => ref.read(safetyRepositoryProvider).block(_item.id),
     );
     if (!blocked || !mounted) return;
     ref.invalidate(homeControllerProvider);
-    _say(_strings.blocked);
+    say(_strings.blocked);
     widget.onClose();
   }
 
@@ -390,7 +354,7 @@ class _ItemPageState extends ConsumerState<ItemPage> {
               else if (offer != null)
                 ItemButton(
                   offer: offer,
-                  isBusy: _isBusy,
+                  isBusy: isBusy,
                   onPressed: () => _press(details, offer),
                 ),
               if (details case PlaceDetails(creditsOpenStreetMap: true))

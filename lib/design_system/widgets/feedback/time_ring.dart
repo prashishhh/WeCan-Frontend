@@ -13,6 +13,7 @@ class TimeRing extends StatelessWidget {
     required this.child,
     this.stroke = 8,
     this.gap = 6,
+    this.knob,
     super.key,
   });
 
@@ -29,6 +30,10 @@ class TimeRing extends StatelessWidget {
   final double gap;
   final Widget child;
 
+  /// Colour of a dot at the end of the ring, which shows that the ring can
+  /// be turned. Null when it only tells the time.
+  final Color? knob;
+
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: size,
@@ -38,6 +43,7 @@ class TimeRing extends StatelessWidget {
         stroke: stroke,
         track: track,
         color: color,
+        knob: knob,
       ),
       child: Padding(padding: EdgeInsets.all(stroke + gap), child: child),
     ),
@@ -50,12 +56,16 @@ class _TimeRingPainter extends CustomPainter {
     required this.stroke,
     required this.track,
     required this.color,
+    required this.knob,
   });
 
   final double fraction;
   final double stroke;
   final Color track;
   final Color color;
+  final Color? knob;
+
+  static const _knobShare = 0.26;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -75,6 +85,14 @@ class _TimeRingPainter extends CustomPainter {
       false,
       paint..color = color,
     );
+    final knob = this.knob;
+    if (knob == null) return;
+    final angle = math.pi * 2 * math.min(fraction, 1);
+    canvas.drawCircle(
+      center + Offset(math.sin(angle), -math.cos(angle)) * radius,
+      stroke * _knobShare,
+      Paint()..color = knob,
+    );
   }
 
   @override
@@ -82,5 +100,6 @@ class _TimeRingPainter extends CustomPainter {
       old.fraction != fraction ||
       old.stroke != stroke ||
       old.track != track ||
-      old.color != color;
+      old.color != color ||
+      old.knob != knob;
 }

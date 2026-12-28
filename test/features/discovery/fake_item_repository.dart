@@ -2,6 +2,7 @@ import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/item_repository.dart';
+import 'package:we_can/features/discovery/domain/now_report_target.dart';
 import 'package:we_can/features/discovery/domain/report_reason.dart';
 import 'package:we_can/features/discovery/domain/safety_repository.dart';
 
@@ -74,6 +75,10 @@ final class FakeItemRepository implements ItemRepository, SafetyRepository {
   @override
   Future<void> report(ItemRef ref, ReportReason reason) =>
       _change('report ${ref.type.name} ${ref.id}: ${reason.code}');
+
+  @override
+  Future<void> reportNow(NowReportTarget target, ReportReason reason) =>
+      _change('report ${target.kind.name} ${target.id}: ${reason.code}');
 
   @override
   Future<void> block(String userId) => _change('block $userId');
