@@ -40,6 +40,8 @@ flutter:
   assets:
     - assets/fonts/Inter-OFL.txt
     - assets/icons/
+    - assets/icons/phosphor/
+    - assets/demo/
     - assets/fonts/InterTight-OFL.txt
   fonts:
     - family: Inter

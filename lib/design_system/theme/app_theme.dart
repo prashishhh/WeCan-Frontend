@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
+import 'package:we_can/design_system/theme/app_panel_colors.dart';
 import 'package:we_can/design_system/theme/app_status_colors.dart';
 import 'package:we_can/design_system/tokens/app_colors.dart';
 import 'package:we_can/design_system/tokens/app_radius.dart';
@@ -10,8 +11,10 @@ import 'package:we_can/design_system/tokens/app_typography.dart';
 /// The app's light and dark themes. Screens read colours and text styles from
 /// the theme, so a token change reaches every screen.
 abstract final class AppTheme {
-  static ThemeData get light => _build(_lightScheme, AppStatusColors.light);
-  static ThemeData get dark => _build(_darkScheme, AppStatusColors.dark);
+  static ThemeData get light =>
+      _build(_lightScheme, AppStatusColors.light, AppPanelColors.light);
+  static ThemeData get dark =>
+      _build(_darkScheme, AppStatusColors.dark, AppPanelColors.dark);
 
   static const _lightScheme = ColorScheme(
     brightness: Brightness.light,
@@ -79,7 +82,11 @@ abstract final class AppTheme {
     inversePrimary: AppColors.navy,
   );
 
-  static ThemeData _build(ColorScheme scheme, AppStatusColors status) {
+  static ThemeData _build(
+    ColorScheme scheme,
+    AppStatusColors status,
+    AppPanelColors panel,
+  ) {
     final text = AppTypography.textTheme(
       scheme.onSurface,
       scheme.onSurfaceVariant,
@@ -109,7 +116,7 @@ abstract final class AppTheme {
             platform: const CupertinoPageTransitionsBuilder(),
         },
       ),
-      extensions: [status],
+      extensions: [status, panel],
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: buttonSize,

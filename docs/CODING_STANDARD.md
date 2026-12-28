@@ -17,9 +17,9 @@ lib/
       presentation/<operation>/  screen, its widgets, its state
 ```
 
-Features are named after the backend's: `login`, `registration`, `users`. `welcome` is app-only: the launch animation and Get Started. Create a folder when it gets its first file.
+Features are named after the backend's: `login`, `registration`, `users`, `discovery`. `welcome` is app-only: the launch animation and Get Started. Create a folder when it gets its first file.
 
-Each feature has a page under `docs/features/<feature>/`, like the backend's: what it does, which routes it calls, what it stores, what it never logs, and how it is tested. A choice with alternatives (a new dependency, a storage or security approach) gets a numbered record in `docs/decisions/`. Current pages: [welcome](features/welcome/LAUNCH.md), [registration](features/registration/SIGN_UP.md), [login](features/login/SIGN_IN.md) and [forgot password](features/login/PASSWORD_RESET.md).
+Each feature has a page under `docs/features/<feature>/`, like the backend's: what it does, which routes it calls, what it stores, what it never logs, and how it is tested. A choice with alternatives (a new dependency, a storage or security approach) gets a numbered record in `docs/decisions/`. Current pages: [home page](features/discovery/HOME.md), [welcome](features/welcome/LAUNCH.md), [registration](features/registration/SIGN_UP.md), [login](features/login/SIGN_IN.md) and [forgot password](features/login/PASSWORD_RESET.md).
 
 | Backend project | Here |
 | --- | --- |

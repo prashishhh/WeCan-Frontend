@@ -9,6 +9,9 @@ import 'package:we_can/design_system/tokens/app_motion.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/layout/we_can_scaffold.dart';
+import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
+import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
+import 'package:we_can/features/discovery/presentation/shell/home_shell.dart';
 import 'package:we_can/features/login/presentation/login_providers.dart';
 import 'package:we_can/features/login/presentation/reset/new_password_screen.dart';
 import 'package:we_can/features/login/presentation/reset/reset_code_screen.dart';
@@ -262,11 +265,24 @@ GoRouter createAppRouter({
           transitionDuration: AppMotion.slow,
           transitionsBuilder: (_, animation, _, child) =>
               FadeTransition(opacity: animation, child: child),
-          child: SignedInScreen(
-            onSignedOut: () => context.goNamed(RouteNames.startRegistration),
-            onSessionEnded: () =>
-                _restart(context, AppLocalizations.of(context).sessionEnded),
+          child: Consumer(
+            builder: (context, ref, _) =>
+                ref.watch(discoveryRepositoryProvider) == null
+                ? _signedInScreen(context)
+                : HomeShell(
+                    onOpen: (destination) =>
+                        _openFromHome(context, destination),
+                    onSessionEnded: () => _endSession(context),
+                  ),
           ),
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.profile,
+        name: RouteNames.profile,
+        builder: (context, state) => _signedInScreen(
+          context,
+          onBack: () => _back(context, RouteNames.home),
         ),
       ),
       if (kDebugMode)
@@ -298,6 +314,39 @@ GoRouter createAppRouter({
       );
     },
   );
+}
+
+/// The plain account screen: home until the home page is connected to the
+/// backend, and the profile behind the home page.
+Widget _signedInScreen(BuildContext context, {VoidCallback? onBack}) =>
+    SignedInScreen(
+      onBack: onBack,
+      onSignedOut: () => context.goNamed(RouteNames.startRegistration),
+      onSessionEnded: () => _endSession(context),
+    );
+
+void _endSession(BuildContext context) =>
+    _restart(context, AppLocalizations.of(context).sessionEnded);
+
+/// Opens what was tapped on the home page. Each new screen gets its case
+/// here; until then a short message says that it is not there yet.
+void _openFromHome(BuildContext context, HomeDestination destination) {
+  switch (destination) {
+    case ProfileDestination():
+      context.pushNamed(RouteNames.profile);
+    case FinishProfileDestination() ||
+        SavedDestination() ||
+        NotificationsDestination() ||
+        SearchDestination() ||
+        NowDestination() ||
+        InvitationsDestination() ||
+        MatchChatDestination() ||
+        SectionDestination() ||
+        ItemDestination() ||
+        PlanDestination() ||
+        PlansDestination():
+      _showMessage(context, AppLocalizations.of(context).comingSoonBody);
+  }
 }
 
 /// Shows a short message at the bottom of the app, above any route change.

@@ -1,0 +1,129 @@
+import 'package:we_can/features/discovery/domain/area.dart';
+import 'package:we_can/features/discovery/domain/choice.dart';
+import 'package:we_can/features/discovery/domain/photo_links.dart';
+
+/// One card of the first screen, a list or a search result, with the fields
+/// of the backend's card that the app shows.
+sealed class DiscoveryItem {
+  const DiscoveryItem({required this.id});
+
+  final String id;
+}
+
+/// Someone who chose to appear in People.
+final class Person extends DiscoveryItem {
+  const Person({
+    required super.id,
+    required this.displayName,
+    required this.area,
+    required this.sameArea,
+    required this.sharedInterests,
+    this.photo,
+  });
+
+  final String displayName;
+  final Area area;
+
+  /// Whether they chose the same area as the person who is looking.
+  final bool sameArea;
+
+  /// Names of the interests both have.
+  final List<String> sharedInterests;
+  final PhotoLinks? photo;
+}
+
+/// A small plan that one person hosts. It never has a picture of its own.
+final class Activity extends DiscoveryItem {
+  const Activity({
+    required super.id,
+    required this.title,
+    required this.startsAt,
+    required this.hostName,
+    required this.capacity,
+    required this.going,
+    this.hostPhoto,
+  });
+
+  final String title;
+  final DateTime startsAt;
+  final String hostName;
+  final PhotoLinks? hostPhoto;
+
+  /// How many people fit, with the host.
+  final int capacity;
+
+  /// How many are in, with the host.
+  final int going;
+
+  int get seatsLeft => going >= capacity ? 0 : capacity - going;
+}
+
+/// A checked, usually larger plan that people register for.
+final class Event extends DiscoveryItem {
+  const Event({
+    required super.id,
+    required this.title,
+    required this.startsAt,
+    this.cover,
+  });
+
+  final String title;
+  final DateTime startsAt;
+  final PhotoLinks? cover;
+}
+
+/// An ongoing group.
+final class Community extends DiscoveryItem {
+  const Community({
+    required super.id,
+    required this.name,
+    required this.category,
+    required this.members,
+    this.cover,
+  });
+
+  final String name;
+  final Choice category;
+  final int members;
+  final PhotoLinks? cover;
+}
+
+/// A public place to meet at. The data comes from OpenStreetMap or the
+/// team, so lists of places credit OpenStreetMap.
+final class Place extends DiscoveryItem {
+  const Place({
+    required super.id,
+    required this.name,
+    required this.category,
+    required this.area,
+    this.address,
+    this.cover,
+  });
+
+  final String name;
+  final Choice category;
+  final Area area;
+  final String? address;
+
+  /// A photo the team added. Most places have none, and app users cannot
+  /// add one.
+  final PhotoLinks? cover;
+}
+
+/// Something to apply for, such as volunteering or a skill exchange.
+final class Opportunity extends DiscoveryItem {
+  const Opportunity({
+    required super.id,
+    required this.title,
+    required this.category,
+    required this.publisherName,
+    this.closesAt,
+  });
+
+  final String title;
+  final Choice category;
+
+  /// The community it belongs to, or else the person who published it.
+  final String publisherName;
+  final DateTime? closesAt;
+}

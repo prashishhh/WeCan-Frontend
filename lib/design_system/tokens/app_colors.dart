@@ -36,6 +36,21 @@ abstract final class AppColors {
   static const secondaryGrayOnDark = Color(0xFFA1A1A6);
   static const borderOnDark = Color(0xFF3A3A3C);
 
+  // Cards and featured panels.
+  static const cardGray = Color(0xFFF0F2F6);
+  static const cardGrayOnDark = Color(0xFF1C1C1E);
+
+  /// [secondaryGray] is too light for small words on the two card fills.
+  static const secondaryGrayOnCard = Color(0xFF62656E);
+  static const softBlue = Color(0xFFE8EDF6);
+  static const softBlueOnDark = Color(0xFF141E33);
+
+  /// Behind white words on a photo, faded in from the top.
+  static const photoShade = Color(0xFF0A0C12);
+
+  /// The count on a button, the same in light and dark mode.
+  static const badgeRed = Color(0xFFC4241B);
+
   // Sign in with Apple and Google. Their brand rules fix these colours, the
   // same in light and dark mode.
   static const providerBorder = Color(0xFF747775);

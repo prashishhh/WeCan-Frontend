@@ -15,6 +15,24 @@ abstract final class AppTypography {
   static const displayFamily = 'Inter Tight';
   static const textFamily = 'Inter';
 
+  /// The one title on a large picture or colour panel. Tight, so a short
+  /// title reads as one shape.
+  static const display = AppTextStyle(
+    displayFamily,
+    38,
+    41,
+    FontWeight.w700,
+    tracking: -1,
+  );
+
+  /// The same for a panel that shares the row with others.
+  static const poster = AppTextStyle(
+    displayFamily,
+    32,
+    35,
+    FontWeight.w700,
+    tracking: -0.8,
+  );
   static const largeTitle = AppTextStyle(
     displayFamily,
     34,
@@ -35,8 +53,10 @@ abstract final class AppTypography {
   /// Button labels.
   static const button = AppTextStyle(textFamily, 17, 22, FontWeight.w600);
 
-  /// Every style above, by its Apple name, for the style guide and tests.
+  /// Every style above, by its Apple name where it has one, for the style guide and tests.
   static const all = {
+    'Display': display,
+    'Poster': poster,
     'Large Title': largeTitle,
     'Title 1': title1,
     'Title 2': title2,
@@ -76,20 +96,30 @@ abstract final class AppTypography {
 
 /// One text style: family, size and weight at the default text size.
 final class AppTextStyle {
-  const AppTextStyle(this.family, this.size, this.lineHeight, this.weight);
+  const AppTextStyle(
+    this.family,
+    this.size,
+    this.lineHeight,
+    this.weight, {
+    this.tracking = 0,
+  });
 
   final String family;
   final double size;
   final double lineHeight;
   final FontWeight weight;
 
+  /// Space between letters, for Inter Tight only. Inter follows its own
+  /// rule, see [letterSpacing].
+  final double tracking;
+
   AppTextStyle withWeight(FontWeight value) =>
-      AppTextStyle(family, size, lineHeight, value);
+      AppTextStyle(family, size, lineHeight, value, tracking: tracking);
 
   /// Inter's recommended tracking for its size. Inter Tight is already
-  /// tightened for headings, so it needs none.
+  /// tightened for headings, so it uses [tracking], mostly none.
   double get letterSpacing {
-    if (family != AppTypography.textFamily) return 0;
+    if (family != AppTypography.textFamily) return tracking;
     final em = -0.0223 + 0.185 * math.exp(-0.1745 * size);
     return double.parse((em * size).toStringAsFixed(2));
   }

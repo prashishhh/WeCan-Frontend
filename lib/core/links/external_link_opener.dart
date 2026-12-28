@@ -12,11 +12,20 @@ abstract interface class ExternalLinkOpener {
   Future<bool> open(Uri url);
 }
 
-/// Supplies the link opener, allowing only the hosts of configured pages.
+/// Where OpenStreetMap explains its licence. Every list of places links to
+/// it, as the licence asks.
+final openStreetMapCopyright = Uri.https('www.openstreetmap.org', 'copyright');
+
+/// Supplies the link opener, allowing only the hosts of configured pages and
+/// OpenStreetMap's.
 final externalLinkOpenerProvider = Provider<ExternalLinkOpener>((ref) {
   final config = ref.watch(appConfigProvider);
   return UrlLauncherLinkOpener(
-    allowedHosts: {config.privacyPolicyUrl.host, config.termsOfServiceUrl.host},
+    allowedHosts: {
+      config.privacyPolicyUrl.host,
+      config.termsOfServiceUrl.host,
+      openStreetMapCopyright.host,
+    },
   );
 });
 

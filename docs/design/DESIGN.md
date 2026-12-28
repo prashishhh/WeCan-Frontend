@@ -21,7 +21,7 @@ To see every style on a phone, run the app in debug mode and tap **View styles**
 
 SF Pro itself is not used: Apple's licence allows it only on Apple devices, so it can't ship in the Android app. Both fonts are free (SIL Open Font License) and live in `assets/fonts/`, with their licences. They are variable fonts, so any weight from 100 to 900 works.
 
-Weights: **400** regular for reading, **600** semibold for emphasis, headings and buttons, **700** bold for Large Title only.
+Weights: **400** regular for reading, **600** semibold for emphasis, headings and buttons, **700** bold for Large Title, Display and Poster, and for section titles on the home page.
 
 ## 3. Text styles
 
@@ -29,6 +29,8 @@ Sizes are at the default text size, in points (iPhone) / dp (Android), which mat
 
 | Style | Font | Size / line height | Weight | Use | Flutter role |
 | --- | --- | --- | --- | --- | --- |
+| Display | Inter Tight | 38 / 41 | 700 | The one title on a large picture or navy panel | `AppTypography.display` |
+| Poster | Inter Tight | 32 / 35 | 700 | The same, when panels share a row | `AppTypography.poster` |
 | Large Title | Inter Tight | 34 / 41 | 700 | Screen titles | `headlineLarge`, `displayLarge`, `displayMedium` |
 | Title 1 | Inter Tight | 28 / 34 | 600 | Big section titles | `headlineMedium`, `displaySmall` |
 | Title 2 | Inter Tight | 22 / 28 | 600 | Section titles | `headlineSmall` |
@@ -42,7 +44,7 @@ Sizes are at the default text size, in points (iPhone) / dp (Android), which mat
 | Caption 2 | Inter | 11 / 14 | 400 | Smallest allowed text | `AppTypography.caption2` |
 | Button | Inter | 17 / 22 | 600 | Button labels | `labelLarge` |
 
-Letter spacing: Inter uses its designers' size-based tracking (slightly tight at 17, neutral at 12). Inter Tight needs none.
+Letter spacing: Inter uses its designers' size-based tracking (slightly tight at 17, neutral at 12). Inter Tight needs none, except Display (-1) and Poster (-0.8).
 
 Not used on phones: the brief's 40–80 hero sizes (billboard size on a phone) and 10 legal text (too small; 11 is the minimum).
 
@@ -58,6 +60,11 @@ Brand colours come from the logo vector, `design/logo/WeCan-Solid-3-colour.svg`.
 | Secondary | `#031B42` deep navy | `#DCE4F5` | Second brand colour |
 | Background | `#FFFFFF` | `#000000` | Screens |
 | Card | `#F5F5F7` | `#1D1D1F` | Cards, grouped content |
+| Panel card | `#F0F2F6` | `#1C1C1E` | Cards, search and round buttons on the home page (`AppPanelColors`) |
+| Panel secondary text | `#62656E` | `#A1A1A6` | Less important words on a panel card or tint |
+| Panel tint | `#E8EDF6` | `#141E33` | Behind an icon where a picture is missing |
+| Feature panel | `#062966` | `#062966` | Navy panels with white text |
+| Badge | `#C4241B` | `#C4241B` | Unread count |
 | Field | `#FAFAFC` | `#161618` | Text field fill |
 | Text | `#0E121B` logo ink | `#F5F5F7` | Main text |
 | Secondary text | `#6E6E73` | `#A1A1A6` | Helper text, metadata |
@@ -82,6 +89,7 @@ A 4-point grid, mostly steps of 8: **4, 8, 12, 16, 20, 24, 32, 48** (`AppSpacing
 | Small | 8 | Tags, small chips |
 | Medium | 12 | Text fields, compact controls |
 | Large | 18 | Cards, panels |
+| Card | 22 | Cards that scroll sideways, pictures in them |
 | Extra large | 28 | Sheets, featured containers |
 | Pill | fully round | Buttons |
 
@@ -99,6 +107,13 @@ Use the design system's widgets, not raw Material ones, so the Apple-style behav
   - Disabled: grey fill and grey text, same shape.
 - **`WeCanTextField`**: Footnote-size label (500) above the field, never inside it, indented 16 so it lines up with the typed text and helper text. 12 corners, field fill, 1px border; 2px navy when focused; red border with red Footnote error text below on error; helper text below in secondary colour.
 - **Brand** (`lib/design_system/brand`): `WeCanLogo` paints the mark and its launch animation in code; `WeCanWordmark` draws the "we can" lettering whose faces follow a finger and wink when tapped; `BrandIntro` plays the launch animation and lands the logo in a slot on the next screen. All three are drawn for light backgrounds, so the launch flow always uses the light theme on pale grey `#F5F5F7`, the same colour as the phone's splash screen on iOS and Android.
+- **`PhotoPanel`:** a 28-corner panel with white words at its lower edge, over a photo with a plain dark shade, or over navy without one. It grows with its words.
+- **`PhotoOr`:** builds a card with its picture, and again without one when the picture is missing or does not load.
+- **`AppIcon`:** Phosphor icons. Outlines for controls, filled ones for the chosen tab and in place of a picture.
+- **`CardRail`, `SectionHeader`:** a sideways row whose cards share one height and stop at the screen's edge, and the title above it.
+- **`AppTabBar`:** solid, a hairline on top, filled icon and primary colour for the chosen tab. No blur.
+- **`TimeRing`:** time left, clockwise from the top. Only for We Can Now.
+- **`Skeleton`, `MessageView`:** the outline of a page while it loads, and the reason when it has nothing to show.
 - **Card:** card colour, 18 corners, no shadow.
 - **Shadows:** avoid. Use surface colour to separate things.
 
