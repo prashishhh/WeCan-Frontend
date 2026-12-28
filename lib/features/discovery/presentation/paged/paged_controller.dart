@@ -33,12 +33,13 @@ abstract class PagedController<T> extends AsyncNotifier<PagedItems<T>> {
   }
 
   /// Adds the next page. Does nothing while one is on its way or when
-  /// everything is loaded.
-  Future<void> loadMore() async {
+  /// everything is loaded. After a failure it only works when the person
+  /// asked [again], so scrolling never repeats a request that fails.
+  Future<void> loadMore({bool again = false}) async {
     final before = state.value;
     final cursor = before?.nextCursor;
     if (before == null || cursor == null || before.isLoadingMore) return;
-    if (state.isLoading) return;
+    if (state.isLoading || (before.moreFailed && !again)) return;
     state = AsyncData(
       PagedItems(items: before.items, nextCursor: cursor, isLoadingMore: true),
     );

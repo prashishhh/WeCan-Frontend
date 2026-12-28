@@ -14,9 +14,9 @@ import 'package:we_can/features/discovery/presentation/action_failure.dart';
 import 'package:we_can/features/discovery/presentation/paged/paged_items.dart';
 
 /// A page with one long list: a back button, a title, and rows that are
-/// built only when they come on screen. The next page loads before the
+/// built only when they come near the screen. The next page loads before the
 /// person reaches the end.
-class PagedListPage<T> extends StatelessWidget {
+class PagedListPage<T> extends StatefulWidget {
   const PagedListPage({
     required this.title,
     required this.emptyText,
@@ -26,138 +26,241 @@ class PagedListPage<T> extends StatelessWidget {
     required this.onRefresh,
     required this.onLoadMore,
     required this.onFinishProfile,
+    this.isShown,
+    this.subtitle,
+    this.filters,
+    this.lead,
+    this.footer,
     super.key,
   });
 
   final String title;
 
-  /// Said when nothing fits. The app never fills the gap with samples.
-  final String emptyText;
+  /// Stands under the title, such as the area the list is about.
+  final Widget? subtitle;
+
+  /// What the list can be narrowed to. It goes from edge to edge and stays
+  /// while another list loads.
+  final Widget? filters;
+
+  /// Said when nothing fits. The app never fills the gap with samples. Null
+  /// when [lead] says enough.
+  final String? emptyText;
+
+  /// Comes before the first item, once the list has loaded.
+  final Widget? lead;
+
+  /// Comes after the last item, such as where the list is from. It shows as
+  /// soon as there are items, not only at the end of all pages.
+  final Widget? footer;
   final AsyncValue<PagedItems<T>> list;
-  final Widget Function(BuildContext context, T item) itemBuilder;
-  final VoidCallback onBack;
+
+  /// Leaves out loaded items that do not belong here any more. Null shows
+  /// everything.
+  final bool Function(T item)? isShown;
+
+  /// Builds one item. It also gets the one shown before it, so a list can
+  /// put a title above each new group.
+  final Widget Function(BuildContext context, T item, T? before) itemBuilder;
+
+  /// Null when the list is a tab of its own.
+  final VoidCallback? onBack;
   final Future<void> Function() onRefresh;
-  final VoidCallback onLoadMore;
+  final void Function({bool again}) onLoadMore;
   final VoidCallback onFinishProfile;
 
+  @override
+  State<PagedListPage<T>> createState() => _PagedListPageState<T>();
+}
+
+class _PagedListPageState<T> extends State<PagedListPage<T>> {
   /// How far from the end the next page is asked for: about one screen.
   static const _ahead = 800.0;
+  static const _maxTitleScale = 1.2;
 
-  bool _onScroll(ScrollMetrics metrics) {
-    final loaded = list.value;
+  final _scroll = ScrollController();
+
+  /// What is loaded. Another area is another list, so while it loads the
+  /// old one does not linger.
+  PagedItems<T>? get _loaded =>
+      widget.list.isReloading ? null : widget.list.value;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkSoon();
+  }
+
+  @override
+  void didUpdateWidget(PagedListPage<T> old) {
+    super.didUpdateWidget(old);
+    if (old.list != widget.list) _checkSoon();
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// A page of items may not fill the screen. Nobody can scroll then, so
+  /// the next page has to come without that.
+  void _checkSoon() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted && _scroll.hasClients) _loadAhead(_scroll.position);
+  });
+
+  void _loadAhead(ScrollMetrics metrics) {
+    final loaded = _loaded;
     if (loaded != null &&
         loaded.nextCursor != null &&
         !loaded.isLoadingMore &&
         !loaded.moreFailed &&
         metrics.axis == Axis.vertical &&
         metrics.extentAfter < _ahead) {
-      onLoadMore();
+      widget.onLoadMore();
     }
-    return false;
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final loaded = list.value;
+    final loaded = _loaded;
+    final onBack = widget.onBack;
     return Scaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.medium,
-                vertical: AppSpacing.extraSmall,
+            if (onBack != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.medium,
+                  vertical: AppSpacing.extraSmall,
+                ),
+                child: RoundIconButton(
+                  icon: AppIcons.back,
+                  label: strings.backLabel,
+                  onTap: onBack,
+                ),
               ),
-              child: RoundIconButton(
-                icon: AppIcons.back,
-                label: strings.backLabel,
-                onTap: onBack,
-              ),
-            ),
-            Expanded(
-              child: loaded != null
-                  ? _list(context, loaded)
-                  : list.hasError && !list.isLoading
-                  ? _problem(strings, list.error)
-                  : Center(
-                      child: CircularProgressIndicator(
-                        semanticsLabel: strings.homeLoading,
-                      ),
-                    ),
-            ),
+            Expanded(child: _page(context, loaded)),
           ],
         ),
       ),
     );
   }
 
-  Widget _list(BuildContext context, PagedItems<T> loaded) {
-    final secondary = AppPanelColors.of(context).secondary;
+  Widget _page(BuildContext context, PagedItems<T>? loaded) {
+    final strings = AppLocalizations.of(context);
+    final subtitle = widget.subtitle;
+    final filters = widget.filters;
     return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: NotificationListener<ScrollMetricsNotification>(
-        // Also when the first page is shorter than the screen.
-        onNotification: (change) => _onScroll(change.metrics),
-        child: NotificationListener<ScrollNotification>(
-          onNotification: (scroll) => _onScroll(scroll.metrics),
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.screenEdge,
-                  AppSpacing.small,
-                  AppSpacing.screenEdge,
-                  AppSpacing.small,
-                ),
-                sliver: SliverToBoxAdapter(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      title,
-                      style: Theme.of(context).textTheme.headlineLarge,
-                    ),
+      onRefresh: widget.onRefresh,
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (scroll) {
+          _loadAhead(scroll.metrics);
+          return false;
+        },
+        child: CustomScrollView(
+          controller: _scroll,
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.small)),
+            _inset(
+              Semantics(
+                header: true,
+                // A one-word title would otherwise break in the middle.
+                child: MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: _maxTitleScale,
+                  child: Text(
+                    widget.title,
+                    style: Theme.of(context).textTheme.headlineLarge,
                   ),
                 ),
               ),
-              if (loaded.items.isEmpty && loaded.nextCursor == null)
-                SliverPadding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.screenEdge,
-                  ),
-                  sliver: SliverToBoxAdapter(
-                    child: Text(
-                      emptyText,
-                      style: AppTypography.body.style(secondary),
-                    ),
-                  ),
-                ),
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.screenEdge,
-                ),
-                sliver: SliverList.builder(
-                  itemCount: loaded.items.length,
-                  itemBuilder: (context, index) =>
-                      itemBuilder(context, loaded.items[index]),
-                ),
-              ),
+            ),
+            if (subtitle != null) _inset(subtitle),
+            if (filters != null)
               SliverToBoxAdapter(
-                child: _ListEnd(
-                  isLoading: loaded.isLoadingMore,
-                  hasFailed: loaded.moreFailed,
-                  onRetry: onLoadMore,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppSpacing.small,
+                  ),
+                  child: filters,
                 ),
               ),
-            ],
-          ),
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: subtitle == null && filters == null
+                    ? AppSpacing.mediumLarge
+                    : AppSpacing.small,
+              ),
+            ),
+            if (loaded != null)
+              ..._items(context, loaded)
+            else
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: widget.list.hasError && !widget.list.isLoading
+                    ? _problem(strings, widget.list.error)
+                    : Center(
+                        child: CircularProgressIndicator(
+                          semanticsLabel: strings.homeLoading,
+                        ),
+                      ),
+              ),
+          ],
         ),
       ),
     );
   }
+
+  List<Widget> _items(BuildContext context, PagedItems<T> loaded) {
+    final isShown = widget.isShown;
+    final items = isShown == null
+        ? loaded.items
+        : loaded.items.where(isShown).toList();
+    final emptyText = widget.emptyText;
+    final lead = widget.lead;
+    final footer = widget.footer;
+    return [
+      if (lead != null) _inset(lead),
+      if (emptyText != null && items.isEmpty && loaded.nextCursor == null)
+        _inset(
+          Text(
+            emptyText,
+            style: AppTypography.body.style(
+              AppPanelColors.of(context).secondary,
+            ),
+          ),
+        ),
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenEdge),
+        sliver: SliverList.builder(
+          itemCount: items.length,
+          itemBuilder: (context, index) => widget.itemBuilder(
+            context,
+            items[index],
+            index == 0 ? null : items[index - 1],
+          ),
+        ),
+      ),
+      if (footer != null && items.isNotEmpty) _inset(footer),
+      SliverToBoxAdapter(
+        child: _ListEnd(
+          isLoading: loaded.isLoadingMore,
+          hasFailed: loaded.moreFailed,
+          onRetry: () => widget.onLoadMore(again: true),
+        ),
+      ),
+    ];
+  }
+
+  static Widget _inset(Widget child) => SliverPadding(
+    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenEdge),
+    sliver: SliverToBoxAdapter(child: child),
+  );
 
   Widget _problem(AppLocalizations strings, Object? error) {
     final needsProfile =
@@ -169,7 +272,7 @@ class PagedListPage<T> extends StatelessWidget {
         title: strings.needsProfileTitle,
         message: strings.needsProfileBody,
         actionLabel: strings.needsProfileAction,
-        onAction: onFinishProfile,
+        onAction: widget.onFinishProfile,
       );
     }
     final failure = error is AppException
@@ -183,7 +286,7 @@ class PagedListPage<T> extends StatelessWidget {
       title: isOffline ? strings.offlineTitle : strings.homeFailedTitle,
       message: isOffline ? strings.offlineBody : strings.homeFailedBody,
       actionLabel: strings.tryAgain,
-      onAction: onRefresh,
+      onAction: widget.onRefresh,
     );
   }
 }

@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/time/clock.dart';
-import 'package:we_can/features/discovery/domain/area.dart';
 import 'package:we_can/features/discovery/domain/discovery_home.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
+import 'package:we_can/features/discovery/presentation/area/chosen_area.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/photo_expiry.dart';
 
@@ -19,17 +19,6 @@ final class HomeData {
 
   /// The person's own photo, small. Null without one.
   final String? ownPhoto;
-}
-
-/// The area the person is looking at instead of their own. Null means their
-/// own. It lasts until the app closes and never changes the saved area.
-final chosenAreaProvider = NotifierProvider<ChosenArea, Area?>(ChosenArea.new);
-
-class ChosenArea extends Notifier<Area?> {
-  @override
-  Area? build() => null;
-
-  void choose(Area? area) => state = area;
 }
 
 /// Supplies the home page's data, and loads it again for another area.

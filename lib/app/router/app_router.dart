@@ -16,6 +16,7 @@ import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
 import 'package:we_can/features/discovery/presentation/item/item_page.dart';
+import 'package:we_can/features/discovery/presentation/lists/item_list_page.dart';
 import 'package:we_can/features/discovery/presentation/now/free_now_page.dart';
 import 'package:we_can/features/discovery/presentation/now/free_person_page.dart';
 import 'package:we_can/features/discovery/presentation/now/invitation_page.dart';
@@ -316,6 +317,18 @@ GoRouter createAppRouter({
           ),
         ),
       ),
+      GoRoute(
+        path: RoutePaths.list,
+        name: RouteNames.list,
+        redirect: (context, state) =>
+            _section(state) == null ? RoutePaths.home : null,
+        builder: (context, state) => ItemListPage(
+          section: _section(state)!,
+          onOpen: (destination) => _openFromHome(context, destination),
+          onBack: () => _back(context, RouteNames.home),
+          onSessionEnded: () => _endSession(context),
+        ),
+      ),
       ..._nowRoutes,
       if (kDebugMode)
         GoRoute(
@@ -375,6 +388,13 @@ void _openFromHome(BuildContext context, HomeDestination destination) {
           PlanType.activity => ItemType.activity,
           PlanType.event => ItemType.event,
         }, plan.id),
+      );
+    case OwnEntryDestination(:final entry):
+      _openItem(context, entry.ref);
+    case SectionDestination(:final section) when section != HomeSection.people:
+      context.pushNamed(
+        RouteNames.list,
+        pathParameters: {'section': section.name},
       );
     case NowDestination():
       context.pushNamed(RouteNames.now);
@@ -488,6 +508,14 @@ void _openItem(BuildContext context, ItemRef item, {DiscoveryItem? preview}) =>
       pathParameters: {'type': item.type.name, 'id': item.id},
       extra: preview,
     );
+
+/// Which list the address names, or null for an unknown one. People have a
+/// page of their own, with more than a list.
+HomeSection? _section(GoRouterState state) {
+  final section = HomeSection.values
+      .asNameMap()[state.pathParameters['section']];
+  return section == HomeSection.people ? null : section;
+}
 
 /// Which thing the address names, or null for an unknown kind.
 ItemRef? _itemRef(GoRouterState state) {

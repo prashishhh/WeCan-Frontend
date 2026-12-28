@@ -419,15 +419,15 @@ void main() {
       await show(tester, freeNowPage());
       expect(repository.asked, [null]);
       // Rows outside the screen are not built.
-      expect(find.text('P19 is free now'), findsNothing);
-      await tester.scrollUntilVisible(find.text('P19 is free now'), 400);
+      expect(find.text('P19'), findsNothing);
+      await tester.scrollUntilVisible(find.text('P19'), 400);
       await tester.pumpAndSettle();
       expect(repository.asked, [null, 'b']);
-      await tester.scrollUntilVisible(find.text('P39 is free now'), 400);
+      await tester.scrollUntilVisible(find.text('P39'), 400);
       await tester.pumpAndSettle();
       expect(repository.asked, [null, 'b']);
-      await tester.scrollUntilVisible(find.text('P19 is free now'), -300);
-      expect(find.text('P19 is free now'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('P19'), -300);
+      expect(find.text('P19'), findsOneWidget);
     });
 
     testWidgets('a page that fails is asked for again only on request', (
@@ -439,11 +439,23 @@ void main() {
       };
       repository.nextPageFails = true;
       await show(tester, freeNowPage());
-      expect(find.text('Riya is free now'), findsOneWidget);
+      expect(find.text('Riya'), findsOneWidget);
       expect(repository.asked, [null, 'b']);
       repository.nextPageFails = false;
       await tap(tester, 'Try again');
-      expect(find.text('Nima is free now'), findsOneWidget);
+      expect(find.text('Nima'), findsOneWidget);
+    });
+
+    testWidgets('stay on the page when a refresh fails', (tester) async {
+      repository.people = {
+        null: ListPage([person('Riya')]),
+      };
+      await show(tester, freeNowPage());
+      repository.loadFailure = const AppException(AppFailure.server);
+      await tester.fling(find.text('Riya'), const Offset(0, 400), 1000);
+      await tester.pumpAndSettle();
+      expect(repository.asked, hasLength(2));
+      expect(find.text('Riya'), findsOneWidget);
     });
 
     testWidgets('leave the list when their time is over', (tester) async {
@@ -451,11 +463,11 @@ void main() {
         null: ListPage([person('Riya'), person('Priya', minutes: 1)]),
       };
       await show(tester, freeNowPage());
-      expect(find.text('Food · 1 minute left'), findsOneWidget);
+      expect(find.text('1 minute left'), findsOneWidget);
       clock = now.add(const Duration(minutes: 2));
       await tester.pump(const Duration(seconds: 30));
-      expect(find.text('Priya is free now'), findsNothing);
-      await tap(tester, 'Riya is free now');
+      expect(find.text('Priya'), findsNothing);
+      await tap(tester, 'Riya');
       expect(events, ['open Riya']);
     });
 
@@ -523,7 +535,7 @@ void main() {
     testWidgets('opens from the list', (tester) async {
       repository.waiting = [invitation];
       await show(tester, invitationsPage());
-      await tap(tester, 'Kiran wants to meet');
+      await tap(tester, 'Kiran');
       expect(events, ['open Kiran']);
     });
 

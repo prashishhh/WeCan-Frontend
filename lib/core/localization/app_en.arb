@@ -804,6 +804,30 @@
   "nowEndBody": "People can't see you any more, and waiting invitations end too.",
   "nowMatchedBody": "Your chat is open and nobody else sees you. If your plan falls through, show yourself again.",
   "nowFreeTitle": "Free now",
+  "listsInArea": "in {area}",
+  "@listsInArea": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "listsInNepal": "in all of Nepal",
+  "listsFilter": "Show only",
+  "listsAll": "All",
+  "listsOwnCommunities": "Yours",
+  "listsOwnApplications": "You applied",
+  "listsAnyDay": "Any day",
+  "listsThisWeek": "This week",
+  "listsNothingFits": "Nothing fits this filter.",
+  "listsStanding": "{standing, select, runs{You help run it} member{You are a member} asked{Request sent} invited{You are invited} applied{Application sent} other{}}",
+  "@listsStanding": {
+    "placeholders": {
+      "standing": {
+        "type": "String"
+      }
+    }
+  },
   "nowFreeEmpty": "Nobody is free right now. Look again in a while.",
   "nowPersonFree": "{name} is free now",
   "@nowPersonFree": {

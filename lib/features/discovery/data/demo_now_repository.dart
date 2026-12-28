@@ -24,25 +24,6 @@ final class DemoNowRepository implements NowRepository {
 
   static const _sessionId = 'own';
 
-  /// The backend's fifteen categories.
-  static const _categories = [
-    Choice(code: 'arts-and-culture', name: 'Arts and culture'),
-    Choice(code: 'board-games', name: 'Board games'),
-    Choice(code: 'coffee-and-tea', name: 'Coffee and tea'),
-    Choice(code: 'cycling', name: 'Cycling'),
-    Choice(code: 'food', name: 'Food'),
-    Choice(code: 'hiking-and-trekking', name: 'Hiking and trekking'),
-    Choice(code: 'language-practice', name: 'Language practice'),
-    Choice(code: 'movies', name: 'Movies'),
-    Choice(code: 'music', name: 'Music'),
-    Choice(code: 'sightseeing', name: 'Sightseeing'),
-    Choice(code: 'sports', name: 'Sports'),
-    Choice(code: 'studying', name: 'Studying'),
-    Choice(code: 'volunteering', name: 'Volunteering'),
-    Choice(code: 'walking-and-running', name: 'Walking and running'),
-    Choice(code: 'other', name: 'Something else'),
-  ];
-
   static const _free = [
     ('riya', 'Riya', 'coffee-and-tea', 95, 'Up for a chat and a cold brew.'),
     ('kiran', 'Kiran', 'walking-and-running', 52, 'An easy loop, any pace.'),
@@ -78,7 +59,7 @@ final class DemoNowRepository implements NowRepository {
   }
 
   @override
-  Future<List<Choice>> categories() async => _categories;
+  Future<List<Choice>> categories() async => DemoDiscoveryRepository.interests;
 
   @override
   Future<void> start(NowChoices choices) async {
@@ -102,7 +83,7 @@ final class DemoNowRepository implements NowRepository {
         id: _sessionId,
         status: status,
         endsAt: endsAt,
-        category: _categories
+        category: DemoDiscoveryRepository.interests
             .where((one) => one.code == code)
             .firstOrNull
             ?.name,
@@ -146,7 +127,9 @@ final class DemoNowRepository implements NowRepository {
           userId: id,
           name: name,
           photo: _discovery.photo(id),
-          category: _categories.firstWhere((one) => one.code == category),
+          category: DemoDiscoveryRepository.interests.firstWhere(
+            (one) => one.code == category,
+          ),
           area: DemoDiscoveryRepository.homeArea,
           note: note,
           endsAt: _openedAt.add(Duration(minutes: minutes)),

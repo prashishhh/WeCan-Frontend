@@ -15,6 +15,7 @@ abstract final class RouteNames {
   static const home = 'home';
   static const profile = 'profile';
   static const item = 'item';
+  static const list = 'list';
   static const now = 'now';
   static const freeNow = 'freeNow';
   static const freePerson = 'freePerson';
@@ -40,6 +41,7 @@ abstract final class RoutePaths {
   static const home = '/home';
   static const profile = '/profile';
   static const item = '/items/:type/:id';
+  static const list = '/lists/:section';
   static const now = '/now';
   static const freeNow = '/now/people';
   static const freePerson = '/now/people/:id';

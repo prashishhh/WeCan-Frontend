@@ -60,6 +60,51 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
     Area(code: 'dharan', name: 'Dharan', district: 'Sunsari'),
   ];
 
+  /// The backend's categories of activities, communities and WE CAN NOW.
+  static const interests = [
+    Choice(code: 'arts-and-culture', name: 'Arts and culture'),
+    Choice(code: 'board-games', name: 'Board games'),
+    Choice(code: 'coffee-and-tea', name: 'Coffee and tea'),
+    Choice(code: 'cycling', name: 'Cycling'),
+    Choice(code: 'food', name: 'Food'),
+    Choice(code: 'hiking-and-trekking', name: 'Hiking and trekking'),
+    Choice(code: 'language-practice', name: 'Language practice'),
+    Choice(code: 'movies', name: 'Movies'),
+    Choice(code: 'music', name: 'Music'),
+    Choice(code: 'sightseeing', name: 'Sightseeing'),
+    Choice(code: 'sports', name: 'Sports'),
+    Choice(code: 'studying', name: 'Studying'),
+    Choice(code: 'volunteering', name: 'Volunteering'),
+    Choice(code: 'walking-and-running', name: 'Walking and running'),
+    Choice(code: 'other', name: 'Something else'),
+  ];
+
+  /// The backend's categories of places.
+  static const placeCategories = [
+    _cafe,
+    Choice(code: 'restaurant', name: 'Restaurants'),
+    _park,
+    Choice(code: 'viewpoint', name: 'Viewpoints'),
+    Choice(code: 'culture', name: 'Culture'),
+    Choice(code: 'attraction', name: 'Attractions'),
+    Choice(code: 'shopping', name: 'Markets and malls'),
+    Choice(code: 'sports', name: 'Sports'),
+    Choice(code: 'fitness', name: 'Fitness'),
+    Choice(code: 'library', name: 'Libraries'),
+    Choice(code: 'community-centre', name: 'Community centres'),
+    Choice(code: 'coworking', name: 'Coworking'),
+  ];
+
+  /// The backend's categories of opportunities.
+  static const opportunityCategories = [
+    _volunteering,
+    Choice(code: 'skill-exchange', name: 'Skill exchange'),
+    Choice(code: 'creative-partnership', name: 'Creative partnership'),
+    Choice(code: 'project-collaboration', name: 'Project collaboration'),
+    Choice(code: 'study', name: 'Study'),
+    Choice(code: 'networking', name: 'Networking'),
+  ];
+
   static const _volunteering = Choice(
     code: 'volunteering',
     name: 'Volunteering',
@@ -126,19 +171,43 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
     ];
   }
 
-  /// The card of one thing, or null when the demo has none by that name.
-  DiscoveryItem? find(ItemRef ref) {
-    final items = <DiscoveryItem>[
-      ..._people(),
-      ..._activities(),
-      _ownActivity(),
-      ..._events(),
-      ..._communities(),
-      for (final places in _places().values) ...places,
-      ..._opportunities(),
-    ];
-    return items.where((item) => ItemRef.of(item) == ref).firstOrNull;
+  /// The whole list of [type], in the order of the backend. The home page
+  /// shows only its beginning. Null for [area] means all of Nepal.
+  List<DiscoveryItem> all(ItemType type, {Area? area}) {
+    final here = area == null || area == _bharatpur;
+    return switch (type) {
+      ItemType.person => [
+        if (!isNewcomer)
+          for (final person in _people())
+            if (!participation.blocked.contains(person.id)) person,
+      ],
+      ItemType.activity =>
+        here
+            ? (<Activity>[..._activities(), ..._moreActivities()]
+                ..sort((a, b) => a.startsAt.compareTo(b.startsAt)))
+            : const [],
+      ItemType.event =>
+        here
+            ? (<Event>[..._events(), ..._moreEvents()]
+                ..sort((a, b) => a.startsAt.compareTo(b.startsAt)))
+            : const [],
+      ItemType.community =>
+        here ? [..._communities(), ..._moreCommunities()] : const [],
+      ItemType.place => <Place>[
+        for (final entry in _places().entries)
+          if (area == null || area.code == entry.key) ...entry.value,
+        if (here) ..._morePlaces(),
+      ]..sort((a, b) => a.name.compareTo(b.name)),
+      ItemType.opportunity =>
+        here ? [..._opportunities(), ..._moreOpportunities()] : const [],
+    };
   }
+
+  /// The card of one thing, or null when the demo has none by that name.
+  DiscoveryItem? find(ItemRef ref) => [
+    ...all(ref.type),
+    if (ref.type == ItemType.activity) _ownActivity(),
+  ].where((item) => item.id == ref.id).firstOrNull;
 
   /// The one activity the person hosts themselves.
   static const ownActivityId = 'games';
@@ -379,5 +448,114 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
       category: _volunteering,
       publisherName: 'Weekend Cyclists',
     ),
+  ];
+
+  List<Activity> _moreActivities() => [
+    Activity(
+      id: 'sketching',
+      title: 'Sketching in the park',
+      startsAt: _day(2, 15),
+      hostName: 'Riya',
+      hostPhoto: photo('riya'),
+      capacity: 5,
+      going: 2,
+    ),
+    Activity(
+      id: 'football',
+      title: 'Five-a-side football',
+      startsAt: _day(8, 16, 30),
+      hostName: 'Suman',
+      hostPhoto: photo('suman'),
+      capacity: 10,
+      going: 9,
+    ),
+  ];
+
+  List<Event> _moreEvents() => [
+    Event(id: 'book-swap', title: 'Winter book swap', startsAt: _day(9, 11)),
+    Event(
+      id: 'ride',
+      title: 'Sunday river ride',
+      startsAt: _day(12, 7),
+      cover: photo('bike'),
+    ),
+  ];
+
+  List<Community> _moreCommunities() => [
+    Community(
+      id: 'trail-walkers',
+      name: 'Trail Walkers',
+      category: const Choice(
+        code: 'hiking-and-trekking',
+        name: 'Hiking and trekking',
+      ),
+      members: 86,
+      cover: photo('flags'),
+    ),
+    const Community(
+      id: 'board-gamers',
+      name: 'Tuesday Board Games',
+      category: Choice(code: 'board-games', name: 'Board games'),
+      members: 31,
+    ),
+    const Community(
+      id: 'film-circle',
+      name: 'Film Circle',
+      category: Choice(code: 'movies', name: 'Movies'),
+      members: 47,
+    ),
+  ];
+
+  List<Opportunity> _moreOpportunities() => [
+    Opportunity(
+      id: 'mural',
+      title: 'Paint a mural together',
+      category: const Choice(
+        code: 'creative-partnership',
+        name: 'Creative partnership',
+      ),
+      publisherName: 'Asha',
+      closesAt: _day(25, 18),
+    ),
+    const Opportunity(
+      id: 'study-group',
+      title: 'Evening study group',
+      category: Choice(code: 'study', name: 'Study'),
+      publisherName: 'Book Friends',
+    ),
+  ];
+
+  /// Enough invented places for the list to need a second page.
+  List<Place> _morePlaces() => [
+    for (final (name, code) in const [
+      ('Banyan Coffee House', 'cafe'),
+      ('Central Badminton Hall', 'sports'),
+      ('Corner Bakery', 'cafe'),
+      ('Craft Museum', 'culture'),
+      ('Desk and Tea', 'coworking'),
+      ('East Side Market', 'shopping'),
+      ('Family Kitchen', 'restaurant'),
+      ('Garden Restaurant', 'restaurant'),
+      ('Green Field Park', 'park'),
+      ('Hilltop Lookout', 'viewpoint'),
+      ('Lakeside Garden', 'park'),
+      ('Morning Gym', 'fitness'),
+      ('Neighbourhood Hall', 'community-centre'),
+      ('Old Bridge', 'attraction'),
+      ('Open Air Theatre', 'culture'),
+      ('Quiet Reading Room', 'library'),
+      ('Station Tea Room', 'cafe'),
+      ('Sunset Point', 'viewpoint'),
+      ('Swimming Pool', 'sports'),
+      ('Town Bazaar', 'shopping'),
+      ('Yoga Studio', 'fitness'),
+    ])
+      Place(
+        id: name.toLowerCase().replaceAll(' ', '-'),
+        name: name,
+        category: placeCategories.firstWhere((one) => one.code == code),
+        area: _bharatpur,
+        cover: name == 'Banyan Coffee House' ? photo('place_cafe') : null,
+      ),
   ];
 }

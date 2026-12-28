@@ -8,6 +8,17 @@ sealed class DiscoveryItem {
   const DiscoveryItem({required this.id});
 
   final String id;
+
+  /// What a card or row shows of it. An activity has no picture of its own,
+  /// so it shows its host.
+  PhotoLinks? get picture => switch (this) {
+    Person(:final photo) => photo,
+    Activity(:final hostPhoto) => hostPhoto,
+    Event(:final cover) ||
+    Community(:final cover) ||
+    Place(:final cover) => cover,
+    Opportunity() => null,
+  };
 }
 
 /// Someone who chose to appear in People.

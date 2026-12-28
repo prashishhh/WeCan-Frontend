@@ -1,14 +1,21 @@
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
+import 'package:we_can/features/discovery/domain/item_ref.dart';
+import 'package:we_can/features/discovery/domain/own_entry.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
 
 /// The rows of the home page, in their order.
 enum HomeSection {
-  people,
-  activities,
-  events,
-  communities,
-  places,
-  opportunities,
+  people(ItemType.person),
+  activities(ItemType.activity),
+  events(ItemType.event),
+  communities(ItemType.community),
+  places(ItemType.place),
+  opportunities(ItemType.opportunity);
+
+  const HomeSection(this.type);
+
+  /// What the row, and the whole list behind it, holds.
+  final ItemType type;
 }
 
 /// Where a tap on the home page leads. The page only names it; the app's
@@ -65,6 +72,13 @@ final class ItemDestination extends HomeDestination {
   const ItemDestination(this.item);
 
   final DiscoveryItem item;
+}
+
+/// Something from the person's own lists.
+final class OwnEntryDestination extends HomeDestination {
+  const OwnEntryDestination(this.entry);
+
+  final OwnEntry entry;
 }
 
 final class PlanDestination extends HomeDestination {
