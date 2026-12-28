@@ -32,7 +32,7 @@ From top to bottom:
 - A place, event, community or person without a picture, or with one that does not load, shows the look without a picture (`PhotoOr`). For a place that is a small drawing of its category (`PlacePicture`), otherwise the category's icon or navy.
 - The drawings are code, one function per category in `presentation/place_scene/place_scenes.dart`, all made of the shapes in `SceneBrush` and the colours in `ScenePalette`. They show a kind of place, never a real one. A category the app does not know gets a street; to give it its own drawing, add a function and its code to `placeSceneFor`.
 - The app never fills a gap with a stock photo. The pictures in `assets/demo` belong to the sample data only.
-- "© OpenStreetMap contributors" stands under the places and opens [the licence page](../../decisions/0005-openstreetmap-link.md).
+- The OpenStreetMap credit stands on the page of each place, not here, see [decision 0005](../../decisions/0005-openstreetmap-link.md).
 
 ## States
 

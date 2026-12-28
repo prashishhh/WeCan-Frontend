@@ -18,7 +18,6 @@ class HomeRow extends StatelessWidget {
     required this.cards,
     required this.onSeeAll,
     required this.onOtherArea,
-    this.footer,
     super.key,
   });
 
@@ -27,9 +26,6 @@ class HomeRow extends StatelessWidget {
   final List<Widget> cards;
   final VoidCallback onSeeAll;
   final VoidCallback onOtherArea;
-
-  /// Shown under the cards, not under the empty message.
-  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +45,6 @@ class HomeRow extends StatelessWidget {
           _Empty(message: section.empty(strings), onOtherArea: onOtherArea)
         else
           CardRail(cardWidth: cardWidth, children: cards),
-        if (!isEmpty) ?footer,
       ],
     );
   }

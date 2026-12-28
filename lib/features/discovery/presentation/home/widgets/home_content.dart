@@ -20,7 +20,6 @@ import 'package:we_can/features/discovery/presentation/widgets/event_card.dart';
 import 'package:we_can/features/discovery/presentation/widgets/opportunity_card.dart';
 import 'package:we_can/features/discovery/presentation/widgets/person_card.dart';
 import 'package:we_can/features/discovery/presentation/widgets/place_card.dart';
-import 'package:we_can/features/discovery/presentation/widgets/places_credit.dart';
 
 /// The loaded home page. A feature that is switched off leaves no trace: no
 /// row, no shortcut and no card.
@@ -142,7 +141,6 @@ class HomeContent extends ConsumerWidget {
         HomeSection.opportunities => OpportunityCard.width,
       },
       cards: [for (final item in items) _card(item, text)],
-      footer: section == HomeSection.places ? const PlacesCredit() : null,
       onSeeAll: () => onOpen(SectionDestination(section)),
       onOtherArea: onChangeArea,
     );

@@ -194,8 +194,6 @@ void main() {
     // The shortcut and the row; places is on but empty.
     expect(find.text('Places'), findsNWidgets(2));
     expect(find.text('No places here yet.'), findsOneWidget);
-    // Nothing to credit without places.
-    expect(find.text('© OpenStreetMap contributors'), findsNothing);
   });
 
   testWidgets('an empty page offers another area', (tester) async {
@@ -419,12 +417,6 @@ void main() {
       await tester.pump();
       expect(repository.asked, hasLength(2));
       expect(find.byType(Skeleton), findsNothing);
-    });
-
-    testWidgets('credit OpenStreetMap with a link', (tester) async {
-      await show(tester, FakeDiscoveryRepository(home(place())));
-      await tester.tap(find.text('© OpenStreetMap contributors'));
-      expect(links.opened, [openStreetMapCopyright]);
     });
   });
 

@@ -20,8 +20,8 @@ abstract interface class ExternalLinkOpener {
   Future<bool> openChecked(Uri url);
 }
 
-/// Where OpenStreetMap explains its licence. Every list of places links to
-/// it, as the licence asks.
+/// Where OpenStreetMap explains its licence. The page of a place links to
+/// it, as the licence asks, see decision 0005.
 final openStreetMapCopyright = Uri.https('www.openstreetmap.org', 'copyright');
 
 /// Supplies the link opener, allowing only the hosts of configured pages and
