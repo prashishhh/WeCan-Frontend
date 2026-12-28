@@ -10,7 +10,8 @@ abstract interface class NotificationRepository {
 
   Future<void> markRead(String id);
 
-  /// Marks everything up to [until] as read. What arrived after the person
-  /// last looked stays unread.
-  Future<void> markAllRead({required DateTime until});
+  /// Marks everything up to [newest] as read. What arrived after it stays
+  /// unread. The moment comes from the backend, never from the phone's
+  /// clock: `newest.createdAtText` is sent as it is.
+  Future<void> markAllRead({required AppNotification newest});
 }

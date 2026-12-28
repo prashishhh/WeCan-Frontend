@@ -4,6 +4,7 @@ import 'package:we_can/features/discovery/domain/app_notification.dart';
 import 'package:we_can/features/discovery/domain/list_page.dart';
 import 'package:we_can/features/discovery/domain/photo_links.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
+import 'package:we_can/features/discovery/presentation/home/home_controller.dart';
 import 'package:we_can/features/discovery/presentation/paged/paged_controller.dart';
 import 'package:we_can/features/discovery/presentation/paged/paged_items.dart';
 
@@ -41,20 +42,25 @@ class NotificationsController extends PagedController<AppNotification> {
     }
   }
 
-  /// Marks everything up to the newest one on the page as read. Returns
-  /// whether it worked.
+  /// Marks everything up to the newest one on the page as read, then loads
+  /// the list and the number on the bell again. Returns whether it worked.
   Future<bool> markAllRead() async {
     final before = state.value?.items ?? const <AppNotification>[];
     if (before.isEmpty) return true;
     change((items) => [for (final one in items) one.asRead()]);
+    var worked = true;
     try {
       await ref
           .read(notificationRepositoryProvider)
-          .markAllRead(until: before.first.createdAt);
-      return true;
+          .markAllRead(newest: before.first);
     } on AppException {
-      if (ref.mounted) ref.invalidateSelf();
-      return false;
+      worked = false;
     }
+    if (ref.mounted) {
+      ref
+        ..invalidate(homeControllerProvider)
+        ..invalidateSelf();
+    }
+    return worked;
   }
 }

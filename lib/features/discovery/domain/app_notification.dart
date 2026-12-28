@@ -92,12 +92,13 @@ enum NotificationKind {
   static NotificationKind? parse(String code) => _byCode[code];
 }
 
-/// The person who caused a notification.
+/// The person who caused a notification. The photo is null while they do
+/// not appear in People.
 typedef NotificationActor = ({String userId, String name, PhotoLinks? photo});
 
-/// The plan, community or opportunity a notification is about. The title is
-/// null when the backend names only the record.
-typedef NotificationSubject = ({ItemRef ref, String? title});
+/// The plan, community or opportunity a notification is about, with its
+/// title as it is now.
+typedef NotificationSubject = ({ItemRef ref, String title});
 
 /// Something that happened while the person was away.
 ///
@@ -107,6 +108,7 @@ final class AppNotification {
     required this.id,
     required this.kind,
     required this.createdAt,
+    required this.createdAtText,
     required this.isRead,
     this.actor,
     this.subject,
@@ -115,20 +117,26 @@ final class AppNotification {
   final String id;
   final NotificationKind kind;
   final DateTime createdAt;
+
+  /// The same moment exactly as the backend wrote it. It is sent back
+  /// unchanged to mark everything up to here as read.
+  final String createdAtText;
   final bool isRead;
 
   /// Null when nobody is named: a reminder, a decision of the team, or a
   /// request to join, which stands for everybody who waits.
   final NotificationActor? actor;
 
-  /// Null when it is about nothing with a page of its own. Whether the
-  /// person may still see it is only known once its page is opened.
+  /// Null when it is about nothing with a page of its own, or about
+  /// something the person may not open now. The app then names no title,
+  /// not even one it showed before, and opens nothing.
   final NotificationSubject? subject;
 
   AppNotification asRead() => AppNotification(
     id: id,
     kind: kind,
     createdAt: createdAt,
+    createdAtText: createdAtText,
     isRead: true,
     actor: actor,
     subject: subject,

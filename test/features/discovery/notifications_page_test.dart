@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/errors/app_exception.dart';
@@ -11,6 +12,7 @@ import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/list_page.dart';
 import 'package:we_can/features/discovery/domain/notification_repository.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
+import 'package:we_can/features/discovery/presentation/home/home_controller.dart';
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
 import 'package:we_can/features/discovery/presentation/notifications/notification_words.dart';
 import 'package:we_can/features/discovery/presentation/notifications/notifications_page.dart';
@@ -22,11 +24,13 @@ final class _FakeNotifications implements NotificationRepository {
   List<AppNotification> items = [];
   AppException? failure;
   AppException? changeFailure;
+  int loads = 0;
   final read = <String>[];
-  final readUntil = <DateTime>[];
+  final readUntil = <String>[];
 
   @override
   Future<ListPage<AppNotification>> notifications({String? cursor}) async {
+    loads++;
     if (failure case final failure?) throw failure;
     return ListPage(items);
   }
@@ -38,14 +42,16 @@ final class _FakeNotifications implements NotificationRepository {
   }
 
   @override
-  Future<void> markAllRead({required DateTime until}) async {
-    readUntil.add(until);
+  Future<void> markAllRead({required AppNotification newest}) async {
+    readUntil.add(newest.createdAtText);
     if (changeFailure case final failure?) throw failure;
+    items = [for (final one in items) one.asRead()];
   }
 }
 
 void main() {
   late _FakeNotifications notifications;
+  late FakeDiscoveryRepository discovery;
   late List<HomeDestination> opened;
   late int sessionsEnded;
 
@@ -61,6 +67,8 @@ void main() {
     id: kind.name,
     kind: kind,
     createdAt: harnessNow.subtract(ago),
+    // Finer than a clock on the phone could say.
+    createdAtText: '${kind.name} 04:05:00.1234567+00:00',
     isRead: isRead,
     actor: from == null ? null : (userId: 'u1', name: from, photo: null),
     subject: about,
@@ -70,6 +78,7 @@ void main() {
 
   setUp(() {
     notifications = _FakeNotifications();
+    discovery = FakeDiscoveryRepository(const DiscoveryHome(area: null));
     opened = [];
     sessionsEnded = 0;
   });
@@ -87,9 +96,7 @@ void main() {
     ),
     overrides: [
       notificationRepositoryProvider.overrideWithValue(from ?? notifications),
-      discoveryRepositoryProvider.overrideWithValue(
-        FakeDiscoveryRepository(const DiscoveryHome(area: null)),
-      ),
+      discoveryRepositoryProvider.overrideWithValue(discovery),
     ],
     isDark: look?.isDark ?? false,
     scale: look?.scale ?? 1,
@@ -113,10 +120,7 @@ void main() {
 
     test('work without a title or a name', () {
       expect(
-        one(
-          NotificationKind.activityCancelled,
-          about: (ref: walk, title: null),
-        ).sentence(strings),
+        one(NotificationKind.activityCancelled).sentence(strings),
         'An activity was cancelled.',
       );
       // The backend names nobody here: it stands for everybody who waits.
@@ -153,15 +157,13 @@ void main() {
     expect(find.text('10 minutes ago'), findsOneWidget);
   });
 
-  testWidgets('one opens its page and is read, even without a title', (
-    tester,
-  ) async {
+  testWidgets('one opens its page and is read', (tester) async {
     notifications
       ..items = [
         one(
           NotificationKind.activityInvited,
           from: 'Asha',
-          about: (ref: walk, title: null),
+          about: (ref: walk, title: 'Market walk'),
         ),
       ]
       // Taken back in the meantime: not worth a message.
@@ -175,6 +177,17 @@ void main() {
     expect(notifications.read, ['activityInvited']);
     expect(row, findsNothing);
     expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('one about something hidden names no title and opens nothing', (
+    tester,
+  ) async {
+    notifications.items = [one(NotificationKind.activityChanged)];
+    await show(tester);
+    await tester.tap(find.text('An activity has a new time or place.'));
+    await tester.pumpAndSettle();
+    expect(opened, isEmpty);
+    expect(notifications.read, ['activityChanged']);
   });
 
   testWidgets('one without a page is only marked as read', (tester) async {
@@ -194,11 +207,17 @@ void main() {
       one(NotificationKind.reportReviewed, ago: const Duration(days: 1)),
     ];
     await show(tester);
+    // The home page below this one listens for its bell.
+    ProviderScope.containerOf(tester.element(find.byType(NotificationsPage)))
+        .listen(homeControllerProvider, (_, _) {});
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Mark all as read'));
     await tester.pumpAndSettle();
-    expect(notifications.readUntil, [
-      harnessNow.subtract(const Duration(minutes: 10)),
-    ]);
+    // Exactly as the backend wrote it.
+    expect(notifications.readUntil, ['photoApproved 04:05:00.1234567+00:00']);
+    // The list and the number on the bell are loaded again.
+    expect(notifications.loads, 2);
+    expect(discovery.asked, hasLength(2));
     expect(find.text('Mark all as read'), findsNothing);
   });
 

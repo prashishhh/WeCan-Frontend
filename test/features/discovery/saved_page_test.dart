@@ -63,8 +63,9 @@ void main() {
     );
     saved = _FakeSaved();
     items = FakeItemRepository(
-      await DemoItemRepository(demo)
-          .details(const ItemRef(ItemType.place, 'city-park')),
+      (await DemoItemRepository(demo)
+              .page(const ItemRef(ItemType.place, 'city-park')))
+          .details,
     );
     opened = [];
     sessionsEnded = 0;
@@ -115,9 +116,24 @@ void main() {
     expect(find.text('Nothing saved of this kind.'), findsOneWidget);
   });
 
-  testWidgets('shows what the backend sends without a category', (
-    tester,
-  ) async {
+  testWidgets('shows the category and host of an activity', (tester) async {
+    saved.items = [
+      SavedItem(
+        ref: const ItemRef(ItemType.activity, 'game'),
+        title: 'Badminton doubles',
+        startsAt: harnessNow.add(const Duration(days: 1)),
+        areaName: 'Bharatpur',
+        category: const Choice(code: 'sports', name: 'Sports'),
+        // Someone who does not appear in People has no photo.
+        host: (userId: 'u1', name: 'Bikash', photo: null),
+      ),
+    ];
+    await show(tester);
+    expect(find.text('Sports · Bikash · Bharatpur'), findsOneWidget);
+    expect(find.text('B'), findsOneWidget);
+  });
+
+  testWidgets('names the kind where a category is missing', (tester) async {
     saved.items = const [
       SavedItem(ref: ItemRef(ItemType.place, 'x'), title: 'Old Library'),
     ];

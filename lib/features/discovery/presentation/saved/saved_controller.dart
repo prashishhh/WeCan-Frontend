@@ -25,7 +25,7 @@ class SavedController extends PagedController<SavedItem> {
       ref.read(savedRepositoryProvider).saved(type: type, cursor: cursor);
 
   @override
-  PhotoLinks? photoOf(SavedItem item) => item.picture;
+  PhotoLinks? photoOf(SavedItem item) => item.cover ?? item.host?.photo;
 
   @override
   String idOf(SavedItem item) => '${item.ref.type.name}/${item.ref.id}';

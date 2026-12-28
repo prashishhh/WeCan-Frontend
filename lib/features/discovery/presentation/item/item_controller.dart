@@ -11,17 +11,6 @@ import 'package:we_can/features/discovery/presentation/lists/item_list_controlle
 import 'package:we_can/features/discovery/presentation/photo_expiry.dart';
 import 'package:we_can/features/discovery/presentation/saved/saved_controller.dart';
 
-/// What the page of one thing shows.
-final class ItemPageData {
-  const ItemPageData({required this.details, required this.isSaved});
-
-  final ItemDetails details;
-
-  /// Null when it cannot be saved or could not be read. The bookmark is
-  /// then left out instead of showing a guess.
-  final bool? isSaved;
-}
-
 /// Supplies the page of one thing.
 final itemControllerProvider = AsyncNotifierProvider.autoDispose
     .family<ItemController, ItemPageData, ItemRef>(
@@ -39,24 +28,13 @@ class ItemController extends AsyncNotifier<ItemPageData> {
 
   @override
   Future<ItemPageData> build() async {
-    final saved = _isSaved();
-    final details = await _repository.details(itemRef);
-    final isSaved = await saved;
+    final page = await _repository.page(itemRef);
     reloadWhenPhotosExpire(
       ref,
-      photoOf(details.item)?.expiresAt,
+      photoOf(page.details.item)?.expiresAt,
       ref.read(clockProvider)(),
     );
-    return ItemPageData(details: details, isSaved: isSaved);
-  }
-
-  Future<bool?> _isSaved() async {
-    if (!itemRef.canBeSaved) return null;
-    try {
-      return await _repository.isSaved(itemRef);
-    } on AppException {
-      return null;
-    }
+    return page;
   }
 
   /// Turns the bookmark over at once, and back again when it fails.

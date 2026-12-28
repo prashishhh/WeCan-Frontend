@@ -6,25 +6,22 @@ What a person kept with the bookmark on an [item page](ITEM_PAGES.md), the last 
 
 ## Where the data comes from
 
-`GET /saved?cursor=&limit=` for the list, and `DELETE /saved/{type}/{id}` to remove what is gone.
+`GET /saved?type=&cursor=&limit=` for the list, and `DELETE /saved/{type}/{id}` to remove what is gone.
 
 | Field | Shown |
 | --- | --- |
 | `type`, `id` | Which page a tap opens |
-| `available` false | "No longer available" and Remove. The backend gives no reason, so the page gives none. |
-| `title`, `areaName`, `startsAt` | The words. A row without an area or a start leaves it out. |
+| `available` false | "No longer available" and Remove. The backend gives no reason and no other field, so the page shows none. |
+| `title`, `areaName` | The words. Without an area it is left out. |
+| `startsAt` | When a plan is, above its title |
+| `category` | What it is: above the title, or below it for a plan |
+| `cover` | The photo of an event, community or place. A place without one shows the drawing of its category. |
+| `host` | Activities only: the face, or the first letter of the name without a photo, and the name |
 
-Items of a feature that is switched off are not in the answer.
-
-## Not in the backend yet
-
-The page works without these and uses them once they are sent:
-
-| Asked for | Until then |
-| --- | --- |
-| `category` | The kind instead, such as "Place" |
-| `cover`, and the host's photo for an activity | The row has words only |
-| `?type=` to show one kind | The filters must stay hidden, or they would only filter the pages loaded so far |
+- **One kind alone** sends `type`. Each kind has a list and a cursor of its own, so changing it starts at the first page.
+- **Switched off.** Items of a feature that is off are not in the answer.
+- **Photos.** Links last one hour. The list loads again for new ones, and no link is stored.
+- **The bookmark** on an item page comes from `saved` in that page's own answer.
 
 ## Where things are
 
@@ -39,4 +36,4 @@ Saving and removing belong to `ItemRepository.setSaved`. Its limit of 500 items 
 
 ## Tests
 
-`test/features/discovery/saved_page_test.dart` covers opening, one kind alone, what is gone, missing fields, every failure, and the page in the light, in the dark, on a small phone and in very large text. `test/flows` saves something and finds it here.
+`test/features/discovery/saved_page_test.dart` covers opening, one kind alone, what is gone, categories and hosts, every failure, and the page in the light, in the dark, on a small phone and in very large text. `test/flows` saves something and finds it here.

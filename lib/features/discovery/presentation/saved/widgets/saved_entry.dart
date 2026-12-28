@@ -11,9 +11,10 @@ import 'package:we_can/features/discovery/domain/saved_item.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 import 'package:we_can/features/discovery/presentation/place_scene/place_picture.dart';
 import 'package:we_can/features/discovery/presentation/widgets/entries.dart';
+import 'package:we_can/features/discovery/presentation/widgets/face_picture.dart';
 
 /// One saved thing, in the look of the whole lists: its picture if it has
-/// one, and when it is or what it is.
+/// one, or the face of the host for an activity.
 class SavedEntry extends StatelessWidget {
   const SavedEntry({
     required this.item,
@@ -29,25 +30,36 @@ class SavedEntry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final category = item.category;
+    final kind = category == null
+        ? text.strings.savedType(item.ref.type.name)
+        : item.ref.type == ItemType.place
+        ? text.placeCategory(category)
+        : category.name;
     final startsAt = item.startsAt;
-    final isPlace = item.ref.type == ItemType.place;
+    final host = item.host;
     final words = (
-      above: startsAt != null
-          ? text.dayAndTime(startsAt)
-          : category == null
-          ? text.strings.savedType(item.ref.type.name)
-          : isPlace
-          ? text.placeCategory(category)
-          : category.name,
+      above: startsAt == null ? kind : text.dayAndTime(startsAt),
       name: item.title ?? '',
-      below: item.areaName,
+      // A plan says when it is first, so what it is moves down.
+      below: [
+        if (startsAt != null) kind,
+        ?host?.name,
+        ?item.areaName,
+      ].join(' · '),
     );
+    if (host != null) {
+      return PictureEntry(
+        picture: FacePicture(photo: host.photo?.small, name: host.name),
+        words: words,
+        onTap: onTap,
+      );
+    }
     return PhotoOr(
-      source: item.picture?.small,
+      source: item.cover?.small,
       builder: (context, photo, onFailed) {
         final picture = photo != null
             ? Photo(photo, onFailed: onFailed)
-            : isPlace && category != null
+            : item.ref.type == ItemType.place && category != null
             ? PlacePicture(category: category)
             : null;
         return picture == null

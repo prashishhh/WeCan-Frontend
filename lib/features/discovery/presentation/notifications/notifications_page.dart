@@ -114,7 +114,6 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   }
 
   Future<void> _markAllRead() async {
-    _hasRead = true;
     final worked = await _controller.markAllRead();
     if (!worked) _say((strings) => strings.homeFailedTitle);
   }

@@ -13,6 +13,17 @@ final class DemoSavedRepository implements SavedRepository {
 
   final DemoDiscoveryRepository _discovery;
 
+  /// The cards of plans do not show a category, so it is named here.
+  static const _planCategories = {
+    'badminton': Choice(code: 'sports', name: 'Sports'),
+    'football': Choice(code: 'sports', name: 'Sports'),
+    'spice': Choice(code: 'food', name: 'Food'),
+    'sketching': Choice(code: 'arts', name: 'Arts and culture'),
+    'hike': Choice(code: 'hiking', name: 'Hiking and trekking'),
+    'ride': Choice(code: 'cycling', name: 'Cycling'),
+    'craft': Choice(code: 'arts', name: 'Arts and culture'),
+  };
+
   @override
   Future<ListPage<SavedItem>> saved({ItemType? type, String? cursor}) async {
     await Future<void>.delayed(_discovery.delay);
@@ -28,7 +39,10 @@ final class DemoSavedRepository implements SavedRepository {
     final (String title, DateTime? startsAt, Choice? category) = switch (item) {
       Person(:final displayName) => (displayName, null, null),
       Activity(:final title, :final startsAt) ||
-      Event(:final title, :final startsAt) => (title, startsAt, null),
+      Event(
+        :final title,
+        :final startsAt,
+      ) => (title, startsAt, _planCategories[ref.id]),
       Community(:final name, :final category) ||
       Place(:final name, :final category) => (name, null, category),
       Opportunity(:final title, :final category) => (title, null, category),
@@ -41,7 +55,10 @@ final class DemoSavedRepository implements SavedRepository {
       areaName: item is Place
           ? item.area.name
           : DemoDiscoveryRepository.homeArea.name,
-      picture: item.picture,
+      cover: item is Activity ? null : item.picture,
+      host: item is Activity
+          ? (userId: item.id, name: item.hostName, photo: item.hostPhoto)
+          : null,
     );
   }
 }

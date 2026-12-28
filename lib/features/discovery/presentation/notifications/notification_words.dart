@@ -31,10 +31,8 @@ extension NotificationWords on AppNotification {
       ),
       NotificationTopic.account => strings.notificationAboutAccount(code),
     };
-    // "An activity was cancelled", when its title is not known.
-    return subject?.title == null
-        ? toBeginningOfSentenceCase(sentence)
-        : sentence;
+    // "An activity was cancelled", without a title.
+    return subject == null ? toBeginningOfSentenceCase(sentence) : sentence;
   }
 
   /// Null when there is nothing more to see.

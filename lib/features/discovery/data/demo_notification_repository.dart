@@ -32,10 +32,10 @@ final class DemoNotificationRepository implements NotificationRepository {
   Future<void> markRead(String id) async => _unread.remove(id);
 
   @override
-  Future<void> markAllRead({required DateTime until}) async =>
+  Future<void> markAllRead({required AppNotification newest}) async =>
       _unread.removeAll([
         for (final one in _all)
-          if (!one.createdAt.isAfter(until)) one.id,
+          if (!one.createdAt.isAfter(newest.createdAt)) one.id,
       ]);
 
   static List<AppNotification> _samples(
@@ -114,11 +114,14 @@ final class DemoNotificationRepository implements NotificationRepository {
       id: kind.name,
       kind: kind,
       createdAt: createdAt,
+      createdAtText: createdAt.toUtc().toIso8601String(),
       isRead: false,
       actor: person is Person
           ? (userId: person.id, name: person.displayName, photo: person.photo)
           : null,
-      subject: about == null ? null : (ref: about, title: title),
+      subject: about != null && title != null
+          ? (ref: about, title: title)
+          : null,
     );
   }
 }
