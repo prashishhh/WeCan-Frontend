@@ -13,9 +13,11 @@ import 'package:we_can/features/discovery/presentation/paged/paged_items.dart';
 /// A page with one long list: a back button, a title, and rows that are
 /// built only when they come near the screen. The next page loads before the
 /// person reaches the end.
+///
+/// A page whose rows are large already passes a [header] instead of a
+/// [title].
 class PagedListPage<T> extends StatefulWidget {
   const PagedListPage({
-    required this.title,
     required this.emptyText,
     required this.list,
     required this.itemBuilder,
@@ -23,15 +25,32 @@ class PagedListPage<T> extends StatefulWidget {
     required this.onRefresh,
     required this.onLoadMore,
     required this.onFinishProfile,
+    this.title,
+    this.header,
+    this.bottomBar,
+    this.problem,
     this.isShown,
     this.subtitle,
     this.filters,
     this.lead,
     this.footer,
     super.key,
-  });
+  }) : assert(
+         (title == null) != (header == null),
+         'A list needs a title or a header, and not both.',
+       );
 
-  final String title;
+  final String? title;
+
+  /// Stays at the top in the place of the back button and [title]. It has
+  /// a way back of its own.
+  final Widget? header;
+
+  /// Floats over the lower edge. The list ends above it.
+  final Widget? bottomBar;
+
+  /// Says why the list did not load. Null for the usual [LoadProblem].
+  final Widget Function(Object? error)? problem;
 
   /// Stands under the title, such as the area the list is about.
   final Widget? subtitle;
@@ -122,13 +141,18 @@ class _PagedListPageState<T> extends State<PagedListPage<T>> {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final loaded = _loaded;
-    final onBack = widget.onBack;
+    final header = widget.header;
+    final onBack = header == null ? widget.onBack : null;
     return Scaffold(
+      // The list runs behind the bar and ends above it.
+      extendBody: true,
+      bottomNavigationBar: widget.bottomBar,
       body: SafeArea(
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            ?header,
             if (onBack != null)
               Padding(
                 padding: const EdgeInsets.symmetric(
@@ -150,6 +174,7 @@ class _PagedListPageState<T> extends State<PagedListPage<T>> {
 
   Widget _page(BuildContext context, PagedItems<T>? loaded) {
     final strings = AppLocalizations.of(context);
+    final title = widget.title;
     final subtitle = widget.subtitle;
     final filters = widget.filters;
     return RefreshIndicator(
@@ -164,19 +189,20 @@ class _PagedListPageState<T> extends State<PagedListPage<T>> {
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.small)),
-            _inset(
-              Semantics(
-                header: true,
-                // A one-word title would otherwise break in the middle.
-                child: MediaQuery.withClampedTextScaling(
-                  maxScaleFactor: _maxTitleScale,
-                  child: Text(
-                    widget.title,
-                    style: Theme.of(context).textTheme.headlineLarge,
+            if (title != null)
+              _inset(
+                Semantics(
+                  header: true,
+                  // A one-word title would otherwise break in the middle.
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: _maxTitleScale,
+                    child: Text(
+                      title,
+                      style: Theme.of(context).textTheme.headlineLarge,
+                    ),
                   ),
                 ),
               ),
-            ),
             if (subtitle != null) _inset(subtitle),
             if (filters != null)
               SliverToBoxAdapter(
@@ -189,7 +215,7 @@ class _PagedListPageState<T> extends State<PagedListPage<T>> {
               ),
             SliverToBoxAdapter(
               child: SizedBox(
-                height: subtitle == null && filters == null
+                height: title != null && subtitle == null && filters == null
                     ? AppSpacing.mediumLarge
                     : AppSpacing.small,
               ),
@@ -200,11 +226,12 @@ class _PagedListPageState<T> extends State<PagedListPage<T>> {
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: widget.list.hasError && !widget.list.isLoading
-                    ? LoadProblem(
-                        error: widget.list.error,
-                        onRetry: widget.onRefresh,
-                        onFinishProfile: widget.onFinishProfile,
-                      )
+                    ? widget.problem?.call(widget.list.error) ??
+                          LoadProblem(
+                            error: widget.list.error,
+                            onRetry: widget.onRefresh,
+                            onFinishProfile: widget.onFinishProfile,
+                          )
                     : Center(
                         child: CircularProgressIndicator(
                           semanticsLabel: strings.homeLoading,

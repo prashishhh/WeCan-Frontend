@@ -8,6 +8,8 @@ import 'package:we_can/features/discovery/domain/now_session.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/domain/photo_links.dart';
 
+import 'now_samples.dart';
+
 void main() {
   final now = DateTime.utc(2026, 12, 28, 6);
 
@@ -76,11 +78,8 @@ void main() {
   });
 
   test('a session empties its ring over two hours', () {
-    NowSession session(int minutes) => NowSession(
-      id: 'own',
-      status: NowStatus.active,
-      endsAt: now.add(Duration(minutes: minutes)),
-    );
+    NowSession session(int minutes) =>
+        nowSession(endsAt: now.add(Duration(minutes: minutes)));
     expect(session(120).ringAt(now), 1);
     expect(session(30).ringAt(now), 0.25);
     expect(session(180).ringAt(now), 1);

@@ -6,8 +6,9 @@ import 'package:we_can/features/discovery/presentation/action_runner.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/home/home_controller.dart';
 import 'package:we_can/features/discovery/presentation/now/free_people_controller.dart';
-import 'package:we_can/features/discovery/presentation/now/invitations_controller.dart';
+import 'package:we_can/features/discovery/presentation/now/met_plans.dart';
 import 'package:we_can/features/discovery/presentation/now/now_controller.dart';
+import 'package:we_can/features/discovery/presentation/now/requests_controller.dart';
 import 'package:we_can/features/discovery/presentation/safety/safety_sheets.dart';
 
 /// Report and block on a page about somebody in WE CAN NOW. The report is
@@ -29,15 +30,15 @@ mixin NowSafety<T extends ConsumerStatefulWidget> on ActionRunner<T> {
     if (!mounted) return;
     switch (choice) {
       case SafetyChoice.report:
-        await _report(target);
+        await reportNow(target);
       case SafetyChoice.block:
-        await _block(name, userId);
+        await blockPerson(name, userId);
       case null:
         break;
     }
   }
 
-  Future<void> _report(NowReportTarget target) async {
+  Future<void> reportNow(NowReportTarget target) async {
     final reason = await chooseReportReason(context, type: ItemType.person);
     if (reason == null || !mounted) return;
     final sent = await run(
@@ -46,18 +47,20 @@ mixin NowSafety<T extends ConsumerStatefulWidget> on ActionRunner<T> {
     if (sent && mounted) say(AppLocalizations.of(context).reportSent);
   }
 
-  Future<void> _block(String name, String userId) async {
+  Future<void> blockPerson(String name, String userId) async {
     final sure = await confirmBlock(context, name: name);
     if (!sure || !mounted) return;
     final blocked = await run(
       () => ref.read(safetyRepositoryProvider).block(userId),
     );
     if (!blocked || !mounted) return;
+    ref.read(metPlansProvider.notifier).forget(userId);
+    ref.read(nowControllerProvider.notifier).forgetMeeting();
     ref
       ..invalidate(homeControllerProvider)
       ..invalidate(nowControllerProvider)
       ..invalidate(freePeopleControllerProvider)
-      ..invalidate(invitationsControllerProvider);
+      ..invalidate(requestsProvider);
     say(AppLocalizations.of(context).blocked);
     close();
   }

@@ -26,16 +26,26 @@ enum ActionRefusal {
     'community_closed' ||
     'event_closed' ||
     'event_full' ||
+    'invitation_closed' ||
     'listing_closed' ||
     'not_open' ||
     'now_already_active' ||
     'now_ended' ||
+    'now_not_longer' ||
     'read_only' ||
     'registration_closed' ||
     'request_already_waiting' => changed,
     _ => other,
   };
 }
+
+/// Whether [error] is about something the person wrote, which they can
+/// correct on the spot.
+bool isAboutText(AppException error) => const {
+  'contact_details_not_allowed',
+  'invalid_note',
+  'text_not_allowed',
+}.contains(error.code);
 
 /// Explains [error] in a short sentence.
 String actionFailureText(AppException error, AppLocalizations strings) {
@@ -48,8 +58,9 @@ String actionFailureText(AppException error, AppLocalizations strings) {
     'now_paused' => strings.nowPausedFirst,
     'profile_hidden' => strings.actionProfileHidden,
     'saved_list_full' => strings.savedListFull,
-    'text_not_allowed' => strings.applyTextNotAllowed,
+    'invalid_note' || 'text_not_allowed' => strings.applyTextNotAllowed,
     'already_applied' ||
+    'now_unavailable' ||
     'request_closed' ||
     'request_too_soon' ||
     'waiting_for_check' => strings.actionNotNow,

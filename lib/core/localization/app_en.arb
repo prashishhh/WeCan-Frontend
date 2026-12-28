@@ -340,14 +340,6 @@
   "nowMeetingSomeone": "You're meeting someone",
   "nowChatOpen": "Your chat is open",
   "nowOpenChat": "Open chat",
-  "nowInvitations": "{count, plural, =1{1 invitation} other{{count} invitations}}",
-  "@nowInvitations": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "nowManage": "Change",
   "nowLeftWithCategory": "{category}, {time}",
   "@nowLeftWithCategory": {
@@ -356,6 +348,340 @@
         "type": "String"
       },
       "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nowIntent": "{intent, select, friendship{Friendship} socializing{Socializing} activities{Activities} study{Study} fitness{Fitness} exploration{Exploring} professionalNetworking{Professional networking} other{}}",
+  "@nowIntent": {
+    "placeholders": {
+      "intent": {
+        "type": "String"
+      }
+    }
+  },
+  "nowUpFor": "Up for {something}",
+  "@nowUpFor": {
+    "placeholders": {
+      "something": {
+        "type": "String"
+      }
+    }
+  },
+  "nowUpForIntent": "{intent, select, friendship{Up for making a friend} socializing{Up for some company} activities{Up for doing something} study{Up for studying together} fitness{Up for a workout} exploration{Up for exploring} professionalNetworking{Up for meeting professionals} other{Free right now}}",
+  "@nowUpForIntent": {
+    "placeholders": {
+      "intent": {
+        "type": "String"
+      }
+    }
+  },
+  "nowInArea": "{area}, now",
+  "@nowInArea": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "nowRequests": "Requests",
+  "nowWaiting": "{count, plural, =1{1 request} other{{count} requests}}",
+  "@nowWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nowAsk": "Ask to meet",
+  "nowAskName": "Ask {name} to meet",
+  "@nowAskName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nowAsked": "Asked",
+  "nowMoreAbout": "Report or block {name}",
+  "@nowMoreAbout": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nowOver": "Not free any more",
+  "nowShortMinutes": "{minutes} min",
+  "@nowShortMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "nowShortHours": "{hours} hr",
+  "@nowShortHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "nowShortHoursMinutes": "{hours} hr {minutes} min",
+  "@nowShortHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "nowMinutesUnit": "min",
+  "nowHoursUnit": "hr",
+  "nowOffTitle": "Not available right now",
+  "nowOffBody": "We Can Now is switched off for the moment. Everything else works as usual.",
+  "nowHiddenProfileTitle": "Show your profile to take part",
+  "nowHiddenProfileBody": "Your profile is hidden. Show it in People, and you can see who is free.",
+  "nowToday": "Today near you",
+  "nowSafetyTip": "Meet in a public place, and tell a friend.",
+  "nowRequestsLeft": "{count, plural, =1{1 request left.} other{{count} requests left.}}",
+  "@nowRequestsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nowNoRequestsLeft": "You have no requests left. Try again later.",
+  "nowProfile": "Profile",
+  "nowConnectSent": "Requested",
+  "nowConnectAnswer": "Answer",
+  "nowNoteHint": "Add a note (optional)",
+  "nowNobodyTitle": "Nobody is free near you right now",
+  "nowNobodyBody": "Say that you are free, or join something today.",
+  "nowNobodyBodyFree": "Others can find you while your time runs.",
+  "nowOfflineBody": "We Can Now needs the internet to show who is free.",
+  "nowProfileBody": "Add a photo and what you are looking for. Then you can see who is free and ask to meet.",
+  "nowGoneTitle": "This is no longer available",
+  "nowGoneBody": "The request was taken back, or the time is over.",
+  "nowSeeOthers": "See who's free now",
+  "nowDockUntil": "Until {time}",
+  "@nowDockUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nowDockInvite": "Say what you feel like",
+  "nowHidden": "Hidden",
+  "nowHiddenBody": "Nobody can ask now",
+  "nowHiddenLeft": "{hidden}, {time}",
+  "@nowHiddenLeft": {
+    "placeholders": {
+      "hidden": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nowDockMeeting": "Meeting {name}",
+  "@nowDockMeeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nowPlanCancelled": "Your plan with {name} was cancelled",
+  "@nowPlanCancelled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nowMoreTime": "More time",
+  "nowPause": "Pause",
+  "nowContinue": "Continue",
+  "nowResume": "Show me again",
+  "nowEnd": "End",
+  "nowEndTitle": "End it now?",
+  "nowEndBody": "People can't see you any more, and waiting requests end too.",
+  "nowAddMinutes": "+{minutes} min",
+  "@nowAddMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "nowAddHour": "+1 hour",
+  "nowAddHourAndHalf": "+1½ hours",
+  "nowAddTime": "Add this time",
+  "nowMoreTimeTitle": "How much longer?",
+  "nowMoreTimeHint": "Two hours is the longest, counted from your start.",
+  "nowUntilShort": "until {time}",
+  "@nowUntilShort": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nowNext": "Next",
+  "nowNoteQuestion": "What do you feel like?",
+  "nowNoteHelp": "Optional. No phone number, email or link.",
+  "nowNoteCount": "{used} of {limit}",
+  "@nowNoteCount": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "nowCategories": "Feel like something?",
+  "nowOptional": "optional",
+  "nowIntentsTitle": "What are you looking for?",
+  "nowIntentsHint": "Choose at least one.",
+  "nowDialLabel": "How long you're free",
+  "nowLength": "{length, select, half{30 min} one{1 hour} oneAndHalf{1½ hours} other{2 hours}}",
+  "@nowLength": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "nowAudienceTitle": "Who can see you?",
+  "nowAudienceNearby": "People nearby",
+  "nowAudienceConnections": "My connections",
+  "nowAudienceHelp": "Nearby: people in {area} who look for the same. My connections: only they see you, wherever they are.",
+  "@nowAudienceHelp": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "nowYourCity": "your city",
+  "nowArea": "Area",
+  "nowPreviewTitle": "What others see",
+  "nowYou": "You",
+  "nowPreviewNearby": "You will be shown to people in {area} until {time}. You can pause or end it at any time.",
+  "@nowPreviewNearby": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nowPreviewConnections": "You will be shown to your connections until {time}. You can pause or end it at any time.",
+  "@nowPreviewConnections": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nowImFree": "I'm free now",
+  "nowReceived": "Received",
+  "nowSent": "Sent",
+  "nowWhichRequests": "Which requests",
+  "nowReceivedEmpty": "Nobody has asked yet. When someone does, you will see it here.",
+  "nowSentEmpty": "You haven't asked anyone yet.",
+  "nowReceivedFor": "For “{words}”",
+  "@nowReceivedFor": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "nowWantsToMeet": "{name} wants to meet",
+  "@nowWantsToMeet": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nowAccepted": "Accepted",
+  "nowAccept": "Accept",
+  "nowDecline": "Decline",
+  "nowDeclineHint": "You can accept one person at a time. If you decline, they are not told.",
+  "nowYouWrote": "You: {note}",
+  "@nowYouWrote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "nowCancel": "Cancel",
+  "nowCantCome": "I can't come",
+  "nowCantComeTitle": "Tell {name} you can't come?",
+  "@nowCantComeTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nowCantComeBody": "{name} is told right away. Your chat stays open, so you can still explain. You cannot ask again for this meeting.",
+  "@nowCantComeBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nowKeepPlan": "Keep the plan",
+  "nowMatchedFirst": "You already accepted someone. Show yourself again first.",
+  "nowPausedFirst": "You're hidden. Continue your session first.",
+  "nowMetTitle": "Did it go well with {name}?",
+  "@nowMetTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nowMetBody": "We don't save your answer.",
+  "nowMetYes": "Yes",
+  "nowMetNo": "No",
+  "nowMetSorry": "Sorry to hear that",
+  "nowMetSorryBody": "{name} is not told what you choose here.",
+  "@nowMetSorryBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nowReportName": "Report {name}",
+  "@nowReportName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nowBlockName": "Block {name}",
+  "@nowBlockName": {
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }
@@ -766,44 +1092,6 @@
   },
   "blockBody": "You won't see or contact each other. They won't be told.",
   "blocked": "Blocked",
-  "nowPageTitle": "How long are you free?",
-  "nowLength": "{length, select, half{30 min} one{1 hour} oneAndHalf{1½ hours} other{2 hours}}",
-  "@nowLength": {
-    "placeholders": {
-      "length": {
-        "type": "String"
-      }
-    }
-  },
-  "nowEnds": "until {time}",
-  "@nowEnds": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "nowDialLabel": "How long you're free",
-  "nowNoteHint": "Add a note (optional)",
-  "nowCategories": "What you feel like doing",
-  "nowSeenNearby": "People in {area} see it",
-  "@nowSeenNearby": {
-    "placeholders": {
-      "area": {
-        "type": "String"
-      }
-    }
-  },
-  "nowSeenNearbyAnywhere": "People in your city see it",
-  "nowSeenByConnections": "Only your connections see it",
-  "nowSeeOthers": "See who's free now",
-  "nowPause": "Hide me",
-  "nowResume": "Show me again",
-  "nowEnd": "End now",
-  "nowEndTitle": "End it now?",
-  "nowEndBody": "People can't see you any more, and waiting invitations end too.",
-  "nowMatchedBody": "Your chat is open and nobody else sees you. If your plan falls through, show yourself again.",
-  "nowFreeTitle": "Free now",
   "listsInArea": "in {area}",
   "@listsInArea": {
     "placeholders": {
@@ -828,58 +1116,6 @@
       }
     }
   },
-  "nowFreeEmpty": "Nobody is free right now. Look again in a while.",
-  "nowPersonFree": "{name} is free now",
-  "@nowPersonFree": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "nowIn": "In {area}",
-  "@nowIn": {
-    "placeholders": {
-      "area": {
-        "type": "String"
-      }
-    }
-  },
-  "nowInviteName": "Invite {name}",
-  "@nowInviteName": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "nowInviteSent": "Invite sent",
-  "nowOver": "Not free any more",
-  "nowInvitationsTitle": "Invitations",
-  "nowInvitationsEmpty": "No invitations right now.",
-  "nowWantsToMeet": "{name} wants to meet",
-  "@nowWantsToMeet": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "nowAccept": "Meet {name}",
-  "@nowAccept": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "nowDecline": "No, thanks",
-  "nowDeclineHint": "If you say no, they won't be told.",
-  "nowDeclined": "Invitation removed.",
-  "nowInvitationOver": "This invitation is over",
-  "nowMeetingBody": "Agree on a public place in your chat. You can stop at any time.",
-  "nowMatchedFirst": "You already said yes to someone. Show yourself again first.",
-  "nowPausedFirst": "You're hidden. Show yourself again first.",
   "noteNoContactDetails": "Leave out phone numbers, email addresses and links.",
   "savedTitle": "Saved",
   "savedEmpty": "Nothing saved yet. Tap the bookmark on a plan, place or community to keep it here.",
@@ -916,7 +1152,7 @@
       }
     }
   },
-  "notificationAboutPeople": "{kind, select, connectionRequested{{name} wants to connect with you.} connectionAccepted{{name} accepted your request. You are connected.} connectionMatched{You and {name} are connected.} messageReceived{{name} sent you a message.} nowInvitationReceived{{name} wants to meet you now.} nowInvitationAccepted{{name} said yes. You can meet now.} nowEnding{Your free time is almost over.} other{}}",
+  "notificationAboutPeople": "{kind, select, connectionRequested{{name} wants to connect with you.} connectionAccepted{{name} accepted your request. You are connected.} connectionMatched{You and {name} are connected.} messageReceived{{name} sent you a message.} nowInvitationReceived{{name} wants to meet you now.} nowInvitationAccepted{{name} accepted. You can meet now.} nowEnding{Your free time is almost over.} nowPlanCancelled{Your plan with {name} was cancelled.} other{}}",
   "@notificationAboutPeople": {
     "placeholders": {
       "kind": {

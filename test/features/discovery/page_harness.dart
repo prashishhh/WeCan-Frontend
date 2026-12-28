@@ -34,6 +34,7 @@ Future<void> showPage(
   WidgetTester tester,
   Widget page, {
   required List<Override> overrides,
+  DateTime Function()? clock,
   bool isDark = false,
   double scale = 1,
   Size size = const Size(390, 844),
@@ -44,7 +45,7 @@ Future<void> showPage(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        clockProvider.overrideWithValue(() => harnessNow),
+        clockProvider.overrideWithValue(clock ?? () => harnessNow),
         ...overrides,
       ],
       child: MaterialApp(

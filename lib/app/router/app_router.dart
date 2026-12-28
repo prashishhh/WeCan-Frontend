@@ -18,11 +18,11 @@ import 'package:we_can/features/discovery/presentation/home/home_destination.dar
 import 'package:we_can/features/discovery/presentation/item/item_page.dart';
 import 'package:we_can/features/discovery/presentation/lists/item_list_page.dart';
 import 'package:we_can/features/discovery/presentation/notifications/notifications_page.dart';
-import 'package:we_can/features/discovery/presentation/now/free_now_page.dart';
 import 'package:we_can/features/discovery/presentation/now/free_person_page.dart';
-import 'package:we_can/features/discovery/presentation/now/invitation_page.dart';
-import 'package:we_can/features/discovery/presentation/now/invitations_page.dart';
 import 'package:we_can/features/discovery/presentation/now/now_page.dart';
+import 'package:we_can/features/discovery/presentation/now/now_start_page.dart';
+import 'package:we_can/features/discovery/presentation/now/request_page.dart';
+import 'package:we_can/features/discovery/presentation/now/requests_page.dart';
 import 'package:we_can/features/discovery/presentation/saved/saved_page.dart';
 import 'package:we_can/features/discovery/presentation/search/search_list_page.dart';
 import 'package:we_can/features/discovery/presentation/search/search_page.dart';
@@ -452,8 +452,18 @@ void _openFromHome(BuildContext context, HomeDestination destination) {
       );
     case NowDestination():
       context.pushNamed(RouteNames.now);
-    case InvitationsDestination():
-      context.pushNamed(RouteNames.nowInvitations);
+    case NowStartDestination():
+      // The page with everybody who is free lies behind the first step.
+      context
+        ..pushNamed(RouteNames.now)
+        ..pushNamed(RouteNames.nowStart);
+    case NowRequestsDestination(:final requestId?):
+      context.pushNamed(
+        RouteNames.nowRequest,
+        pathParameters: {'id': requestId},
+      );
+    case NowRequestsDestination():
+      context.pushNamed(RouteNames.nowRequests);
     case FinishProfileDestination() ||
         MatchChatDestination() ||
         ChatDestination() ||
@@ -470,85 +480,89 @@ void _finishProfile(BuildContext context) =>
 void _openMatchChat(BuildContext context) =>
     _openFromHome(context, const MatchChatDestination());
 
-/// WE CAN NOW. The page of one person comes from its list, because the
-/// backend has no answer for a single session or invitation. An address
-/// without that person leads to the list.
+/// Opens the main page of WE CAN NOW from one that lies above it.
+void _seeWhoIsFree(BuildContext context) =>
+    _openFromHome(context, const NowDestination());
+
+void _openPerson(BuildContext context, String userId) =>
+    _openItem(context, ItemRef(ItemType.person, userId));
+
+/// WE CAN NOW. Every page can be opened by its address alone; what a list
+/// knew already is passed along so that a page shows at once.
 final _nowRoutes = [
   GoRoute(
     path: RoutePaths.now,
     name: RouteNames.now,
-    pageBuilder: (context, state) => MaterialPage(
-      key: state.pageKey,
-      fullscreenDialog: true,
-      child: NowPage(
-        onClose: () => _back(context, RouteNames.home),
-        onSeeOthers: () => context.pushNamed(RouteNames.freeNow),
-        onOpenInvitations: () => context.pushNamed(RouteNames.nowInvitations),
-        onOpenChat: () => _openMatchChat(context),
-        onFinishProfile: () => _finishProfile(context),
-        onSessionEnded: () => _endSession(context),
+    builder: (context, state) => NowPage(
+      onOpenPerson: (free) => context.pushNamed(
+        RouteNames.freePerson,
+        pathParameters: {'id': free.sessionId},
+        extra: free,
       ),
+      onOpenItem: (item) => _openItem(context, ItemRef.of(item), preview: item),
+      onOpenRequests: () => context.pushNamed(RouteNames.nowRequests),
+      onStart: () => context.pushNamed(RouteNames.nowStart),
+      onOpenChat: () => _openMatchChat(context),
+      onClose: () => _back(context, RouteNames.home),
+      onFinishProfile: () => _finishProfile(context),
+      onSessionEnded: () => _endSession(context),
     ),
   ),
   GoRoute(
-    path: RoutePaths.freeNow,
-    name: RouteNames.freeNow,
-    builder: (context, state) => FreeNowPage(
-      onOpen: (person) => context.pushNamed(
-        RouteNames.freePerson,
-        pathParameters: {'id': person.sessionId},
-        extra: person,
+    path: RoutePaths.nowStart,
+    name: RouteNames.nowStart,
+    pageBuilder: (context, state) => MaterialPage(
+      key: state.pageKey,
+      fullscreenDialog: true,
+      child: NowStartPage(
+        onClose: () => _back(context, RouteNames.now),
+        onFinishProfile: () => _finishProfile(context),
+        onSessionEnded: () => _endSession(context),
       ),
-      onBack: () => _back(context, RouteNames.home),
-      onFinishProfile: () => _finishProfile(context),
-      onSessionEnded: () => _endSession(context),
     ),
   ),
   GoRoute(
     path: RoutePaths.freePerson,
     name: RouteNames.freePerson,
-    redirect: (context, state) =>
-        state.extra is FreePerson ? null : RoutePaths.freeNow,
     pageBuilder: (context, state) => MaterialPage(
       key: state.pageKey,
       fullscreenDialog: true,
       child: FreePersonPage(
-        person: state.extra! as FreePerson,
-        onClose: () => _back(context, RouteNames.freeNow),
+        sessionId: state.pathParameters['id']!,
+        preview: switch (state.extra) {
+          final FreePerson free => free,
+          _ => null,
+        },
+        onOpenProfile: (userId) => _openPerson(context, userId),
+        onSeeOthers: () => _back(context, RouteNames.now),
+        onClose: () => _back(context, RouteNames.now),
         onFinishProfile: () => _finishProfile(context),
         onSessionEnded: () => _endSession(context),
       ),
     ),
   ),
   GoRoute(
-    path: RoutePaths.nowInvitations,
-    name: RouteNames.nowInvitations,
-    builder: (context, state) => InvitationsPage(
-      onOpen: (invitation) => context.pushNamed(
-        RouteNames.nowInvitation,
-        pathParameters: {'id': invitation.id},
-        extra: invitation,
-      ),
-      onBack: () => _back(context, RouteNames.home),
+    path: RoutePaths.nowRequests,
+    name: RouteNames.nowRequests,
+    builder: (context, state) => RequestsPage(
+      onOpenProfile: (userId) => _openPerson(context, userId),
+      onOpenChat: () => _openMatchChat(context),
+      onBack: () => _back(context, RouteNames.now),
       onFinishProfile: () => _finishProfile(context),
       onSessionEnded: () => _endSession(context),
     ),
   ),
   GoRoute(
-    path: RoutePaths.nowInvitation,
-    name: RouteNames.nowInvitation,
-    redirect: (context, state) =>
-        state.extra is NowInvitation ? null : RoutePaths.nowInvitations,
-    pageBuilder: (context, state) => MaterialPage(
-      key: state.pageKey,
-      fullscreenDialog: true,
-      child: InvitationPage(
-        invitation: state.extra! as NowInvitation,
-        onClose: () => _back(context, RouteNames.nowInvitations),
-        onOpenChat: () => _openMatchChat(context),
-        onFinishProfile: () => _finishProfile(context),
-        onSessionEnded: () => _endSession(context),
-      ),
+    path: RoutePaths.nowRequest,
+    name: RouteNames.nowRequest,
+    builder: (context, state) => RequestPage(
+      requestId: state.pathParameters['id']!,
+      onOpenProfile: (userId) => _openPerson(context, userId),
+      onOpenChat: () => _openMatchChat(context),
+      onSeeOthers: () => _seeWhoIsFree(context),
+      onBack: () => _back(context, RouteNames.nowRequests),
+      onFinishProfile: () => _finishProfile(context),
+      onSessionEnded: () => _endSession(context),
     ),
   ),
 ];

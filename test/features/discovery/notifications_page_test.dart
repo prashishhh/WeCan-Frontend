@@ -63,6 +63,7 @@ void main() {
     bool isRead = false,
     String? from,
     NotificationSubject? about,
+    String? subjectId,
   }) => AppNotification(
     id: kind.name,
     kind: kind,
@@ -72,6 +73,7 @@ void main() {
     isRead: isRead,
     actor: from == null ? null : (userId: 'u1', name: from, photo: null),
     subject: about,
+    subjectId: subjectId,
   );
 
   setUpAll(loadFonts);
@@ -177,6 +179,35 @@ void main() {
     expect(notifications.read, ['activityInvited']);
     expect(row, findsNothing);
     expect(find.byType(SnackBar), findsNothing);
+  });
+
+  test('one about a meeting opens its request, or We Can Now once it is '
+      'cancelled', () {
+    for (final kind in [
+      NotificationKind.nowInvitationReceived,
+      NotificationKind.nowInvitationAccepted,
+    ]) {
+      expect(
+        one(kind, from: 'Kiran', subjectId: 'i1').destination,
+        isA<NowRequestsDestination>().having(
+          (request) => request.requestId,
+          'request',
+          'i1',
+        ),
+      );
+    }
+    expect(
+      NotificationKind.parse('now_plan_cancelled'),
+      NotificationKind.nowPlanCancelled,
+    );
+    expect(
+      one(
+        NotificationKind.nowPlanCancelled,
+        from: 'Kiran',
+        subjectId: 'i1',
+      ).destination,
+      isA<NowDestination>(),
+    );
   });
 
   testWidgets('one about something hidden names no title and opens nothing', (

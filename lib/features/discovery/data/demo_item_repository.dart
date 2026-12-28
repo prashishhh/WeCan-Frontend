@@ -32,7 +32,7 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
   );
 
   /// Kiran is the one person who asked first.
-  static const _asksFirst = 'kiran';
+  static const asksFirst = 'kiran';
 
   /// Activities whose host answers each person.
   static const _byApproval = {'badminton'};
@@ -122,23 +122,14 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
   }
 
   PersonDetails _person(Person person, ItemRef ref) {
-    final contact = _state.connected.contains(person.id)
-        ? ContactState.connected
-        : _state.asked.contains(ref)
-        ? ContactState.requestSent
-        : person.id == _asksFirst && !_state.declined.contains(person.id)
-        ? ContactState.requestReceived
-        : ContactState.none;
+    final contact = _state.contactWith(person.id, asksFirst: asksFirst);
     return PersonDetails(
       item: person,
       bio: _about[person.id] ?? '',
       interests: [...person.sharedInterests, 'Cooking', 'Films'],
       languages: const ['Nepali', 'English'],
-      contact: contact,
-      requestId: switch (contact) {
-        ContactState.requestSent || ContactState.requestReceived => person.id,
-        _ => null,
-      },
+      contact: contact.state,
+      requestId: contact.requestId,
     );
   }
 
