@@ -48,7 +48,7 @@ class InvitationsPage extends ConsumerWidget {
                 if (invitation.isOpenAt(now)) invitation,
             ]),
           ),
-      itemBuilder: (context, invitation) => NowPersonRow(
+      itemBuilder: (context, invitation, _) => NowPersonRow(
         photo: invitation.photo?.small,
         title: strings.nowWantsToMeet(invitation.name),
         detail: invitation.note.isEmpty

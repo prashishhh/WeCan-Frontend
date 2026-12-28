@@ -247,7 +247,7 @@ void main() {
     await tap(find.text('Trail Walkers'));
     await tap(find.text('Join'));
     await tap(find.bySemanticsLabel('Close').last);
-    expect(find.text('Member'), findsNWidgets(2));
+    expect(find.text('You are a member'), findsNWidgets(2));
 
     // People have a page of their own, so this address leads home.
     final router = GoRouter.of(tester.element(find.text('Trail Walkers')));

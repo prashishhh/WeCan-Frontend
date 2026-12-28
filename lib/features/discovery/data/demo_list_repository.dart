@@ -1,10 +1,13 @@
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
+import 'package:we_can/features/discovery/data/plan_days_range.dart';
 import 'package:we_can/features/discovery/domain/area.dart';
+import 'package:we_can/features/discovery/domain/choice.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/list_page.dart';
 import 'package:we_can/features/discovery/domain/list_repository.dart';
 import 'package:we_can/features/discovery/domain/own_entry.dart';
+import 'package:we_can/features/discovery/domain/plan_days.dart';
 
 /// Hands out the things of [DemoDiscoveryRepository] page by page, as the
 /// server would. There are enough places in Bharatpur for a second page.
@@ -17,10 +20,18 @@ final class DemoListRepository implements ListRepository {
   Future<ListPage<DiscoveryItem>> browse(
     ItemType type, {
     Area? area,
+    String? category,
+    PlanDays days = PlanDays.any,
     String? cursor,
   }) async {
     await Future<void>.delayed(_discovery.delay);
-    final items = _discovery.all(type, area: area);
+    final range = days.rangeAt(_discovery.clock());
+    final items = [
+      for (final item in _discovery.all(type, area: area))
+        if ((category == null || _category(item) == category) &&
+            (range == null || _startsWithin(item, range)))
+          item,
+    ];
     final start = int.tryParse(cursor ?? '') ?? 0;
     final end = start + ListPage.size;
     return ListPage(
@@ -45,6 +56,28 @@ final class DemoListRepository implements ListRepository {
             OwnEntry(ref: ref, title: _title(item), standing: standing),
     ];
   }
+
+  @override
+  Future<List<Choice>> categories(ItemType type) async => switch (type) {
+    ItemType.community => DemoDiscoveryRepository.interests,
+    ItemType.place => DemoDiscoveryRepository.placeCategories,
+    ItemType.opportunity => DemoDiscoveryRepository.opportunityCategories,
+    ItemType.person || ItemType.activity || ItemType.event => const [],
+  };
+
+  static String? _category(DiscoveryItem item) => switch (item) {
+    Community(:final category) ||
+    Place(:final category) ||
+    Opportunity(:final category) => category.code,
+    Person() || Activity() || Event() => null,
+  };
+
+  static bool _startsWithin(DiscoveryItem item, (DateTime, DateTime) range) =>
+      switch (item) {
+        Activity(:final startsAt) || Event(:final startsAt) =>
+          !startsAt.isBefore(range.$1) && startsAt.isBefore(range.$2),
+        _ => true,
+      };
 
   static String _title(DiscoveryItem item) => switch (item) {
     Community(:final name) => name,

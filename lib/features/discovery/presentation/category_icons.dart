@@ -20,14 +20,3 @@ AppIcons interestCategoryIcon(Choice category) => switch (category.code) {
   'walking-and-running' => AppIcons.runnerFilled,
   _ => AppIcons.communitiesFilled,
 };
-
-/// The icon for an opportunity, which has a shorter list of categories of
-/// its own.
-AppIcons opportunityCategoryIcon(Choice category) => switch (category.code) {
-  'creative-partnership' => AppIcons.paletteFilled,
-  'project-collaboration' => AppIcons.puzzleFilled,
-  'skill-exchange' => AppIcons.languageFilled,
-  'study' => AppIcons.booksFilled,
-  'volunteering' => AppIcons.handFilled,
-  _ => AppIcons.communitiesFilled,
-};

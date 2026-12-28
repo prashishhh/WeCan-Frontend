@@ -42,6 +42,14 @@ final class DiscoveryText {
     };
   }
 
+  /// "Today", "Tomorrow" or "Wednesday", for beside the date.
+  String dayName(DateTime moment) =>
+      switch (NepalTime.dayOf(moment).difference(today).inDays) {
+        0 => strings.dayToday,
+        1 => strings.dayTomorrow,
+        _ => DateFormat.EEEE(_locale).format(NepalTime.of(moment)),
+      };
+
   /// "5:30 AM", or "05:30" when the phone uses a 24-hour clock.
   String time(DateTime moment) =>
       _clock(TimeOfDay.fromDateTime(NepalTime.of(moment)));

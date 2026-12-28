@@ -115,7 +115,9 @@ Use the design system's widgets, not raw Material ones, so the Apple-style behav
 - **`showAppSheet`, `SheetBody`, `SheetRow`:** the app's bottom sheet: a title, a sentence, and choices. `showConfirmSheet` asks before a step that others notice or that is hard to undo.
 - **`PhotoOr`:** builds a card with its picture, and again without one when the picture is missing or does not load.
 - **`AppIcon`:** Phosphor icons. Outlines for controls, filled ones for the chosen tab and in place of a picture.
-- **`ListRow`** (in the discovery feature)**:** a row of a long list: a 52 picture with 12 corners, a face or a day, then a Headline, Subheadline lines, and a thin line below. The Large Title of a list grows to 1.3 times at most, so one long word stays whole.
+- **`ChoiceChips`:** a sideways row of words for choosing one: 40 high on the page inside a 48 tap area, 48 on navy. The chosen one is black on white, or white on black in the dark.
+- **`PhotoEntry`, `PictureEntry`, `TitleEntry`** (in the discovery feature)**:** the items of a whole list, told apart by white space of 24, never by lines, arrows or icon boxes. A photo across the page with 28 corners and a Title 1; a picture of 88 by 104 with 18 corners beside a Title 2; or a name in Poster alone. The line above the name is a 600 Subheadline, in the primary colour on the page.
+- **Titles of a whole list** end with the area, "Places in Bharatpur", the second line in the secondary colour. They grow to 1.2 times at most and names in a list to 1.4, so long words stay whole.
 - **`CardRail`, `SectionHeader`:** a sideways row whose cards share one height and stop at the screen's edge, and the title above it.
 - **`AppTabBar`:** solid, a hairline on top, filled icon and primary colour for the chosen tab. No blur. On iPhone it reaches into the space around the home indicator, so it sits as low as in other apps.
 - **`TopFade`, `FadeEdge`:** let a page scroll behind the clock and battery and fade out there, instead of ending at a bar.

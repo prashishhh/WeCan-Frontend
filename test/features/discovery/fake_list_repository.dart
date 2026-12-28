@@ -1,15 +1,18 @@
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/features/discovery/domain/area.dart';
+import 'package:we_can/features/discovery/domain/choice.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/list_page.dart';
 import 'package:we_can/features/discovery/domain/list_repository.dart';
 import 'package:we_can/features/discovery/domain/own_entry.dart';
+import 'package:we_can/features/discovery/domain/plan_days.dart';
 
 /// Answers at once with what a test puts in it.
 final class FakeListRepository implements ListRepository {
   List<DiscoveryItem> items = [];
   List<OwnEntry> entries = [];
+  List<Choice> choices = [];
   AppException? failure;
 
   /// Fails only when a later page is asked for.
@@ -19,12 +22,18 @@ final class FakeListRepository implements ListRepository {
   /// The area and cursor of each call.
   final asked = <(Area?, String?)>[];
 
+  /// The category and days of each call.
+  final filters = <(String?, PlanDays)>[];
+
   @override
   Future<ListPage<DiscoveryItem>> browse(
     ItemType type, {
     Area? area,
+    String? category,
+    PlanDays days = PlanDays.any,
     String? cursor,
   }) async {
+    filters.add((category, days));
     asked.add((area, cursor));
     if (failure case final failure?) throw failure;
     if (cursor != null) {
@@ -37,6 +46,9 @@ final class FakeListRepository implements ListRepository {
       nextCursor: end < items.length ? '$end' : null,
     );
   }
+
+  @override
+  Future<List<Choice>> categories(ItemType type) async => choices;
 
   @override
   Future<List<OwnEntry>> own(ItemType type) async {

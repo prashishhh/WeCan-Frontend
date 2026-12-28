@@ -60,6 +60,51 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
     Area(code: 'dharan', name: 'Dharan', district: 'Sunsari'),
   ];
 
+  /// The backend's categories of activities, communities and WE CAN NOW.
+  static const interests = [
+    Choice(code: 'arts-and-culture', name: 'Arts and culture'),
+    Choice(code: 'board-games', name: 'Board games'),
+    Choice(code: 'coffee-and-tea', name: 'Coffee and tea'),
+    Choice(code: 'cycling', name: 'Cycling'),
+    Choice(code: 'food', name: 'Food'),
+    Choice(code: 'hiking-and-trekking', name: 'Hiking and trekking'),
+    Choice(code: 'language-practice', name: 'Language practice'),
+    Choice(code: 'movies', name: 'Movies'),
+    Choice(code: 'music', name: 'Music'),
+    Choice(code: 'sightseeing', name: 'Sightseeing'),
+    Choice(code: 'sports', name: 'Sports'),
+    Choice(code: 'studying', name: 'Studying'),
+    Choice(code: 'volunteering', name: 'Volunteering'),
+    Choice(code: 'walking-and-running', name: 'Walking and running'),
+    Choice(code: 'other', name: 'Something else'),
+  ];
+
+  /// The backend's categories of places.
+  static const placeCategories = [
+    _cafe,
+    Choice(code: 'restaurant', name: 'Restaurants'),
+    _park,
+    Choice(code: 'viewpoint', name: 'Viewpoints'),
+    Choice(code: 'culture', name: 'Culture'),
+    Choice(code: 'attraction', name: 'Attractions'),
+    Choice(code: 'shopping', name: 'Markets and malls'),
+    Choice(code: 'sports', name: 'Sports'),
+    Choice(code: 'fitness', name: 'Fitness'),
+    Choice(code: 'library', name: 'Libraries'),
+    Choice(code: 'community-centre', name: 'Community centres'),
+    Choice(code: 'coworking', name: 'Coworking'),
+  ];
+
+  /// The backend's categories of opportunities.
+  static const opportunityCategories = [
+    _volunteering,
+    Choice(code: 'skill-exchange', name: 'Skill exchange'),
+    Choice(code: 'creative-partnership', name: 'Creative partnership'),
+    Choice(code: 'project-collaboration', name: 'Project collaboration'),
+    Choice(code: 'study', name: 'Study'),
+    Choice(code: 'networking', name: 'Networking'),
+  ];
+
   static const _volunteering = Choice(
     code: 'volunteering',
     name: 'Volunteering',
@@ -507,8 +552,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
       Place(
         id: name.toLowerCase().replaceAll(' ', '-'),
         name: name,
-        // The app names these categories itself, see `placeCategory`.
-        category: Choice(code: code, name: code),
+        category: placeCategories.firstWhere((one) => one.code == code),
         area: _bharatpur,
       ),
   ];

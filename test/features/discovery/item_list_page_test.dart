@@ -10,6 +10,7 @@ import 'package:we_can/core/time/clock.dart';
 import 'package:we_can/design_system/theme/app_theme.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
 import 'package:we_can/features/discovery/data/demo_list_repository.dart';
+import 'package:we_can/features/discovery/data/plan_days_range.dart';
 import 'package:we_can/features/discovery/domain/area.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
 import 'package:we_can/features/discovery/domain/discovery_home.dart';
@@ -18,11 +19,12 @@ import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/list_page.dart';
 import 'package:we_can/features/discovery/domain/list_repository.dart';
 import 'package:we_can/features/discovery/domain/own_entry.dart';
+import 'package:we_can/features/discovery/domain/photo_links.dart';
+import 'package:we_can/features/discovery/domain/plan_days.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
 import 'package:we_can/features/discovery/presentation/lists/item_list_page.dart';
-import 'package:we_can/features/discovery/presentation/lists/widgets/item_row.dart';
-import 'package:we_can/features/discovery/presentation/widgets/list_row.dart';
+import 'package:we_can/features/discovery/presentation/lists/widgets/entries.dart';
 
 import 'fake_discovery_repository.dart';
 import 'fake_list_repository.dart';
@@ -154,7 +156,7 @@ void main() {
       lists.items = places(45);
       await show(tester, HomeSection.places);
       expect(lists.asked, [(_bharatpur, null)]);
-      expect(tester.widgetList(find.byType(ItemRow)).length, lessThan(20));
+      expect(tester.widgetList(find.byType(PictureEntry)).length, lessThan(20));
 
       for (var i = 0; i < 4; i++) {
         await toTheEnd(tester);
@@ -215,23 +217,26 @@ void main() {
         ..entries = [ownCyclists];
       await show(tester, HomeSection.communities);
       expect(find.text('Weekend Cyclists'), findsOneWidget);
-      expect(find.text('Member'), findsOneWidget);
+      expect(find.text('You are a member'), findsOneWidget);
       expect(
-        tester.getTopLeft(find.text('Yours')).dy,
-        lessThan(tester.getTopLeft(find.text('More to join')).dy),
+        tester.getTopLeft(find.text('Weekend Cyclists')).dy,
+        lessThan(tester.getTopLeft(find.text('Home Bakers')).dy),
       );
       await tester.tap(find.text('Weekend Cyclists'));
       expect((opened.single as OwnEntryDestination).entry, ownCyclists);
     });
 
-    testWidgets('alone need no title for the rest', (tester) async {
+    testWidgets('can be shown alone, wherever they are', (tester) async {
       lists
-        ..items = [cyclists]
+        ..items = [bakers]
         ..entries = [ownCyclists];
       await show(tester, HomeSection.communities);
-      expect(find.text('Yours'), findsOneWidget);
-      expect(find.text('More to join'), findsNothing);
+      await tester.tap(find.text('Yours'));
+      await tester.pumpAndSettle();
+      expect(find.text('Weekend Cyclists'), findsOneWidget);
+      expect(find.text('Home Bakers'), findsNothing);
       expect(find.text('No communities here yet.'), findsNothing);
+      expect(lists.asked, hasLength(1));
     });
 
     testWidgets('that cannot be read leave the list as it is', (tester) async {
@@ -242,6 +247,98 @@ void main() {
       expect(find.text('Home Bakers'), findsOneWidget);
       expect(find.text('Yours'), findsNothing);
     });
+  });
+
+  group('a filter', () {
+    testWidgets('of one category asks the server', (tester) async {
+      lists
+        ..items = places(1)
+        ..choices = const [Choice(code: 'cafe', name: 'Cafés')];
+      await show(tester, HomeSection.places);
+      lists.items = [];
+      await tester.tap(find.text('Cafés'));
+      await tester.pumpAndSettle();
+      expect(lists.filters.last, ('cafe', PlanDays.any));
+      expect(find.text('Place 0'), findsNothing);
+      expect(find.text('Nothing fits this filter.'), findsOneWidget);
+
+      lists.items = places(1);
+      await tester.tap(find.text('All'));
+      await tester.pumpAndSettle();
+      expect(find.text('Place 0'), findsOneWidget);
+    });
+
+    testWidgets('that fails never shows the list before it', (tester) async {
+      lists
+        ..items = places(1)
+        ..choices = const [Choice(code: 'cafe', name: 'Cafés')];
+      await show(tester, HomeSection.places);
+      lists.failure = const AppException(AppFailure.networkUnavailable);
+      await tester.tap(find.text('Cafés'));
+      await tester.pumpAndSettle();
+      expect(find.text('Place 0'), findsNothing);
+      expect(find.text("You're offline"), findsOneWidget);
+      // The way back stays on the page.
+      expect(find.text('All'), findsOneWidget);
+    });
+
+    testWidgets('of days belongs to plans', (tester) async {
+      await show(tester, HomeSection.events);
+      await tester.tap(find.text('Tomorrow'));
+      await tester.pumpAndSettle();
+      expect(lists.filters.last, (null, PlanDays.tomorrow));
+    });
+
+    test('of days begins and ends at midnight in Nepal', () {
+      expect(PlanDays.any.rangeAt(now), isNull);
+      expect(PlanDays.today.rangeAt(now), (
+        DateTime.utc(2026, 12, 26, 18, 15),
+        DateTime.utc(2026, 12, 27, 18, 15),
+      ));
+      expect(
+        PlanDays.thisWeek.rangeAt(now)!.$2,
+        DateTime.utc(2027, 1, 2, 18, 15),
+      );
+    });
+  });
+
+  group('plans', () {
+    testWidgets('stand under their day, which is said once', (tester) async {
+      Event event(String id, DateTime startsAt) =>
+          Event(id: id, title: id, startsAt: startsAt);
+      lists.items = [
+        event('Breakfast', now),
+        event('Dinner', now.add(const Duration(hours: 9))),
+        event('Lunch', now.add(const Duration(days: 9))),
+      ];
+      await show(tester, HomeSection.events);
+      expect(find.textContaining('27 December'), findsOneWidget);
+      expect(find.textContaining('5 January'), findsOneWidget);
+      expect(find.text('10:00 AM'), findsNWidgets(2));
+    });
+  });
+
+  testWidgets('a photo that does not load leaves the drawing', (tester) async {
+    lists.items = [
+      Place(
+        id: 'p',
+        name: 'City Park',
+        category: const Choice(code: 'park', name: 'Parks and gardens'),
+        area: _bharatpur,
+        cover: PhotoLinks(
+          small: 'assets/demo/missing.jpg',
+          large: 'assets/demo/missing.jpg',
+          expiresAt: now.add(const Duration(hours: 1)),
+        ),
+      ),
+    ];
+    await show(tester, HomeSection.places);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(PhotoEntry), findsNothing);
+    expect(find.byType(PictureEntry), findsOneWidget);
   });
 
   group('the area', () {
@@ -257,14 +354,14 @@ void main() {
       await tester.tap(find.textContaining('Pokhara').last);
       await tester.pumpAndSettle();
       expect(lists.asked.last, (_pokhara, null));
-      expect(find.text('Pokhara'), findsOneWidget);
+      expect(find.text('in Pokhara'), findsOneWidget);
     });
 
     testWidgets('may be all of Nepal', (tester) async {
       discovery.answer = const DiscoveryHome(area: null);
       await show(tester, HomeSection.events);
       expect(lists.asked, [(null, null)]);
-      expect(find.text('All Nepal'), findsOneWidget);
+      expect(find.text('in all of Nepal'), findsOneWidget);
       expect(find.text('No events here yet.'), findsOneWidget);
     });
   });
@@ -335,7 +432,17 @@ void main() {
             textScale: scale,
             size: size,
           );
-          expect(find.byType(ListRow), findsWidgets, reason: section.name);
+          expect(
+            find.byWidgetPredicate(
+              (widget) =>
+                  widget is PhotoEntry ||
+                  widget is PictureEntry ||
+                  widget is TitleEntry,
+              skipOffstage: false,
+            ),
+            findsWidgets,
+            reason: section.name,
+          );
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
           await tester.pumpWidget(const SizedBox());
