@@ -223,7 +223,10 @@ class _NowPageState extends ConsumerState<NowPage>
             )
           : null,
       // Whoever's time ran out leaves the list without a new request.
-      isShown: (free) => free.isOpenAt(now),
+      arrange: (people) => [
+        for (final free in people)
+          if (free.isOpenAt(now)) free,
+      ],
       list: people,
       problem: (error) => NowProblem(
         error: error,

@@ -10,6 +10,7 @@ import 'package:we_can/core/time/clock.dart';
 import 'package:we_can/design_system/theme/app_theme.dart';
 import 'package:we_can/design_system/widgets/feedback/skeleton.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
+import 'package:we_can/features/discovery/data/demo_plan_repository.dart';
 import 'package:we_can/features/discovery/domain/area.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
 import 'package:we_can/features/discovery/domain/discovery_home.dart';
@@ -25,6 +26,7 @@ import 'package:we_can/features/discovery/presentation/place_scene/place_picture
 import 'package:we_can/features/discovery/presentation/shell/home_shell.dart';
 
 import 'fake_discovery_repository.dart';
+import 'fake_plan_repository.dart';
 import 'now_samples.dart';
 
 const _bharatpur = Area(
@@ -89,6 +91,11 @@ void main() {
         overrides: [
           clockProvider.overrideWithValue(() => clock),
           discoveryRepositoryProvider.overrideWithValue(repository),
+          planRepositoryProvider.overrideWithValue(
+            repository is DemoDiscoveryRepository
+                ? DemoPlanRepository(repository)
+                : FakePlanRepository(),
+          ),
           externalLinkOpenerProvider.overrideWithValue(links),
         ],
         child: MaterialApp(
@@ -467,7 +474,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('See all, Your plans'));
     await tester.pumpAndSettle();
     expect(opened, hasLength(1));
-    expect(find.text('This page is still being built.'), findsOneWidget);
+    expect(find.text('Nima invites you'), findsOneWidget);
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
     expect(find.text('Spice market walk'), findsOneWidget);
@@ -479,8 +486,8 @@ void main() {
       delay: Duration.zero,
     );
     expect(
-      OwnPlan.upcoming(await repository.ownPlans(), now: now, limit: 3),
-      hasLength(2),
+      OwnPlan.upcoming(await repository.ownPlans(), now: now, limit: 9),
+      hasLength(3),
     );
   });
 

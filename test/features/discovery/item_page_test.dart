@@ -110,7 +110,7 @@ void main() {
     area: _area,
     description: description,
     joining: joining,
-    isPublished: true,
+    status: PlanStatus.published,
     hasMeetingPlace: true,
     role: role,
     meetingPlace: meetingPlace,

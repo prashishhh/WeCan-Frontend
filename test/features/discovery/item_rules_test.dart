@@ -21,7 +21,7 @@ void main() {
       PlanRole? role,
       int going = 2,
       DateTime? startsAt,
-      bool isPublished = true,
+      PlanStatus status = PlanStatus.published,
     }) => ActivityDetails(
       item: Activity(
         id: 'a',
@@ -34,7 +34,7 @@ void main() {
       area: _area,
       description: '',
       joining: joining,
-      isPublished: isPublished,
+      status: status,
       hasMeetingPlace: false,
       role: role,
     ).offer(now);
@@ -51,7 +51,8 @@ void main() {
     test('nothing when it is full, started or cancelled', () {
       expect(offer(going: 4), ItemOffer.full);
       expect(offer(startsAt: now), ItemOffer.started);
-      expect(offer(isPublished: false), ItemOffer.cancelled);
+      expect(offer(status: PlanStatus.cancelled), ItemOffer.cancelled);
+      expect(offer(status: PlanStatus.completed), ItemOffer.over);
     });
 
     test('what the person already did, also when it is full', () {
@@ -71,7 +72,7 @@ void main() {
           area: _area,
           description: '',
           organizerName: 'Kiran',
-          isPublished: true,
+          status: PlanStatus.published,
           isFull: isFull,
           isOnline: false,
           registrationEndsAt: endsAt ?? later,

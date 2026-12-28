@@ -78,7 +78,7 @@ final class ActivityDetails extends ItemDetails {
     required this.area,
     required this.description,
     required this.joining,
-    required this.isPublished,
+    required this.status,
     required this.hasMeetingPlace,
     this.role,
     this.meetingPlace,
@@ -91,8 +91,7 @@ final class ActivityDetails extends ItemDetails {
   final String description;
   final JoiningRule joining;
 
-  /// False once it was cancelled.
-  final bool isPublished;
+  final PlanStatus status;
   final PlanRole? role;
 
   /// Whether the host named a place to meet, also while only members may
@@ -110,7 +109,8 @@ final class ActivityDetails extends ItemDetails {
 
   @override
   ItemOffer? offer(DateTime now) {
-    if (!isPublished) return ItemOffer.cancelled;
+    if (status == PlanStatus.cancelled) return ItemOffer.cancelled;
+    if (status == PlanStatus.completed) return ItemOffer.over;
     if (isOwn) return null;
     if (role == PlanRole.accepted) return ItemOffer.joinedActivity;
     if (role == PlanRole.pending) return ItemOffer.requestSent;
@@ -129,7 +129,7 @@ final class EventDetails extends ItemDetails {
     required this.area,
     required this.description,
     required this.organizerName,
-    required this.isPublished,
+    required this.status,
     required this.isFull,
     required this.isOnline,
     required this.registrationEndsAt,
@@ -146,8 +146,7 @@ final class EventDetails extends ItemDetails {
   final String organizerName;
   final PhotoLinks? organizerPhoto;
 
-  /// False once it was cancelled.
-  final bool isPublished;
+  final PlanStatus status;
   final bool isFull;
   final PlanRole? role;
   final String? venue;
@@ -164,7 +163,8 @@ final class EventDetails extends ItemDetails {
 
   @override
   ItemOffer? offer(DateTime now) {
-    if (!isPublished) return ItemOffer.cancelled;
+    if (status == PlanStatus.cancelled) return ItemOffer.cancelled;
+    if (status == PlanStatus.completed) return ItemOffer.over;
     if (isOwn) return null;
     if (role == PlanRole.registered) return ItemOffer.registered;
     if (!registrationEndsAt.isAfter(now)) return ItemOffer.registrationClosed;

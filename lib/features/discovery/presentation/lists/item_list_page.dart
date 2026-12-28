@@ -118,7 +118,10 @@ class ItemListPage extends ConsumerWidget {
       list: own != null && own.isLoading && !own.hasValue
           ? const AsyncLoading()
           : list,
-      isShown: (item) => !filter.isOwn && !ids.contains(item.id),
+      arrange: (items) => [
+        for (final item in items)
+          if (!filter.isOwn && !ids.contains(item.id)) item,
+      ],
       itemBuilder: (context, item, before) => ListedItem(
         item: item,
         before: before,

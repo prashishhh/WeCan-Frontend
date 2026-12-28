@@ -7,15 +7,15 @@ import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/design_system/widgets/feedback/pressable.dart';
 import 'package:we_can/design_system/widgets/media/app_icon.dart';
 
-/// One person in a list of WE CAN NOW. Their own words are the headline;
-/// the face stands beside them, and what can be done stands below.
-class NowEntry extends StatelessWidget {
-  const NowEntry({
+/// Something that is mostly words, with what can be done about it below. A
+/// face can stand beside them.
+class WordsEntry extends StatelessWidget {
+  const WordsEntry({
     required this.headline,
     required this.name,
     required this.detail,
-    required this.face,
     required this.actions,
+    this.face,
     this.above,
     this.isAboveStrong = false,
     this.note,
@@ -31,7 +31,7 @@ class NowEntry extends StatelessWidget {
   final String detail;
 
   /// Decorative, except for a time under it.
-  final Widget face;
+  final Widget? face;
   final List<Widget> actions;
 
   /// A short line over the headline, such as "Accepted".
@@ -41,7 +41,7 @@ class NowEntry extends StatelessWidget {
   /// What the person themselves wrote.
   final String? note;
 
-  /// Opens the person. Null when there is nothing more to see.
+  /// Opens what the words are about. Null when there is nothing more to see.
   final VoidCallback? onTap;
 
   /// Report and block. Null where [onTap] leads to them.
@@ -58,6 +58,8 @@ class NowEntry extends StatelessWidget {
   Widget build(BuildContext context) {
     final isStacked = MediaQuery.textScalerOf(context).scale(1) >= _largeText;
     final words = _tappable(_words(context));
+    final face = this.face;
+    final picture = face == null ? null : _tappable(face, isPicture: true);
     final onMore = this.onMore;
     final more = onMore == null
         ? null
@@ -87,10 +89,11 @@ class NowEntry extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: AppSpacing.smallMedium,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [_tappable(face, isPicture: true), ?more],
-                ),
+                if (picture != null || more != null)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [?picture, ?more],
+                  ),
                 words,
                 buttons,
               ],
@@ -106,7 +109,8 @@ class NowEntry extends StatelessWidget {
                     children: [words, buttons],
                   ),
                 ),
-                Column(children: [_tappable(face, isPicture: true), ?more]),
+                if (picture != null || more != null)
+                  Column(children: [?picture, ?more]),
               ],
             ),
     );

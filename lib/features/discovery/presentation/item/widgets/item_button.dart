@@ -57,5 +57,6 @@ String offerLabel(ItemOffer offer, AppLocalizations strings) => switch (offer) {
   ItemOffer.started => strings.offerStarted,
   ItemOffer.registrationClosed => strings.offerRegistrationClosed,
   ItemOffer.closed => strings.offerClosed,
+  ItemOffer.over => strings.offerOver,
   ItemOffer.cancelled => strings.offerCancelled,
 };

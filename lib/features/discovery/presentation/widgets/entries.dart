@@ -94,12 +94,17 @@ class PictureEntry extends StatelessWidget {
     required this.picture,
     required this.words,
     required this.onTap,
+    this.standing,
     super.key,
   });
 
   /// Decorative: the words beside it say what matters.
   final Widget picture;
   final EntryWords words;
+
+  /// How the person stands with it, such as "Going". It is said in bold
+  /// under the name.
+  final String? standing;
   final VoidCallback onTap;
 
   static const _size = Size(88, 104);
@@ -117,7 +122,7 @@ class PictureEntry extends StatelessWidget {
             child: SizedBox.fromSize(size: _size, child: picture),
           ),
         ),
-        Expanded(child: _Words(words)),
+        Expanded(child: _Words(words, standing: standing)),
       ],
     ),
   );
@@ -139,14 +144,16 @@ class TitleEntry extends StatelessWidget {
 }
 
 class _Words extends StatelessWidget {
-  const _Words(this.words);
+  const _Words(this.words, {this.standing});
 
   final EntryWords words;
+  final String? standing;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final (:above, :name, :below) = words;
+    final standing = this.standing;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -168,9 +175,21 @@ class _Words extends StatelessWidget {
                 .style(scheme.onSurface),
           ),
         ),
-        if (below != null)
+        if (standing != null)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.extraSmall),
+            child: Text(
+              standing,
+              style: AppTypography.subheadline
+                  .withWeight(FontWeight.w600)
+                  .style(scheme.onSurface),
+            ),
+          ),
+        if (below != null)
+          Padding(
+            padding: EdgeInsets.only(
+              top: standing == null ? AppSpacing.extraSmall : 0,
+            ),
             child: Text(
               below,
               style: AppTypography.subheadline.style(

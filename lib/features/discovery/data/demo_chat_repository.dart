@@ -6,12 +6,14 @@ import 'package:we_can/features/discovery/data/demo_chat.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
 import 'package:we_can/features/discovery/data/demo_item_repository.dart';
 import 'package:we_can/features/discovery/data/demo_now_repository.dart';
+import 'package:we_can/features/discovery/data/demo_own_plans.dart';
 import 'package:we_can/features/discovery/data/demo_participation.dart';
 import 'package:we_can/features/discovery/domain/chat_message.dart';
 import 'package:we_can/features/discovery/domain/chat_repository.dart';
 import 'package:we_can/features/discovery/domain/conversation.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/now_people.dart';
+import 'package:we_can/features/discovery/domain/own_plan.dart';
 
 /// Sample chats for the demo. Whoever the person meets writes first and
 /// answers a few times. Nothing leaves the phone.
@@ -37,6 +39,8 @@ final class DemoChatRepository implements ChatRepository {
     'Perfect, see you there!',
     'I have a blue jacket on.',
   ];
+  static const _groupGreeting =
+      'Welcome! I will write here if anything changes.';
   static const _yesterday = [
     (isMine: false, text: 'Hi! Tea by the river at four?'),
     (isMine: true, text: 'Yes, see you at the steps'),
@@ -76,6 +80,7 @@ final class DemoChatRepository implements ChatRepository {
     DemoChat chat,
     String text, {
     required bool isMine,
+    String? senderName,
     DateTime? at,
   }) {
     final sequence = chat.messages.length + 1;
@@ -85,6 +90,7 @@ final class DemoChatRepository implements ChatRepository {
       isMine: isMine,
       sentAt: at ?? _discovery.clock(),
       text: text,
+      senderName: senderName,
     );
     chat.messages.add(message);
     return message;
@@ -93,9 +99,34 @@ final class DemoChatRepository implements ChatRepository {
   /// The chat after the usual wait. A new one begins with a greeting.
   Future<DemoChat> _chat(String userId) async {
     await Future<void>.delayed(_discovery.delay);
+    if (_groupOf(userId) case final plan?) return _groupChat(plan);
     final chat = _state.chats[userId];
     if (chat == null || _state.blocked.contains(userId)) throw _gone;
     if (chat.messages.isEmpty) _add(userId, chat, _greeting, isMine: false);
+    return chat;
+  }
+
+  /// The activity whose people share the chat, or null for two people.
+  OwnPlan? _groupOf(String conversationId) =>
+      DemoOwnPlans(_discovery).ofChat(conversationId);
+
+  /// Who writes in the group chat of [plan]: its host, or somebody who
+  /// joined the person's own activity.
+  static String _writerIn(OwnPlan plan) =>
+      plan.role.isOwn ? 'Asha' : plan.hostName ?? 'Asha';
+
+  DemoChat _groupChat(OwnPlan plan) {
+    final id = plan.conversationId!;
+    final chat = _state.chats[id] ??= DemoChat();
+    if (chat.messages.isEmpty) {
+      _add(
+        id,
+        chat,
+        plan.role.isOwn ? _answers[1] : _groupGreeting,
+        isMine: false,
+        senderName: _writerIn(plan),
+      );
+    }
     return chat;
   }
 
@@ -104,6 +135,7 @@ final class DemoChatRepository implements ChatRepository {
 
   bool _canSend(String userId, DemoChat chat) =>
       _state.connected.contains(userId) ||
+      _groupOf(userId) != null ||
       (_closesAt(chat)?.isAfter(_discovery.clock()) ?? false);
 
   @override
@@ -113,6 +145,18 @@ final class DemoChatRepository implements ChatRepository {
   @override
   Future<Conversation> conversation(String conversationId) async {
     final chat = await _chat(conversationId);
+    final unread = chat.messages
+        .where((one) => !one.isMine && one.sequence > chat.readUpTo)
+        .length;
+    if (_groupOf(conversationId) case final plan?) {
+      return Conversation(
+        id: conversationId,
+        isGroup: true,
+        groupTitle: plan.title,
+        canSend: true,
+        unread: unread,
+      );
+    }
     final isConnected = _state.connected.contains(conversationId);
     final canSend = _canSend(conversationId, chat);
     return Conversation(
@@ -124,9 +168,7 @@ final class DemoChatRepository implements ChatRepository {
       ],
       canSend: canSend,
       closesAt: canSend && !isConnected ? _closesAt(chat) : null,
-      unread: chat.messages
-          .where((one) => !one.isMine && one.sequence > chat.readUpTo)
-          .length,
+      unread: unread,
     );
   }
 
@@ -173,7 +215,14 @@ final class DemoChatRepository implements ChatRepository {
     if (answers < _answers.length) {
       Timer(_answersAfter, () {
         if (_state.blocked.contains(conversationId)) return;
-        _add(conversationId, chat, _answers[answers], isMine: false);
+        final group = _groupOf(conversationId);
+        _add(
+          conversationId,
+          chat,
+          _answers[answers],
+          isMine: false,
+          senderName: group == null ? null : _writerIn(group),
+        );
         _signals.add(conversationId);
       });
     }

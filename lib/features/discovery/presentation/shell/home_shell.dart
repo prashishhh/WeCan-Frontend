@@ -9,6 +9,7 @@ import 'package:we_can/features/discovery/presentation/home/home_controller.dart
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
 import 'package:we_can/features/discovery/presentation/home/home_page.dart';
 import 'package:we_can/features/discovery/presentation/lists/item_list_page.dart';
+import 'package:we_can/features/discovery/presentation/plans/plans_page.dart';
 
 /// The tabs of the signed-in app, in their order.
 enum HomeTab { home, people, plans, communities, chats }
@@ -36,8 +37,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   final _homeScroll = ScrollController();
   var _tab = HomeTab.home;
 
-  /// The tab loads its list when it is first opened, and keeps it.
-  var _communitiesSeen = false;
+  /// A tab loads its list when it is first opened, and keeps it.
+  final _seen = {HomeTab.home};
 
   @override
   void dispose() {
@@ -52,7 +53,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     }
     setState(() {
       _tab = tab;
-      _communitiesSeen |= tab == HomeTab.communities;
+      _seen.add(tab);
     });
   }
 
@@ -82,11 +83,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   @override
   Widget build(BuildContext context) {
     // Until the page has loaded, nothing says that a feature is off.
-    final (hidePeople, hideCommunities) = ref.watch(
+    final (hidePeople, hidePlans, hideCommunities) = ref.watch(
       homeControllerProvider.select((state) {
         final home = state.value?.home;
         return (
           home != null && home.people == null,
+          home != null && home.activities == null && home.events == null,
           home != null && home.communities == null,
         );
       }),
@@ -94,6 +96,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     final tabs = [
       for (final tab in HomeTab.values)
         if (!(tab == HomeTab.people && hidePeople) &&
+            !(tab == HomeTab.plans && hidePlans) &&
             !(tab == HomeTab.communities && hideCommunities))
           tab,
     ];
@@ -117,7 +120,15 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                 onSessionEnded: widget.onSessionEnded,
               ),
             ),
-            if (_communitiesSeen && !hideCommunities)
+            if (_seen.contains(HomeTab.plans) && !hidePlans)
+              _kept(
+                isCurrent: current == HomeTab.plans,
+                child: PlansPage(
+                  onOpen: widget.onOpen,
+                  onSessionEnded: widget.onSessionEnded,
+                ),
+              ),
+            if (_seen.contains(HomeTab.communities) && !hideCommunities)
               _kept(
                 isCurrent: current == HomeTab.communities,
                 child: ItemListPage(
@@ -126,7 +137,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                   onSessionEnded: widget.onSessionEnded,
                 ),
               ),
-            if (current != HomeTab.home && current != HomeTab.communities)
+            if (current == HomeTab.people || current == HomeTab.chats)
               SafeArea(
                 child: MessageView(
                   key: ValueKey(current),

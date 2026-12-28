@@ -119,6 +119,11 @@ final class PlanDestination extends HomeDestination {
   final OwnPlan plan;
 }
 
+/// The questions that make a new activity or event.
+final class MakePlanDestination extends HomeDestination {
+  const MakePlanDestination();
+}
+
 /// Everything the person takes part in.
 final class PlansDestination extends HomeDestination {
   const PlansDestination();

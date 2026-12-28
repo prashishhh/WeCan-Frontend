@@ -4,7 +4,7 @@ import 'package:we_can/design_system/widgets/media/avatar.dart';
 import 'package:we_can/features/discovery/domain/now_people.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 import 'package:we_can/features/discovery/presentation/now/now_words.dart';
-import 'package:we_can/features/discovery/presentation/now/widgets/now_entry.dart';
+import 'package:we_can/features/discovery/presentation/widgets/words_entry.dart';
 
 /// One request to meet. A received one leads with what its sender wrote; a
 /// sent one with the session that it is for.
@@ -46,7 +46,7 @@ class RequestEntry extends StatelessWidget {
     final chat = PillButton(label: strings.nowOpenChat, onTap: onOpenChat);
     final accepted = request.isAccepted ? strings.nowAccepted : null;
     return switch (request.direction) {
-      NowDirection.received => NowEntry(
+      NowDirection.received => WordsEntry(
         above: accepted,
         isAboveStrong: true,
         headline: request.note.isEmpty
@@ -73,7 +73,7 @@ class RequestEntry extends StatelessWidget {
                 ),
               ],
       ),
-      NowDirection.sent => NowEntry(
+      NowDirection.sent => WordsEntry(
         above: accepted ?? strings.nowAsked,
         isAboveStrong: request.isAccepted,
         headline: request.details.headline(strings),
