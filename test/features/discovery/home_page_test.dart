@@ -155,7 +155,7 @@ void main() {
     );
     await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    expect(find.bySemanticsLabel('Notifications, 3 unread'), findsOneWidget);
+    expect(find.bySemanticsLabel('Notifications, 4 unread'), findsOneWidget);
     expect(find.bySemanticsLabel('See all, Events'), findsOneWidget);
     handle.dispose();
   });
@@ -275,7 +275,14 @@ void main() {
       );
       expect(find.text("You're meeting Riya"), findsOneWidget);
       await tester.tap(find.text('Open chat'));
-      expect(opened.single, isA<MatchChatDestination>());
+      expect(
+        opened.single,
+        isA<ChatDestination>().having(
+          (one) => one.conversationId,
+          'conversationId',
+          'c1',
+        ),
+      );
     });
 
     testWidgets('says when it is paused', (tester) async {

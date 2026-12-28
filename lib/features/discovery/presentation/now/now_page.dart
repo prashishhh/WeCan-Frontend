@@ -53,7 +53,9 @@ class NowPage extends ConsumerStatefulWidget {
   final ValueChanged<DiscoveryItem> onOpenItem;
   final VoidCallback onOpenRequests;
   final VoidCallback onStart;
-  final VoidCallback onOpenChat;
+
+  /// Called with the id of the chat.
+  final ValueChanged<String> onOpenChat;
   final VoidCallback onClose;
 
   /// Called when taking part needs a finished profile first.
@@ -271,7 +273,7 @@ class _NowPageState extends ConsumerState<NowPage>
           onResume: change((one) => run(() => _controller.resume(one.id))),
           onMoreTime: change((one) => _addTime(one, text)),
           onEnd: change(_end),
-          onOpenChat: widget.onOpenChat,
+          onOpenChat: (match) => widget.onOpenChat(match.conversationId),
         ),
       ),
     );

@@ -64,11 +64,6 @@ final class NowRequestsDestination extends HomeDestination {
   final String? requestId;
 }
 
-/// The chat with the person they are meeting.
-final class MatchChatDestination extends HomeDestination {
-  const MatchChatDestination();
-}
-
 /// The whole list behind a row.
 final class SectionDestination extends HomeDestination {
   const SectionDestination(this.section);
@@ -91,7 +86,9 @@ final class RefDestination extends HomeDestination {
 
 /// A chat of the person.
 final class ChatDestination extends HomeDestination {
-  const ChatDestination();
+  const ChatDestination(this.conversationId);
+
+  final String conversationId;
 }
 
 /// What the team decided about the person's account or content.

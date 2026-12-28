@@ -42,7 +42,7 @@ class NowDock extends StatelessWidget {
   final VoidCallback? onResume;
   final VoidCallback? onMoreTime;
   final VoidCallback? onEnd;
-  final VoidCallback onOpenChat;
+  final ValueChanged<NowMatch> onOpenChat;
 
   static const _face = 60.0;
   static const _radius = 42.0;
@@ -119,11 +119,13 @@ class NowDock extends StatelessWidget {
             ? strings.nowMeetingSomeone
             : strings.nowDockMeeting(match.person.name),
         detail: left,
-        main: PillButton(
-          label: strings.nowOpenChat,
-          kind: PillKind.onFeature,
-          onTap: onOpenChat,
-        ),
+        main: match == null
+            ? null
+            : PillButton(
+                label: strings.nowOpenChat,
+                kind: PillKind.onFeature,
+                onTap: () => onOpenChat(match),
+              ),
         below: [(strings.nowResume, onResume), ...quiet],
         tip: strings.nowSafetyTip,
       ),

@@ -1260,5 +1260,111 @@
         "type": "String"
       }
     }
-  }
+  },
+  "chatDeletedPerson": "Deleted account",
+  "chatGroup": "Group chat",
+  "chatReason": "{reason, select, nowInvitation{Met through We Can Now} application{Met through an opportunity} connection{Connected} other{}}",
+  "@chatReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "chatTip": "Meet in a public place, and tell a friend where you are going.",
+  "chatOpenProfile": "Open the profile of {name}",
+  "@chatOpenProfile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatMore": "Report or block {name}",
+  "@chatMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatMenuBody": "They won't be told. To report one message, press and hold it.",
+  "chatHint": "Message",
+  "chatSend": "Send",
+  "chatYou": "You",
+  "chatDeletedMessage": "This message was deleted.",
+  "chatBubbleLabel": "{sender}, {time}: {text}",
+  "@chatBubbleLabel": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "chatSending": "Sending",
+  "chatNotSent": "Not sent. Tap to try again.",
+  "chatNotSentClosed": "Not sent.",
+  "chatNotSentTitle": "This message was not sent",
+  "chatSendAgain": "Send again",
+  "chatDiscard": "Delete",
+  "chatReportMessage": "Report this message",
+  "chatOlderFailed": "Couldn't load older messages. Try again.",
+  "chatUntil": "{day, select, today{today, {time}} tomorrow{tomorrow, {time}} other{{date}, {time}}}",
+  "@chatUntil": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chatOpenUntil": "You can write until {until}. Connect to keep chatting after that.",
+  "@chatOpenUntil": {
+    "placeholders": {
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "chatOpenUntilRequested": "You can write until {until}, or longer once you are connected.",
+  "@chatOpenUntilRequested": {
+    "placeholders": {
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAsksToConnect": "{name} wants to connect. Then this chat stays open.",
+  "@chatAsksToConnect": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatAnswerBody": "Once you accept, you can keep writing here. If you decline, they won't be told.",
+  "chatClosed": "This chat is closed.",
+  "chatClosedConnect": "This chat is closed. Connect to write to each other again.",
+  "chatClosedRequested": "This chat is closed. You can write again once you are connected.",
+  "chatClosedAsks": "{name} wants to connect. Then you can write to each other again.",
+  "@chatClosedAsks": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatEmpty": "Say hello.",
+  "chatTextRefused": "This text can't be sent. Take out unusual characters and try again."
 }

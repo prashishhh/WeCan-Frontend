@@ -8,6 +8,7 @@ import 'package:we_can/app/app.dart';
 import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/logging/app_logger.dart';
 import 'package:we_can/core/network/api_client.dart';
+import 'package:we_can/features/discovery/data/demo_chat_repository.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
 import 'package:we_can/features/discovery/data/demo_item_repository.dart';
 import 'package:we_can/features/discovery/data/demo_list_repository.dart';
@@ -101,6 +102,7 @@ void bootstrap(AppConfig config) {
         if (demo != null) ...[
           listRepositoryProvider.overrideWithValue(DemoListRepository(demo)),
           nowRepositoryProvider.overrideWithValue(DemoNowRepository(demo)),
+          chatRepositoryProvider.overrideWithValue(DemoChatRepository(demo)),
           savedRepositoryProvider.overrideWithValue(DemoSavedRepository(demo)),
           notificationRepositoryProvider.overrideWithValue(
             DemoNotificationRepository(demo),

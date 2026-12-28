@@ -96,7 +96,7 @@ void main() {
     onOpenItem: (item) => events.add('item ${item.id}'),
     onOpenRequests: note('requests'),
     onStart: note('start'),
-    onOpenChat: note('chat'),
+    onOpenChat: (id) => events.add('chat $id'),
     onClose: note('close'),
     onFinishProfile: note('profile'),
     onSessionEnded: note('ended'),
@@ -120,7 +120,7 @@ void main() {
 
   RequestsPage requestsPage() => RequestsPage(
     onOpenProfile: (id) => events.add('profile of $id'),
-    onOpenChat: note('chat'),
+    onOpenChat: (id) => events.add('chat $id'),
     onBack: note('close'),
     onFinishProfile: note('profile'),
     onSessionEnded: note('ended'),
@@ -129,7 +129,7 @@ void main() {
   RequestPage requestPage() => RequestPage(
     requestId: 'i-Kiran',
     onOpenProfile: (id) => events.add('profile of $id'),
-    onOpenChat: note('chat'),
+    onOpenChat: (id) => events.add('chat $id'),
     onSeeOthers: note('others'),
     onBack: note('close'),
     onFinishProfile: note('profile'),
@@ -510,7 +510,7 @@ void main() {
         findsOneWidget,
       );
       await tap(tester, 'Open chat');
-      expect(events, ['chat']);
+      expect(events, ['chat c1']);
 
       repository
         ..answer = withSession(
@@ -880,7 +880,7 @@ void main() {
       expect(repository.log, ['decline i-Nima', 'accept i-Kiran']);
       expect(find.text('Accepted'), findsOneWidget);
       await tap(tester, 'Open chat');
-      expect(events, ['chat']);
+      expect(events, ['chat c1']);
     });
 
     testWidgets('that were sent can be taken back', (tester) async {

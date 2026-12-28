@@ -12,6 +12,10 @@ abstract interface class SafetyRepository {
   /// reasons are those for a person.
   Future<void> reportNow(NowReportTarget target, ReportReason reason);
 
+  /// Reports one message of somebody else. The report keeps a copy of that
+  /// message alone. The reasons are those for a person.
+  Future<void> reportMessage(String messageId, ReportReason reason);
+
   /// Works at once and in both directions. It also ends a connection and
   /// cancels requests between the two.
   Future<void> block(String userId);

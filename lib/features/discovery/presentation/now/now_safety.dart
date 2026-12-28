@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/now_report_target.dart';
+import 'package:we_can/features/discovery/domain/report_reason.dart';
 import 'package:we_can/features/discovery/presentation/action_runner.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/home/home_controller.dart';
@@ -38,12 +39,17 @@ mixin NowSafety<T extends ConsumerStatefulWidget> on ActionRunner<T> {
     }
   }
 
-  Future<void> reportNow(NowReportTarget target) async {
+  Future<void> reportNow(NowReportTarget target) => reportPerson(
+    (reason) => ref.read(safetyRepositoryProvider).reportNow(target, reason),
+  );
+
+  /// Asks for the reason and hands it to [send].
+  Future<void> reportPerson(
+    Future<void> Function(ReportReason reason) send,
+  ) async {
     final reason = await chooseReportReason(context, type: ItemType.person);
     if (reason == null || !mounted) return;
-    final sent = await run(
-      () => ref.read(safetyRepositoryProvider).reportNow(target, reason),
-    );
+    final sent = await run(() => send(reason));
     if (sent && mounted) say(AppLocalizations.of(context).reportSent);
   }
 

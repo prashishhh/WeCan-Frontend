@@ -9,6 +9,7 @@ import 'package:we_can/app/router/app_router.dart';
 import 'package:we_can/app/router/route_names.dart';
 import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/time/clock.dart';
+import 'package:we_can/features/discovery/data/demo_chat_repository.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
 import 'package:we_can/features/discovery/data/demo_item_repository.dart';
 import 'package:we_can/features/discovery/data/demo_list_repository.dart';
@@ -70,6 +71,9 @@ void main() {
             ),
             nowRepositoryProvider.overrideWithValue(
               DemoNowRepository(discovery),
+            ),
+            chatRepositoryProvider.overrideWithValue(
+              DemoChatRepository(discovery),
             ),
             savedRepositoryProvider.overrideWithValue(
               DemoSavedRepository(discovery),
@@ -211,6 +215,19 @@ void main() {
     await tap(find.text('2 requests'));
     await tap(find.bySemanticsLabel('Accept, Kiran'));
     expect(find.text('Accepted'), findsOneWidget);
+
+    // Whoever is met writes first, answers, and may already want to connect.
+    await tap(find.text('Open chat'));
+    expect(find.textContaining('Nice that it works out'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'At the river?');
+    await tester.pump();
+    await tap(find.text('Send'));
+    await wait(tester, 30);
+    expect(find.text('Sounds good to me.'), findsOneWidget);
+    await tap(find.text('Answer'));
+    await tap(find.text('Accept').last);
+    expect(find.textContaining('You can write until'), findsNothing);
+    await tap(find.bySemanticsLabel('Back').last);
     await tap(find.bySemanticsLabel('Back').last);
     expect(find.text('Meeting Kiran'), findsOneWidget);
     await tap(find.bySemanticsLabel('Back').last);
@@ -227,6 +244,9 @@ void main() {
     unawaited(router.push('/now/people/riya'));
     await wait(tester, 20);
     expect(find.text('Cold brew and a long chat?'), findsWidgets);
+    unawaited(router.push('/chats/nobody'));
+    await wait(tester, 20);
+    expect(find.text('Not available'), findsOneWidget);
     unawaited(router.push('/now/invitations/nobody'));
     await wait(tester, 20);
     expect(find.text('This is no longer available'), findsOneWidget);
@@ -304,7 +324,12 @@ void main() {
     await tap(find.bySemanticsLabel('Back').last);
 
     // Reading one takes it off the bell.
-    await tap(find.bySemanticsLabel('Notifications, 3 unread'));
+    await tap(find.bySemanticsLabel('Notifications, 4 unread'));
+    await tap(find.bySemanticsLabel(RegExp('Bikash sent you a message')));
+    expect(find.textContaining('This chat is closed.'), findsOneWidget);
+    await tap(find.text('Connect'));
+    expect(find.text('Requested'), findsOneWidget);
+    await tap(find.bySemanticsLabel('Back').last);
     await tap(find.bySemanticsLabel(RegExp('Kiran wants to connect')));
     expect(find.text('Connect'), findsNothing);
     await tap(find.bySemanticsLabel('Close').last);
