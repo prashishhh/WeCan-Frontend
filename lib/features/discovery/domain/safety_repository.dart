@@ -1,4 +1,5 @@
 import 'package:we_can/features/discovery/domain/item_ref.dart';
+import 'package:we_can/features/discovery/domain/now_report_target.dart';
 import 'package:we_can/features/discovery/domain/report_reason.dart';
 
 /// Reports content to WeCan's team, and keeps two people apart.
@@ -6,6 +7,10 @@ import 'package:we_can/features/discovery/domain/report_reason.dart';
 /// Failures are thrown as `AppException`. The other person is never told.
 abstract interface class SafetyRepository {
   Future<void> report(ItemRef ref, ReportReason reason);
+
+  /// Reports what somebody wrote in a WE CAN NOW session or invitation. The
+  /// reasons are those for a person.
+  Future<void> reportNow(NowReportTarget target, ReportReason reason);
 
   /// Works at once and in both directions. It also ends a connection and
   /// cancels requests between the two.

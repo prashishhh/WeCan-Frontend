@@ -116,13 +116,13 @@ class _WeCanButtonState extends State<WeCanButton> {
     };
     final icon = widget.icon;
     final content = icon == null
-        ? Text(widget.label)
+        ? Text(widget.label, textAlign: TextAlign.center)
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               ExcludeSemantics(child: icon),
               SizedBox(width: widget.iconGap),
-              Flexible(child: Text(widget.label)),
+              Flexible(child: Text(widget.label, textAlign: TextAlign.center)),
             ],
           );
     final label = !widget.loading

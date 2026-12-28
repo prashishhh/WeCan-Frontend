@@ -16,14 +16,14 @@ import 'package:we_can/features/discovery/domain/profile_step.dart';
 /// Dates are counted from the current day, so the page always looks fresh.
 final class DemoDiscoveryRepository implements DiscoveryRepository {
   DemoDiscoveryRepository({
-    required this._clock,
+    required this.clock,
     this.isNewcomer = false,
     this.delay = const Duration(milliseconds: 200),
     DemoParticipation? participation,
   }) : participation =
            participation ?? DemoParticipation(isNewcomer: isNewcomer);
 
-  final DateTime Function() _clock;
+  final DateTime Function() clock;
 
   /// Shows what somebody sees right after signing up: no profile yet, and
   /// nothing planned.
@@ -34,6 +34,9 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
 
   /// What the person joined, asked for, saved and blocked so far.
   final DemoParticipation participation;
+
+  /// Where the person lives in the demo.
+  static const homeArea = _bharatpur;
 
   static const _bharatpur = Area(
     code: 'bharatpur',
@@ -73,6 +76,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
       area: chosen,
       missing: isNewcomer ? ProfileStep.values : const [],
       unread: isNewcomer ? 0 : 3,
+      nowSession: participation.nowSession,
       people: isNewcomer
           ? null
           : [
@@ -146,13 +150,13 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
     title: 'Board games night',
     startsAt: _day(6, 17),
     hostName: 'Maya',
-    hostPhoto: _photo('me'),
+    hostPhoto: photo('me'),
     capacity: 8,
     going: 3,
   );
 
   @override
-  Future<PhotoLinks?> ownPhoto() async => isNewcomer ? null : _photo('me');
+  Future<PhotoLinks?> ownPhoto() async => isNewcomer ? null : photo('me');
 
   @override
   Future<List<Area>> searchAreas(String query) async {
@@ -168,7 +172,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
 
   /// A time of day in Nepal, [days] from today.
   DateTime _day(int days, int hour, [int minute = 0]) {
-    final today = NepalTime.dayOf(_clock());
+    final today = NepalTime.dayOf(clock());
     return NepalTime.at(
       today.year,
       today.month,
@@ -178,10 +182,11 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
     );
   }
 
-  PhotoLinks _photo(String name) => PhotoLinks(
+  /// The links of one bundled picture.
+  PhotoLinks photo(String name) => PhotoLinks(
     small: 'assets/demo/$name.jpg',
     large: 'assets/demo/$name.jpg',
-    expiresAt: _clock().add(const Duration(hours: 1)),
+    expiresAt: clock().add(const Duration(hours: 1)),
   );
 
   List<Person> _people() => [
@@ -191,7 +196,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
       area: _bharatpur,
       sameArea: true,
       sharedInterests: const ['Crafts', 'Tea'],
-      photo: _photo('asha'),
+      photo: photo('asha'),
     ),
     Person(
       id: 'suman',
@@ -199,7 +204,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
       area: _pokhara,
       sameArea: false,
       sharedInterests: const ['Cooking', 'Football'],
-      photo: _photo('suman'),
+      photo: photo('suman'),
     ),
     Person(
       id: 'bikash',
@@ -207,7 +212,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
       area: _bharatpur,
       sameArea: true,
       sharedInterests: const ['Badminton', 'Coffee'],
-      photo: _photo('bikash'),
+      photo: photo('bikash'),
     ),
     Person(
       id: 'riya',
@@ -215,7 +220,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
       area: _bharatpur,
       sameArea: true,
       sharedInterests: const ['Coffee', 'Books'],
-      photo: _photo('riya'),
+      photo: photo('riya'),
     ),
     Person(
       id: 'kiran',
@@ -223,7 +228,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
       area: _bharatpur,
       sameArea: true,
       sharedInterests: const ['Hiking', 'Films'],
-      photo: _photo('kiran'),
+      photo: photo('kiran'),
     ),
     Person(
       id: 'priya',
@@ -231,7 +236,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
       area: _kathmandu,
       sameArea: false,
       sharedInterests: const ['Music', 'Languages'],
-      photo: _photo('priya'),
+      photo: photo('priya'),
     ),
   ];
 
@@ -241,7 +246,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
       title: 'Spice market walk',
       startsAt: _day(0, 18),
       hostName: 'Asha',
-      hostPhoto: _photo('asha'),
+      hostPhoto: photo('asha'),
       capacity: 6,
       going: 4,
     ),
@@ -250,7 +255,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
       title: 'Badminton doubles',
       startsAt: _day(4, 17, 30),
       hostName: 'Bikash',
-      hostPhoto: _photo('bikash'),
+      hostPhoto: photo('bikash'),
       capacity: 4,
       going: 3,
     ),
@@ -259,7 +264,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
       title: 'Evening by the water',
       startsAt: _day(5, 17),
       hostName: 'Nima',
-      hostPhoto: _photo('nima'),
+      hostPhoto: photo('nima'),
       capacity: 10,
       going: 4,
     ),
@@ -270,13 +275,13 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
       id: 'mic',
       title: 'Open mic night',
       startsAt: _day(0, 19),
-      cover: _photo('cafe'),
+      cover: photo('cafe'),
     ),
     Event(
       id: 'hike',
       title: 'Sunrise hike',
       startsAt: _day(1, 5, 30),
-      cover: _photo('flags'),
+      cover: photo('flags'),
     ),
     Event(id: 'craft', title: 'Craft morning', startsAt: _day(3, 7)),
   ];
@@ -287,7 +292,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
       name: 'Weekend Cyclists',
       category: const Choice(code: 'cycling', name: 'Cycling'),
       members: 128,
-      cover: _photo('bike'),
+      cover: photo('bike'),
     ),
     const Community(
       id: 'bakers',
@@ -305,7 +310,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
         category: _cafe,
         area: _bharatpur,
         address: 'River Road',
-        cover: _photo('place_cafe'),
+        cover: photo('place_cafe'),
       ),
       const Place(
         id: 'city-park',
@@ -319,7 +324,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
         category: const Choice(code: 'shopping', name: 'Markets and malls'),
         area: _bharatpur,
         address: 'North Gate',
-        cover: _photo('place_market'),
+        cover: photo('place_market'),
       ),
       const Place(
         id: 'public-library',

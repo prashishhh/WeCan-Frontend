@@ -10,7 +10,7 @@ import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/inputs/we_can_text_field.dart';
 import 'package:we_can/design_system/widgets/layout/app_sheet.dart';
 import 'package:we_can/features/discovery/domain/item_repository.dart';
-import 'package:we_can/features/discovery/presentation/item/item_failure.dart';
+import 'package:we_can/features/discovery/presentation/action_failure.dart';
 
 /// Asks for the introduction that an application needs and sends it.
 ///
@@ -57,7 +57,7 @@ class _ApplySheetState extends State<ApplySheet> {
       Navigator.of(context).pop(refusal);
       return;
     }
-    final message = itemFailureText(refusal, AppLocalizations.of(context));
+    final message = actionFailureText(refusal, AppLocalizations.of(context));
     setState(() {
       _isBusy = false;
       _error = message;

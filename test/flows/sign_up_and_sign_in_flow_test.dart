@@ -11,6 +11,7 @@ import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/time/clock.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
 import 'package:we_can/features/discovery/data/demo_item_repository.dart';
+import 'package:we_can/features/discovery/data/demo_now_repository.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/login/data/demo_login_repository.dart';
 import 'package:we_can/features/login/data/demo_password_reset_repository.dart';
@@ -60,6 +61,9 @@ void main() {
             discoveryRepositoryProvider.overrideWithValue(discovery),
             itemRepositoryProvider.overrideWithValue(items),
             safetyRepositoryProvider.overrideWithValue(items),
+            nowRepositoryProvider.overrideWithValue(
+              DemoNowRepository(discovery),
+            ),
           ],
           passwordResetRepositoryProvider.overrideWithValue(
             DemoPasswordResetRepository(),
@@ -168,6 +172,46 @@ void main() {
     await tester.tap(find.text('Sign out'));
     await wait(tester);
     expect(find.text('Get started with'), findsOneWidget);
+  });
+
+  testWidgets('someone says they are free, meets who asks, and ends it', (
+    tester,
+  ) async {
+    await start(tester, withHome: true);
+    unawaited(login.signIn());
+    await wait(tester);
+    final router = GoRouter.of(tester.element(find.byType(TextField).first))
+      ..goNamed(RouteNames.home);
+    await wait(tester, 20);
+
+    Future<void> tap(Finder what) async {
+      await tester.ensureVisible(what);
+      await wait(tester, 3);
+      await tester.tap(what);
+      await wait(tester, 20);
+    }
+
+    await tap(find.text("I'm free"));
+    expect(find.text('How long are you free?'), findsOneWidget);
+    await tap(find.text("I'm free").last);
+    await tap(find.text('2 invitations'));
+    await tap(find.text('Kiran wants to meet'));
+    await tap(find.text('Meet Kiran'));
+    await tap(find.bySemanticsLabel('Close').last);
+    expect(find.text('Kiran wants to meet'), findsNothing);
+    await tap(find.bySemanticsLabel('Back').last);
+    expect(find.text("You're meeting Kiran"), findsOneWidget);
+
+    // The ring on the home page leads to the session.
+    await tap(find.bySemanticsLabel('Change'));
+    await tap(find.text('End now'));
+    await tap(find.text('End now').last);
+    expect(find.text('Free right now?'), findsOneWidget);
+
+    // An address without its person leads to the list.
+    unawaited(router.push('/now/people/riya'));
+    await wait(tester, 20);
+    expect(find.text('Riya is free now'), findsOneWidget);
   });
 
   testWidgets('an unfinished sign-up continues where it stopped, and a held '

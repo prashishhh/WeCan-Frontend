@@ -15,6 +15,11 @@ abstract final class RouteNames {
   static const home = 'home';
   static const profile = 'profile';
   static const item = 'item';
+  static const now = 'now';
+  static const freeNow = 'freeNow';
+  static const freePerson = 'freePerson';
+  static const nowInvitations = 'nowInvitations';
+  static const nowInvitation = 'nowInvitation';
   static const styleGuide = 'styleGuide';
 }
 
@@ -35,5 +40,10 @@ abstract final class RoutePaths {
   static const home = '/home';
   static const profile = '/profile';
   static const item = '/items/:type/:id';
+  static const now = '/now';
+  static const freeNow = '/now/people';
+  static const freePerson = '/now/people/:id';
+  static const nowInvitations = '/now/invitations';
+  static const nowInvitation = '/now/invitations/:id';
   static const styleGuide = '/styles';
 }

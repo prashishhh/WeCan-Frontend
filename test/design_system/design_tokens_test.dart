@@ -56,6 +56,14 @@ void main() {
         ),
         greaterThanOrEqualTo(4.5),
       );
+      // Fields and choices on a full page.
+      final fill = Color.alphaBlend(panel.featureTrack, panel.midnight);
+      for (final behind in [panel.midnight, fill]) {
+        expect(
+          _contrast(Color.alphaBlend(panel.onFeatureSecondary, behind), behind),
+          greaterThanOrEqualTo(4.5),
+        );
+      }
       expect(_contrast(panel.onBadge, panel.badge), greaterThanOrEqualTo(4.5));
       expect(_contrast(s.primary, s.surface), greaterThanOrEqualTo(4.5));
       expect(_contrast(s.error, s.surface), greaterThanOrEqualTo(4.5));

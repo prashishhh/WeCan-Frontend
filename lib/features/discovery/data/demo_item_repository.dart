@@ -8,6 +8,7 @@ import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/item_repository.dart';
+import 'package:we_can/features/discovery/domain/now_report_target.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/domain/report_reason.dart';
 import 'package:we_can/features/discovery/domain/safety_repository.dart';
@@ -282,6 +283,10 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
 
   @override
   Future<void> report(ItemRef ref, ReportReason reason) => _wait();
+
+  @override
+  Future<void> reportNow(NowReportTarget target, ReportReason reason) =>
+      _wait();
 
   @override
   Future<void> block(String userId) async {

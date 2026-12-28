@@ -30,7 +30,8 @@ Sizes are at the default text size, in points (iPhone) / dp (Android), which mat
 | Style | Font | Size / line height | Weight | Use | Flutter role |
 | --- | --- | --- | --- | --- | --- |
 | Display | Inter Tight | 38 / 41 | 700 | The one title on a large picture or navy panel | `AppTypography.display` |
-| Poster | Inter Tight | 32 / 35 | 700 | The same, when panels share a row | `AppTypography.poster` |
+| Dial | Inter Tight | 46 / 50 | 700 | The length of time in the middle of a dial | `AppTypography.dial` |
+| Poster | Inter Tight | 32 / 35 | 700 | The same, when panels share a row, and a question or a time on a midnight page | `AppTypography.poster` |
 | Large Title | Inter Tight | 34 / 41 | 700 | Screen titles | `headlineLarge`, `displayLarge`, `displayMedium` |
 | Title 1 | Inter Tight | 28 / 34 | 600 | Big section titles | `headlineMedium`, `displaySmall` |
 | Title 2 | Inter Tight | 22 / 28 | 600 | Section titles | `headlineSmall` |
@@ -44,7 +45,7 @@ Sizes are at the default text size, in points (iPhone) / dp (Android), which mat
 | Caption 2 | Inter | 11 / 14 | 400 | Smallest allowed text | `AppTypography.caption2` |
 | Button | Inter | 17 / 22 | 600 | Button labels | `labelLarge` |
 
-Letter spacing: Inter uses its designers' size-based tracking (slightly tight at 17, neutral at 12). Inter Tight needs none, except Display (-1) and Poster (-0.8).
+Letter spacing: Inter uses its designers' size-based tracking (slightly tight at 17, neutral at 12). Inter Tight needs none, except Dial (-1.2), Display (-1) and Poster (-0.8).
 
 Not used on phones: the brief's 40–80 hero sizes (billboard size on a phone) and 10 legal text (too small; 11 is the minimum).
 
@@ -80,7 +81,7 @@ Brand colours come from the logo vector, `design/logo/WeCan-Solid-3-colour.svg`.
 
 A 4-point grid, mostly steps of 8: **4, 8, 12, 16, 20, 24, 32, 48** (`AppSpacing`).
 
-- Screen side margin: **20**.
+- Screen side margin: **20**, and **24** on full pages in midnight.
 - Smallest tap target: **48** (iPhone needs 44, Android 48; 48 suits both).
 
 ## 6. Corners
@@ -91,7 +92,7 @@ A 4-point grid, mostly steps of 8: **4, 8, 12, 16, 20, 24, 32, 48** (`AppSpacing
 | Medium | 12 | Text fields, compact controls |
 | Large | 18 | Cards, panels |
 | Card | 22 | Cards that scroll sideways, pictures in them |
-| Extra large | 28 | Sheets, featured containers |
+| Extra large | 28 | Sheets, featured containers, the note field on a midnight page |
 | Pill | fully round | Buttons |
 
 ## 7. Components
@@ -117,7 +118,9 @@ Use the design system's widgets, not raw Material ones, so the Apple-style behav
 - **`CardRail`, `SectionHeader`:** a sideways row whose cards share one height and stop at the screen's edge, and the title above it.
 - **`AppTabBar`:** solid, a hairline on top, filled icon and primary colour for the chosen tab. No blur. On iPhone it reaches into the space around the home indicator, so it sits as low as in other apps.
 - **`TopFade`, `FadeEdge`:** let a page scroll behind the clock and battery and fade out there, instead of ending at a bar.
-- **`TimeRing`:** time left, clockwise from the top. Only for We Can Now.
+- **`TimeRing`:** time left, clockwise from the top; a full ring is two hours. The line is 8 wide around a face and 20 wide around words. Only for We Can Now.
+- **`TimeDial`:** the wide ring with a dot at its end, to turn with one finger. It stops only at the lengths there are, each with the `selection` haptic, and is a slider for screen readers.
+- **Choices on a midnight page:** pills 48 tall in see-through white with white text; the chosen one is white with navy text. The note field has the same fill, no label (its hint says what it is for), 28 corners, and a 2px white border when focused.
 - **`Skeleton`, `MessageView`:** the outline of a page while it loads, and the reason when it has nothing to show.
 - **Card:** card colour, 18 corners, no shadow.
 - **Shadows:** avoid. Use surface colour to separate things.

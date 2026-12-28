@@ -765,5 +765,96 @@
     }
   },
   "blockBody": "You won't see or contact each other. They won't be told.",
-  "blocked": "Blocked"
+  "blocked": "Blocked",
+  "nowPageTitle": "How long are you free?",
+  "nowLength": "{length, select, half{30 min} one{1 hour} oneAndHalf{1½ hours} other{2 hours}}",
+  "@nowLength": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "nowEnds": "until {time}",
+  "@nowEnds": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nowDialLabel": "How long you're free",
+  "nowNoteHint": "Add a note (optional)",
+  "nowCategories": "What you feel like doing",
+  "nowSeenNearby": "People in {area} see it",
+  "@nowSeenNearby": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "nowSeenNearbyAnywhere": "People in your city see it",
+  "nowSeenByConnections": "Only your connections see it",
+  "nowSeeOthers": "See who's free now",
+  "nowPause": "Hide me",
+  "nowResume": "Show me again",
+  "nowEnd": "End now",
+  "nowEndTitle": "End it now?",
+  "nowEndBody": "People can't see you any more, and waiting invitations end too.",
+  "nowMatchedBody": "Your chat is open and nobody else sees you. If your plan falls through, show yourself again.",
+  "nowFreeTitle": "Free now",
+  "nowFreeEmpty": "Nobody is free right now. Look again in a while.",
+  "nowPersonFree": "{name} is free now",
+  "@nowPersonFree": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nowIn": "In {area}",
+  "@nowIn": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "nowInviteName": "Invite {name}",
+  "@nowInviteName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nowInviteSent": "Invite sent",
+  "nowOver": "Not free any more",
+  "nowInvitationsTitle": "Invitations",
+  "nowInvitationsEmpty": "No invitations right now.",
+  "nowWantsToMeet": "{name} wants to meet",
+  "@nowWantsToMeet": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nowAccept": "Meet {name}",
+  "@nowAccept": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nowDecline": "No, thanks",
+  "nowDeclineHint": "If you say no, they won't be told.",
+  "nowDeclined": "Invitation removed.",
+  "nowInvitationOver": "This invitation is over",
+  "nowMeetingBody": "Agree on a public place in your chat. You can stop at any time.",
+  "nowMatchedFirst": "You already said yes to someone. Show yourself again first.",
+  "nowPausedFirst": "You're hidden. Show yourself again first.",
+  "noteNoContactDetails": "Leave out phone numbers, email addresses and links."
 }

@@ -14,6 +14,7 @@ enum AppIcons {
   chevronDown('caret-down'),
   chevronRight('caret-right-bold'),
   close('x-bold'),
+  eye('eye'),
   more('dots-three-bold'),
   offline('wifi-slash'),
   person('user-circle'),

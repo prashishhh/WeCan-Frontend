@@ -11,10 +11,16 @@ import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/layout/we_can_scaffold.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
+import 'package:we_can/features/discovery/domain/now_people.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
 import 'package:we_can/features/discovery/presentation/item/item_page.dart';
+import 'package:we_can/features/discovery/presentation/now/free_now_page.dart';
+import 'package:we_can/features/discovery/presentation/now/free_person_page.dart';
+import 'package:we_can/features/discovery/presentation/now/invitation_page.dart';
+import 'package:we_can/features/discovery/presentation/now/invitations_page.dart';
+import 'package:we_can/features/discovery/presentation/now/now_page.dart';
 import 'package:we_can/features/discovery/presentation/shell/home_shell.dart';
 import 'package:we_can/features/login/presentation/login_providers.dart';
 import 'package:we_can/features/login/presentation/reset/new_password_screen.dart';
@@ -310,6 +316,7 @@ GoRouter createAppRouter({
           ),
         ),
       ),
+      ..._nowRoutes,
       if (kDebugMode)
         GoRoute(
           path: RoutePaths.styleGuide,
@@ -369,18 +376,109 @@ void _openFromHome(BuildContext context, HomeDestination destination) {
           PlanType.event => ItemType.event,
         }, plan.id),
       );
+    case NowDestination():
+      context.pushNamed(RouteNames.now);
+    case InvitationsDestination():
+      context.pushNamed(RouteNames.nowInvitations);
     case FinishProfileDestination() ||
         SavedDestination() ||
         NotificationsDestination() ||
         SearchDestination() ||
-        NowDestination() ||
-        InvitationsDestination() ||
         MatchChatDestination() ||
         SectionDestination() ||
         PlansDestination():
       _showMessage(context, AppLocalizations.of(context).comingSoonBody);
   }
 }
+
+void _finishProfile(BuildContext context) =>
+    _openFromHome(context, const FinishProfileDestination());
+
+void _openMatchChat(BuildContext context) =>
+    _openFromHome(context, const MatchChatDestination());
+
+/// WE CAN NOW. The page of one person comes from its list, because the
+/// backend has no answer for a single session or invitation. An address
+/// without that person leads to the list.
+final _nowRoutes = [
+  GoRoute(
+    path: RoutePaths.now,
+    name: RouteNames.now,
+    pageBuilder: (context, state) => MaterialPage(
+      key: state.pageKey,
+      fullscreenDialog: true,
+      child: NowPage(
+        onClose: () => _back(context, RouteNames.home),
+        onSeeOthers: () => context.pushNamed(RouteNames.freeNow),
+        onOpenInvitations: () => context.pushNamed(RouteNames.nowInvitations),
+        onOpenChat: () => _openMatchChat(context),
+        onFinishProfile: () => _finishProfile(context),
+        onSessionEnded: () => _endSession(context),
+      ),
+    ),
+  ),
+  GoRoute(
+    path: RoutePaths.freeNow,
+    name: RouteNames.freeNow,
+    builder: (context, state) => FreeNowPage(
+      onOpen: (person) => context.pushNamed(
+        RouteNames.freePerson,
+        pathParameters: {'id': person.sessionId},
+        extra: person,
+      ),
+      onBack: () => _back(context, RouteNames.home),
+      onFinishProfile: () => _finishProfile(context),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  GoRoute(
+    path: RoutePaths.freePerson,
+    name: RouteNames.freePerson,
+    redirect: (context, state) =>
+        state.extra is FreePerson ? null : RoutePaths.freeNow,
+    pageBuilder: (context, state) => MaterialPage(
+      key: state.pageKey,
+      fullscreenDialog: true,
+      child: FreePersonPage(
+        person: state.extra! as FreePerson,
+        onClose: () => _back(context, RouteNames.freeNow),
+        onFinishProfile: () => _finishProfile(context),
+        onSessionEnded: () => _endSession(context),
+      ),
+    ),
+  ),
+  GoRoute(
+    path: RoutePaths.nowInvitations,
+    name: RouteNames.nowInvitations,
+    builder: (context, state) => InvitationsPage(
+      onOpen: (invitation) => context.pushNamed(
+        RouteNames.nowInvitation,
+        pathParameters: {'id': invitation.id},
+        extra: invitation,
+      ),
+      onBack: () => _back(context, RouteNames.home),
+      onFinishProfile: () => _finishProfile(context),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  GoRoute(
+    path: RoutePaths.nowInvitation,
+    name: RouteNames.nowInvitation,
+    redirect: (context, state) =>
+        state.extra is NowInvitation ? null : RoutePaths.nowInvitations,
+    pageBuilder: (context, state) => MaterialPage(
+      key: state.pageKey,
+      fullscreenDialog: true,
+      child: InvitationPage(
+        invitation: state.extra! as NowInvitation,
+        onClose: () => _back(context, RouteNames.nowInvitations),
+        onOpenChat: () => _openMatchChat(context),
+        onFinishProfile: () => _finishProfile(context),
+        onSessionEnded: () => _endSession(context),
+      ),
+    ),
+  ),
+];
 
 /// Opens the page of one thing. [preview] is the card that was tapped; the
 /// page shows it until the rest has loaded.

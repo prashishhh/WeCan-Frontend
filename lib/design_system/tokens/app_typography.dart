@@ -34,6 +34,15 @@ abstract final class AppTypography {
     tracking: -1.8,
   );
 
+  /// The length of time in the middle of a dial.
+  static const dial = AppTextStyle(
+    displayFamily,
+    46,
+    50,
+    FontWeight.w700,
+    tracking: -1.2,
+  );
+
   /// The same for a panel that shares the row with others.
   static const poster = AppTextStyle(
     displayFamily,
@@ -65,6 +74,7 @@ abstract final class AppTypography {
   /// Every style above, by its Apple name where it has one, for the style guide and tests.
   static const all = {
     'Day': day,
+    'Dial': dial,
     'Display': display,
     'Poster': poster,
     'Large Title': largeTitle,
