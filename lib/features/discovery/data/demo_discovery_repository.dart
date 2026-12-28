@@ -18,7 +18,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
   DemoDiscoveryRepository({
     required this._clock,
     this.isNewcomer = false,
-    this.delay = const Duration(milliseconds: 600),
+    this.delay = const Duration(milliseconds: 200),
     DemoParticipation? participation,
   }) : participation =
            participation ?? DemoParticipation(isNewcomer: isNewcomer);

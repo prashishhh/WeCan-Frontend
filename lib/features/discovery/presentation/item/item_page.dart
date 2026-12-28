@@ -6,6 +6,7 @@ import 'package:we_can/core/links/external_link_opener.dart';
 import 'package:we_can/core/links/map_app_opener.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/core/time/clock.dart';
+import 'package:we_can/design_system/tokens/app_motion.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/layout/confirm_sheet.dart';
 import 'package:we_can/design_system/widgets/media/photo.dart';
@@ -361,12 +362,24 @@ class _ItemPageState extends ConsumerState<ItemPage> {
         ),
         content: item == null
             ? const SizedBox.shrink()
-            : ItemContent(
-                item: item,
-                details: details,
-                hasPhoto: photo != null,
-                text: text,
-                onOpenLink: _openLink,
+            // The name moves up to make room for the details, not at once.
+            : AnimatedSize(
+                duration: AppMotion.reduced(context)
+                    ? Duration.zero
+                    : AppMotion.normal,
+                curve: AppMotion.standard,
+                alignment: Alignment.topCenter,
+                child: SizedBox(
+                  // Only the height may change, or the name would slide.
+                  width: double.infinity,
+                  child: ItemContent(
+                    item: item,
+                    details: details,
+                    hasPhoto: photo != null,
+                    text: text,
+                    onOpenLink: _openLink,
+                  ),
+                ),
               ),
         actions: Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.large),
