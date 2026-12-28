@@ -22,6 +22,7 @@ import 'package:we_can/features/discovery/domain/photo_links.dart';
 import 'package:we_can/features/discovery/domain/safety_repository.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/item/item_page.dart';
+import 'package:we_can/features/discovery/presentation/place_scene/place_picture.dart';
 
 import 'fake_item_repository.dart';
 
@@ -413,6 +414,7 @@ void main() {
   group('Places', () {
     testWidgets('credit the photo and OpenStreetMap', (tester) async {
       await open(tester, place(cover: photo()));
+      expect(find.byType(PlacePicture), findsNothing);
       expect(find.text('Café · Bharatpur'), findsOneWidget);
       expect(find.text('Monday to Friday, 9:00 AM to 5:00 PM'), findsOneWidget);
       expect(find.text('Toilets, Wi-Fi'), findsOneWidget);
@@ -426,6 +428,7 @@ void main() {
       await open(tester, place(osm: false));
       expect(find.text('Photo: Maya, CC BY'), findsNothing);
       expect(find.text('© OpenStreetMap contributors'), findsNothing);
+      expect(find.byType(PlacePicture), findsOneWidget);
     });
 
     testWidgets('open in the phone\'s map app', (tester) async {

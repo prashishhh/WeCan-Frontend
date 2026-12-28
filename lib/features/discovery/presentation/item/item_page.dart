@@ -7,6 +7,7 @@ import 'package:we_can/core/links/map_app_opener.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/layout/confirm_sheet.dart';
+import 'package:we_can/design_system/widgets/media/photo.dart';
 import 'package:we_can/design_system/widgets/media/photo_or.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/item_details.dart';
@@ -26,6 +27,7 @@ import 'package:we_can/features/discovery/presentation/item/widgets/item_content
 import 'package:we_can/features/discovery/presentation/item/widgets/item_layout.dart';
 import 'package:we_can/features/discovery/presentation/item/widgets/item_problem.dart';
 import 'package:we_can/features/discovery/presentation/item/widgets/item_toolbar.dart';
+import 'package:we_can/features/discovery/presentation/place_scene/place_picture.dart';
 import 'package:we_can/features/discovery/presentation/safety/safety_sheets.dart';
 
 /// The page of one person, activity, event, community, place or
@@ -323,9 +325,15 @@ class _ItemPageState extends ConsumerState<ItemPage> {
     return PhotoOr(
       source: item == null ? null : photoOf(item)?.large,
       builder: (context, photo, onFailed) => ItemLayout(
-        photo: photo,
-        photoAlignment: item is Person ? _onFace : Alignment.center,
-        onPhotoFailed: onFailed,
+        picture: photo != null
+            ? Photo(
+                photo,
+                alignment: item is Person ? _onFace : Alignment.center,
+                onFailed: onFailed,
+              )
+            : item is Place
+            ? PlacePicture(category: item.category)
+            : null,
         toolbar: ItemToolbar(
           type: _item.type,
           isSaved: data?.isSaved,

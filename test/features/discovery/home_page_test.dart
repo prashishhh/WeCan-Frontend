@@ -21,6 +21,7 @@ import 'package:we_can/features/discovery/domain/photo_links.dart';
 import 'package:we_can/features/discovery/domain/profile_step.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
+import 'package:we_can/features/discovery/presentation/place_scene/place_picture.dart';
 import 'package:we_can/features/discovery/presentation/shell/home_shell.dart';
 
 import 'fake_discovery_repository.dart';
@@ -172,7 +173,6 @@ void main() {
       tester,
       DemoDiscoveryRepository(clock: () => now, delay: Duration.zero),
     );
-    expect(find.text('Sunday, 27 December'), findsOneWidget);
     expect(find.text('Today, 6:00 PM'), findsOneWidget);
     expect(find.text('Tomorrow at 5:30 AM'), findsOneWidget);
     expect(find.text('Saturday at 5:00 PM'), findsOneWidget);
@@ -377,9 +377,8 @@ void main() {
 
     testWidgets('use the area when there is no address', (tester) async {
       await show(tester, FakeDiscoveryRepository(home(place())));
-      expect(find.text('Park'), findsOneWidget);
-      // The page's own area and the card's.
-      expect(find.text('Bharatpur'), findsNWidgets(2));
+      expect(find.text('Park · Bharatpur'), findsOneWidget);
+      expect(find.byType(PlacePicture), findsOneWidget);
     });
 
     testWidgets('show the small photo', (tester) async {
@@ -390,9 +389,10 @@ void main() {
         ),
       );
       expect(find.text('Park · Bharatpur'), findsOneWidget);
+      expect(find.byType(PlacePicture), findsNothing);
     });
 
-    testWidgets('fall back to the icon when the photo does not load', (
+    testWidgets('fall back to the drawing when the photo does not load', (
       tester,
     ) async {
       await show(
@@ -404,8 +404,8 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Park · Bharatpur'), findsNothing);
-      expect(find.text('Park'), findsOneWidget);
+      expect(find.text('Park · Bharatpur'), findsOneWidget);
+      expect(find.byType(PlacePicture), findsOneWidget);
     });
 
     testWidgets('load again when the links run out', (tester) async {

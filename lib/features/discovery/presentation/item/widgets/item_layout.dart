@@ -2,46 +2,42 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/theme/app_panel_colors.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
-import 'package:we_can/design_system/widgets/media/photo.dart';
 
-/// The page of one thing: navy, with its photo fading in from the top. The
+/// The page of one thing: navy, with its picture fading in from the top. The
 /// same in light and dark mode.
 ///
 /// Short content stands above the button at the lower edge, or in the
-/// middle without a photo. Long content scrolls, and the button stays.
+/// middle without a picture. Long content scrolls, and the button stays.
 class ItemLayout extends StatelessWidget {
   const ItemLayout({
     required this.toolbar,
     required this.content,
     required this.actions,
-    this.photo,
-    this.photoAlignment = Alignment.center,
-    this.onPhotoFailed,
+    this.picture,
     super.key,
   });
 
-  final String? photo;
-  final Alignment photoAlignment;
-  final VoidCallback? onPhotoFailed;
+  /// A photo or a drawing that fills its box.
+  final Widget? picture;
   final Widget toolbar;
   final Widget content;
 
   /// The button and what stands under it.
   final Widget actions;
 
-  static const _photoShare = 0.64;
+  static const _pictureShare = 0.64;
 
-  /// The part of the photo that stays free of words.
+  /// The part of the picture that stays free of words.
   static const _clearShare = 0.72;
 
   @override
   Widget build(BuildContext context) {
-    final photo = this.photo;
+    final picture = this.picture;
     return AnnotatedRegion(
       value: SystemUiOverlayStyle.light,
       child: ColoredBox(
         color: AppPanelColors.of(context).feature,
-        child: photo == null ? _plain() : _onPhoto(context, photo),
+        child: picture == null ? _plain() : _onPicture(context, picture),
       ),
     );
   }
@@ -63,10 +59,10 @@ class ItemLayout extends StatelessWidget {
     ),
   );
 
-  Widget _onPhoto(BuildContext context, String photo) {
+  Widget _onPicture(BuildContext context, Widget picture) {
     final colors = AppPanelColors.of(context);
-    // A whole number, so no hairline shows where the photo ends.
-    final height = (MediaQuery.sizeOf(context).height * _photoShare)
+    // A whole number, so no hairline shows where the picture ends.
+    final height = (MediaQuery.sizeOf(context).height * _pictureShare)
         .roundToDouble();
     return Stack(
       children: [
@@ -96,11 +92,7 @@ class ItemLayout extends StatelessWidget {
                               ],
                             ),
                           ),
-                          child: Photo(
-                            photo,
-                            alignment: photoAlignment,
-                            onFailed: onPhotoFailed,
-                          ),
+                          child: picture,
                         ),
                       ),
                       ConstrainedBox(
@@ -121,7 +113,7 @@ class ItemLayout extends StatelessWidget {
             SafeArea(top: false, child: _inset(actions)),
           ],
         ),
-        // Keeps the clock and the buttons readable on a bright photo.
+        // Keeps the clock and the buttons readable on a bright picture.
         IgnorePointer(
           child: DecoratedBox(
             decoration: BoxDecoration(

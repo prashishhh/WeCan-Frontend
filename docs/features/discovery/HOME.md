@@ -23,12 +23,14 @@ From top to bottom:
 - **Plans** are only what is certain: hosted, accepted or registered, published and not over (`OwnPlan.upcoming`). When they cannot be read, the part is left out, so a failure never reads as "Nothing planned yet".
 - **Times** are Nepal's, whatever the phone is set to (`NepalTime`).
 - **Another area** is chosen by name (`GET /discovery/areas`). It lasts until the app closes and does not change the saved one. The app never asks for the phone's location, and there is no map.
+- **The header** is the `DancingWordmark`, the buttons, and the area under them. It slides away on the way down the page and returns on the way up.
 
 ## Pictures
 
 - Cards use the `small` link (480 pixels). Only the large card of the next plan uses `large`.
 - Links are signed and last about an hour. They are never stored. When the first one on the page runs out, the page loads again in the background.
-- A place, event, community or person without a picture, or with one that does not load, shows the look without a picture (`PhotoOr`): the category's icon on a plain colour, or navy.
+- A place, event, community or person without a picture, or with one that does not load, shows the look without a picture (`PhotoOr`). For a place that is a small drawing of its category (`PlacePicture`), otherwise the category's icon or navy.
+- The drawings are code, one function per category in `presentation/place_scene/place_scenes.dart`, all made of the shapes in `SceneBrush` and the colours in `ScenePalette`. They show a kind of place, never a real one. A category the app does not know gets a street; to give it its own drawing, add a function and its code to `placeSceneFor`.
 - The app never fills a gap with a stock photo. The pictures in `assets/demo` belong to the sample data only.
 - "© OpenStreetMap contributors" stands under the places and opens [the licence page](../../decisions/0005-openstreetmap-link.md).
 

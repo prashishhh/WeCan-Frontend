@@ -49,7 +49,7 @@ class ItemContent extends StatelessWidget {
       children: [
         if (credit != null)
           PanelLink(label: credit.text, onTap: () => onOpenLink(credit.url)),
-        if (!hasPhoto && item is! Opportunity) ...[
+        if (!hasPhoto && item is! Opportunity && item is! Place) ...[
           ItemMark(item: item, text: text),
           const SizedBox(height: AppSpacing.smallMedium),
         ],

@@ -19,9 +19,6 @@ final class DiscoveryText {
 
   String get _locale => Localizations.localeOf(_context).toString();
 
-  /// "Sunday, 27 December".
-  String fullDate() => DateFormat('EEEE, d MMMM', _locale).format(today);
-
   /// "10 January".
   String date(DateTime moment) =>
       DateFormat('d MMMM', _locale).format(NepalTime.of(moment));

@@ -39,7 +39,7 @@ String subtitleOf(DiscoveryItem item, DiscoveryText text) => switch (item) {
 };
 
 /// What stands above the name of something without a picture: the day of a
-/// plan, or the icon of its category.
+/// plan, or an icon.
 class ItemMark extends StatelessWidget {
   const ItemMark({required this.item, required this.text, super.key});
 
@@ -74,13 +74,9 @@ class ItemMark extends StatelessWidget {
         size: _icon,
         color: color,
       ),
-      Place(:final category) => AppIcon(
-        placeCategoryIcon(category),
-        size: _icon,
-        color: color,
-      ),
       Person() => AppIcon(AppIcons.person, size: _icon, color: color),
-      Opportunity() => const SizedBox.shrink(),
+      // A place has a drawing instead, and an opportunity only words.
+      Place() || Opportunity() => const SizedBox.shrink(),
     };
   }
 }

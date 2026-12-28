@@ -37,9 +37,6 @@ enum AppIcons {
   chats('chat-circle'),
   chatsFilled('chat-circle-fill'),
 
-  bankFilled('bank-fill'),
-  barbellFilled('barbell-fill'),
-  basketFilled('basket-fill'),
   bicycleFilled('bicycle-fill'),
   binocularsFilled('binoculars-fill'),
   booksFilled('books-fill'),
@@ -48,15 +45,12 @@ enum AppIcons {
   foodFilled('fork-knife-fill'),
   footballFilled('soccer-ball-fill'),
   handFilled('hand-heart-fill'),
-  hallFilled('house-line-fill'),
   languageFilled('translate-fill'),
-  laptopFilled('laptop-fill'),
   mountainsFilled('mountains-fill'),
   musicFilled('music-notes-fill'),
   paletteFilled('palette-fill'),
   puzzleFilled('puzzle-piece-fill'),
-  runnerFilled('person-simple-run-fill'),
-  treeFilled('tree-fill');
+  runnerFilled('person-simple-run-fill');
 
   const AppIcons(this._file);
 

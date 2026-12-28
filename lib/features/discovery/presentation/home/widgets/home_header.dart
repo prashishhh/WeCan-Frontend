@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
+import 'package:we_can/design_system/brand/dancing_wordmark.dart';
 import 'package:we_can/design_system/theme/app_panel_colors.dart';
 import 'package:we_can/design_system/theme/app_theme.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
@@ -12,8 +15,9 @@ import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 import 'package:we_can/features/discovery/presentation/home/home_controller.dart';
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
 
-/// The top of the home page: the date, the area with a way to change it,
-/// and the buttons for saved items, notifications and the profile.
+/// The top of the home page: the WeCan lettering, the buttons for saved
+/// items, notifications and the profile, and the area with a way to change
+/// it.
 ///
 /// It slides away when the page scrolls down and returns on the way up. Its
 /// lower edge fades, so it never draws a line over the page.
@@ -45,9 +49,12 @@ class HomeHeader extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context)
         .clamp(maxScaleFactor: _maxTextScale);
     final height =
-        scaler.scale(AppTypography.footnote.lineHeight) +
-        scaler.scale(AppTypography.title1.lineHeight) +
-        AppSpacing.mediumLarge;
+        AppSpacing.minTapTarget +
+        math.max(
+          AppSpacing.minTapTarget,
+          scaler.scale(AppTypography.headline.lineHeight) +
+              AppSpacing.smallMedium,
+        );
     final unread = data.home.unread;
     final shown = unread >= _manyUnread ? strings.homeUnreadMany : '$unread';
     return SliverAppBar(
@@ -75,39 +82,51 @@ class HomeHeader extends StatelessWidget {
       titleSpacing: 0,
       title: MediaQuery(
         data: MediaQuery.of(context).copyWith(textScaler: scaler),
-        child: Padding(
+        child: Container(
+          height: height,
           padding: const EdgeInsetsDirectional.only(
             start: AppSpacing.screenEdge,
             end: AppSpacing.medium,
           ),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: _area(context)),
-              RoundIconButton(
-                icon: AppIcons.bookmark,
-                label: strings.homeSaved,
-                onTap: () => onOpen(const SavedDestination()),
-              ),
-              RoundIconButton(
-                icon: AppIcons.bell,
-                label: strings.homeNotifications(unread, shown),
-                badge: unread == 0 ? null : shown,
-                onTap: () => onOpen(const NotificationsDestination()),
-              ),
-              Pressable(
-                onTap: () => onOpen(const ProfileDestination()),
-                label: strings.homeProfile,
-                radius: AppSpacing.minTapTarget,
-                child: SizedBox.square(
-                  dimension: AppSpacing.minTapTarget,
-                  child: Center(
-                    child: Avatar(
-                      photo: data.ownPhoto,
-                      size: RoundIconButton.diameter,
+              Row(
+                children: [
+                  DancingWordmark(
+                    semanticLabel: strings.appName,
+                    // Fresh data after a pull to refresh.
+                    occasion: data.home,
+                  ),
+                  const Spacer(),
+                  RoundIconButton(
+                    icon: AppIcons.bookmark,
+                    label: strings.homeSaved,
+                    onTap: () => onOpen(const SavedDestination()),
+                  ),
+                  RoundIconButton(
+                    icon: AppIcons.bell,
+                    label: strings.homeNotifications(unread, shown),
+                    badge: unread == 0 ? null : shown,
+                    onTap: () => onOpen(const NotificationsDestination()),
+                  ),
+                  Pressable(
+                    onTap: () => onOpen(const ProfileDestination()),
+                    label: strings.homeProfile,
+                    radius: AppSpacing.minTapTarget,
+                    child: SizedBox.square(
+                      dimension: AppSpacing.minTapTarget,
+                      child: Center(
+                        child: Avatar(
+                          photo: data.ownPhoto,
+                          size: RoundIconButton.diameter,
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
+              Expanded(child: _area(context)),
             ],
           ),
         ),
@@ -122,38 +141,23 @@ class HomeHeader extends StatelessWidget {
     return Pressable(
       onTap: onChangeArea,
       label: text.strings.homeArea(area),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            text.fullDate(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.footnote
-                .withWeight(FontWeight.w600)
-                .style(colors.secondary),
-          ),
-          Row(
-            spacing: AppSpacing.extraSmall,
-            children: [
-              Flexible(
-                // A long name shrinks on a narrow phone, so it is never cut.
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    area,
-                    maxLines: 1,
-                    style: AppTypography.title1
-                        .withWeight(FontWeight.w700)
-                        .style(scheme.onSurface),
-                  ),
-                ),
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.extraSmall,
+          children: [
+            Flexible(
+              child: Text(
+                area,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.headline.style(scheme.onSurface),
               ),
-              AppIcon(AppIcons.chevronDown, size: 20, color: colors.secondary),
-              const SizedBox(width: AppSpacing.extraSmall),
-            ],
-          ),
-        ],
+            ),
+            AppIcon(AppIcons.chevronDown, size: 16, color: colors.secondary),
+          ],
+        ),
       ),
     );
   }
