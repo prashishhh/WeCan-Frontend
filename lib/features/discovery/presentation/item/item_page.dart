@@ -5,6 +5,7 @@ import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/core/links/external_link_opener.dart';
 import 'package:we_can/core/links/map_app_opener.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
+import 'package:we_can/core/time/clock.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/layout/confirm_sheet.dart';
 import 'package:we_can/design_system/widgets/media/photo.dart';
@@ -14,6 +15,7 @@ import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/item_offer.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/item_repository.dart';
+import 'package:we_can/features/discovery/domain/photo_links.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 import 'package:we_can/features/discovery/presentation/home/home_controller.dart';
@@ -315,6 +317,18 @@ class _ItemPageState extends ConsumerState<ItemPage> {
     return Scaffold(body: _page(data));
   }
 
+  /// The picture of [item]. The details bring new links for the picture the
+  /// tapped card has shown already. The card's links stay in use while they
+  /// work, so the same picture is not downloaded twice.
+  PhotoLinks? _photoOf(DiscoveryItem item) {
+    final photo = photoOf(item);
+    final preview = widget.preview;
+    if (photo == null || preview == null) return photo;
+    final shown = photoOf(preview);
+    final now = ref.read(clockProvider)();
+    return shown != null && shown.expiresAt.isAfter(now) ? shown : photo;
+  }
+
   Widget _page(ItemPageData? data) {
     final details = data?.details;
     final item = details?.item ?? widget.preview;
@@ -322,12 +336,14 @@ class _ItemPageState extends ConsumerState<ItemPage> {
     final offer = details == null
         ? null
         : ref.watch(currentTimeProvider.select(details.offer));
+    final links = item == null ? null : _photoOf(item);
     return PhotoOr(
-      source: item == null ? null : photoOf(item)?.large,
+      source: links?.large,
       builder: (context, photo, onFailed) => ItemLayout(
         picture: photo != null
             ? Photo(
                 photo,
+                preview: links?.small,
                 alignment: item is Person ? _onFace : Alignment.center,
                 onFailed: onFailed,
               )

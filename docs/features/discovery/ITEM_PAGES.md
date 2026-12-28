@@ -27,6 +27,7 @@ Each `ItemDetails` decides in `offer` what its button says. The backend checks e
 - **Times** are Nepal's. **Opening hours** arrive in OpenStreetMap's notation. The common forms become words; anything else is shown as it is, so the app never states a wrong time.
 - **A hidden meeting place** says that it is shown to people who are in.
 - **Places** show category, address or area, opening hours, facilities, Directions, the photo's credit and OpenStreetMap's. No description, no map and no upload button.
+- **Opening from a card** shows the card's `small` picture at once, and the `large` one fades in over it. The card's links stay in use until they expire, so a picture is not downloaded twice.
 - **Pictures** use the `large` link and follow the rules of the [home page](HOME.md#pictures). A photo's credit shows whenever its photo does. A place without a photo has the drawing of its category.
 - Links are described in [decision 0006](../../decisions/0006-credits-and-map-app.md).
 
