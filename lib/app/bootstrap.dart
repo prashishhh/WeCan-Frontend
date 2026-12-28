@@ -8,6 +8,9 @@ import 'package:we_can/app/app.dart';
 import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/logging/app_logger.dart';
 import 'package:we_can/core/network/api_client.dart';
+import 'package:we_can/core/time/clock.dart';
+import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
+import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/login/data/demo_login_repository.dart';
 import 'package:we_can/features/login/data/demo_password_reset_repository.dart';
 import 'package:we_can/features/login/data/login_api.dart';
@@ -26,7 +29,7 @@ import 'package:we_can/features/welcome/data/preferences_welcome_repository.dart
 import 'package:we_can/features/welcome/presentation/welcome_providers.dart';
 
 void bootstrap(AppConfig config) {
-  _registerFontLicences();
+  _registerLicences();
   final logger = AppLogger(enabled: config.loggingEnabled);
   FlutterError.onError = (details) {
     logger.reportUnhandled(
@@ -76,6 +79,16 @@ void bootstrap(AppConfig config) {
                   api: PasswordResetApi(ref.watch(apiClientProvider)),
                 ),
         ),
+        // Until the home page is connected to the backend, a real build
+        // keeps the plain signed-in screen.
+        discoveryRepositoryProvider.overrideWith(
+          (ref) => useDemoRegistration()
+              ? DemoDiscoveryRepository(
+                  clock: ref.watch(clockProvider),
+                  isNewcomer: const bool.fromEnvironment('DEMO_NEWCOMER'),
+                )
+              : null,
+        ),
       ],
       child: DevicePreview(
         enabled: showDevicePreview(),
@@ -85,16 +98,18 @@ void bootstrap(AppConfig config) {
   );
 }
 
-/// The bundled fonts are under the SIL Open Font License, which asks that
-/// the licence travel with the app. Flutter shows it on the licences page.
-void _registerFontLicences() {
+/// The licences of the bundled fonts, icons and sample photos ask to travel
+/// with the app. Flutter shows them on the licences page.
+void _registerLicences() {
   LicenseRegistry.addLicense(() async* {
-    for (final (family, file) in const [
+    for (final (name, file) in const [
       ('Inter', 'assets/fonts/Inter-OFL.txt'),
       ('Inter Tight', 'assets/fonts/InterTight-OFL.txt'),
+      ('Phosphor Icons', 'assets/icons/phosphor/LICENSE'),
+      ('flutter_gallery_assets', 'assets/demo/LICENSE'),
     ]) {
       yield LicenseEntryWithLineBreaks([
-        family,
+        name,
       ], await rootBundle.loadString(file));
     }
   });

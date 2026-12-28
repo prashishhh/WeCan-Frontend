@@ -1,11 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/app/app.dart';
 import 'package:we_can/app/router/app_router.dart';
 import 'package:we_can/app/router/route_names.dart';
 import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/time/clock.dart';
+import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
+import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/login/data/demo_login_repository.dart';
 import 'package:we_can/features/login/data/demo_password_reset_repository.dart';
 import 'package:we_can/features/login/presentation/login_providers.dart';
@@ -25,7 +30,7 @@ void main() {
     }
   }
 
-  Future<void> start(WidgetTester tester) async {
+  Future<void> start(WidgetTester tester, {bool withHome = false}) async {
     tester.view.physicalSize = const Size(393, 852);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -48,6 +53,10 @@ void main() {
             ),
           ),
           loginRepositoryProvider.overrideWithValue(login),
+          if (withHome)
+            discoveryRepositoryProvider.overrideWithValue(
+              DemoDiscoveryRepository(clock: () => DateTime(2026, 6)),
+            ),
           passwordResetRepositoryProvider.overrideWithValue(
             DemoPasswordResetRepository(),
           ),
@@ -112,6 +121,34 @@ void main() {
     await wait(tester);
     expect(find.text('Get started with'), findsOneWidget);
     expect(await login.hasSession(), isFalse);
+  });
+
+  testWidgets('signing in opens the home page, whose profile signs out', (
+    tester,
+  ) async {
+    await start(tester, withHome: true);
+    unawaited(login.signIn());
+    await wait(tester);
+    final router = GoRouter.of(tester.element(find.byType(TextField).first));
+    router.goNamed(RouteNames.home);
+    await wait(tester, 20);
+    expect(find.text('Bharatpur'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Saved items'));
+    await wait(tester);
+    expect(find.text('This page is still being built.'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Your profile'));
+    await wait(tester);
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await wait(tester);
+    expect(find.text('Bharatpur'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Your profile'));
+    await wait(tester);
+    await tester.tap(find.text('Sign out'));
+    await wait(tester);
+    expect(find.text('Get started with'), findsOneWidget);
   });
 
   testWidgets('an unfinished sign-up continues where it stopped, and a held '

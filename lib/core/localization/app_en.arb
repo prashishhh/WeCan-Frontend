@@ -260,5 +260,249 @@
   "resetExpired": "This reset expired, start again.",
   "changePassword": "Change password",
   "passwordChangedTitle": "Password changed",
-  "passwordChangedBody": "Signed out on all devices."
+  "passwordChangedBody": "Signed out on all devices.",
+  "tabHome": "Home",
+  "tabPeople": "People",
+  "tabPlans": "Plans",
+  "tabCommunities": "Communities",
+  "tabChats": "Chats",
+  "homeLoading": "Loading",
+  "homeAllNepal": "All Nepal",
+  "homeArea": "Area: {area}. Change",
+  "@homeArea": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSaved": "Saved items",
+  "homeNotifications": "{count, plural, =0{Notifications} =1{Notifications, 1 unread} other{Notifications, {shown} unread}}",
+  "@homeNotifications": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "shown": {
+        "type": "String"
+      }
+    }
+  },
+  "homeUnreadMany": "99+",
+  "homeProfile": "Your profile",
+  "homeSearch": "Plans, places, communities",
+  "homeSearchLabel": "Search plans, places and communities",
+  "homeSeeAll": "See all",
+  "homeSeeAllOf": "See all, {section}",
+  "@homeSeeAllOf": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "homeOtherArea": "Look in another area",
+  "sectionPeople": "People",
+  "sectionActivities": "Activities",
+  "sectionEvents": "Events",
+  "sectionCommunities": "Communities",
+  "sectionPlaces": "Places",
+  "sectionOpportunities": "Opportunities",
+  "peopleEmpty": "Nobody to show yet.",
+  "activitiesEmpty": "No activities here yet.",
+  "eventsEmpty": "No events here yet.",
+  "communitiesEmpty": "No communities here yet.",
+  "placesEmpty": "No places here yet.",
+  "opportunitiesEmpty": "No opportunities here yet.",
+  "placesCredit": "© OpenStreetMap contributors",
+  "nowName": "We Can Now",
+  "nowQuestion": "Free right now?",
+  "nowInvite": "Find someone to meet today",
+  "nowStart": "I'm free",
+  "nowUntil": "Free until {time}",
+  "@nowUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nowPaused": "Paused",
+  "nowPausedBody": "People can't see that you're free",
+  "nowMeeting": "You're meeting {name}",
+  "@nowMeeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nowMeetingSomeone": "You're meeting someone",
+  "nowChatOpen": "Your chat is open",
+  "nowOpenChat": "Open chat",
+  "nowInvitations": "{count, plural, =1{1 invitation} other{{count} invitations}}",
+  "@nowInvitations": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nowManage": "Change",
+  "nowLeftWithCategory": "{category}, {time}",
+  "@nowLeftWithCategory": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timeLeftMinutes": "{minutes, plural, =1{1 minute left} other{{minutes} minutes left}}",
+  "@timeLeftMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timeLeftHours": "{hours} hr {minutes} min left",
+  "@timeLeftHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timeLeftWholeHours": "{hours, plural, =1{1 hour left} other{{hours} hours left}}",
+  "@timeLeftWholeHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "profileFinish": "Finish your profile",
+  "profileStepsLeft": "{count, plural, =1{One short step left. Then you can meet people.} other{{count} short steps left. Then you can meet people.}}",
+  "@profileStepsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "personInYourCity": "In your city",
+  "activitySeats": "{seats, plural, =0{Full} =1{1 seat left} other{{seats} seats left}}",
+  "@activitySeats": {
+    "placeholders": {
+      "seats": {
+        "type": "int"
+      }
+    }
+  },
+  "activityHost": "{host} · {seats}",
+  "@activityHost": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      },
+      "seats": {
+        "type": "String"
+      }
+    }
+  },
+  "communityMembers": "{count, plural, =1{1 member} other{{count} members}}",
+  "@communityMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "placeCategory": "{code, select, attraction{Attraction} cafe{Café} communitycentre{Community centre} coworking{Coworking} culture{Culture} fitness{Fitness} library{Library} park{Park} restaurant{Restaurant} shopping{Shopping} sports{Sports} viewpoint{Viewpoint} other{{name}}}",
+  "@placeCategory": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "placeLine": "{category} · {where}",
+  "@placeLine": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "where": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityFrom": "From {publisher}",
+  "@opportunityFrom": {
+    "placeholders": {
+      "publisher": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityCloses": "Closes {date}",
+  "@opportunityCloses": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dayToday": "Today",
+  "dayTomorrow": "Tomorrow",
+  "dayAndTime": "{day}, {time}",
+  "@dayAndTime": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dayAtTime": "{day} at {time}",
+  "@dayAtTime": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "plansNext": "Your next plan",
+  "plansTitle": "Your plans",
+  "plansNone": "Nothing planned yet",
+  "plansFind": "Find something to do",
+  "plansFindPlace": "Find a place to meet",
+  "offlineTitle": "You're offline",
+  "offlineBody": "Check your connection and try again.",
+  "homeFailedTitle": "Something didn't load",
+  "homeFailedBody": "Try again in a moment.",
+  "discoveryClosedTitle": "Not available",
+  "discoveryClosedBody": "This account can't use this part of WeCan right now.",
+  "refreshFailed": "Couldn't refresh. Check your connection.",
+  "areaTitle": "Choose an area",
+  "areaSearchLabel": "City or municipality",
+  "areaSearchHint": "Type at least two letters",
+  "areaYours": "Back to your area",
+  "areaNone": "No area with that name.",
+  "areaFailed": "Couldn't search right now.",
+  "comingSoonBody": "This page is still being built."
 }

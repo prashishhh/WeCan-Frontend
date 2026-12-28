@@ -9,6 +9,9 @@ abstract final class AppRadius {
   /// Cards and panels.
   static const large = 18.0;
 
+  /// Cards that scroll sideways, and pictures in them.
+  static const card = 22.0;
+
   /// Sheets and large featured containers.
   static const extraLarge = 28.0;
 

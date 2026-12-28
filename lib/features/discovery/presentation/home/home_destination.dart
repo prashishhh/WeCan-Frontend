@@ -1,0 +1,79 @@
+import 'package:we_can/features/discovery/domain/discovery_item.dart';
+import 'package:we_can/features/discovery/domain/own_plan.dart';
+
+/// The rows of the home page, in their order.
+enum HomeSection {
+  people,
+  activities,
+  events,
+  communities,
+  places,
+  opportunities,
+}
+
+/// Where a tap on the home page leads. The page only names it; the app's
+/// router decides which screen opens, so the page depends on no other.
+sealed class HomeDestination {
+  const HomeDestination();
+}
+
+/// The person's own profile and settings.
+final class ProfileDestination extends HomeDestination {
+  const ProfileDestination();
+}
+
+/// The questions the profile still needs answered.
+final class FinishProfileDestination extends HomeDestination {
+  const FinishProfileDestination();
+}
+
+final class SavedDestination extends HomeDestination {
+  const SavedDestination();
+}
+
+final class NotificationsDestination extends HomeDestination {
+  const NotificationsDestination();
+}
+
+final class SearchDestination extends HomeDestination {
+  const SearchDestination();
+}
+
+/// Starting or changing the person's own WE CAN NOW session.
+final class NowDestination extends HomeDestination {
+  const NowDestination();
+}
+
+/// Who asked to meet during the current session.
+final class InvitationsDestination extends HomeDestination {
+  const InvitationsDestination();
+}
+
+/// The chat with the person they are meeting.
+final class MatchChatDestination extends HomeDestination {
+  const MatchChatDestination();
+}
+
+/// The whole list behind a row.
+final class SectionDestination extends HomeDestination {
+  const SectionDestination(this.section);
+
+  final HomeSection section;
+}
+
+final class ItemDestination extends HomeDestination {
+  const ItemDestination(this.item);
+
+  final DiscoveryItem item;
+}
+
+final class PlanDestination extends HomeDestination {
+  const PlanDestination(this.plan);
+
+  final OwnPlan plan;
+}
+
+/// Everything the person takes part in.
+final class PlansDestination extends HomeDestination {
+  const PlansDestination();
+}
