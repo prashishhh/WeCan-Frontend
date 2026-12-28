@@ -1,46 +1,44 @@
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
-import 'package:we_can/core/localization/generated/app_localizations.dart';
-import 'package:we_can/core/time/clock.dart';
-import 'package:we_can/design_system/theme/app_theme.dart';
 import 'package:we_can/design_system/widgets/inputs/time_dial.dart';
 import 'package:we_can/features/discovery/domain/area.dart';
-import 'package:we_can/features/discovery/domain/choice.dart';
+import 'package:we_can/features/discovery/domain/discovery_home.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/list_page.dart';
 import 'package:we_can/features/discovery/domain/now_choices.dart';
+import 'package:we_can/features/discovery/domain/now_intent.dart';
 import 'package:we_can/features/discovery/domain/now_people.dart';
 import 'package:we_can/features/discovery/domain/now_repository.dart';
 import 'package:we_can/features/discovery/domain/now_session.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
-import 'package:we_can/features/discovery/presentation/now/free_now_page.dart';
 import 'package:we_can/features/discovery/presentation/now/free_person_page.dart';
-import 'package:we_can/features/discovery/presentation/now/invitation_page.dart';
-import 'package:we_can/features/discovery/presentation/now/invitations_page.dart';
 import 'package:we_can/features/discovery/presentation/now/now_page.dart';
+import 'package:we_can/features/discovery/presentation/now/now_start_page.dart';
+import 'package:we_can/features/discovery/presentation/now/request_page.dart';
+import 'package:we_can/features/discovery/presentation/now/requests_page.dart';
 
+import 'fake_discovery_repository.dart';
 import 'fake_item_repository.dart';
+import 'fake_list_repository.dart';
 import 'fake_now_repository.dart';
-
-const _area = Area(code: 'bharatpur', name: 'Bharatpur', district: 'Chitwan');
+import 'now_samples.dart';
+import 'page_harness.dart';
 
 /// The item page's part of the fake is not used here.
-final _unused = PersonDetails(
-  item: const Person(
+const _unused = PersonDetails(
+  item: Person(
     id: 'nobody',
     displayName: '',
-    area: _area,
+    area: nowArea,
     sameArea: true,
     sharedInterests: [],
   ),
   bio: '',
-  interests: const [],
-  languages: const [],
+  interests: [],
+  languages: [],
   contact: ContactState.none,
 );
 
@@ -48,190 +46,209 @@ AppException _refused(String code) =>
     AppException(AppFailure.validation, statusCode: 409, code: code);
 
 void main() {
-  // 10:00 on Sunday 27 December in Nepal.
-  final now = DateTime.utc(2026, 12, 27, 4, 15);
+  final now = harnessNow;
+  final inAnHour = now.add(const Duration(hours: 1));
   late DateTime clock;
   late List<String> events;
   late FakeNowRepository repository;
-  late FakeItemRepository safety;
+  late FakeItemRepository items;
+  late FakeListRepository lists;
 
-  setUpAll(() async {
-    // Real letters, so overflow checks mean something.
-    for (final (family, file) in [
-      ('Inter', 'assets/fonts/Inter.ttf'),
-      ('Inter Tight', 'assets/fonts/InterTight.ttf'),
-    ]) {
-      await (FontLoader(family)..addFont(rootBundle.load(file))).load();
-    }
-  });
+  setUpAll(loadFonts);
 
   setUp(() {
     clock = now;
     events = [];
-    repository = FakeNowRepository(const OwnNow(area: _area));
-    safety = FakeItemRepository(_unused);
+    repository = FakeNowRepository(const OwnNow(area: nowArea));
+    items = FakeItemRepository(_unused);
+    lists = FakeListRepository();
   });
-
-  NowSession session({
-    NowStatus status = NowStatus.active,
-    int waiting = 0,
-    String? matchedName,
-  }) => NowSession(
-    id: 'own',
-    status: status,
-    endsAt: now.add(const Duration(hours: 1)),
-    category: 'Food',
-    waitingInvitations: waiting,
-    matchedName: matchedName,
-  );
-
-  FreePerson person(String name, {int minutes = 95, String note = ''}) =>
-      FreePerson(
-        sessionId: 's-$name',
-        userId: 'u-$name',
-        name: name,
-        category: const Choice(code: 'food', name: 'Food'),
-        area: _area,
-        note: note,
-        endsAt: now.add(Duration(minutes: minutes)),
-      );
-
-  final invitation = NowInvitation(
-    id: 'i1',
-    userId: 'u-Kiran',
-    name: 'Kiran',
-    note: 'A walk?',
-    endsAt: now.add(const Duration(hours: 1)),
-  );
 
   Future<void> show(
     WidgetTester tester,
     Widget page, {
-    ThemeData? theme,
-    double textScale = 1,
+    bool isDark = false,
+    double scale = 1,
     Size size = const Size(390, 844),
-  }) async {
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          clockProvider.overrideWithValue(() => clock),
-          nowRepositoryProvider.overrideWithValue(repository),
-          safetyRepositoryProvider.overrideWithValue(safety),
-        ],
-        child: MaterialApp(
-          theme: theme ?? AppTheme.light,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(textScale)),
-            child: child!,
-          ),
-          home: page,
-        ),
+  }) => showPage(
+    tester,
+    page,
+    isDark: isDark,
+    scale: scale,
+    size: size,
+    clock: () => clock,
+    overrides: [
+      discoveryRepositoryProvider.overrideWithValue(
+        FakeDiscoveryRepository(const DiscoveryHome(area: nowArea)),
       ),
-    );
-    await tester.pumpAndSettle();
-  }
+      nowRepositoryProvider.overrideWithValue(repository),
+      itemRepositoryProvider.overrideWithValue(items),
+      safetyRepositoryProvider.overrideWithValue(items),
+      listRepositoryProvider.overrideWithValue(lists),
+    ],
+  );
 
   VoidCallback note(String event) =>
       () => events.add(event);
 
   NowPage nowPage() => NowPage(
+    onOpenPerson: (free) => events.add('open ${free.person.name}'),
+    onOpenItem: (item) => events.add('item ${item.id}'),
+    onOpenRequests: note('requests'),
+    onStart: note('start'),
+    onOpenChat: note('chat'),
     onClose: note('close'),
+    onFinishProfile: note('profile'),
+    onSessionEnded: note('ended'),
+  );
+
+  NowStartPage startPage() => NowStartPage(
+    onClose: note('close'),
+    onFinishProfile: note('profile'),
+    onSessionEnded: note('ended'),
+  );
+
+  FreePersonPage personPage({FreePerson? preview}) => FreePersonPage(
+    sessionId: 's-Riya',
+    preview: preview,
+    onOpenProfile: (id) => events.add('profile of $id'),
     onSeeOthers: note('others'),
-    onOpenInvitations: note('invitations'),
-    onOpenChat: note('chat'),
-    onFinishProfile: note('profile'),
-    onSessionEnded: note('ended'),
-  );
-
-  FreeNowPage freeNowPage() => FreeNowPage(
-    onOpen: (person) => events.add('open ${person.name}'),
-    onBack: note('back'),
-    onFinishProfile: note('profile'),
-    onSessionEnded: note('ended'),
-  );
-
-  FreePersonPage personPage(FreePerson person) => FreePersonPage(
-    person: person,
     onClose: note('close'),
     onFinishProfile: note('profile'),
     onSessionEnded: note('ended'),
   );
 
-  InvitationsPage invitationsPage() => InvitationsPage(
-    onOpen: (invitation) => events.add('open ${invitation.name}'),
-    onBack: note('back'),
+  RequestsPage requestsPage() => RequestsPage(
+    onOpenProfile: (id) => events.add('profile of $id'),
+    onOpenChat: note('chat'),
+    onBack: note('close'),
     onFinishProfile: note('profile'),
     onSessionEnded: note('ended'),
   );
 
-  InvitationPage invitationPage() => InvitationPage(
-    invitation: invitation,
-    onClose: note('close'),
+  RequestPage requestPage() => RequestPage(
+    requestId: 'i-Kiran',
+    onOpenProfile: (id) => events.add('profile of $id'),
     onOpenChat: note('chat'),
+    onSeeOthers: note('others'),
+    onBack: note('close'),
     onFinishProfile: note('profile'),
     onSessionEnded: note('ended'),
   );
 
   Future<void> tap(WidgetTester tester, String label) async {
     await tester.ensureVisible(find.text(label).last);
+    await tester.pumpAndSettle();
     await tester.tap(find.text(label).last);
     await tester.pumpAndSettle();
   }
 
+  Future<void> tick(WidgetTester tester, Duration time) async {
+    clock = clock.add(time);
+    await tester.pump(const Duration(seconds: 31));
+    await tester.pumpAndSettle();
+  }
+
+  void showPeople(List<FreePerson> people) =>
+      repository.people = {null: ListPage(people)};
+
+  FreePerson person(
+    String name, {
+    int minutes = 95,
+    String? note,
+    NowContact contact = stranger,
+  }) => freePerson(
+    name,
+    endsAt: now.add(Duration(minutes: minutes)),
+    note: note,
+    contact: contact,
+  );
+
+  OwnNow withSession(NowSession session) =>
+      OwnNow(area: nowArea, session: session);
+
   group('every page fits', () {
-    for (final (name, theme, scale, size) in [
-      ('light', AppTheme.light, 1.0, const Size(390, 844)),
-      ('dark', AppTheme.dark, 1.0, const Size(390, 844)),
-      ('small phone', AppTheme.light, 1.0, const Size(320, 568)),
-      ('large text', AppTheme.light, 2.0, const Size(320, 640)),
-      ('largest text', AppTheme.light, 3.1, const Size(390, 844)),
-      ('tablet', AppTheme.light, 1.0, const Size(1024, 768)),
+    for (final look in [
+      ...looks,
+      (
+        name: 'on a tablet',
+        isDark: false,
+        scale: 1.0,
+        size: const Size(1024, 768),
+      ),
     ]) {
-      testWidgets(name, (tester) async {
+      testWidgets(look.name, (tester) async {
         final long = List.filled(14, 'long words').join(' ');
+        showPeople([person('Riya', note: long), person('Priya', note: '')]);
         repository
-          ..people = {
-            null: ListPage([person('Riya', note: long)]),
-          }
-          ..waiting = [invitation];
-        for (final (answer, page) in [
-          (const OwnNow(area: _area), nowPage()),
-          for (final status in NowStatus.values)
+          ..received = [nowRequest('Kiran', endsAt: inAnHour, note: long)]
+          ..sent = [
+            nowRequest(
+              'Nima',
+              endsAt: inAnHour,
+              direction: NowDirection.sent,
+              isAccepted: true,
+              note: long,
+            ),
+          ];
+        final notFree = OwnNow(
+          area: nowArea,
+          choices: const NowChoices(intents: {NowIntent.friendship}),
+          invitationsLeft: 3,
+        );
+        for (final (answer, page, steps) in [
+          (notFree, nowPage(), const <String>[]),
+          for (final status in [NowStatus.active, NowStatus.paused])
             (
-              OwnNow(
-                area: _area,
-                session: session(
-                  status: status,
-                  waiting: 2,
-                  matchedName: 'Kiran',
-                ),
-                choices: NowChoices(note: long),
+              withSession(
+                nowSession(endsAt: inAnHour, status: status, waiting: 2),
               ),
               nowPage(),
+              const ['More time'],
             ),
-          (const OwnNow(area: null), freeNowPage()),
-          (const OwnNow(area: null), personPage(person('Riya', note: long))),
-          (const OwnNow(area: null), invitationsPage()),
-          (const OwnNow(area: null), invitationPage()),
+          (
+            withSession(nowSession(endsAt: inAnHour, meeting: 'Kiran')),
+            nowPage(),
+            const <String>[],
+          ),
+          (notFree, startPage(), const ['Next', 'Next']),
+          (notFree, personPage(), const <String>[]),
+          (notFree, requestsPage(), const ['Sent', "I can't come"]),
+          (notFree, requestPage(), const <String>[]),
         ]) {
           repository.answer = answer;
           await tester.pumpWidget(const SizedBox());
-          await show(tester, page, theme: theme, textScale: scale, size: size);
+          await show(
+            tester,
+            page,
+            isDark: look.isDark,
+            scale: look.scale,
+            size: look.size,
+          );
           expect(tester.takeException(), isNull);
+          for (final step in steps) {
+            await tap(tester, step);
+            expect(tester.takeException(), isNull);
+          }
         }
       });
     }
   });
 
   group('saying that one is free', () {
+    setUp(
+      () => repository.answer = const OwnNow(
+        area: nowArea,
+        choices: NowChoices(intents: {NowIntent.friendship}),
+      ),
+    );
+
     testWidgets('sends what was chosen and closes', (tester) async {
-      await show(tester, nowPage());
+      await show(tester, startPage());
+      await tester.enterText(find.byType(TextField), ' By the river. ');
+      await tap(tester, 'Music');
+      await tap(tester, 'Fitness');
+      await tap(tester, 'Next');
       expect(find.text('until 11:00 AM'), findsOneWidget);
 
       // The left of the ring is an hour and a half.
@@ -240,25 +257,63 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('1½ hours'), findsOneWidget);
       expect(find.text('until 11:30 AM'), findsOneWidget);
+      await tap(tester, 'My connections');
+      await tap(tester, 'Next');
 
-      await tap(tester, 'Music');
-      await tester.enterText(find.byType(TextField), ' By the river. ');
-      await tap(tester, 'People in Bharatpur see it');
-      expect(find.text('Only your connections see it'), findsOneWidget);
-      await tap(tester, "I'm free");
+      // Others see exactly this, and nothing was sent yet.
+      expect(find.text('By the river.'), findsOneWidget);
+      expect(
+        find.textContaining('Music, Friendship, Fitness', findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.textContaining('to your connections'), findsOneWidget);
+      expect(repository.log, isEmpty);
+      await tap(tester, "I'm free now");
 
       final sent = repository.started!;
       expect(sent.minutes, 90);
       expect(sent.category, 'music');
+      expect(sent.intents, {NowIntent.friendship, NowIntent.fitness});
       expect(sent.note, 'By the river.');
       expect(sent.audience, NowAudience.connections);
+      expect(sent.area, isNull);
+      expect(events, ['close']);
+    });
+
+    testWidgets('needs one thing to look for', (tester) async {
+      await show(tester, startPage());
+      await tap(tester, 'Friendship');
+      expect(
+        find.textContaining('Choose at least one.', findRichText: true),
+        findsOneWidget,
+      );
+      await tap(tester, 'Next');
+      expect(find.byType(TimeDial), findsNothing);
+    });
+
+    testWidgets('goes back one step at a time and keeps the words', (
+      tester,
+    ) async {
+      await show(tester, startPage());
+      await tester.enterText(find.byType(TextField), 'Chess');
+      await tap(tester, 'Next');
+      await tap(tester, 'Next');
+      // The way back of the phone does the same as the button.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(TimeDial), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chess'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Close'));
       expect(events, ['close']);
     });
 
     testWidgets('the ring follows a finger and never jumps over the top', (
       tester,
     ) async {
-      await show(tester, nowPage());
+      await show(tester, startPage());
+      await tap(tester, 'Next');
       final dial = tester.getRect(find.byType(TimeDial));
       final finger = await tester.startGesture(
         dial.bottomCenter - const Offset(0, 8),
@@ -274,7 +329,8 @@ void main() {
 
     testWidgets('the ring is a slider for screen readers', (tester) async {
       final handle = tester.ensureSemantics();
-      await show(tester, nowPage());
+      await show(tester, startPage());
+      await tap(tester, 'Next');
       expect(
         tester.getSemantics(find.byType(TimeDial)),
         isSemantics(
@@ -294,23 +350,36 @@ void main() {
       tester,
     ) async {
       repository.answer = const OwnNow(
-        area: _area,
-        choices: NowChoices(minutes: 120, category: 'food', note: 'Old'),
+        area: nowArea,
+        choices: NowChoices(
+          minutes: 120,
+          category: 'food',
+          note: 'Old',
+          intents: {NowIntent.study},
+          area: Area(code: 'pokhara', name: 'Pokhara', district: 'Kaski'),
+        ),
       );
-      await show(tester, nowPage());
-      expect(find.text('2 hours'), findsOneWidget);
+      await show(tester, startPage());
       expect(find.text('Old'), findsNothing);
       // Pressing the chosen category clears it.
       await tap(tester, 'Food');
-      await tap(tester, "I'm free");
+      await tap(tester, 'Next');
+      expect(find.text('2 hours'), findsOneWidget);
+      expect(find.text('Pokhara'), findsOneWidget);
+      await tap(tester, 'Next');
+      expect(find.text('Up for studying together'), findsOneWidget);
+      await tap(tester, "I'm free now");
       expect(repository.started!.category, isNull);
+      expect(repository.started!.area?.code, 'pokhara');
     });
 
-    testWidgets('keeps the note when it has to be changed', (tester) async {
+    testWidgets('leads back to a note that has to be changed', (tester) async {
       repository.changeFailure = _refused('contact_details_not_allowed');
-      await show(tester, nowPage());
+      await show(tester, startPage());
       await tester.enterText(find.byType(TextField), 'Call 9841234567');
-      await tap(tester, "I'm free");
+      await tap(tester, 'Next');
+      await tap(tester, 'Next');
+      await tap(tester, "I'm free now");
       expect(
         find.text('Leave out phone numbers, email addresses and links.'),
         findsOneWidget,
@@ -322,87 +391,192 @@ void main() {
     testWidgets('a note cannot be longer than the backend allows', (
       tester,
     ) async {
-      await show(tester, nowPage());
+      await show(tester, startPage());
       await tester.enterText(find.byType(TextField), 'a' * 200);
       await tester.pump();
-      expect(find.text('140 / 140'), findsOneWidget);
+      expect(find.text('140 of 140'), findsOneWidget);
     });
 
     testWidgets('asks to finish the profile first', (tester) async {
       repository.changeFailure = _refused('profile_incomplete');
-      await show(tester, nowPage());
-      await tap(tester, "I'm free");
+      await show(tester, startPage());
+      await tap(tester, 'Next');
+      await tap(tester, 'Next');
+      await tap(tester, "I'm free now");
       await tap(tester, 'Finish profile');
       expect(events, ['profile']);
     });
 
-    testWidgets('works without categories, and shows a session that another '
-        'phone started', (tester) async {
+    testWidgets('works without categories, and closes when another phone was '
+        'faster', (tester) async {
       repository.categoriesFailure = const AppException(AppFailure.timeout);
-      await show(tester, nowPage());
+      await show(tester, startPage());
       expect(find.text('Food'), findsNothing);
       repository
-        ..answer = OwnNow(area: _area, session: session())
+        ..answer = withSession(nowSession(endsAt: inAnHour))
         ..changeFailure = _refused('now_already_active');
-      await tap(tester, "I'm free");
-      expect(find.text('Free until 11:00 AM'), findsOneWidget);
-    });
-
-    testWidgets('explains a page that does not load', (tester) async {
-      repository.loadFailure = const AppException(
-        AppFailure.networkUnavailable,
-      );
-      await show(tester, nowPage());
-      expect(find.text("You're offline"), findsOneWidget);
-      repository.loadFailure = null;
-      await tap(tester, 'Try again');
-      expect(find.text('How long are you free?'), findsOneWidget);
-    });
-
-    testWidgets('leaves when the account session ended', (tester) async {
-      repository.loadFailure = const AppException(AppFailure.unauthorized);
-      await show(tester, nowPage());
-      expect(events, ['ended']);
+      await tap(tester, 'Next');
+      await tap(tester, 'Next');
+      await tap(tester, "I'm free now");
+      expect(events, ['close']);
     });
   });
 
-  group('an open session', () {
+  group('the own session', () {
+    testWidgets('is offered, and leads to the requests', (tester) async {
+      showPeople([person('Riya')]);
+      await show(tester, nowPage());
+      await tap(tester, "I'm free");
+      await tap(tester, 'Requests');
+      expect(events, ['start', 'requests']);
+    });
+
     testWidgets('can be hidden, shown again and ended', (tester) async {
       repository
-        ..answer = OwnNow(area: _area, session: session())
-        ..next = OwnNow(
-          area: _area,
-          session: session(status: NowStatus.paused),
+        ..answer = withSession(nowSession(endsAt: inAnHour, waiting: 2))
+        ..next = withSession(
+          nowSession(endsAt: inAnHour, status: NowStatus.paused),
         );
       await show(tester, nowPage());
-      await tap(tester, 'Hide me');
-      expect(find.text('Paused'), findsOneWidget);
-      repository.next = OwnNow(area: _area, session: session());
-      await tap(tester, 'Show me again');
-      expect(find.text('Free until 11:00 AM'), findsOneWidget);
+      expect(find.text('Until 11:00 AM'), findsOneWidget);
+      expect(find.text('2 requests'), findsOneWidget);
+      await tap(tester, 'Pause');
+      expect(find.text('Hidden'), findsOneWidget);
+      repository.next = withSession(nowSession(endsAt: inAnHour));
+      await tap(tester, 'Continue');
+      expect(find.text('Until 11:00 AM'), findsOneWidget);
 
-      await tap(tester, 'End now');
-      expect(repository.changes, ['pause own', 'resume own']);
-      await tap(tester, 'End now');
-      expect(repository.changes.last, 'end own');
-      expect(events, ['close']);
+      repository.next = const OwnNow(area: nowArea);
+      await tap(tester, 'End');
+      expect(repository.log, ['pause own', 'resume own']);
+      await tap(tester, 'End');
+      expect(repository.log.last, 'end own');
+      expect(find.text('Free right now?'), findsOneWidget);
     });
 
-    testWidgets('leads to its invitations', (tester) async {
-      repository.answer = OwnNow(area: _area, session: session(waiting: 2));
+    testWidgets('gets more time, as its whole length', (tester) async {
+      repository
+        ..answer = withSession(nowSession(endsAt: inAnHour))
+        ..next = withSession(
+          nowSession(
+            endsAt: inAnHour.add(const Duration(hours: 1)),
+            minutes: 120,
+          ),
+        );
       await show(tester, nowPage());
-      await tap(tester, '2 invitations');
-      await tap(tester, "See who's free now");
-      expect(events, ['invitations', 'others']);
+      await tap(tester, 'More time');
+      expect(find.text('until 11:30 AM'), findsOneWidget);
+      await tap(tester, '+1 hour');
+      expect(find.text('until 12:00 PM'), findsOneWidget);
+      await tap(tester, 'Add this time');
+      expect(repository.log, ['extend own to 120']);
+      // Two hours is the longest.
+      expect(find.text('More time'), findsNothing);
     });
 
-    testWidgets('becomes the form when its time is over', (tester) async {
-      repository.answer = OwnNow(area: _area, session: session());
+    testWidgets('a time that another phone added loads again', (tester) async {
+      repository
+        ..answer = withSession(nowSession(endsAt: inAnHour))
+        ..changeFailure = _refused('now_not_longer');
       await show(tester, nowPage());
-      clock = now.add(const Duration(minutes: 61));
-      await tester.pump(const Duration(seconds: 30));
+      await tap(tester, 'More time');
+      repository.answer = withSession(
+        nowSession(
+          endsAt: inAnHour.add(const Duration(minutes: 30)),
+          minutes: 90,
+        ),
+      );
+      await tap(tester, 'Add this time');
+      expect(find.text('Until 11:30 AM'), findsOneWidget);
+    });
+
+    testWidgets('is offered again when its time is over', (tester) async {
+      repository.answer = withSession(nowSession(endsAt: inAnHour));
+      await show(tester, nowPage());
+      await tick(tester, const Duration(minutes: 61));
+      expect(find.text('Free right now?'), findsOneWidget);
+    });
+
+    testWidgets('leads to the chat, and says when the plan was cancelled', (
+      tester,
+    ) async {
+      repository.answer = withSession(
+        nowSession(endsAt: inAnHour, meeting: 'Kiran'),
+      );
+      await show(tester, nowPage());
+      expect(find.text('Meeting Kiran'), findsOneWidget);
+      expect(
+        find.text('Meet in a public place, and tell a friend.'),
+        findsOneWidget,
+      );
+      await tap(tester, 'Open chat');
+      expect(events, ['chat']);
+
+      repository
+        ..answer = withSession(
+          nowSession(endsAt: inAnHour, status: NowStatus.paused),
+        )
+        ..signal();
       await tester.pumpAndSettle();
-      expect(find.text('How long are you free?'), findsOneWidget);
+      expect(find.text('Your plan with Kiran was cancelled'), findsOneWidget);
+      repository.next = withSession(nowSession(endsAt: inAnHour));
+      await tap(tester, 'Show me again');
+      expect(repository.log, ['resume own']);
+      expect(find.textContaining('cancelled'), findsNothing);
+
+      // Nobody is asked about a meeting that did not happen.
+      await tick(tester, const Duration(minutes: 61));
+      expect(find.textContaining('Did it go well'), findsNothing);
+    });
+  });
+
+  group('after a meeting', () {
+    testWidgets('asks once, and sends no answer', (tester) async {
+      repository.answer = withSession(
+        nowSession(endsAt: inAnHour, meeting: 'Kiran'),
+      );
+      await show(tester, nowPage());
+      await tick(tester, const Duration(minutes: 61));
+      expect(find.text('Did it go well with Kiran?'), findsOneWidget);
+      await tap(tester, 'Yes');
+      expect(find.textContaining('Did it go well'), findsNothing);
+      expect(repository.log, isEmpty);
+      expect(items.changes, isEmpty);
+    });
+
+    testWidgets('a no offers to report and block', (tester) async {
+      repository
+        ..answer = withSession(nowSession(endsAt: inAnHour, meeting: 'Kiran'))
+        ..next = const OwnNow(area: nowArea);
+      await show(tester, nowPage());
+      // Ending it early counts as the end of the meeting.
+      await tap(tester, 'End');
+      await tap(tester, 'End');
+      await tap(tester, 'No');
+      await tap(tester, 'Report Kiran');
+      await tap(tester, 'Scam');
+      expect(items.changes, ['report invitation i-Kiran: scam']);
+      await tap(tester, 'No');
+      await tap(tester, 'Block Kiran');
+      await tap(tester, 'Block');
+      expect(items.changes.last, 'block u-Kiran');
+      expect(find.textContaining('Did it go well'), findsNothing);
+    });
+
+    testWidgets('also asks whoever was the guest', (tester) async {
+      repository.sent = [
+        nowRequest(
+          'Nima',
+          endsAt: inAnHour,
+          direction: NowDirection.sent,
+          isAccepted: true,
+        ),
+      ];
+      await show(tester, nowPage());
+      await tick(tester, const Duration(minutes: 61));
+      await tap(tester, 'No');
+      await tap(tester, 'Not now');
+      expect(find.textContaining('Did it go well'), findsNothing);
     });
   });
 
@@ -416,18 +590,18 @@ void main() {
         // Somebody moved from the first page to the second meanwhile.
         'b': ListPage([person('P19'), ...people(20)]),
       };
-      await show(tester, freeNowPage());
+      await show(tester, nowPage());
       expect(repository.asked, [null]);
       // Rows outside the screen are not built.
-      expect(find.text('P19'), findsNothing);
-      await tester.scrollUntilVisible(find.text('P19'), 400);
+      expect(find.text('Tea with P19'), findsNothing);
+      await tester.scrollUntilVisible(find.text('Tea with P19'), 400);
       await tester.pumpAndSettle();
       expect(repository.asked, [null, 'b']);
-      await tester.scrollUntilVisible(find.text('P39'), 400);
+      await tester.scrollUntilVisible(find.text('Tea with P39'), 400);
       await tester.pumpAndSettle();
       expect(repository.asked, [null, 'b']);
-      await tester.scrollUntilVisible(find.text('P19'), -300);
-      expect(find.text('P19'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Tea with P19'), -300);
+      expect(find.text('Tea with P19'), findsOneWidget);
     });
 
     testWidgets('a page that fails is asked for again only on request', (
@@ -438,143 +612,363 @@ void main() {
         'b': ListPage([person('Nima')]),
       };
       repository.nextPageFails = true;
-      await show(tester, freeNowPage());
-      expect(find.text('Riya'), findsOneWidget);
+      await show(tester, nowPage());
       expect(repository.asked, [null, 'b']);
       repository.nextPageFails = false;
       await tap(tester, 'Try again');
-      expect(find.text('Nima'), findsOneWidget);
+      expect(find.text('Tea with Nima'), findsOneWidget);
     });
 
     testWidgets('stay on the page when a refresh fails', (tester) async {
-      repository.people = {
-        null: ListPage([person('Riya')]),
-      };
-      await show(tester, freeNowPage());
+      showPeople([person('Riya')]);
+      await show(tester, nowPage());
       repository.loadFailure = const AppException(AppFailure.server);
-      await tester.fling(find.text('Riya'), const Offset(0, 400), 1000);
+      await tester.fling(
+        find.text('Tea with Riya'),
+        const Offset(0, 400),
+        1000,
+      );
       await tester.pumpAndSettle();
       expect(repository.asked, hasLength(2));
-      expect(find.text('Riya'), findsOneWidget);
+      expect(find.text('Tea with Riya'), findsOneWidget);
+    });
+
+    testWidgets('are read again once a minute, and only while the page is in '
+        'front', (tester) async {
+      showPeople([person('Riya')]);
+      await show(tester, nowPage());
+      showPeople([person('Nima'), person('Riya')]);
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pumpAndSettle();
+      expect(repository.asked, hasLength(2));
+      expect(find.text('Tea with Nima'), findsOneWidget);
+
+      // A failure changes nothing on the page.
+      repository.loadFailure = const AppException(AppFailure.timeout);
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pumpAndSettle();
+      expect(find.text('Tea with Nima'), findsOneWidget);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      addTearDown(
+        () => tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+      final before = repository.asked.length;
+      await tester.pump(const Duration(minutes: 2));
+      expect(repository.asked, hasLength(before));
     });
 
     testWidgets('leave the list when their time is over', (tester) async {
-      repository.people = {
-        null: ListPage([person('Riya'), person('Priya', minutes: 1)]),
-      };
-      await show(tester, freeNowPage());
-      expect(find.text('1 minute left'), findsOneWidget);
-      clock = now.add(const Duration(minutes: 2));
-      await tester.pump(const Duration(seconds: 30));
-      expect(find.text('Priya'), findsNothing);
-      await tap(tester, 'Riya');
+      showPeople([person('Riya'), person('Priya', minutes: 1)]);
+      await show(tester, nowPage());
+      expect(find.text('1 min'), findsOneWidget);
+      await tick(tester, const Duration(minutes: 2));
+      expect(find.text('Tea with Priya'), findsNothing);
+      await tap(tester, 'Ask to meet');
       expect(events, ['open Riya']);
     });
 
-    testWidgets('an empty list says so, and a new person is helped', (
+    testWidgets('are named by what they chose when they wrote nothing', (
       tester,
     ) async {
-      await show(tester, freeNowPage());
-      expect(
-        find.text('Nobody is free right now. Look again in a while.'),
-        findsOneWidget,
-      );
-      await tester.pumpWidget(const SizedBox());
-      repository.loadFailure = _refused('profile_incomplete');
-      await show(tester, freeNowPage());
-      await tap(tester, 'Finish profile');
+      showPeople([person('Riya', note: '')]);
+      await show(tester, nowPage());
+      expect(find.text('Up for food'), findsOneWidget);
+    });
+
+    testWidgets("an empty list offers today's activities", (tester) async {
+      lists.items = [
+        Activity(
+          id: 'walk',
+          title: 'Evening walk',
+          startsAt: inAnHour,
+          hostName: 'Asha',
+          capacity: 8,
+          going: 6,
+        ),
+      ];
+      await show(tester, nowPage());
+      expect(find.text('Nobody is free near you right now'), findsOneWidget);
+      await tap(tester, 'Evening walk');
+      expect(events, ['item walk']);
+    });
+
+    testWidgets('a problem says what helps', (tester) async {
+      for (final (failure, words, button) in [
+        (
+          _refused('profile_incomplete'),
+          'Finish your profile first',
+          'Finish profile',
+        ),
+        (
+          const AppException(AppFailure.networkUnavailable),
+          "You're offline",
+          'Try again',
+        ),
+        (
+          const AppException(AppFailure.notFound),
+          'Not available right now',
+          null,
+        ),
+        (_refused('profile_hidden'), 'Show your profile to take part', null),
+      ]) {
+        repository.loadFailure = failure;
+        await tester.pumpWidget(const SizedBox());
+        await show(tester, nowPage());
+        expect(find.text(words), findsOneWidget);
+        // The bar would offer what cannot work now.
+        expect(find.text("I'm free"), findsNothing);
+        if (button != null) await tap(tester, button);
+      }
       expect(events, ['profile']);
     });
 
-    testWidgets('can be asked once', (tester) async {
-      await show(tester, personPage(person('Riya', note: 'Cold brew.')));
-      expect(find.text('Food · 1 hr 35 min left'), findsOneWidget);
-      expect(find.text('Cold brew.'), findsOneWidget);
-      expect(find.text('In Bharatpur'), findsOneWidget);
-      await tap(tester, 'Invite Riya');
-      expect(find.text('Invite sent'), findsOneWidget);
-      await tap(tester, 'Invite sent');
-      expect(repository.changes, ['invite s-Riya']);
+    testWidgets('leaves when the account session ended', (tester) async {
+      repository.loadFailure = const AppException(AppFailure.unauthorized);
+      await show(tester, nowPage());
+      expect(events, contains('ended'));
+    });
+  });
+
+  group('one person', () {
+    testWidgets('can be asked once, with a note', (tester) async {
+      showPeople([person('Riya')]);
+      await show(tester, personPage());
+      expect(find.text('Tea with Riya'), findsOneWidget);
+      expect(find.text('Food, Friendship'), findsOneWidget);
+      expect(find.bySemanticsLabel('1 hr 35 min left'), findsOneWidget);
+      // How many requests are left matters only when there are few.
+      expect(find.textContaining('requests left'), findsNothing);
+      await tester.enterText(find.byType(TextField), ' I bring cake ');
+      await tap(tester, 'Ask to meet');
+      expect(find.text('Asked'), findsOneWidget);
+      await tap(tester, 'Asked');
+      expect(repository.log, ['invite s-Riya: I bring cake']);
     });
 
-    testWidgets('an invitation from another phone counts as sent', (
+    testWidgets('keeps a note that has to be changed', (tester) async {
+      showPeople([person('Riya')]);
+      repository.changeFailure = _refused('text_not_allowed');
+      await show(tester, personPage());
+      await tester.enterText(find.byType(TextField), 'Rude');
+      await tap(tester, 'Ask to meet');
+      expect(find.text('Rude'), findsOneWidget);
+      expect(find.text('Ask to meet'), findsOneWidget);
+    });
+
+    testWidgets('a request from another phone counts as sent', (tester) async {
+      showPeople([person('Riya')]);
+      repository.changeFailure = _refused('already_invited');
+      await show(tester, personPage());
+      await tap(tester, 'Ask to meet');
+      expect(find.text('Asked'), findsOneWidget);
+    });
+
+    testWidgets('says when few requests are left, and when none is', (
       tester,
     ) async {
-      repository.changeFailure = _refused('already_invited');
-      await show(tester, personPage(person('Riya')));
-      await tap(tester, 'Invite Riya');
-      expect(find.text('Invite sent'), findsOneWidget);
+      showPeople([person('Riya')]);
+      repository.answer = const OwnNow(area: nowArea, invitationsLeft: 5);
+      await show(tester, personPage());
+      expect(find.textContaining('5 requests left.'), findsOneWidget);
+
+      repository.answer = const OwnNow(area: nowArea, invitationsLeft: 0);
+      await tester.pumpWidget(const SizedBox());
+      await show(tester, personPage());
+      expect(
+        find.text('You have no requests left. Try again later.'),
+        findsOneWidget,
+      );
+      await tap(tester, 'Ask to meet');
+      expect(repository.log, isEmpty);
+    });
+
+    testWidgets('can be connected with, or answered', (tester) async {
+      showPeople([person('Riya')]);
+      await show(tester, personPage());
+      await tap(tester, 'Connect');
+      expect(items.changes, ['connect u-Riya']);
+
+      showPeople([
+        person(
+          'Riya',
+          contact: (state: ContactState.requestReceived, requestId: 'r1'),
+        ),
+      ]);
+      await tester.pumpWidget(const SizedBox());
+      await show(tester, personPage());
+      await tap(tester, 'Answer');
+      await tap(tester, 'Accept');
+      expect(items.changes.last, 'accept r1');
+
+      for (final (state, word) in [
+        (ContactState.requestSent, 'Requested'),
+        (ContactState.connected, null),
+      ]) {
+        showPeople([person('Riya', contact: (state: state, requestId: null))]);
+        await tester.pumpWidget(const SizedBox());
+        await show(tester, personPage());
+        expect(find.text('Connect'), findsNothing);
+        if (word != null) expect(find.text(word), findsOneWidget);
+      }
     });
 
     testWidgets('can be reported for what they said, and blocked', (
       tester,
     ) async {
-      await show(tester, personPage(person('Riya')));
-      await tester.tap(find.bySemanticsLabel('Report or block'));
-      await tester.pumpAndSettle();
+      showPeople([person('Riya')]);
+      await show(tester, personPage());
+      await tap(tester, 'Profile');
       await tap(tester, 'Report');
       await tap(tester, 'Scam');
-      expect(safety.changes, ['report session s-Riya: scam']);
-
-      await tester.tap(find.bySemanticsLabel('Report or block'));
-      await tester.pumpAndSettle();
+      expect(items.changes, ['report session s-Riya: scam']);
       await tap(tester, 'Block');
       await tap(tester, 'Block');
-      expect(safety.changes.last, 'block u-Riya');
-      expect(events, ['close']);
+      expect(items.changes.last, 'block u-Riya');
+      expect(events, ['profile of u-Riya', 'close']);
     });
 
     testWidgets('cannot be asked after their time', (tester) async {
-      await show(tester, personPage(person('Riya', minutes: -1)));
+      showPeople([person('Riya', minutes: -1)]);
+      await show(tester, personPage());
       await tap(tester, 'Not free any more');
-      expect(repository.changes, isEmpty);
+      expect(repository.log, isEmpty);
+    });
+
+    testWidgets('is shown at once, and is gone when the server says so', (
+      tester,
+    ) async {
+      await show(tester, personPage(preview: person('Riya')));
+      expect(find.text('This is no longer available'), findsOneWidget);
+      await tap(tester, "See who's free now");
+      expect(events, ['others']);
+
+      // Without a connection the page keeps what the list knew.
+      repository.loadFailure = const AppException(AppFailure.timeout);
+      await tester.pumpWidget(const SizedBox());
+      await show(tester, personPage(preview: person('Riya')));
+      expect(find.text('Tea with Riya'), findsOneWidget);
     });
   });
 
-  group('an invitation', () {
-    testWidgets('opens from the list', (tester) async {
-      repository.waiting = [invitation];
-      await show(tester, invitationsPage());
-      await tap(tester, 'Kiran');
-      expect(events, ['open Kiran']);
-    });
+  group('requests', () {
+    testWidgets('that were received can be answered', (tester) async {
+      repository
+        ..answer = withSession(nowSession(endsAt: inAnHour, waiting: 2))
+        ..received = [
+          nowRequest('Kiran', endsAt: inAnHour, note: 'A walk?'),
+          nowRequest('Nima', endsAt: inAnHour),
+        ];
+      await show(tester, requestsPage());
+      expect(
+        find.textContaining('For “Up for food”', findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.text('A walk?'), findsOneWidget);
+      expect(find.text('Nima wants to meet'), findsOneWidget);
+      expect(find.textContaining('they are not told'), findsOneWidget);
 
-    testWidgets('leads to a chat after a yes', (tester) async {
-      await show(tester, invitationPage());
-      await tap(tester, 'Meet Kiran');
-      expect(repository.changes, ['accept i1']);
-      expect(find.text("You're meeting Kiran"), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Decline, Nima'));
+      await tester.pumpAndSettle();
+      repository.received = [
+        nowRequest('Kiran', endsAt: inAnHour, isAccepted: true),
+      ];
+      await tester.tap(find.bySemanticsLabel('Accept, Kiran'));
+      await tester.pumpAndSettle();
+      expect(repository.log, ['decline i-Nima', 'accept i-Kiran']);
+      expect(find.text('Accepted'), findsOneWidget);
       await tap(tester, 'Open chat');
       expect(events, ['chat']);
     });
 
-    testWidgets('closes after a no', (tester) async {
-      await show(tester, invitationPage());
-      await tap(tester, 'No, thanks');
-      expect(repository.changes, ['decline i1']);
-      expect(events, ['close']);
+    testWidgets('that were sent can be taken back', (tester) async {
+      repository.sent = [
+        nowRequest(
+          'Nima',
+          endsAt: inAnHour,
+          direction: NowDirection.sent,
+          note: 'Hello',
+        ),
+      ];
+      await show(tester, requestsPage());
+      expect(find.textContaining('Nobody has asked yet.'), findsOneWidget);
+      await tap(tester, 'Sent');
+      expect(find.text('Asked'), findsOneWidget);
+      expect(find.text('Tea by the river?'), findsOneWidget);
+      expect(find.text('You: Hello'), findsOneWidget);
+      repository.sent = [];
+      await tap(tester, 'Cancel');
+      expect(repository.log, ['cancel i-Nima']);
+      expect(find.text("You haven't asked anyone yet."), findsOneWidget);
     });
 
-    testWidgets('waits while another one is accepted', (tester) async {
-      repository.changeFailure = _refused('now_matched');
-      await show(tester, invitationPage());
-      await tap(tester, 'Meet Kiran');
-      expect(
-        find.text(
-          'You already said yes to someone. Show yourself again first.',
+    testWidgets('an accepted plan is cancelled only after a question', (
+      tester,
+    ) async {
+      repository.sent = [
+        nowRequest(
+          'Nima',
+          endsAt: inAnHour,
+          direction: NowDirection.sent,
+          isAccepted: true,
         ),
+      ];
+      await show(tester, requestsPage());
+      await tap(tester, 'Sent');
+      await tap(tester, "I can't come");
+      expect(find.text("Tell Nima you can't come?"), findsOneWidget);
+      await tap(tester, 'Keep the plan');
+      expect(repository.log, isEmpty);
+      await tap(tester, "I can't come");
+      await tap(tester, "I can't come");
+      expect(repository.log, ['cancel i-Nima']);
+    });
+
+    testWidgets('wait while another one is accepted', (tester) async {
+      repository
+        ..received = [nowRequest('Kiran', endsAt: inAnHour)]
+        ..changeFailure = _refused('now_matched');
+      await show(tester, requestsPage());
+      await tap(tester, 'Accept');
+      expect(
+        find.text('You already accepted someone. Show yourself again first.'),
         findsOneWidget,
       );
-      expect(find.text('Meet Kiran'), findsOneWidget);
     });
 
-    testWidgets('is reported as an invitation', (tester) async {
-      await show(tester, invitationPage());
-      await tester.tap(find.bySemanticsLabel('Report or block'));
+    testWidgets('disappear with the time they were for', (tester) async {
+      repository.received = [nowRequest('Kiran', endsAt: inAnHour)];
+      await show(tester, requestsPage());
+      await tick(tester, const Duration(minutes: 61));
+      expect(find.text('Kiran wants to meet'), findsNothing);
+    });
+
+    testWidgets('can be reported', (tester) async {
+      repository.received = [nowRequest('Kiran', endsAt: inAnHour)];
+      await show(tester, requestsPage());
+      await tester.tap(find.bySemanticsLabel('Report or block Kiran'));
       await tester.pumpAndSettle();
       await tap(tester, 'Report');
-      await tap(tester, 'Harassment');
-      expect(safety.changes, ['report invitation i1: harassment']);
+      await tap(tester, 'Scam');
+      expect(items.changes, ['report invitation i-Kiran: scam']);
+    });
+
+    testWidgets('open alone from a notification, or say that they are over', (
+      tester,
+    ) async {
+      repository.received = [
+        nowRequest('Kiran', endsAt: inAnHour, note: 'A walk?'),
+      ];
+      await show(tester, requestPage());
+      await tap(tester, 'A walk?');
+      expect(events, ['profile of u-Kiran']);
+      repository.received = [];
+      await tap(tester, 'Accept');
+      expect(find.text('This is no longer available'), findsOneWidget);
+      await tap(tester, "See who's free now");
+      expect(events.last, 'others');
     });
   });
 }

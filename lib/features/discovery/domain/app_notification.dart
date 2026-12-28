@@ -24,6 +24,7 @@ enum NotificationKind {
   nowInvitationReceived(NotificationTopic.people),
   nowInvitationAccepted(NotificationTopic.people),
   nowEnding(NotificationTopic.people),
+  nowPlanCancelled(NotificationTopic.people),
   activityRequested(NotificationTopic.activity),
   activityAccepted(NotificationTopic.activity),
   activityDeclined(NotificationTopic.activity),
@@ -110,6 +111,7 @@ final class AppNotification {
     required this.createdAt,
     required this.createdAtText,
     required this.isRead,
+    this.subjectId,
     this.actor,
     this.subject,
   });
@@ -122,6 +124,10 @@ final class AppNotification {
   /// unchanged to mark everything up to here as read.
   final String createdAtText;
   final bool isRead;
+
+  /// Names what it is about where [subject] cannot, such as a request to
+  /// meet.
+  final String? subjectId;
 
   /// Null when nobody is named: a reminder, a decision of the team, or a
   /// request to join, which stands for everybody who waits.
@@ -138,6 +144,7 @@ final class AppNotification {
     createdAt: createdAt,
     createdAtText: createdAtText,
     isRead: true,
+    subjectId: subjectId,
     actor: actor,
     subject: subject,
   );

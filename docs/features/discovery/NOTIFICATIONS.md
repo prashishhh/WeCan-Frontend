@@ -22,7 +22,8 @@ What happened while the person was away, the newest first, in the groups Today, 
 | --- | --- |
 | Activity, event, community, opportunity, application | The page of `subject` |
 | Connection | The person in `actor` |
-| We Can Now | The invitations, or the person's own time |
+| A request to meet, or a yes to one | That request, by its `subjectId` |
+| A cancelled plan, or time that runs out | We Can Now. A cancelled request can no longer be opened |
 | Photo, new name | The profile |
 | Message, warning, removed content | Pages still to come |
 | `report_reviewed` | None |

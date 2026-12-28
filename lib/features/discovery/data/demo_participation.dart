@@ -1,5 +1,7 @@
+import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/now_choices.dart';
+import 'package:we_can/features/discovery/domain/now_people.dart';
 import 'package:we_can/features/discovery/domain/now_session.dart';
 
 /// What the person did in the demo. The home page and the pages of single
@@ -44,32 +46,47 @@ final class DemoParticipation {
   final unread = <String>{};
   final blocked = <String>{};
 
-  /// The person's own WE CAN NOW session as it was last changed, whom they
-  /// are meeting in it, and what they last said in one.
+  /// The person's own WE CAN NOW session as it was last changed, and what
+  /// they last said in one.
   NowSession? ownSession;
-  String? meeting;
   NowChoices? nowChoices;
 
-  /// People who wait for an answer to their invitation.
+  /// People who wait for an answer to their request.
   final waiting = <String>{};
 
-  /// Sessions the person asked to join.
-  final invited = <String>{};
+  /// Sessions the person asked to meet in, with their note and the time.
+  final invited = <String, ({String note, DateTime at})>{};
+
+  /// Of those, the ones the person took back. They cannot be asked again.
+  final cancelled = <String>{};
 
   /// The own session with the people who still wait. Blocking whom one is
   /// meeting hides the session, as on the backend.
   NowSession? get nowSession {
     final session = ownSession;
     if (session == null) return null;
-    final isBlocked = blocked.contains(meeting);
+    final match = session.match;
+    final isBlocked = match != null && blocked.contains(match.person.userId);
     return NowSession(
       id: session.id,
       status: isBlocked ? NowStatus.paused : session.status,
-      endsAt: session.endsAt,
-      category: session.category,
+      details: session.details,
       waitingInvitations: waiting.difference(blocked).length,
-      matchedName: isBlocked ? null : session.matchedName,
-      matchedPhoto: isBlocked ? null : session.matchedPhoto,
+      match: isBlocked ? null : match,
     );
+  }
+
+  /// How the person stands with somebody. [asksFirst] says who asked to
+  /// connect before the demo began.
+  NowContact contactWith(String userId, {required String asksFirst}) {
+    if (connected.contains(userId)) {
+      return (state: ContactState.connected, requestId: null);
+    }
+    if (asked.contains(ItemRef(ItemType.person, userId))) {
+      return (state: ContactState.requestSent, requestId: userId);
+    }
+    return userId == asksFirst && !declined.contains(userId)
+        ? (state: ContactState.requestReceived, requestId: userId)
+        : (state: ContactState.none, requestId: null);
   }
 }

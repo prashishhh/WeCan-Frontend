@@ -25,6 +25,7 @@ import 'package:we_can/features/discovery/presentation/place_scene/place_picture
 import 'package:we_can/features/discovery/presentation/shell/home_shell.dart';
 
 import 'fake_discovery_repository.dart';
+import 'now_samples.dart';
 
 const _bharatpur = Area(
   code: 'bharatpur',
@@ -242,24 +243,25 @@ void main() {
     testWidgets('asks when there is no session', (tester) async {
       await showSession(tester, null);
       await tester.tap(find.text("I'm free"));
-      expect(opened.single, isA<NowDestination>());
+      expect(opened.single, isA<NowStartDestination>());
+      // The ring shows who else is free.
+      await tester.tap(find.bySemanticsLabel("See who's free now"));
+      expect(opened.last, isA<NowDestination>());
     });
 
     testWidgets('counts down, then asks again', (tester) async {
       await showSession(
         tester,
-        NowSession(
-          id: 'own',
-          status: NowStatus.active,
+        nowSession(
           endsAt: now.add(const Duration(minutes: 95)),
-          category: 'Coffee and tea',
-          waitingInvitations: 2,
+          category: const Choice(code: 'tea', name: 'Coffee and tea'),
+          waiting: 2,
         ),
       );
       expect(find.text('Free until 11:35 AM'), findsOneWidget);
       expect(find.text('Coffee and tea, 1 hr 35 min left'), findsOneWidget);
-      await tester.tap(find.text('2 invitations'));
-      expect(opened.single, isA<InvitationsDestination>());
+      await tester.tap(find.text('2 requests'));
+      expect(opened.single, isA<NowRequestsDestination>());
 
       clock = now.add(const Duration(minutes: 96));
       await tester.pump(const Duration(seconds: 30));
@@ -269,12 +271,7 @@ void main() {
     testWidgets('leads to the chat once matched', (tester) async {
       await showSession(
         tester,
-        NowSession(
-          id: 'own',
-          status: NowStatus.matched,
-          endsAt: now.add(const Duration(hours: 1)),
-          matchedName: 'Riya',
-        ),
+        nowSession(endsAt: now.add(const Duration(hours: 1)), meeting: 'Riya'),
       );
       expect(find.text("You're meeting Riya"), findsOneWidget);
       await tester.tap(find.text('Open chat'));
@@ -284,10 +281,9 @@ void main() {
     testWidgets('says when it is paused', (tester) async {
       await showSession(
         tester,
-        NowSession(
-          id: 'own',
-          status: NowStatus.paused,
+        nowSession(
           endsAt: now.add(const Duration(hours: 1)),
+          status: NowStatus.paused,
         ),
       );
       expect(find.text('Paused'), findsOneWidget);

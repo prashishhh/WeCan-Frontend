@@ -47,14 +47,21 @@ final class SearchDestination extends HomeDestination {
   const SearchDestination();
 }
 
-/// Starting or changing the person's own WE CAN NOW session.
+/// WE CAN NOW: who is free, and the person's own session.
 final class NowDestination extends HomeDestination {
   const NowDestination();
 }
 
-/// Who asked to meet during the current session.
-final class InvitationsDestination extends HomeDestination {
-  const InvitationsDestination();
+/// Saying "I'm free".
+final class NowStartDestination extends HomeDestination {
+  const NowStartDestination();
+}
+
+/// Requests to meet. With a [requestId] it is that one alone.
+final class NowRequestsDestination extends HomeDestination {
+  const NowRequestsDestination({this.requestId});
+
+  final String? requestId;
 }
 
 /// The chat with the person they are meeting.

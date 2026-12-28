@@ -204,26 +204,32 @@ void main() {
     }
 
     await tap(find.text("I'm free"));
-    expect(find.text('How long are you free?'), findsOneWidget);
-    await tap(find.text("I'm free").last);
-    await tap(find.text('2 invitations'));
-    await tap(find.text('Kiran'));
-    await tap(find.text('Meet Kiran'));
-    await tap(find.bySemanticsLabel('Close').last);
-    expect(find.text('Kiran'), findsNothing);
+    await tap(find.text('Next'));
+    await tap(find.text('Next'));
+    await tap(find.text("I'm free now"));
+    expect(find.text('Bharatpur, now'), findsOneWidget);
+    await tap(find.text('2 requests'));
+    await tap(find.bySemanticsLabel('Accept, Kiran'));
+    expect(find.text('Accepted'), findsOneWidget);
+    await tap(find.bySemanticsLabel('Back').last);
+    expect(find.text('Meeting Kiran'), findsOneWidget);
     await tap(find.bySemanticsLabel('Back').last);
     expect(find.text("You're meeting Kiran"), findsOneWidget);
 
     // The ring on the home page leads to the session.
-    await tap(find.bySemanticsLabel('Change'));
-    await tap(find.text('End now'));
-    await tap(find.text('End now').last);
-    expect(find.text('Free right now?'), findsOneWidget);
+    await tap(find.bySemanticsLabel("See who's free now"));
+    await tap(find.text('End'));
+    await tap(find.text('End').last);
+    await tap(find.text('Yes'));
+    expect(find.text('Free right now?'), findsWidgets);
 
-    // An address without its person leads to the list.
+    // Every page opens by its address alone.
     unawaited(router.push('/now/people/riya'));
     await wait(tester, 20);
-    expect(find.text('Riya'), findsOneWidget);
+    expect(find.text('Cold brew and a long chat?'), findsWidgets);
+    unawaited(router.push('/now/invitations/nobody'));
+    await wait(tester, 20);
+    expect(find.text('This is no longer available'), findsOneWidget);
   });
 
   testWidgets('someone looks through a whole list and joins from it', (

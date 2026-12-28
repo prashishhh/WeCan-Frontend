@@ -44,8 +44,12 @@ extension NotificationWords on AppNotification {
       null => null,
     },
     NotificationKind.messageReceived => const ChatDestination(),
-    NotificationKind.nowInvitationReceived => const InvitationsDestination(),
-    NotificationKind.nowInvitationAccepted ||
+    NotificationKind.nowInvitationReceived ||
+    NotificationKind.nowInvitationAccepted => NowRequestsDestination(
+      requestId: subjectId,
+    ),
+    // The plan is gone, so there is nothing to open but the page itself.
+    NotificationKind.nowPlanCancelled ||
     NotificationKind.nowEnding => const NowDestination(),
     NotificationKind.photoApproved ||
     NotificationKind.photoRefused ||

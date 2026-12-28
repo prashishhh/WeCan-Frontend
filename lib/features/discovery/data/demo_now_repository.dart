@@ -1,17 +1,21 @@
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
+import 'package:we_can/features/discovery/data/demo_item_repository.dart';
 import 'package:we_can/features/discovery/data/demo_participation.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
 import 'package:we_can/features/discovery/domain/list_page.dart';
 import 'package:we_can/features/discovery/domain/now_choices.dart';
+import 'package:we_can/features/discovery/domain/now_details.dart';
+import 'package:we_can/features/discovery/domain/now_intent.dart';
 import 'package:we_can/features/discovery/domain/now_people.dart';
 import 'package:we_can/features/discovery/domain/now_repository.dart';
 import 'package:we_can/features/discovery/domain/now_session.dart';
 
 /// Sample WE CAN NOW for the demo. It shares its state with
 /// [DemoDiscoveryRepository], so the home page shows the same session. Two
-/// invented people ask to meet as soon as a session starts.
+/// invented people ask to meet as soon as a session starts, and Riya says
+/// yes soon after she is asked.
 final class DemoNowRepository implements NowRepository {
   DemoNowRepository(this._discovery) : _openedAt = _discovery.clock();
 
@@ -25,21 +29,70 @@ final class DemoNowRepository implements NowRepository {
   static const _sessionId = 'own';
 
   static const _free = [
-    ('riya', 'Riya', 'coffee-and-tea', 95, 'Up for a chat and a cold brew.'),
-    ('kiran', 'Kiran', 'walking-and-running', 52, 'An easy loop, any pace.'),
-    ('priya', 'Priya', 'studying', 20, ''),
-    ('nima', 'Nima', 'board-games', 75, 'I have a chess set with me.'),
+    (
+      person: 'riya',
+      category: 'coffee-and-tea',
+      minutes: 95,
+      length: 120,
+      note: 'Cold brew and a long chat?',
+      intents: [NowIntent.friendship, NowIntent.socializing],
+    ),
+    (
+      person: 'kiran',
+      category: 'walking-and-running',
+      minutes: 52,
+      length: 60,
+      note: 'An easy loop, any pace',
+      intents: [NowIntent.fitness],
+    ),
+    (
+      person: 'priya',
+      category: 'studying',
+      minutes: 20,
+      length: 30,
+      note: '',
+      intents: [NowIntent.study],
+    ),
+    (
+      person: 'nima',
+      category: 'board-games',
+      minutes: 75,
+      length: 90,
+      note: 'I have a chess set with me',
+      intents: [NowIntent.activities, NowIntent.friendship],
+    ),
   ];
 
   static const _asking = [
-    ('kiran', 'Kiran', 'Shall we take a walk by the river?'),
-    ('nima', 'Nima', ''),
+    (person: 'kiran', note: 'Shall we take a walk by the river?', ago: 4),
+    (person: 'nima', note: '', ago: 9),
   ];
+
+  /// Who accepts, and how long that takes.
+  static const _saysYes = 'riya';
+  static const _yesAfter = Duration(seconds: 15);
 
   Future<void> _wait() => Future<void>.delayed(_discovery.delay);
 
   static AppException _refused(String code) =>
       AppException(AppFailure.validation, statusCode: 409, code: code);
+
+  static const _gone = AppException(AppFailure.notFound, statusCode: 404);
+
+  static Choice? _category(String? code) => DemoDiscoveryRepository.interests
+      .where((one) => one.code == code)
+      .firstOrNull;
+
+  static NowPerson _person(DemoDiscoveryRepository discovery, String id) =>
+      NowPerson(
+        userId: id,
+        name: '${id[0].toUpperCase()}${id.substring(1)}',
+        username: id,
+        photo: discovery.photo(id),
+      );
+
+  NowContact _contact(String id) =>
+      _state.contactWith(id, asksFirst: DemoItemRepository.asksFirst);
 
   NowSession? get _open {
     final session = _state.nowSession;
@@ -48,13 +101,22 @@ final class DemoNowRepository implements NowRepository {
         : null;
   }
 
+  /// The samples live on this phone, so nothing changes unseen.
+  @override
+  Stream<void> get changes => const Stream.empty();
+
   @override
   Future<OwnNow> own() async {
     await _wait();
     return OwnNow(
       area: DemoDiscoveryRepository.homeArea,
       session: _open,
-      choices: _state.nowChoices ?? const NowChoices(),
+      choices:
+          _state.nowChoices ??
+          const NowChoices(
+            intents: {NowIntent.friendship, NowIntent.socializing},
+          ),
+      invitationsLeft: OwnNow.mostInvitations - _state.invited.length,
     );
   }
 
@@ -68,29 +130,31 @@ final class DemoNowRepository implements NowRepository {
     if (_open != null) throw _refused('now_already_active');
     _state
       ..nowChoices = choices
-      ..waiting.addAll([for (final (id, _, _) in _asking) id]);
+      ..waiting.addAll([for (final one in _asking) one.person]);
     _show(
       NowStatus.active,
-      endsAt: _discovery.clock().add(Duration(minutes: choices.minutes)),
+      details: NowDetails(
+        intents: choices.intents.toList(),
+        category: _category(choices.category),
+        note: choices.note,
+        area: choices.area ?? DemoDiscoveryRepository.homeArea,
+        audience: choices.audience,
+        minutes: choices.minutes,
+        endsAt: _discovery.clock().add(Duration(minutes: choices.minutes)),
+      ),
     );
   }
 
-  void _show(NowStatus status, {required DateTime endsAt, String? meeting}) {
-    final code = _state.nowChoices?.category;
-    _state
-      ..meeting = meeting
-      ..ownSession = NowSession(
-        id: _sessionId,
-        status: status,
-        endsAt: endsAt,
-        category: DemoDiscoveryRepository.interests
-            .where((one) => one.code == code)
-            .firstOrNull
-            ?.name,
-        matchedName: _asking.where((one) => one.$1 == meeting).firstOrNull?.$2,
-        matchedPhoto: meeting == null ? null : _discovery.photo(meeting).small,
-      );
-  }
+  void _show(
+    NowStatus status, {
+    required NowDetails details,
+    NowMatch? match,
+  }) => _state.ownSession = NowSession(
+    id: _sessionId,
+    status: status,
+    details: details,
+    match: match,
+  );
 
   Future<NowSession> _change() async {
     await _wait();
@@ -100,13 +164,33 @@ final class DemoNowRepository implements NowRepository {
   @override
   Future<void> pause(String sessionId) async {
     final session = await _change();
-    _show(NowStatus.paused, endsAt: session.endsAt);
+    _show(NowStatus.paused, details: session.details);
   }
 
   @override
   Future<void> resume(String sessionId) async {
     final session = await _change();
-    _show(NowStatus.active, endsAt: session.endsAt);
+    _show(NowStatus.active, details: session.details);
+  }
+
+  @override
+  Future<void> extend(String sessionId, {required int minutes}) async {
+    final session = await _change();
+    final details = session.details;
+    if (minutes < details.minutes) throw _refused('now_not_longer');
+    _show(
+      session.status,
+      match: session.match,
+      details: NowDetails(
+        intents: details.intents,
+        category: details.category,
+        note: details.note,
+        area: details.area,
+        audience: details.audience,
+        minutes: minutes,
+        endsAt: details.endsAtWith(minutes),
+      ),
+    );
   }
 
   @override
@@ -115,57 +199,125 @@ final class DemoNowRepository implements NowRepository {
     _state.ownSession = null;
   }
 
+  List<FreePerson> get _freeNow {
+    final now = _discovery.clock();
+    return [
+      for (final one in _free)
+        if (!_state.blocked.contains(one.person))
+          FreePerson(
+            sessionId: one.person,
+            person: _person(_discovery, one.person),
+            contact: _contact(one.person),
+            details: NowDetails(
+              intents: one.intents,
+              category: _category(one.category),
+              note: one.note,
+              area: DemoDiscoveryRepository.homeArea,
+              minutes: one.length,
+              endsAt: _openedAt.add(Duration(minutes: one.minutes)),
+            ),
+            isInvited: _state.invited.containsKey(one.person),
+          ),
+    ].where((one) => one.isOpenAt(now)).toList();
+  }
+
+  bool _isAccepted(String id) {
+    final invited = _state.invited[id];
+    return id == _saysYes &&
+        invited != null &&
+        !_state.cancelled.contains(id) &&
+        _discovery.clock().difference(invited.at) >= _yesAfter;
+  }
+
   @override
   Future<ListPage<FreePerson>> freePeople({String? cursor}) async {
     await _wait();
     if (_discovery.isNewcomer) throw _refused('profile_incomplete');
-    final now = _discovery.clock();
-    final people = [
-      for (final (id, name, category, minutes, note) in _free)
-        FreePerson(
-          sessionId: id,
-          userId: id,
-          name: name,
-          photo: _discovery.photo(id),
-          category: DemoDiscoveryRepository.interests.firstWhere(
-            (one) => one.code == category,
-          ),
-          area: DemoDiscoveryRepository.homeArea,
-          note: note,
-          endsAt: _openedAt.add(Duration(minutes: minutes)),
-          isInvited: _state.invited.contains(id),
-        ),
-    ];
     return ListPage([
-      for (final person in people)
-        if (person.isOpenAt(now) && !_state.blocked.contains(person.userId))
-          person,
+      for (final one in _freeNow)
+        // Whoever said yes is not seen by anybody else.
+        if (!_isAccepted(one.sessionId)) one,
     ]);
   }
 
   @override
-  Future<void> invite(String sessionId) async {
+  Future<FreePerson> freePerson(String sessionId) async =>
+      (await freePeople()).items
+          .where((one) => one.sessionId == sessionId)
+          .firstOrNull ??
+      (throw _gone);
+
+  @override
+  Future<void> invite(String sessionId, {String note = ''}) async {
     await _wait();
-    if (!_state.invited.add(sessionId)) throw _refused('already_invited');
+    if (_state.invited.containsKey(sessionId)) {
+      throw _refused('already_invited');
+    }
+    _state.invited[sessionId] = (note: note, at: _discovery.clock());
   }
 
   @override
-  Future<ListPage<NowInvitation>> invitations({String? cursor}) async {
+  Future<ListPage<NowInvitation>> invitations(
+    NowDirection direction, {
+    String? cursor,
+  }) async {
     await _wait();
+    return ListPage(switch (direction) {
+      NowDirection.received => _received,
+      NowDirection.sent => _sent,
+    });
+  }
+
+  List<NowInvitation> get _received {
     final session = _open;
-    if (session == null) return const ListPage([]);
-    return ListPage([
-      for (final (id, name, note) in _asking)
-        if (_state.waiting.contains(id) && !_state.blocked.contains(id))
+    if (session == null) return const [];
+    final match = session.match;
+    return [
+      for (final one in _asking)
+        if (!_state.blocked.contains(one.person) &&
+            (_state.waiting.contains(one.person) ||
+                match?.invitationId == one.person))
           NowInvitation(
-            id: id,
-            userId: id,
-            name: name,
-            photo: _discovery.photo(id),
-            note: note,
-            endsAt: session.endsAt,
+            id: one.person,
+            direction: NowDirection.received,
+            person: _person(_discovery, one.person),
+            contact: _contact(one.person),
+            details: session.details,
+            note: one.note,
+            sentAt: _discovery.clock().subtract(Duration(minutes: one.ago)),
+            isAccepted: match?.invitationId == one.person,
+            conversationId: match?.conversationId,
           ),
-    ]);
+    ];
+  }
+
+  List<NowInvitation> get _sent => [
+    for (final one in _freeNow)
+      if (_state.invited[one.sessionId] case final invited?)
+        if (!_state.cancelled.contains(one.sessionId))
+          NowInvitation(
+            id: _sentId(one.sessionId),
+            direction: NowDirection.sent,
+            person: one.person,
+            contact: one.contact,
+            details: one.details,
+            note: invited.note,
+            sentAt: invited.at,
+            isAccepted: _isAccepted(one.sessionId),
+            conversationId: _isAccepted(one.sessionId) ? one.sessionId : null,
+          ),
+  ];
+
+  static String _sentId(String sessionId) => 'to-$sessionId';
+
+  @override
+  Future<NowInvitation> invitation(String invitationId) async {
+    await _wait();
+    return [
+          ..._received,
+          ..._sent,
+        ].where((one) => one.id == invitationId).firstOrNull ??
+        (throw _gone);
   }
 
   @override
@@ -174,12 +326,29 @@ final class DemoNowRepository implements NowRepository {
     if (session.status == NowStatus.paused) throw _refused('now_paused');
     if (session.status == NowStatus.matched) throw _refused('now_matched');
     _state.waiting.remove(invitationId);
-    _show(NowStatus.matched, endsAt: session.endsAt, meeting: invitationId);
+    _show(
+      NowStatus.matched,
+      details: session.details,
+      match: NowMatch(
+        invitationId: invitationId,
+        person: _person(_discovery, invitationId),
+        contact: _contact(invitationId),
+        conversationId: invitationId,
+      ),
+    );
   }
 
   @override
   Future<void> decline(String invitationId) async {
     await _change();
     _state.waiting.remove(invitationId);
+  }
+
+  @override
+  Future<void> cancel(String invitationId) async {
+    await _wait();
+    for (final id in _state.invited.keys) {
+      if (_sentId(id) == invitationId) _state.cancelled.add(id);
+    }
   }
 }

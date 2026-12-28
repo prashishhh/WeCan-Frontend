@@ -93,6 +93,7 @@ A 4-point grid, mostly steps of 8: **4, 8, 12, 16, 20, 24, 32, 48** (`AppSpacing
 | Large | 18 | Cards, panels |
 | Card | 22 | Cards that scroll sideways, pictures in them |
 | Extra large | 28 | Sheets, featured containers, the note field on a midnight page |
+| Bar of We Can Now | 42 | Only the navy bar at the lower edge, whose ends follow the face in it |
 | Pill | fully round | Buttons |
 
 ## 7. Components
@@ -109,6 +110,8 @@ Use the design system's widgets, not raw Material ones, so the Apple-style behav
   - `onFeatureQuiet`: see-through white fill, white text. What is already done, on the same panels.
   - `text`: navy text, no fill. Links such as "Forgot password?".
   - Disabled: grey fill and grey text, same shape.
+- **`PillButton`:** a small button as wide as its word, at least 48 tall, 600 Subheadline, for rows, cards and bars. `primary` is navy, `quiet` the card colour, `onFeature` white and `onFeatureQuiet` see-through white on navy. At 50% opacity while it cannot be pressed.
+- **`PageBar`:** the top of a page whose content is large already: back, a small centred title, and at most one `PillButton`. No line and no fill.
 - **`WeCanTextField`**: Footnote-size label (500) above the field, never inside it, indented 16 so it lines up with the typed text and helper text. 12 corners, field fill, 1px border; 2px navy when focused; red border with red Footnote error text below on error; helper text below in secondary colour.
 - **`SearchField`:** one line in the card colour, pill-shaped and at least 48 tall, with the word "Clear" once there is text. No icon and no label above it.
 - **`NotificationRow`** (in the discovery feature)**:** a round face of 56, or a navy circle with a white W where nobody is named; a Callout sentence with one 600 name in it; the time in a secondary Subheadline; and a primary dot of 10 while unread.
@@ -117,16 +120,17 @@ Use the design system's widgets, not raw Material ones, so the Apple-style behav
 - **`showAppSheet`, `SheetBody`, `SheetRow`:** the app's bottom sheet: a title, a sentence, and choices. `showConfirmSheet` asks before a step that others notice or that is hard to undo.
 - **`PhotoOr`:** builds a card with its picture, and again without one when the picture is missing or does not load.
 - **`AppIcon`:** Phosphor icons. Outlines for controls, filled ones for the chosen tab and in place of a picture.
-- **`ChoiceChips`:** a sideways row of words for choosing one: 40 high on the page inside a 48 tap area, 48 on navy. The chosen one is black on white, or white on black in the dark.
+- **`ChoiceChips`, `WordChip`:** a sideways row of words for choosing one, and a single such word for choices that wrap or go together: 40 high on the page inside a 48 tap area, 48 on navy. The chosen one is black on white, or white on black in the dark.
 - **`PhotoEntry`, `PictureEntry`, `TitleEntry`** (in the discovery feature)**:** the items of a whole list, told apart by white space of 24, never by lines, arrows or icon boxes. A photo across the page with 28 corners and a Title 1; a picture of 88 by 104 with 18 corners beside a Title 2; or the words alone, with the name in the same Title 2. The line above the name is a 600 Subheadline, in the primary colour on the page.
 - **Titles of a whole list** end with the area, "Places in Bharatpur", the second line in the secondary colour. They grow to 1.2 times at most and names in a list to 1.4, so long words stay whole.
 - **`CardRail`, `SectionHeader`:** a sideways row whose cards share one height and stop at the screen's edge, and the title above it.
 - **`AppTabBar`:** solid, a hairline on top, filled icon and primary colour for the chosen tab. No blur. On iPhone it reaches into the space around the home indicator, so it sits as low as in other apps.
 - **`TopFade`, `FadeEdge`:** let a page scroll behind the clock and battery and fade out there, instead of ending at a bar.
 - **`TimeRing`:** time left, clockwise from the top; a full ring is two hours. The line is 8 wide around a face and 20 wide around words. Only for We Can Now.
+- **We Can Now, "words first"** (in the discovery feature)**:** a person's own sentence is the headline of their row, 700 Title 1 and never larger than 1.4 times; the name leads the line below; the face stands at the right in a ring of 104 with the time under it. With large text the face goes above the words. On the person's page the sentence is a Display over the photo, and the time left is a number in a ring of 76 beside the name, never a label on the photo. The person's own time is a navy bar that floats over the lower edge.
 - **`TimeDial`:** the wide ring with a dot at its end, to turn with one finger. It stops only at the lengths there are, each with the `selection` haptic, and is a slider for screen readers.
 - **Choices on a midnight page:** pills 48 tall in see-through white with white text; the chosen one is white with navy text. The note field has the same fill, no label (its hint says what it is for), 28 corners, and a 2px white border when focused.
-- **`Skeleton`, `MessageView`:** the outline of a page while it loads, and the reason when it has nothing to show.
+- **`Skeleton`, `MessageView`, `PageMessage`:** the outline of a page while it loads, and the reason when it has nothing to show. `PageMessage` says it in a Display at the left, without an icon, for pages whose words are the picture.
 - **Card:** card colour, 18 corners, no shadow.
 - **Shadows:** avoid. Use surface colour to separate things.
 

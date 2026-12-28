@@ -21,10 +21,10 @@ abstract final class RouteNames {
   static const search = 'search';
   static const searchList = 'searchList';
   static const now = 'now';
-  static const freeNow = 'freeNow';
+  static const nowStart = 'nowStart';
   static const freePerson = 'freePerson';
-  static const nowInvitations = 'nowInvitations';
-  static const nowInvitation = 'nowInvitation';
+  static const nowRequests = 'nowRequests';
+  static const nowRequest = 'nowRequest';
   static const styleGuide = 'styleGuide';
 }
 
@@ -51,9 +51,9 @@ abstract final class RoutePaths {
   static const search = '/search';
   static const searchList = '/search/list';
   static const now = '/now';
-  static const freeNow = '/now/people';
+  static const nowStart = '/now/start';
   static const freePerson = '/now/people/:id';
-  static const nowInvitations = '/now/invitations';
-  static const nowInvitation = '/now/invitations/:id';
+  static const nowRequests = '/now/invitations';
+  static const nowRequest = '/now/invitations/:id';
   static const styleGuide = '/styles';
 }
