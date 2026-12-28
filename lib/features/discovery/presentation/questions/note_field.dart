@@ -7,7 +7,19 @@ import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/features/discovery/domain/now_choices.dart';
 
-/// The optional words of a session or a request, on the midnight page. It
+/// How a [NoteField] looks.
+enum NoteLook {
+  /// In a filled box.
+  boxed,
+
+  /// As large as others will read it, without a box around it.
+  headline,
+
+  /// Like [headline], for longer words.
+  words,
+}
+
+/// Something to write on a midnight page. It
 /// counts characters once there are some, and says under the field what has
 /// to be corrected.
 class NoteField extends StatelessWidget {
@@ -18,7 +30,10 @@ class NoteField extends StatelessWidget {
     required this.onChanged,
     required this.hint,
     this.help,
-    this.isHeadline = false,
+    this.look = NoteLook.boxed,
+    this.limit = NowChoices.longestNote,
+    this.keyboardType,
+    this.isOneLine = false,
     super.key,
   });
 
@@ -31,10 +46,15 @@ class NoteField extends StatelessWidget {
   /// Said under the field from the start.
   final String? help;
 
-  /// Writes as large as others will read it, without a box around it.
-  final bool isHeadline;
+  final NoteLook look;
 
-  static const _limit = NowChoices.longestNote;
+  /// The most characters.
+  final int limit;
+  final TextInputType? keyboardType;
+
+  /// Takes no line breaks, for a title. Long ones still wrap.
+  final bool isOneLine;
+
   static const _maxHeadlineScale = 1.4;
 
   @override
@@ -44,7 +64,7 @@ class NoteField extends StatelessWidget {
     final used = controller.text.characters.length;
     final help = this.help;
     final small = AppTypography.footnote.style(colors.onFeatureSecondary);
-    final field = isHeadline
+    final field = look == NoteLook.headline
         ? MediaQuery.withClampedTextScaling(
             maxScaleFactor: _maxHeadlineScale,
             child: _field(context, colors),
@@ -73,8 +93,8 @@ class NoteField extends StatelessWidget {
               Expanded(child: Text(help ?? '', style: small)),
               if (used > 0)
                 Text(
-                  strings.nowNoteCount(used, _limit),
-                  semanticsLabel: strings.applyCountLabel(_limit - used),
+                  strings.nowNoteCount(used, limit),
+                  semanticsLabel: strings.applyCountLabel(limit - used),
                   style: small,
                 ),
             ],
@@ -84,8 +104,13 @@ class NoteField extends StatelessWidget {
   }
 
   Widget _field(BuildContext context, AppPanelColors colors) {
-    final type = isHeadline ? AppTypography.display : AppTypography.callout;
-    final border = isHeadline
+    final isBoxed = look == NoteLook.boxed;
+    final type = switch (look) {
+      NoteLook.boxed => AppTypography.callout,
+      NoteLook.headline => AppTypography.display,
+      NoteLook.words => AppTypography.title3,
+    };
+    final border = !isBoxed
         ? InputBorder.none
         : OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppRadius.extraLarge),
@@ -95,26 +120,33 @@ class NoteField extends StatelessWidget {
       controller: controller,
       enabled: enabled,
       minLines: 1,
-      maxLines: isHeadline ? 6 : 3,
+      maxLines: isBoxed ? 3 : 8,
       textCapitalization: TextCapitalization.sentences,
-      textInputAction: TextInputAction.done,
+      keyboardType: keyboardType,
+      textInputAction: look == NoteLook.words
+          ? TextInputAction.newline
+          : TextInputAction.done,
       keyboardAppearance: Brightness.dark,
       cursorColor: colors.onFeature,
-      inputFormatters: [LengthLimitingTextInputFormatter(_limit)],
+      inputFormatters: [
+        LengthLimitingTextInputFormatter(limit),
+        if (isOneLine) FilteringTextInputFormatter.singleLineFormatter,
+      ],
       onChanged: (_) => onChanged(),
       style: type.style(colors.onFeature),
       decoration: InputDecoration(
         hintText: hint,
         hintMaxLines: 3,
+        maintainHintSize: false,
         hintStyle: type.style(
-          isHeadline
+          !isBoxed
               ? colors.onFeature.withValues(alpha: 0.6)
               : colors.onFeatureSecondary,
         ),
-        filled: !isHeadline,
+        filled: isBoxed,
         fillColor: colors.featureTrack,
-        isCollapsed: isHeadline,
-        contentPadding: isHeadline
+        isCollapsed: !isBoxed,
+        contentPadding: !isBoxed
             ? EdgeInsets.zero
             : const EdgeInsets.symmetric(
                 horizontal: AppSpacing.mediumLarge,
@@ -123,7 +155,7 @@ class NoteField extends StatelessWidget {
         border: border,
         enabledBorder: border,
         disabledBorder: border,
-        focusedBorder: isHeadline
+        focusedBorder: !isBoxed
             ? border
             : border.copyWith(
                 borderSide: BorderSide(color: colors.onFeature, width: 2),

@@ -10,8 +10,8 @@ import 'package:we_can/design_system/widgets/media/app_icon.dart';
 import 'package:we_can/features/discovery/domain/now_choices.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 import 'package:we_can/features/discovery/presentation/now/now_words.dart';
-import 'package:we_can/features/discovery/presentation/now/widgets/start_layout.dart';
-import 'package:we_can/features/discovery/presentation/now/widgets/start_question.dart';
+import 'package:we_can/features/discovery/presentation/questions/question_layout.dart';
+import 'package:we_can/features/discovery/presentation/questions/question_title.dart';
 
 /// The second step of "I'm free": for how long, and who may know. It asks
 /// for a city or municipality, never for a position.
@@ -56,7 +56,7 @@ class StartTimeStep extends StatelessWidget {
     final quiet = AppTypography.footnote.style(colors.onFeatureSecondary);
     final area = areaName ?? strings.nowYourCity;
     String describe(int minutes) => nowLengthText(minutes, strings);
-    return StartLayout(
+    return QuestionLayout(
       isFirst: false,
       onBack: onBack,
       onNext: onNext,
@@ -94,8 +94,8 @@ class StartTimeStep extends StatelessWidget {
             ),
           ),
         ),
-        StartQuestion(strings.nowAudienceTitle),
-        StartInset(
+        QuestionTitle(strings.nowAudienceTitle),
+        QuestionInset(
           child: Wrap(
             spacing: AppSpacing.small,
             runSpacing: AppSpacing.small,
@@ -114,9 +114,9 @@ class StartTimeStep extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.small),
-        StartInset(child: Text(strings.nowAudienceHelp(area), style: quiet)),
+        QuestionInset(child: Text(strings.nowAudienceHelp(area), style: quiet)),
         const SizedBox(height: AppSpacing.medium),
-        StartInset(
+        QuestionInset(
           child: Pressable(
             onTap: onArea,
             radius: AppRadius.medium,

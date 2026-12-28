@@ -5,9 +5,9 @@ import 'package:we_can/design_system/widgets/inputs/choice_chips.dart';
 import 'package:we_can/design_system/widgets/inputs/word_chip.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
 import 'package:we_can/features/discovery/domain/now_intent.dart';
-import 'package:we_can/features/discovery/presentation/now/widgets/note_field.dart';
-import 'package:we_can/features/discovery/presentation/now/widgets/start_layout.dart';
-import 'package:we_can/features/discovery/presentation/now/widgets/start_question.dart';
+import 'package:we_can/features/discovery/presentation/questions/note_field.dart';
+import 'package:we_can/features/discovery/presentation/questions/question_layout.dart';
+import 'package:we_can/features/discovery/presentation/questions/question_title.dart';
 
 /// The first step of "I'm free": what the person feels like, in their own
 /// words and as large as others will read them.
@@ -44,12 +44,12 @@ class StartWordsStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    return StartLayout(
+    return QuestionLayout(
       isFirst: true,
       onBack: onBack,
       onNext: intents.isEmpty ? null : onNext,
       children: [
-        StartInset(
+        QuestionInset(
           child: NoteField(
             controller: note,
             enabled: true,
@@ -57,11 +57,11 @@ class StartWordsStep extends StatelessWidget {
             onChanged: onNoteChanged,
             hint: strings.nowNoteQuestion,
             help: strings.nowNoteHelp,
-            isHeadline: true,
+            look: NoteLook.headline,
           ),
         ),
         if (categories.isNotEmpty) ...[
-          StartQuestion(strings.nowCategories, hint: strings.nowOptional),
+          QuestionTitle(strings.nowCategories, hint: strings.nowOptional),
           ChoiceChips(
             label: strings.nowCategories,
             options: [for (final one in categories) (one.code, one.name)],
@@ -70,11 +70,11 @@ class StartWordsStep extends StatelessWidget {
             onPanel: true,
           ),
         ],
-        StartQuestion(
+        QuestionTitle(
           strings.nowIntentsTitle,
           hint: intents.isEmpty ? strings.nowIntentsHint : null,
         ),
-        StartInset(
+        QuestionInset(
           child: Wrap(
             spacing: AppSpacing.small,
             runSpacing: AppSpacing.small,

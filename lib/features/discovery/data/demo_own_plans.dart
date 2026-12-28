@@ -77,6 +77,22 @@ final class DemoOwnPlans {
       PlanRole.host,
       PlanStatus.draft,
     ),
+    for (final MapEntry(key: id, value: (:form, :status))
+        in _state.made.entries)
+      if (form.type == PlanType.activity)
+        (
+          Activity(
+            id: id,
+            title: form.title.trim(),
+            startsAt: form.startsAt,
+            hostName: ownName,
+            hostPhoto: _discovery.photo('me'),
+            capacity: form.capacity,
+            going: 1,
+          ),
+          PlanRole.host,
+          status,
+        ),
     (
       Activity(
         id: 'tea-walk',
@@ -128,6 +144,14 @@ final class DemoOwnPlans {
       PlanRole.organizer,
       PlanStatus.waitingForCheck,
     ),
+    for (final MapEntry(key: id, value: (:form, :status))
+        in _state.made.entries)
+      if (form.type == PlanType.event)
+        (
+          Event(id: id, title: form.title.trim(), startsAt: form.startsAt),
+          PlanRole.organizer,
+          status,
+        ),
     (
       Event(
         id: 'poetry',
@@ -182,7 +206,7 @@ final class DemoOwnPlans {
     type: PlanType.activity,
     title: item.title,
     startsAt: item.startsAt,
-    endsAt: item.startsAt.add(_length),
+    endsAt: _endOf(item.id, item.startsAt),
     status: status,
     role: role,
     hostName: item.hostName,
@@ -196,21 +220,29 @@ final class DemoOwnPlans {
   );
 
   OwnPlan _event(Event item, PlanRole role, PlanStatus status) {
-    final (going, capacity) = _registered[item.id] ?? (12, 40);
+    final (going, capacity) = switch (_state.made[item.id]) {
+      final made? => (0, made.form.capacity),
+      null => _registered[item.id] ?? (12, 40),
+    };
     return OwnPlan(
       id: item.id,
       type: PlanType.event,
       title: item.title,
       startsAt: item.startsAt,
-      endsAt: item.startsAt.add(_length),
+      endsAt: _endOf(item.id, item.startsAt),
       status: status,
       role: role,
       cover: item.cover,
-      hostName: DemoItemRepository.organizers[item.id],
+      hostName: role == PlanRole.organizer
+          ? ownName
+          : DemoItemRepository.organizers[item.id],
       going: going,
       capacity: capacity,
     );
   }
+
+  DateTime _endOf(String id, DateTime startsAt) =>
+      _state.made[id]?.form.endsAt ?? startsAt.add(_length);
 
   static bool _isOver(PlanStatus status) =>
       status == PlanStatus.completed || status == PlanStatus.cancelled;

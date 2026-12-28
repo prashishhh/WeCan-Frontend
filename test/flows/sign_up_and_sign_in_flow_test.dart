@@ -15,6 +15,7 @@ import 'package:we_can/features/discovery/data/demo_item_repository.dart';
 import 'package:we_can/features/discovery/data/demo_list_repository.dart';
 import 'package:we_can/features/discovery/data/demo_notification_repository.dart';
 import 'package:we_can/features/discovery/data/demo_now_repository.dart';
+import 'package:we_can/features/discovery/data/demo_plan_maker.dart';
 import 'package:we_can/features/discovery/data/demo_plan_repository.dart';
 import 'package:we_can/features/discovery/data/demo_saved_repository.dart';
 import 'package:we_can/features/discovery/data/demo_search_repository.dart';
@@ -25,11 +26,14 @@ import 'package:we_can/features/login/presentation/login_providers.dart';
 import 'package:we_can/features/registration/data/demo_registration_repository.dart';
 import 'package:we_can/features/registration/presentation/registration_providers.dart';
 
+import '../features/discovery/fake_plan_maker.dart';
+
 /// Runs the whole journey through the real router and screens, with the
 /// demo repositories standing in for the backend: sign up, get welcomed,
 /// sign out, and sign in again.
 void main() {
   late DemoLoginRepository login;
+  late FakePlanFormStore planForms;
 
   Future<void> wait(WidgetTester tester, [int steps = 12]) async {
     // The wordmark's eyes never stop moving, so settle in fixed steps.
@@ -45,6 +49,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     login = DemoLoginRepository();
+    planForms = FakePlanFormStore();
     final router = createAppRouter(
       initialLocation: RoutePaths.startRegistration,
       hasSession: login.hasSession,
@@ -70,6 +75,8 @@ void main() {
             listRepositoryProvider.overrideWithValue(
               DemoListRepository(discovery),
             ),
+            planMakerProvider.overrideWithValue(DemoPlanMaker(discovery)),
+            planFormStoreProvider.overrideWithValue(planForms),
             planRepositoryProvider.overrideWithValue(
               DemoPlanRepository(discovery),
             ),
@@ -331,6 +338,55 @@ void main() {
     expect(find.text('I bring the snacks'), findsOneWidget);
     // The sample host answers after two seconds.
     await wait(tester, 30);
+  });
+
+  testWidgets('someone makes a plan, and leaves another half-finished', (
+    tester,
+  ) async {
+    await start(tester, withHome: true);
+    unawaited(login.signIn());
+    await wait(tester);
+    final router = GoRouter.of(tester.element(find.byType(TextField).first))
+      ..goNamed(RouteNames.home);
+    await wait(tester, 20);
+
+    Future<void> tap(Finder what) async {
+      await tester.ensureVisible(what);
+      await wait(tester, 3);
+      await tester.tap(what);
+      await wait(tester, 20);
+    }
+
+    await tap(find.text('Plans').last);
+    await tap(find.text('Make a plan'));
+    await tap(find.text('Small activity'));
+    await tester.enterText(find.byType(TextField).first, 'Chess in the park');
+    await tester.enterText(find.byType(TextField).last, 'Bring a board.');
+    // The page scrolls to the field first.
+    await wait(tester, 10);
+    await tap(find.text('Board games'));
+    await tap(find.text('Next'));
+    await tap(find.text('Next'));
+    await tap(find.text('Decide the place later'));
+    await tap(find.text('See how it looks'));
+    await tap(find.text('Publish'));
+    await tap(find.text('See your plan'));
+    expect(find.text('Chess in the park'), findsOneWidget);
+    expect(find.text('Bring a board.'), findsOneWidget);
+    await tap(find.bySemanticsLabel('Close').last);
+    expect(find.textContaining('Chess in the park'), findsOneWidget);
+
+    await tap(find.text('Make a plan'));
+    await tap(find.text('Event'));
+    await tester.enterText(find.byType(TextField).first, 'Lantern walk');
+    await tap(find.bySemanticsLabel('Close').last);
+    expect(planForms.kept?.title, 'Lantern walk');
+
+    // Whoever signs in next must not find it.
+    unawaited(router.push('/profile'));
+    await wait(tester, 20);
+    await tap(find.text('Sign out'));
+    expect(planForms.kept, isNull);
   });
 
   testWidgets('someone searches, saves what they find and reads the news', (

@@ -15,8 +15,8 @@ import 'package:we_can/features/discovery/domain/now_people.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 import 'package:we_can/features/discovery/presentation/item/widgets/item_layout.dart';
 import 'package:we_can/features/discovery/presentation/now/now_words.dart';
-import 'package:we_can/features/discovery/presentation/now/widgets/note_field.dart';
 import 'package:we_can/features/discovery/presentation/now/widgets/time_left_ring.dart';
+import 'package:we_can/features/discovery/presentation/questions/note_field.dart';
 
 /// How somebody who is free looks from close by: their photo, their own
 /// words, the time they have left, and room for a note to them.

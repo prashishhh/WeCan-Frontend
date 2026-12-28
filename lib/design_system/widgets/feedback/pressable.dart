@@ -13,7 +13,8 @@ class Pressable extends StatefulWidget {
     super.key,
   });
 
-  final VoidCallback onTap;
+  /// Null while it cannot be pressed.
+  final VoidCallback? onTap;
   final Widget child;
 
   /// Replaces the child's own text for screen readers. Needed when the
@@ -40,6 +41,7 @@ class _PressableState extends State<Pressable> {
     return MergeSemantics(
       child: Semantics(
         button: true,
+        enabled: widget.onTap == null ? false : null,
         selected: widget.selected,
         label: label,
         child: InkWell(

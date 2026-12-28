@@ -9,6 +9,8 @@ import 'package:we_can/features/discovery/domain/item_repository.dart';
 import 'package:we_can/features/discovery/domain/list_repository.dart';
 import 'package:we_can/features/discovery/domain/notification_repository.dart';
 import 'package:we_can/features/discovery/domain/now_repository.dart';
+import 'package:we_can/features/discovery/domain/plan_form_store.dart';
+import 'package:we_can/features/discovery/domain/plan_maker.dart';
 import 'package:we_can/features/discovery/domain/plan_repository.dart';
 import 'package:we_can/features/discovery/domain/safety_repository.dart';
 import 'package:we_can/features/discovery/domain/saved_repository.dart';
@@ -37,6 +39,15 @@ final listRepositoryProvider = Provider<ListRepository>(
 final planRepositoryProvider = Provider<PlanRepository>(
   (ref) => throw StateError('PlanRepository must be supplied by the app.'),
 );
+
+/// Makes the person's own plans. Supplied together with
+/// [discoveryRepositoryProvider].
+final planMakerProvider = Provider<PlanMaker>(
+  (ref) => throw StateError('PlanMaker must be supplied by the app.'),
+);
+
+/// Keeps a half-finished plan. Null keeps it only while its page is open.
+final planFormStoreProvider = Provider<PlanFormStore?>((ref) => null);
 
 /// Supplies WE CAN NOW. Supplied together with
 /// [discoveryRepositoryProvider].

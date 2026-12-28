@@ -70,6 +70,7 @@ AppException mapDioException(DioException error) {
     failure,
     statusCode: status,
     code: _identifier(error.response?.data, 'code'),
+    field: _identifier(error.response?.data, 'field', format: _fieldFormat),
     reviewStatus: _identifier(error.response?.data, 'reviewStatus'),
     retryAfter: _retryAfter(error.response?.headers.value('retry-after')),
   );
@@ -84,10 +85,13 @@ Duration? _retryAfter(String? value) {
 }
 
 final _codeFormat = RegExp(r'^[a-z][a-z0-9_]{0,63}$');
+final _fieldFormat = RegExp(r'^[a-z][A-Za-z0-9]{0,63}$');
 
 /// Reads [field] from a Problem Details body. Anything that is not a plain
 /// identifier is dropped, so no server text or personal data gets through.
-String? _identifier(Object? body, String field) {
+String? _identifier(Object? body, String field, {RegExp? format}) {
   final value = body is Map ? body[field] : null;
-  return value is String && _codeFormat.hasMatch(value) ? value : null;
+  return value is String && (format ?? _codeFormat).hasMatch(value)
+      ? value
+      : null;
 }

@@ -4,6 +4,8 @@ import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/now_choices.dart';
 import 'package:we_can/features/discovery/domain/now_people.dart';
 import 'package:we_can/features/discovery/domain/now_session.dart';
+import 'package:we_can/features/discovery/domain/own_plan.dart';
+import 'package:we_can/features/discovery/domain/plan_form.dart';
 
 /// What the person did in the demo. The home page and the pages of single
 /// things share it, so joining on one shows on the other. It is forgotten
@@ -46,6 +48,9 @@ final class DemoParticipation {
 
   /// People whose request the person declined.
   final declined = <String>{};
+
+  /// Plans the person made, by their id.
+  final made = <String, ({PlanForm form, PlanStatus status})>{};
 
   /// In the order they were saved.
   final saved = <ItemRef>{};
