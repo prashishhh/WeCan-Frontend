@@ -64,6 +64,7 @@ Brand colours come from the logo vector, `design/logo/WeCan-Solid-3-colour.svg`.
 | Panel secondary text | `#62656E` | `#A1A1A6` | Less important words on a panel card or tint |
 | Panel tint | `#E8EDF6` | `#141E33` | Behind an icon where a picture is missing |
 | Feature panel | `#062966` | `#062966` | Navy panels with white text |
+| Midnight | `#0A1429` | `#0A1429` | The page of one person, event or place, under its picture |
 | Badge | `#C4241B` | `#C4241B` | Unread count |
 | Field | `#FAFAFC` | `#161618` | Text field fill |
 | Text | `#0E121B` logo ink | `#F5F5F7` | Main text |

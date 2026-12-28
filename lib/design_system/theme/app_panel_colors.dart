@@ -11,6 +11,7 @@ class AppPanelColors extends ThemeExtension<AppPanelColors> {
     required this.secondary,
     required this.tint,
     required this.feature,
+    required this.midnight,
     required this.onFeature,
     required this.photoShade,
     required this.badge,
@@ -23,6 +24,7 @@ class AppPanelColors extends ThemeExtension<AppPanelColors> {
     secondary: AppColors.secondaryGrayOnCard,
     tint: AppColors.softBlue,
     feature: AppColors.navy,
+    midnight: AppColors.midnight,
     onFeature: AppColors.white,
     photoShade: AppColors.photoShade,
     badge: AppColors.badgeRed,
@@ -35,6 +37,7 @@ class AppPanelColors extends ThemeExtension<AppPanelColors> {
     secondary: AppColors.secondaryGrayOnDark,
     tint: AppColors.softBlueOnDark,
     feature: AppColors.navy,
+    midnight: AppColors.midnight,
     onFeature: AppColors.white,
     photoShade: AppColors.photoShade,
     badge: AppColors.badgeRed,
@@ -57,7 +60,10 @@ class AppPanelColors extends ThemeExtension<AppPanelColors> {
   /// The navy panel, the same in light and dark mode.
   final Color feature;
 
-  /// Words on [feature], and on a photo over [photoShade].
+  /// The page of one thing, under its picture. The same in both modes.
+  final Color midnight;
+
+  /// Words on [feature] and [midnight], and on a photo over [photoShade].
   final Color onFeature;
 
   /// Fades in over the lower part of a photo so words on it stay readable.
@@ -86,6 +92,7 @@ class AppPanelColors extends ThemeExtension<AppPanelColors> {
     Color? secondary,
     Color? tint,
     Color? feature,
+    Color? midnight,
     Color? onFeature,
     Color? photoShade,
     Color? badge,
@@ -96,6 +103,7 @@ class AppPanelColors extends ThemeExtension<AppPanelColors> {
     secondary: secondary ?? this.secondary,
     tint: tint ?? this.tint,
     feature: feature ?? this.feature,
+    midnight: midnight ?? this.midnight,
     onFeature: onFeature ?? this.onFeature,
     photoShade: photoShade ?? this.photoShade,
     badge: badge ?? this.badge,
@@ -112,6 +120,7 @@ class AppPanelColors extends ThemeExtension<AppPanelColors> {
       secondary: mix(secondary, other.secondary),
       tint: mix(tint, other.tint),
       feature: mix(feature, other.feature),
+      midnight: mix(midnight, other.midnight),
       onFeature: mix(onFeature, other.onFeature),
       photoShade: mix(photoShade, other.photoShade),
       badge: mix(badge, other.badge),

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/theme/app_panel_colors.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 
-/// The page of one thing: navy, with its picture fading in from the top. The
+/// The page of one thing: midnight blue, with its picture fading in from the top. The
 /// same in light and dark mode.
 ///
 /// Short content stands above the button at the lower edge, or in the
@@ -36,7 +36,7 @@ class ItemLayout extends StatelessWidget {
     return AnnotatedRegion(
       value: SystemUiOverlayStyle.light,
       child: ColoredBox(
-        color: AppPanelColors.of(context).feature,
+        color: AppPanelColors.of(context).midnight,
         child: picture == null ? _plain() : _onPicture(context, picture),
       ),
     );
@@ -84,11 +84,11 @@ class ItemLayout extends StatelessWidget {
                             gradient: LinearGradient(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
-                              stops: const [0.4, 0.8, 1],
+                              stops: const [0.5, 0.86, 1],
                               colors: [
-                                colors.feature.withValues(alpha: 0),
-                                colors.feature.withValues(alpha: 0.84),
-                                colors.feature,
+                                colors.midnight.withValues(alpha: 0),
+                                colors.midnight.withValues(alpha: 0.8),
+                                colors.midnight,
                               ],
                             ),
                           ),

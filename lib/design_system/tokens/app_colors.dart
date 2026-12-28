@@ -45,6 +45,10 @@ abstract final class AppColors {
   static const softBlue = Color(0xFFE8EDF6);
   static const softBlueOnDark = Color(0xFF141E33);
 
+  /// Behind the page of one thing. Navy taken down almost to black, so the
+  /// colours of its picture stay true.
+  static const midnight = Color(0xFF0A1429);
+
   /// Behind white words on a photo, faded in from the top.
   static const photoShade = Color(0xFF0A0C12);
 
