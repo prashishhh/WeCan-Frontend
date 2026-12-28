@@ -76,6 +76,4 @@ Run the demo as the [home page](HOME.md#trying-it) says. Badminton asks its host
 
 ## Open
 
-- `cover` and `coverCredit` of a place follow the backend's description of 2026-12-28; they were not in its published contract yet.
-- No answer says whether an item is saved. The app would have to read the whole of `GET /saved`, up to 500 items; a `saved` field on each item would replace that.
 - Finishing the profile, editing an activity and chats have no page yet.

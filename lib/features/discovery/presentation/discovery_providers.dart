@@ -6,8 +6,11 @@ import 'package:we_can/core/time/nepal_time.dart';
 import 'package:we_can/features/discovery/domain/discovery_repository.dart';
 import 'package:we_can/features/discovery/domain/item_repository.dart';
 import 'package:we_can/features/discovery/domain/list_repository.dart';
+import 'package:we_can/features/discovery/domain/notification_repository.dart';
 import 'package:we_can/features/discovery/domain/now_repository.dart';
 import 'package:we_can/features/discovery/domain/safety_repository.dart';
+import 'package:we_can/features/discovery/domain/saved_repository.dart';
+import 'package:we_can/features/discovery/domain/search_repository.dart';
 
 /// Supplies the discovery repository. Null until the one that talks to the
 /// backend exists; the app then keeps its plain signed-in screen as home.
@@ -37,6 +40,25 @@ final nowRepositoryProvider = Provider<NowRepository>(
 /// [discoveryRepositoryProvider].
 final safetyRepositoryProvider = Provider<SafetyRepository>(
   (ref) => throw StateError('SafetyRepository must be supplied by the app.'),
+);
+
+/// Supplies what the person saved. Supplied together with
+/// [discoveryRepositoryProvider].
+final savedRepositoryProvider = Provider<SavedRepository>(
+  (ref) => throw StateError('SavedRepository must be supplied by the app.'),
+);
+
+/// Supplies the person's notifications. Supplied together with
+/// [discoveryRepositoryProvider].
+final notificationRepositoryProvider = Provider<NotificationRepository>(
+  (ref) =>
+      throw StateError('NotificationRepository must be supplied by the app.'),
+);
+
+/// Supplies the search. Supplied together with
+/// [discoveryRepositoryProvider].
+final searchRepositoryProvider = Provider<SearchRepository>(
+  (ref) => throw StateError('SearchRepository must be supplied by the app.'),
 );
 
 /// The current time, refreshed while a screen shows time left.

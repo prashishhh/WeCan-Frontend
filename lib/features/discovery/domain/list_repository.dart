@@ -16,12 +16,14 @@ abstract interface class ListRepository {
   ///
   /// Without an [area] the list covers all of Nepal; unlike the home page,
   /// a list does not fall back on the saved area. [category] is a code from
-  /// [categories], and [days] only matters for activities and events.
+  /// [categories], and [days] only matters for activities and events. [text]
+  /// narrows the list to what a search for it finds, see `SearchRepository`.
   Future<ListPage<DiscoveryItem>> browse(
     ItemType type, {
     Area? area,
     String? category,
     PlanDays days = PlanDays.any,
+    String? text,
     String? cursor,
   });
 

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/theme/app_panel_colors.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
+import 'package:we_can/design_system/widgets/media/photo.dart';
 import 'package:we_can/design_system/widgets/media/photo_or.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
@@ -18,6 +19,7 @@ class ItemEntry extends StatelessWidget {
     required this.text,
     required this.onTap,
     this.standing,
+    this.isCompact = false,
     super.key,
   });
 
@@ -28,6 +30,10 @@ class ItemEntry extends StatelessWidget {
   /// How the person stands with it, such as "Member". It takes the place of
   /// the line above the name.
   final String? standing;
+
+  /// Shows a photo small, beside the words, and says the day of a plan. For
+  /// pages that mix kinds and have no title above each day.
+  final bool isCompact;
 
   @override
   Widget build(BuildContext context) => switch (item) {
@@ -55,14 +61,23 @@ class ItemEntry extends StatelessWidget {
     ),
   };
 
-  Widget _photo(String photo, VoidCallback onFailed) => PhotoEntry(
-    photo: photo,
-    words: _words(),
-    onFailed: onFailed,
-    onTap: onTap,
-  );
+  Widget _photo(String photo, VoidCallback onFailed) => isCompact
+      ? PictureEntry(
+          picture: Photo(photo, onFailed: onFailed),
+          words: _words(),
+          onTap: onTap,
+        )
+      : PhotoEntry(
+          photo: photo,
+          words: _words(),
+          onFailed: onFailed,
+          onTap: onTap,
+        );
 
-  /// Plans leave out their day, which stands above them in the list.
+  String _moment(DateTime startsAt) =>
+      isCompact ? text.dayAndTime(startsAt) : text.time(startsAt);
+
+  /// Plans leave out their day when it stands above them in the list.
   EntryWords _words() {
     final strings = text.strings;
     final (:above, :name, :below) = switch (item) {
@@ -78,7 +93,7 @@ class ItemEntry extends StatelessWidget {
         :final seatsLeft,
       ) =>
         (
-          above: text.time(startsAt),
+          above: _moment(startsAt),
           name: title,
           below: strings.activityHost(
             hostName,
@@ -86,7 +101,7 @@ class ItemEntry extends StatelessWidget {
           ),
         ),
       Event(:final title, :final startsAt) => (
-        above: text.time(startsAt),
+        above: _moment(startsAt),
         name: title,
         below: null,
       ),

@@ -17,11 +17,15 @@ import 'package:we_can/features/discovery/presentation/discovery_providers.dart'
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
 import 'package:we_can/features/discovery/presentation/item/item_page.dart';
 import 'package:we_can/features/discovery/presentation/lists/item_list_page.dart';
+import 'package:we_can/features/discovery/presentation/notifications/notifications_page.dart';
 import 'package:we_can/features/discovery/presentation/now/free_now_page.dart';
 import 'package:we_can/features/discovery/presentation/now/free_person_page.dart';
 import 'package:we_can/features/discovery/presentation/now/invitation_page.dart';
 import 'package:we_can/features/discovery/presentation/now/invitations_page.dart';
 import 'package:we_can/features/discovery/presentation/now/now_page.dart';
+import 'package:we_can/features/discovery/presentation/saved/saved_page.dart';
+import 'package:we_can/features/discovery/presentation/search/search_list_page.dart';
+import 'package:we_can/features/discovery/presentation/search/search_page.dart';
 import 'package:we_can/features/discovery/presentation/shell/home_shell.dart';
 import 'package:we_can/features/login/presentation/login_providers.dart';
 import 'package:we_can/features/login/presentation/reset/new_password_screen.dart';
@@ -329,6 +333,46 @@ GoRouter createAppRouter({
           onSessionEnded: () => _endSession(context),
         ),
       ),
+      GoRoute(
+        path: RoutePaths.saved,
+        name: RouteNames.saved,
+        builder: (context, state) => SavedPage(
+          onOpen: (destination) => _openFromHome(context, destination),
+          onBack: () => _back(context, RouteNames.home),
+          onSessionEnded: () => _endSession(context),
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.notifications,
+        name: RouteNames.notifications,
+        builder: (context, state) => NotificationsPage(
+          onOpen: (destination) => _openFromHome(context, destination),
+          onBack: () => _back(context, RouteNames.home),
+          onSessionEnded: () => _endSession(context),
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.search,
+        name: RouteNames.search,
+        builder: (context, state) => SearchPage(
+          onOpen: (destination) => _openFromHome(context, destination),
+          onBack: () => _back(context, RouteNames.home),
+          onSessionEnded: () => _endSession(context),
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.searchList,
+        name: RouteNames.searchList,
+        // What was typed travels in memory only, never in the address.
+        redirect: (context, state) =>
+            state.extra is SearchListDestination ? null : RoutePaths.search,
+        builder: (context, state) => SearchListPage(
+          search: state.extra! as SearchListDestination,
+          onOpen: (destination) => _openFromHome(context, destination),
+          onBack: () => _back(context, RouteNames.search),
+          onSessionEnded: () => _endSession(context),
+        ),
+      ),
       ..._nowRoutes,
       if (kDebugMode)
         GoRoute(
@@ -391,6 +435,16 @@ void _openFromHome(BuildContext context, HomeDestination destination) {
       );
     case OwnEntryDestination(:final entry):
       _openItem(context, entry.ref);
+    case RefDestination(:final ref):
+      _openItem(context, ref);
+    case SavedDestination():
+      context.pushNamed(RouteNames.saved);
+    case NotificationsDestination():
+      context.pushNamed(RouteNames.notifications);
+    case SearchDestination():
+      context.pushNamed(RouteNames.search);
+    case SearchListDestination():
+      context.pushNamed(RouteNames.searchList, extra: destination);
     case SectionDestination(:final section) when section != HomeSection.people:
       context.pushNamed(
         RouteNames.list,
@@ -401,10 +455,9 @@ void _openFromHome(BuildContext context, HomeDestination destination) {
     case InvitationsDestination():
       context.pushNamed(RouteNames.nowInvitations);
     case FinishProfileDestination() ||
-        SavedDestination() ||
-        NotificationsDestination() ||
-        SearchDestination() ||
         MatchChatDestination() ||
+        ChatDestination() ||
+        NoticeDestination() ||
         SectionDestination() ||
         PlansDestination():
       _showMessage(context, AppLocalizations.of(context).comingSoonBody);

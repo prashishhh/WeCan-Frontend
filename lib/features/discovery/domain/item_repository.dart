@@ -7,9 +7,7 @@ import 'package:we_can/features/discovery/domain/item_ref.dart';
 /// action can be repeated safely: the backend answers a second one like the
 /// first.
 abstract interface class ItemRepository {
-  Future<ItemDetails> details(ItemRef ref);
-
-  Future<bool> isSaved(ItemRef ref);
+  Future<ItemPageData> page(ItemRef ref);
 
   Future<void> setSaved(ItemRef ref, {required bool saved});
 

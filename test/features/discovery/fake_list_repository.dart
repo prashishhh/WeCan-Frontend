@@ -25,14 +25,19 @@ final class FakeListRepository implements ListRepository {
   /// The category and days of each call.
   final filters = <(String?, PlanDays)>[];
 
+  /// What each call searched for.
+  final texts = <String?>[];
+
   @override
   Future<ListPage<DiscoveryItem>> browse(
     ItemType type, {
     Area? area,
     String? category,
     PlanDays days = PlanDays.any,
+    String? text,
     String? cursor,
   }) async {
+    texts.add(text);
     filters.add((category, days));
     asked.add((area, cursor));
     if (failure case final failure?) throw failure;

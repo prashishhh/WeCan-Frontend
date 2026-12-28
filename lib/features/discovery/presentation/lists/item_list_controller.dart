@@ -12,7 +12,13 @@ import 'package:we_can/features/discovery/presentation/paged/paged_items.dart';
 
 /// Which list to load. Another area or filter is another list, so one never
 /// shows under the name of the other. A null area means all of Nepal.
-typedef ItemListQuery = ({ItemType type, Area? area, ListFilter filter});
+/// [text] narrows it to what a search finds.
+typedef ItemListQuery = ({
+  ItemType type,
+  Area? area,
+  ListFilter filter,
+  String? text,
+});
 
 /// Supplies one whole list.
 final itemListProvider = AsyncNotifierProvider.autoDispose
@@ -28,7 +34,7 @@ class ItemListController extends PagedController<DiscoveryItem> {
 
   @override
   Future<ListPage<DiscoveryItem>> load(String? cursor) {
-    final (:type, :area, :filter) = query;
+    final (:type, :area, :filter, :text) = query;
     return ref
         .read(listRepositoryProvider)
         .browse(
@@ -36,6 +42,7 @@ class ItemListController extends PagedController<DiscoveryItem> {
           area: area,
           category: filter.category,
           days: filter.days,
+          text: text,
           cursor: cursor,
         );
   }

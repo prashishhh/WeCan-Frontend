@@ -12,7 +12,10 @@ import 'package:we_can/core/time/clock.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
 import 'package:we_can/features/discovery/data/demo_item_repository.dart';
 import 'package:we_can/features/discovery/data/demo_list_repository.dart';
+import 'package:we_can/features/discovery/data/demo_notification_repository.dart';
 import 'package:we_can/features/discovery/data/demo_now_repository.dart';
+import 'package:we_can/features/discovery/data/demo_saved_repository.dart';
+import 'package:we_can/features/discovery/data/demo_search_repository.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/login/data/demo_login_repository.dart';
 import 'package:we_can/features/login/data/demo_password_reset_repository.dart';
@@ -67,6 +70,15 @@ void main() {
             ),
             nowRepositoryProvider.overrideWithValue(
               DemoNowRepository(discovery),
+            ),
+            savedRepositoryProvider.overrideWithValue(
+              DemoSavedRepository(discovery),
+            ),
+            notificationRepositoryProvider.overrideWithValue(
+              DemoNotificationRepository(discovery),
+            ),
+            searchRepositoryProvider.overrideWithValue(
+              DemoSearchRepository(discovery),
             ),
           ],
           passwordResetRepositoryProvider.overrideWithValue(
@@ -161,10 +173,6 @@ void main() {
     router.goNamed(RouteNames.home);
     await wait(tester, 20);
 
-    await tester.tap(find.bySemanticsLabel('Saved items'));
-    await wait(tester);
-    expect(find.text('This page is still being built.'), findsOneWidget);
-
     await tester.tap(find.bySemanticsLabel('Your profile'));
     await wait(tester);
     await tester.tap(find.bySemanticsLabel('Back'));
@@ -254,6 +262,53 @@ void main() {
     unawaited(router.push('/lists/people'));
     await wait(tester, 20);
     expect(find.text('Free right now?'), findsOneWidget);
+  });
+
+  testWidgets('someone searches, saves what they find and reads the news', (
+    tester,
+  ) async {
+    await start(tester, withHome: true);
+    unawaited(login.signIn());
+    await wait(tester);
+    final router = GoRouter.of(tester.element(find.byType(TextField).first))
+      ..goNamed(RouteNames.home);
+    await wait(tester, 20);
+
+    Future<void> tap(Finder what) async {
+      await tester.tap(what);
+      await wait(tester, 20);
+    }
+
+    await tap(find.bySemanticsLabel('Search plans, places and communities'));
+    await tester.enterText(find.byType(TextField), 'trail');
+    await wait(tester, 20);
+    await tap(find.text('Trail Walkers'));
+    await tap(find.bySemanticsLabel('Save'));
+    await tap(find.bySemanticsLabel('Close').last);
+    // What was typed is never part of an address.
+    expect(router.state.uri.toString(), '/search');
+    await tap(find.bySemanticsLabel('Back').last);
+
+    // The last saved comes first.
+    await tap(find.bySemanticsLabel('Saved items'));
+    expect(
+      tester.getTopLeft(find.text('Trail Walkers').last).dy,
+      lessThan(tester.getTopLeft(find.text('City Park').last).dy),
+    );
+    await tap(find.bySemanticsLabel('Back').last);
+
+    // Reading one takes it off the bell.
+    await tap(find.bySemanticsLabel('Notifications, 3 unread'));
+    await tap(find.bySemanticsLabel(RegExp('Kiran wants to connect')));
+    expect(find.text('Connect'), findsNothing);
+    await tap(find.bySemanticsLabel('Close').last);
+    await tap(find.bySemanticsLabel('Back').last);
+    expect(find.bySemanticsLabel('Notifications, 2 unread'), findsOneWidget);
+
+    // An address without its search leads to the search page.
+    unawaited(router.push('/search/list'));
+    await wait(tester, 20);
+    expect(find.byType(TextField), findsOneWidget);
   });
 
   testWidgets('an unfinished sign-up continues where it stopped, and a held '

@@ -29,14 +29,14 @@ final class FakeItemRepository implements ItemRepository, SafetyRepository {
   }
 
   @override
-  Future<ItemDetails> details(ItemRef ref) async {
+  Future<ItemPageData> page(ItemRef ref) async {
     loads++;
     if (detailsFailure case final failure?) throw failure;
-    return answer;
+    return ItemPageData(
+      details: answer,
+      isSaved: ref.canBeSaved ? saved : null,
+    );
   }
-
-  @override
-  Future<bool> isSaved(ItemRef ref) async => saved;
 
   @override
   Future<void> setSaved(ItemRef ref, {required bool saved}) =>

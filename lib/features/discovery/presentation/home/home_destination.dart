@@ -1,3 +1,4 @@
+import 'package:we_can/features/discovery/domain/area.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/own_entry.dart';
@@ -72,6 +73,33 @@ final class ItemDestination extends HomeDestination {
   const ItemDestination(this.item);
 
   final DiscoveryItem item;
+}
+
+/// The page of one thing of which only the name is known.
+final class RefDestination extends HomeDestination {
+  const RefDestination(this.ref);
+
+  final ItemRef ref;
+}
+
+/// A chat of the person.
+final class ChatDestination extends HomeDestination {
+  const ChatDestination();
+}
+
+/// What the team decided about the person's account or content.
+final class NoticeDestination extends HomeDestination {
+  const NoticeDestination();
+}
+
+/// The whole list of what a search finds. Null for [area] means all of
+/// Nepal.
+final class SearchListDestination extends HomeDestination {
+  const SearchListDestination(this.section, {required this.text, this.area});
+
+  final HomeSection section;
+  final String text;
+  final Area? area;
 }
 
 /// Something from the person's own lists.

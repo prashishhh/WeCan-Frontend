@@ -97,7 +97,7 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
   }
 
   @override
-  Future<ItemDetails> details(ItemRef ref) async {
+  Future<ItemPageData> page(ItemRef ref) async {
     await _wait();
     final item = _discovery.find(ref);
     if (item == null || _state.blocked.contains(ref.id)) {
@@ -107,7 +107,7 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
         code: 'not_found',
       );
     }
-    return switch (item) {
+    final details = switch (item) {
       Person() => _person(item, ref),
       Activity() => _activity(item, ref),
       Event() => _event(item, ref),
@@ -115,6 +115,10 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
       Place() => _place(item),
       Opportunity() => _opportunity(item, ref),
     };
+    return ItemPageData(
+      details: details,
+      isSaved: ref.canBeSaved ? _state.saved.contains(ref) : null,
+    );
   }
 
   PersonDetails _person(Person person, ItemRef ref) {
@@ -245,9 +249,6 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
             : null,
         applicationId: _state.asked.contains(ref) ? opportunity.id : null,
       );
-
-  @override
-  Future<bool> isSaved(ItemRef ref) async => _state.saved.contains(ref);
 
   @override
   Future<void> setSaved(ItemRef ref, {required bool saved}) async {

@@ -21,6 +21,17 @@ sealed class ItemDetails {
   ItemOffer? offer(DateTime now);
 }
 
+/// The answer to opening one thing.
+final class ItemPageData {
+  const ItemPageData({required this.details, required this.isSaved});
+
+  final ItemDetails details;
+
+  /// Whether the person who is looking saved it. Null for a person, who
+  /// cannot be saved.
+  final bool? isSaved;
+}
+
 /// Whether anybody can join, or the host or an admin answers each person.
 enum JoiningRule { open, approval }
 

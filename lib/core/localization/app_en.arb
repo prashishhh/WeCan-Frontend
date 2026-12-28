@@ -880,5 +880,149 @@
   "nowMeetingBody": "Agree on a public place in your chat. You can stop at any time.",
   "nowMatchedFirst": "You already said yes to someone. Show yourself again first.",
   "nowPausedFirst": "You're hidden. Show yourself again first.",
-  "noteNoContactDetails": "Leave out phone numbers, email addresses and links."
+  "noteNoContactDetails": "Leave out phone numbers, email addresses and links.",
+  "savedTitle": "Saved",
+  "savedEmpty": "Nothing saved yet. Tap the bookmark on a plan, place or community to keep it here.",
+  "savedNothingFits": "Nothing saved of this kind.",
+  "savedGone": "No longer available",
+  "savedRemove": "Remove",
+  "savedType": "{type, select, activity{Activity} event{Event} community{Community} place{Place} opportunity{Opportunity} other{}}",
+  "@savedType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsTitle": "Notifications",
+  "notificationsEmpty": "Nothing new. Answers, invitations and changes to your plans show up here.",
+  "notificationsReadAll": "Mark all as read",
+  "notificationsEarlier": "Earlier",
+  "dayYesterday": "Yesterday",
+  "notificationUnread": "Not read yet. {text}",
+  "@notificationUnread": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSomeone": "Someone",
+  "notificationSubject": "{type, select, activity{an activity} event{an event} community{a community} opportunity{an opportunity} other{something}}",
+  "@notificationSubject": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationAboutPeople": "{kind, select, connectionRequested{{name} wants to connect with you.} connectionAccepted{{name} accepted your request. You are connected.} connectionMatched{You and {name} are connected.} messageReceived{{name} sent you a message.} nowInvitationReceived{{name} wants to meet you now.} nowInvitationAccepted{{name} said yes. You can meet now.} nowEnding{Your free time is almost over.} other{}}",
+  "@notificationAboutPeople": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationAboutActivity": "{kind, select, activityRequested{Someone is waiting to join {title}.} activityAccepted{{name} said yes. You are in for {title}.} activityDeclined{You are not in for {title}.} activityInvited{{name} invited you to {title}.} activityChanged{{title} has a new time or place.} activityCancelled{{title} was cancelled.} activityReminder{{title} starts soon.} activityPlaceHidden{The place of {title} is no longer listed. Please choose another one.} other{}}",
+  "@notificationAboutActivity": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationAboutEvent": "{kind, select, eventApproved{{title} was approved. People can find it now.} eventRefused{{title} was not approved.} eventCheckExpired{{title} was not checked before it started.} eventCoverApproved{The cover of {title} was approved.} eventCoverRefused{The cover of {title} was not approved.} eventChangeApproved{Your changes to {title} were approved.} eventChangeRefused{Your changes to {title} were not approved.} eventChangeExpired{Your changes to {title} were not checked before it started.} eventRegistered{You are registered for {title}.} eventRegistrationRemoved{You are no longer registered for {title}.} eventChanged{{title} has changed.} eventUpdated{{title} has news for you.} eventCancelled{{title} was cancelled.} eventReminder{{title} starts soon.} eventPlaceHidden{The place of {title} is no longer listed. Please choose another one.} other{}}",
+  "@notificationAboutEvent": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationAboutCommunity": "{kind, select, communityApproved{{title} was approved. People can find it now.} communityRefused{{title} was not approved.} communityCoverApproved{The cover of {title} was approved.} communityCoverRefused{The cover of {title} was not approved.} communityChangeApproved{Your changes to {title} were approved.} communityChangeRefused{Your changes to {title} were not approved.} communityChanged{{title} has changed.} communityRequested{Someone is waiting to join {title}.} communityAccepted{You are now a member of {title}.} communityInvited{{name} invited you to {title}.} communityRoleChanged{You have a new role in {title}.} communityReplied{{name} replied to you in {title}.} other{}}",
+  "@notificationAboutCommunity": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationAboutOpportunity": "{kind, select, opportunityApproved{{title} was approved. People can find it now.} opportunityRefused{{title} was not approved.} opportunityCheckExpired{{title} was not checked before it closed.} opportunityChangeApproved{Your changes to {title} were approved.} opportunityChangeRefused{Your changes to {title} were not approved.} opportunityChanged{{title} has changed.} opportunityClosing{{title} closes soon.} applicationReceived{Someone applied for {title}.} applicationAccepted{Your application for {title} was accepted.} applicationDeclined{Your application for {title} was not accepted.} other{}}",
+  "@notificationAboutOpportunity": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationAboutAccount": "{kind, select, photoApproved{Your photo was approved.} photoRefused{Your photo was not approved. Please try another one.} reportReviewed{We looked at your report. Thank you.} warningReceived{You received a warning from the WeCan team.} contentRemoved{Something you posted was removed.} newNameRequired{Please choose another name.} other{}}",
+  "@notificationAboutAccount": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "agoNow": "Just now",
+  "agoMinutes": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@agoMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agoHours": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@agoHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchClear": "Clear",
+  "searchNothing": "Nothing found for “{text}”",
+  "@searchNothing": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "searchNothingBody": "Try another word, or look further away.",
+  "searchNothingAnywhere": "Try another word.",
+  "searchEverywhere": "Search all of Nepal",
+  "searchFor": "“{text}”",
+  "@searchFor": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  }
 }

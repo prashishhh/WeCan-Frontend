@@ -1,4 +1,5 @@
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
+import 'package:we_can/features/discovery/data/demo_search_repository.dart';
 import 'package:we_can/features/discovery/data/plan_days_range.dart';
 import 'package:we_can/features/discovery/domain/area.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
@@ -22,6 +23,7 @@ final class DemoListRepository implements ListRepository {
     Area? area,
     String? category,
     PlanDays days = PlanDays.any,
+    String? text,
     String? cursor,
   }) async {
     await Future<void>.delayed(_discovery.delay);
@@ -29,7 +31,8 @@ final class DemoListRepository implements ListRepository {
     final items = [
       for (final item in _discovery.all(type, area: area))
         if ((category == null || _category(item) == category) &&
-            (range == null || _startsWithin(item, range)))
+            (range == null || _startsWithin(item, range)) &&
+            (text == null || demoSearchFinds(item, text)))
           item,
     ];
     final start = int.tryParse(cursor ?? '') ?? 0;
