@@ -8,8 +8,8 @@ import 'package:we_can/app/app.dart';
 import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/logging/app_logger.dart';
 import 'package:we_can/core/network/api_client.dart';
-import 'package:we_can/core/time/clock.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
+import 'package:we_can/features/discovery/data/demo_item_repository.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/login/data/demo_login_repository.dart';
 import 'package:we_can/features/login/data/demo_password_reset_repository.dart';
@@ -43,6 +43,13 @@ void bootstrap(AppConfig config) {
     // Acknowledge only after recording the failure once.
     return true;
   };
+  final demo = useDemoRegistration()
+      ? DemoDiscoveryRepository(
+          clock: DateTime.now,
+          isNewcomer: const bool.fromEnvironment('DEMO_NEWCOMER'),
+        )
+      : null;
+  final demoItems = demo == null ? null : DemoItemRepository(demo);
   runApp(
     ProviderScope(
       overrides: [
@@ -81,14 +88,11 @@ void bootstrap(AppConfig config) {
         ),
         // Until the home page is connected to the backend, a real build
         // keeps the plain signed-in screen.
-        discoveryRepositoryProvider.overrideWith(
-          (ref) => useDemoRegistration()
-              ? DemoDiscoveryRepository(
-                  clock: ref.watch(clockProvider),
-                  isNewcomer: const bool.fromEnvironment('DEMO_NEWCOMER'),
-                )
-              : null,
-        ),
+        discoveryRepositoryProvider.overrideWithValue(demo),
+        if (demoItems != null) ...[
+          itemRepositoryProvider.overrideWithValue(demoItems),
+          safetyRepositoryProvider.overrideWithValue(demoItems),
+        ],
       ],
       child: DevicePreview(
         enabled: showDevicePreview(),

@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
+import 'package:we_can/design_system/theme/app_theme.dart';
 import 'package:we_can/design_system/widgets/feedback/message_view.dart';
+import 'package:we_can/design_system/widgets/layout/top_fade.dart';
 import 'package:we_can/design_system/widgets/media/app_icon.dart';
 import 'package:we_can/features/discovery/presentation/area/area_picker.dart';
 import 'package:we_can/features/discovery/presentation/home/home_controller.dart';
@@ -14,7 +16,8 @@ import 'package:we_can/features/discovery/presentation/home/widgets/home_skeleto
 /// The first screen after signing in: what is on near the person. Shows an
 /// outline while it loads, and what went wrong when it cannot.
 ///
-/// Behind the phone's clock and battery the page is always solid.
+/// The loaded page scrolls behind the phone's clock and battery, where it
+/// fades out, so no bar cuts it off.
 class HomePage extends ConsumerWidget {
   const HomePage({
     required this.onOpen,
@@ -55,33 +58,40 @@ class HomePage extends ConsumerWidget {
     });
     final state = ref.watch(homeControllerProvider);
     final data = state.value;
-    return ColoredBox(
-      color: Theme.of(context).colorScheme.surface,
-      child: SafeArea(
-        bottom: false,
+    return AnnotatedRegion(
+      value: AppTheme.systemOverlayOf(context),
+      child: ColoredBox(
+        color: Theme.of(context).colorScheme.surface,
         child: switch (state) {
           // Another area is another page, so the old one does not linger.
-          _ when state.isReloading => const HomeSkeleton(),
-          _ when data != null => RefreshIndicator.adaptive(
-            onRefresh: () => _refresh(context, ref),
-            child: HomeContent(
-              data: data,
-              scrollController: scrollController,
-              onOpen: onOpen,
-              onChangeArea: () => _chooseArea(context, ref),
+          _ when state.isReloading => _safe(const HomeSkeleton()),
+          _ when data != null => TopFade(
+            child: RefreshIndicator.adaptive(
+              edgeOffset: MediaQuery.paddingOf(context).top,
+              onRefresh: () => _refresh(context, ref),
+              child: HomeContent(
+                data: data,
+                scrollController: scrollController,
+                onOpen: onOpen,
+                onChangeArea: () => _chooseArea(context, ref),
+              ),
             ),
           ),
-          AsyncError(:final error) when !state.isLoading => _HomeProblem(
-            failure: error is AppException
-                ? error.failure
-                : AppFailure.unexpected,
-            onRetry: () => ref.invalidate(homeControllerProvider),
+          AsyncError(:final error) when !state.isLoading => _safe(
+            _HomeProblem(
+              failure: error is AppException
+                  ? error.failure
+                  : AppFailure.unexpected,
+              onRetry: () => ref.invalidate(homeControllerProvider),
+            ),
           ),
-          _ => const HomeSkeleton(),
+          _ => _safe(const HomeSkeleton()),
         },
       ),
     );
   }
+
+  static Widget _safe(Widget child) => SafeArea(bottom: false, child: child);
 }
 
 class _HomeProblem extends StatelessWidget {

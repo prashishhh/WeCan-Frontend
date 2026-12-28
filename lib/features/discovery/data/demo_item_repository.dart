@@ -1,0 +1,293 @@
+import 'package:we_can/core/errors/app_exception.dart';
+import 'package:we_can/core/errors/app_failure.dart';
+import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
+import 'package:we_can/features/discovery/data/demo_participation.dart';
+import 'package:we_can/features/discovery/domain/area.dart';
+import 'package:we_can/features/discovery/domain/choice.dart';
+import 'package:we_can/features/discovery/domain/discovery_item.dart';
+import 'package:we_can/features/discovery/domain/item_details.dart';
+import 'package:we_can/features/discovery/domain/item_ref.dart';
+import 'package:we_can/features/discovery/domain/item_repository.dart';
+import 'package:we_can/features/discovery/domain/own_plan.dart';
+import 'package:we_can/features/discovery/domain/report_reason.dart';
+import 'package:we_can/features/discovery/domain/safety_repository.dart';
+
+/// Sample pages for the cards of [DemoDiscoveryRepository]. Everything
+/// invented, and nothing leaves the phone.
+///
+/// The host of the badminton game answers each person, and Kiran already
+/// asked to connect, so every way of joining can be tried.
+final class DemoItemRepository implements ItemRepository, SafetyRepository {
+  DemoItemRepository(this._discovery);
+
+  final DemoDiscoveryRepository _discovery;
+
+  DemoParticipation get _state => _discovery.participation;
+
+  static const _area = Area(
+    code: 'bharatpur',
+    name: 'Bharatpur',
+    district: 'Chitwan',
+  );
+
+  /// Kiran is the one person who asked first.
+  static const _asksFirst = 'kiran';
+
+  /// Activities whose host answers each person.
+  static const _byApproval = {'badminton'};
+
+  static const _about = {
+    'asha': 'Runs the craft morning on Wednesdays.',
+    'suman': 'New in town and looking for a team.',
+    'bikash': 'Always up for a game after work.',
+    'riya': 'Knows every café in town.',
+    'kiran': 'Up early for a walk most days.',
+    'priya': 'Plays at the open mic and studies languages.',
+    'spice': 'A slow hour through the old market, tasting as we go.',
+    'badminton': 'Friendly games, any level. Bring your own racket.',
+    'water': 'Bring snacks. We stay until the light goes.',
+    'games': 'Bring a favourite game. Tea is on me.',
+    'mic': 'Songs, poems and jokes. Ten minutes each.',
+    'hike': 'Up in the dark, tea at the top, home by noon.',
+    'craft': 'Learn to dye and spin silk with people who do it daily.',
+    'cyclists': 'Easy rides every Saturday morning.',
+    'bakers': 'Recipes, swaps and the occasional disaster.',
+    'reading': 'Read with children for two hours every Saturday morning.',
+    'guitar': 'I teach guitar and would love to practise English with you.',
+    'river-clean-up': 'Gloves and bags are provided. Just bring yourself.',
+  };
+
+  static const _meetingPlaces = {
+    'spice': 'North Gate of the market',
+    'badminton': 'Court 2, City Sports Hall',
+    'water': 'The steps by the river',
+    DemoDiscoveryRepository.ownActivityId: 'Riverside Café, upstairs',
+  };
+
+  static const _organizers = {'mic': 'Priya', 'hike': 'Kiran', 'craft': 'Asha'};
+
+  Future<void> _wait() => Future<void>.delayed(_discovery.delay);
+
+  Future<void> _change(void Function() change) async {
+    await _wait();
+    if (_discovery.isNewcomer) {
+      throw const AppException(
+        AppFailure.validation,
+        statusCode: 409,
+        code: 'profile_incomplete',
+      );
+    }
+    change();
+  }
+
+  @override
+  Future<ItemDetails> details(ItemRef ref) async {
+    await _wait();
+    final item = _discovery.find(ref);
+    if (item == null || _state.blocked.contains(ref.id)) {
+      throw const AppException(
+        AppFailure.notFound,
+        statusCode: 404,
+        code: 'not_found',
+      );
+    }
+    return switch (item) {
+      Person() => _person(item, ref),
+      Activity() => _activity(item, ref),
+      Event() => _event(item, ref),
+      Community() => _community(item, ref),
+      Place() => _place(item),
+      Opportunity() => _opportunity(item, ref),
+    };
+  }
+
+  PersonDetails _person(Person person, ItemRef ref) {
+    final contact = _state.connected.contains(person.id)
+        ? ContactState.connected
+        : _state.asked.contains(ref)
+        ? ContactState.requestSent
+        : person.id == _asksFirst && !_state.declined.contains(person.id)
+        ? ContactState.requestReceived
+        : ContactState.none;
+    return PersonDetails(
+      item: person,
+      bio: _about[person.id] ?? '',
+      interests: [...person.sharedInterests, 'Cooking', 'Films'],
+      languages: const ['Nepali', 'English'],
+      contact: contact,
+      requestId: switch (contact) {
+        ContactState.requestSent || ContactState.requestReceived => person.id,
+        _ => null,
+      },
+    );
+  }
+
+  ActivityDetails _activity(Activity activity, ItemRef ref) {
+    final isIn = _state.joined.contains(ref);
+    final isOwn = activity.id == DemoDiscoveryRepository.ownActivityId;
+    return ActivityDetails(
+      item: activity,
+      area: _area,
+      description: _about[activity.id] ?? '',
+      joining: _byApproval.contains(activity.id)
+          ? JoiningRule.approval
+          : JoiningRule.open,
+      isPublished: true,
+      role: isOwn
+          ? PlanRole.host
+          : isIn
+          ? PlanRole.accepted
+          : _state.asked.contains(ref)
+          ? PlanRole.pending
+          : null,
+      hasMeetingPlace: _meetingPlaces.containsKey(activity.id),
+      meetingPlace: isIn || isOwn ? _meetingPlaces[activity.id] : null,
+      costNote: activity.id == 'badminton' ? 'Rs 150 each for the court' : null,
+    );
+  }
+
+  EventDetails _event(Event event, ItemRef ref) {
+    final organizer = _organizers[event.id] ?? '';
+    final host = _discovery.find(
+      ItemRef(ItemType.person, organizer.toLowerCase()),
+    );
+    return EventDetails(
+      item: event,
+      area: _area,
+      description: _about[event.id] ?? '',
+      organizerName: organizer,
+      organizerPhoto: host is Person ? host.photo : null,
+      isPublished: true,
+      isFull: false,
+      role: _state.joined.contains(ref) ? PlanRole.registered : null,
+      venue: event.id == 'mic' ? 'Riverside Café, River Road' : 'City Park',
+      isOnline: false,
+      registrationEndsAt: event.startsAt,
+    );
+  }
+
+  CommunityDetails _community(Community community, ItemRef ref) =>
+      CommunityDetails(
+        item: community,
+        description: _about[community.id] ?? '',
+        rules: 'Be kind. No selling.',
+        area: community.id == 'cyclists' ? _area : null,
+        joining: JoiningRule.open,
+        isActive: true,
+        isOwn: false,
+        membership: _state.joined.contains(ref)
+            ? MembershipStatus.accepted
+            : null,
+      );
+
+  PlaceDetails _place(Place place) => PlaceDetails(
+    item: place,
+    // Every sample place leads to the centre of its city.
+    latitude: switch (place.area.code) {
+      'kathmandu' => 27.7172,
+      'pokhara' => 28.2096,
+      _ => 27.6833,
+    },
+    longitude: switch (place.area.code) {
+      'kathmandu' => 85.3240,
+      'pokhara' => 83.9856,
+      _ => 84.4333,
+    },
+    openingHours: switch (place.id) {
+      'riverside' => '08:00-20:00',
+      'public-library' => 'Su-Fr 10:00-17:00',
+      _ => null,
+    },
+    facilities: switch (place.id) {
+      'riverside' => const [PlaceFacility.wifi, PlaceFacility.outdoorSeating],
+      'city-park' => const [PlaceFacility.toilets, PlaceFacility.wheelchair],
+      'public-library' => const [PlaceFacility.wifi, PlaceFacility.toilets],
+      _ => const [],
+    },
+    coverCredit: place.cover == null
+        ? null
+        : (
+            text: 'Sample photo, flutter_gallery_assets',
+            url: Uri.https('pub.dev', 'packages/flutter_gallery_assets'),
+          ),
+    creditsOpenStreetMap: true,
+  );
+
+  OpportunityDetails _opportunity(Opportunity opportunity, ItemRef ref) =>
+      OpportunityDetails(
+        item: opportunity,
+        description: _about[opportunity.id] ?? '',
+        skills: opportunity.id == 'guitar'
+            ? const [Choice(code: 'english', name: 'English')]
+            : const [],
+        workArrangement: WorkArrangement.inPerson,
+        area: _area,
+        isOpen: true,
+        isOwn: false,
+        application: _state.asked.contains(ref)
+            ? ApplicationStatus.pending
+            : null,
+        applicationId: _state.asked.contains(ref) ? opportunity.id : null,
+      );
+
+  @override
+  Future<bool> isSaved(ItemRef ref) async => _state.saved.contains(ref);
+
+  @override
+  Future<void> setSaved(ItemRef ref, {required bool saved}) async {
+    saved ? _state.saved.add(ref) : _state.saved.remove(ref);
+  }
+
+  @override
+  Future<void> join(ItemRef ref) => _change(
+    () =>
+        (_byApproval.contains(ref.id) ? _state.asked : _state.joined).add(ref),
+  );
+
+  @override
+  Future<void> leave(ItemRef ref) => _change(() {
+    _state.joined.remove(ref);
+    _state.asked.remove(ref);
+  });
+
+  @override
+  Future<void> sendConnectionRequest(String userId) =>
+      _change(() => _state.asked.add(ItemRef(ItemType.person, userId)));
+
+  @override
+  Future<void> cancelConnectionRequest(String requestId) =>
+      _change(() => _state.asked.remove(ItemRef(ItemType.person, requestId)));
+
+  @override
+  Future<void> answerConnectionRequest(
+    String requestId, {
+    required bool accept,
+  }) => _change(() {
+    (accept ? _state.connected : _state.declined).add(requestId);
+  });
+
+  @override
+  Future<void> apply(String opportunityId, {required String introduction}) =>
+      _change(
+        () => _state.asked.add(ItemRef(ItemType.opportunity, opportunityId)),
+      );
+
+  @override
+  Future<void> withdrawApplication(
+    String opportunityId, {
+    required String applicationId,
+  }) => _change(
+    () => _state.asked.remove(ItemRef(ItemType.opportunity, opportunityId)),
+  );
+
+  @override
+  Future<void> report(ItemRef ref, ReportReason reason) => _wait();
+
+  @override
+  Future<void> block(String userId) async {
+    await _wait();
+    _state.blocked.add(userId);
+    _state.connected.remove(userId);
+    _state.asked.remove(ItemRef(ItemType.person, userId));
+  }
+}

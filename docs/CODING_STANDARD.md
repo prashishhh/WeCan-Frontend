@@ -19,7 +19,7 @@ lib/
 
 Features are named after the backend's: `login`, `registration`, `users`, `discovery`. `welcome` is app-only: the launch animation and Get Started. Create a folder when it gets its first file.
 
-Each feature has a page under `docs/features/<feature>/`, like the backend's: what it does, which routes it calls, what it stores, what it never logs, and how it is tested. A choice with alternatives (a new dependency, a storage or security approach) gets a numbered record in `docs/decisions/`. Current pages: [home page](features/discovery/HOME.md), [welcome](features/welcome/LAUNCH.md), [registration](features/registration/SIGN_UP.md), [login](features/login/SIGN_IN.md) and [forgot password](features/login/PASSWORD_RESET.md).
+Each feature has a page under `docs/features/<feature>/`, like the backend's: what it does, which routes it calls, what it stores, what it never logs, and how it is tested. A choice with alternatives (a new dependency, a storage or security approach) gets a numbered record in `docs/decisions/`. Current pages: [home page](features/discovery/HOME.md), [item pages](features/discovery/ITEM_PAGES.md), [welcome](features/welcome/LAUNCH.md), [registration](features/registration/SIGN_UP.md), [login](features/login/SIGN_IN.md) and [forgot password](features/login/PASSWORD_RESET.md).
 
 | Backend project | Here |
 | --- | --- |
@@ -57,7 +57,7 @@ Use injected dependencies or ProviderScope/ProviderContainer overrides in tests.
 
 Run `bash tool/check.sh` before review. Never suppress errors to get a green build. Keep dependency changes intentional and commit the app lockfile. Generated localization output comes from `flutter gen-l10n` followed by `dart run tool/prepare_localizations.dart` and Dart formatting; do not hand-edit it. No Riverpod build_runner command is applicable today.
 
-Open outside pages only through `ExternalLinkOpener` (`lib/core/links`), which allows HTTPS pages on the configured hosts and nothing else. Keep only non-sensitive flags in `shared_preferences`; it is not encrypted.
+Open outside pages only through `ExternalLinkOpener` (`lib/core/links`), which allows HTTPS pages on the configured hosts; `openChecked` is only for links WeCan's team checked ([decision 0006](decisions/0006-credits-and-map-app.md)). Keep only non-sensitive flags in `shared_preferences`; it is not encrypted.
 
 Configuration is compile-time and typed. Development defaults are safe; production must fail early if invalid. Define files contain public configuration only and do not protect secrets. Confirm platform identifiers, signing and environment endpoints before distribution.
 

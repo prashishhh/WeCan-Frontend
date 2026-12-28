@@ -25,6 +25,15 @@ abstract final class AppTypography {
     tracking: -1,
   );
 
+  /// The large day on the page of a plan without a picture.
+  static const day = AppTextStyle(
+    displayFamily,
+    60,
+    62,
+    FontWeight.w700,
+    tracking: -1.8,
+  );
+
   /// The same for a panel that shares the row with others.
   static const poster = AppTextStyle(
     displayFamily,
@@ -55,6 +64,7 @@ abstract final class AppTypography {
 
   /// Every style above, by its Apple name where it has one, for the style guide and tests.
   static const all = {
+    'Day': day,
     'Display': display,
     'Poster': poster,
     'Large Title': largeTitle,

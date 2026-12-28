@@ -138,8 +138,9 @@ void main() {
       await tester.tap(find.text(kind.name));
       await tester.pumpAndSettle();
     }
-    // Primary and dark are main actions; secondary and text are not.
+    // Primary, dark and onFeature are main actions; the others are not.
     expect(haptics, [
+      'HapticFeedbackType.lightImpact',
       'HapticFeedbackType.lightImpact',
       'HapticFeedbackType.lightImpact',
     ]);

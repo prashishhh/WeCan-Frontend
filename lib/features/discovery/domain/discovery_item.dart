@@ -89,7 +89,7 @@ final class Community extends DiscoveryItem {
 }
 
 /// A public place to meet at. The data comes from OpenStreetMap or the
-/// team, so lists of places credit OpenStreetMap.
+/// team. The page of a place says which.
 final class Place extends DiscoveryItem {
   const Place({
     required super.id,

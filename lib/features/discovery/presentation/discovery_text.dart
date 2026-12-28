@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/core/time/nepal_time.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
+import 'package:we_can/features/discovery/domain/opening_hours.dart';
 
 /// Turns dates, times and categories into words, the same way on every
 /// screen. All times are Nepal's.
@@ -18,9 +19,6 @@ final class DiscoveryText {
 
   String get _locale => Localizations.localeOf(_context).toString();
 
-  /// "Sunday, 27 December".
-  String fullDate() => DateFormat('EEEE, d MMMM', _locale).format(today);
-
   /// "10 January".
   String date(DateTime moment) =>
       DateFormat('d MMMM', _locale).format(NepalTime.of(moment));
@@ -28,6 +26,10 @@ final class DiscoveryText {
   /// "27", for the large number on a card.
   String dayNumber(DateTime moment) =>
       DateFormat('d', _locale).format(NepalTime.of(moment));
+
+  /// "Sun", above the large day of a plan.
+  String shortWeekday(DateTime moment) =>
+      DateFormat.E(_locale).format(NepalTime.of(moment));
 
   /// "Today", "Tomorrow", "Wednesday" within a week, or "10 January".
   String day(DateTime moment) {
@@ -42,10 +44,50 @@ final class DiscoveryText {
 
   /// "5:30 AM", or "05:30" when the phone uses a 24-hour clock.
   String time(DateTime moment) =>
-      MaterialLocalizations.of(_context).formatTimeOfDay(
-        TimeOfDay.fromDateTime(NepalTime.of(moment)),
+      _clock(TimeOfDay.fromDateTime(NepalTime.of(moment)));
+
+  String _clock(TimeOfDay time) => MaterialLocalizations.of(_context)
+      .formatTimeOfDay(
+        time,
         alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(_context),
       );
+
+  /// Opening hours in words, one line for each rule. Hours the app cannot
+  /// read stay as they are.
+  String openingHours(String hours) {
+    final rules = parseOpeningHours(hours);
+    if (rules == null) return hours;
+    return rules.map(_openingRule).join('\n');
+  }
+
+  String _openingRule(OpeningRule rule) {
+    // The first of January 2024 was a Monday.
+    String weekday(int day) =>
+        DateFormat.EEEE(_locale).format(DateTime.utc(2024, 1, day));
+    String clock(int minutes) => _clock(
+      TimeOfDay(
+        hour: minutes ~/ TimeOfDay.minutesPerHour % TimeOfDay.hoursPerDay,
+        minute: minutes % TimeOfDay.minutesPerHour,
+      ),
+    );
+    final days = rule.isEveryDay
+        ? strings.hoursEveryDay
+        : [
+            for (final (from, to) in rule.days)
+              from == to
+                  ? weekday(from)
+                  : strings.hoursRange(weekday(from), weekday(to)),
+          ].join(', ');
+    final times = rule.isAllDay
+        ? strings.hoursAllDay
+        : rule.times.isEmpty
+        ? strings.hoursClosed
+        : [
+            for (final (from, to) in rule.times)
+              strings.hoursRange(clock(from), clock(to)),
+          ].join(', ');
+    return strings.hoursLine(days, times);
+  }
 
   /// "Today, 4:00 PM".
   String dayAndTime(DateTime moment) =>

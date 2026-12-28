@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/theme/app_panel_colors.dart';
+import 'package:we_can/design_system/tokens/app_motion.dart';
 
 /// A photo that fills its box, decoded near the size it is shown so large
 /// pictures stay cheap. While it loads, and when it cannot be loaded, the
@@ -9,6 +10,7 @@ import 'package:we_can/design_system/theme/app_panel_colors.dart';
 class Photo extends StatelessWidget {
   const Photo(
     this.source, {
+    this.preview,
     this.alignment = Alignment.center,
     this.onFailed,
     super.key,
@@ -16,9 +18,15 @@ class Photo extends StatelessWidget {
 
   /// An HTTPS link, or an asset path in the demo.
   final String source;
+
+  /// A smaller copy of the same picture that a card has shown already. It
+  /// fills the box at once and [source] fades in over it. Never downloaded
+  /// for this: when it is not in memory any more, the plain colour shows.
+  final String? preview;
   final Alignment alignment;
 
-  /// Called once the picture turns out not to load, see `PhotoOr`.
+  /// Called once the picture turns out not to load, see `PhotoOr`. Not
+  /// called while [preview] stands in for it.
   final VoidCallback? onFailed;
 
   static const _step = 200;
@@ -39,33 +47,76 @@ class Photo extends StatelessWidget {
                   _largest,
                 )
               : _largest;
-          final ImageProvider image = source.startsWith('https://')
-              ? NetworkImage(source)
-              : AssetImage(source);
-          return Image(
-            image: ResizeImage(
-              image,
-              width: pixels,
-              height: pixels,
-              policy: ResizeImagePolicy.fit,
-            ),
-            fit: BoxFit.cover,
-            alignment: alignment,
-            width: double.infinity,
-            height: double.infinity,
-            gaplessPlayback: true,
-            excludeFromSemantics: true,
-            errorBuilder: (_, _, _) {
-              final onFailed = this.onFailed;
-              if (onFailed != null) {
-                // The card cannot change while it is being built.
-                WidgetsBinding.instance.addPostFrameCallback((_) => onFailed());
-              }
-              return const SizedBox.expand();
-            },
+          final preview = _inMemory(context);
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              if (preview != null) _image(preview),
+              _image(
+                _sized(source, pixels),
+                key: const ValueKey('source'),
+                fadesIn: preview != null,
+                onError: preview == null ? onFailed : null,
+              ),
+            ],
           );
         },
       ),
     );
+  }
+
+  Widget _image(
+    ImageProvider provider, {
+    Key? key,
+    bool fadesIn = false,
+    VoidCallback? onError,
+  }) => Image(
+    key: key,
+    image: provider,
+    fit: BoxFit.cover,
+    alignment: alignment,
+    gaplessPlayback: true,
+    excludeFromSemantics: true,
+    frameBuilder: fadesIn
+        ? (_, child, frame, wasInMemory) => wasInMemory
+              ? child
+              : AnimatedOpacity(
+                  opacity: frame == null ? 0 : 1,
+                  duration: AppMotion.normal,
+                  child: child,
+                )
+        : null,
+    errorBuilder: (_, _, _) {
+      if (onError != null) {
+        // The card cannot change while it is being built.
+        WidgetsBinding.instance.addPostFrameCallback((_) => onError());
+      }
+      return const SizedBox.expand();
+    },
+  );
+
+  static ImageProvider _sized(String source, int pixels) => ResizeImage(
+    source.startsWith('https://') ? NetworkImage(source) : AssetImage(source),
+    width: pixels,
+    height: pixels,
+    policy: ResizeImagePolicy.fit,
+  );
+
+  /// The sharpest copy of [preview] that is already decoded.
+  ImageProvider? _inMemory(BuildContext context) {
+    final preview = this.preview;
+    if (preview == null) return null;
+    final configuration = createLocalImageConfiguration(context);
+    for (var pixels = _largest; pixels > 0; pixels -= _step) {
+      final provider = _sized(preview, pixels);
+      var found = false;
+      // The key is there at once for every picture shown before.
+      provider.obtainKey(configuration).then((key) {
+        final status = PaintingBinding.instance.imageCache.statusForKey(key);
+        found = !status.pending && (status.live || status.keepAlive);
+      });
+      if (found) return provider;
+    }
+    return null;
   }
 }

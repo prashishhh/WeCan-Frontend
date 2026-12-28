@@ -14,6 +14,7 @@ abstract final class RouteNames {
   static const resetNewPassword = 'resetNewPassword';
   static const home = 'home';
   static const profile = 'profile';
+  static const item = 'item';
   static const styleGuide = 'styleGuide';
 }
 
@@ -33,5 +34,6 @@ abstract final class RoutePaths {
   static const resetNewPassword = '/reset/password';
   static const home = '/home';
   static const profile = '/profile';
+  static const item = '/items/:type/:id';
   static const styleGuide = '/styles';
 }

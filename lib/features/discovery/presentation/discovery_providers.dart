@@ -4,11 +4,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:we_can/core/time/clock.dart';
 import 'package:we_can/core/time/nepal_time.dart';
 import 'package:we_can/features/discovery/domain/discovery_repository.dart';
+import 'package:we_can/features/discovery/domain/item_repository.dart';
+import 'package:we_can/features/discovery/domain/safety_repository.dart';
 
 /// Supplies the discovery repository. Null until the one that talks to the
 /// backend exists; the app then keeps its plain signed-in screen as home.
 final discoveryRepositoryProvider = Provider<DiscoveryRepository?>(
   (ref) => null,
+);
+
+/// Supplies the pages of single things. Supplied together with
+/// [discoveryRepositoryProvider].
+final itemRepositoryProvider = Provider<ItemRepository>(
+  (ref) => throw StateError('ItemRepository must be supplied by the app.'),
+);
+
+/// Supplies reporting and blocking. Supplied together with
+/// [discoveryRepositoryProvider].
+final safetyRepositoryProvider = Provider<SafetyRepository>(
+  (ref) => throw StateError('SafetyRepository must be supplied by the app.'),
 );
 
 /// The current time, refreshed while a screen shows time left.

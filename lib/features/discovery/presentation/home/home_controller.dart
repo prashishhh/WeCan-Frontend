@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/time/clock.dart';
@@ -7,6 +5,7 @@ import 'package:we_can/features/discovery/domain/area.dart';
 import 'package:we_can/features/discovery/domain/discovery_home.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
+import 'package:we_can/features/discovery/presentation/photo_expiry.dart';
 
 /// Everything the home page shows.
 final class HomeData {
@@ -45,8 +44,6 @@ class HomeController extends AsyncNotifier<HomeData> {
   /// One large card and up to two small ones.
   static const _plans = 3;
 
-  static const _shortestReload = Duration(minutes: 5);
-
   @override
   Future<HomeData> build() async {
     final repository = ref.watch(discoveryRepositoryProvider);
@@ -61,7 +58,7 @@ class HomeController extends AsyncNotifier<HomeData> {
     final home = await repository.home(area: area);
     final plans = await ownPlans;
     final photo = await ownPhoto;
-    _reloadWhenPhotosExpire(home.photosExpireAt, now());
+    reloadWhenPhotosExpire(ref, home.photosExpireAt, now());
     return HomeData(
       home: home,
       plans: plans == null
@@ -69,20 +66,6 @@ class HomeController extends AsyncNotifier<HomeData> {
           : OwnPlan.upcoming(plans, now: now(), limit: _plans),
       ownPhoto: photo?.small,
     );
-  }
-
-  /// Picture links stop working after about an hour. A page that is still
-  /// open then loads again, unseen, to get new ones.
-  void _reloadWhenPhotosExpire(DateTime? expiresAt, DateTime now) {
-    if (expiresAt == null || !ref.mounted) return;
-    final left = expiresAt.difference(now);
-    // The wait has a floor, so a phone with a wrong clock does not load
-    // over and over.
-    final timer = Timer(
-      left > _shortestReload ? left : _shortestReload,
-      ref.invalidateSelf,
-    );
-    ref.onDispose(timer.cancel);
   }
 
   /// Loads again. What is on screen stays there meanwhile, also when it

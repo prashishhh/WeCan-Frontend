@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoPageTransitionsBuilder;
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/theme/app_panel_colors.dart';
 import 'package:we_can/design_system/theme/app_status_colors.dart';
@@ -15,6 +16,13 @@ abstract final class AppTheme {
       _build(_lightScheme, AppStatusColors.light, AppPanelColors.light);
   static ThemeData get dark =>
       _build(_darkScheme, AppStatusColors.dark, AppPanelColors.dark);
+
+  /// The colour of the phone's clock and battery over the app's page: dark
+  /// in light mode, light in dark mode.
+  static SystemUiOverlayStyle systemOverlayOf(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+      ? SystemUiOverlayStyle.light
+      : SystemUiOverlayStyle.dark;
 
   static const _lightScheme = ColorScheme(
     brightness: Brightness.light,

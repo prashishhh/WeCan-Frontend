@@ -21,6 +21,7 @@ import 'package:we_can/features/discovery/domain/photo_links.dart';
 import 'package:we_can/features/discovery/domain/profile_step.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
+import 'package:we_can/features/discovery/presentation/place_scene/place_picture.dart';
 import 'package:we_can/features/discovery/presentation/shell/home_shell.dart';
 
 import 'fake_discovery_repository.dart';
@@ -40,6 +41,9 @@ final class _LinkOpener implements ExternalLinkOpener {
     opened.add(url);
     return true;
   }
+
+  @override
+  Future<bool> openChecked(Uri url) => open(url);
 }
 
 void main() {
@@ -169,7 +173,6 @@ void main() {
       tester,
       DemoDiscoveryRepository(clock: () => now, delay: Duration.zero),
     );
-    expect(find.text('Sunday, 27 December'), findsOneWidget);
     expect(find.text('Today, 6:00 PM'), findsOneWidget);
     expect(find.text('Tomorrow at 5:30 AM'), findsOneWidget);
     expect(find.text('Saturday at 5:00 PM'), findsOneWidget);
@@ -191,8 +194,6 @@ void main() {
     // The shortcut and the row; places is on but empty.
     expect(find.text('Places'), findsNWidgets(2));
     expect(find.text('No places here yet.'), findsOneWidget);
-    // Nothing to credit without places.
-    expect(find.text('© OpenStreetMap contributors'), findsNothing);
   });
 
   testWidgets('an empty page offers another area', (tester) async {
@@ -374,9 +375,8 @@ void main() {
 
     testWidgets('use the area when there is no address', (tester) async {
       await show(tester, FakeDiscoveryRepository(home(place())));
-      expect(find.text('Park'), findsOneWidget);
-      // The page's own area and the card's.
-      expect(find.text('Bharatpur'), findsNWidgets(2));
+      expect(find.text('Park · Bharatpur'), findsOneWidget);
+      expect(find.byType(PlacePicture), findsOneWidget);
     });
 
     testWidgets('show the small photo', (tester) async {
@@ -387,9 +387,10 @@ void main() {
         ),
       );
       expect(find.text('Park · Bharatpur'), findsOneWidget);
+      expect(find.byType(PlacePicture), findsNothing);
     });
 
-    testWidgets('fall back to the icon when the photo does not load', (
+    testWidgets('fall back to the drawing when the photo does not load', (
       tester,
     ) async {
       await show(
@@ -401,8 +402,8 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Park · Bharatpur'), findsNothing);
-      expect(find.text('Park'), findsOneWidget);
+      expect(find.text('Park · Bharatpur'), findsOneWidget);
+      expect(find.byType(PlacePicture), findsOneWidget);
     });
 
     testWidgets('load again when the links run out', (tester) async {
@@ -416,12 +417,6 @@ void main() {
       await tester.pump();
       expect(repository.asked, hasLength(2));
       expect(find.byType(Skeleton), findsNothing);
-    });
-
-    testWidgets('credit OpenStreetMap with a link', (tester) async {
-      await show(tester, FakeDiscoveryRepository(home(place())));
-      await tester.tap(find.text('© OpenStreetMap contributors'));
-      expect(links.opened, [openStreetMapCopyright]);
     });
   });
 
@@ -481,5 +476,25 @@ void main() {
       OwnPlan.upcoming(await repository.ownPlans(), now: now, limit: 3),
       hasLength(2),
     );
+  });
+
+  testWidgets('the page scrolls behind the clock without a bar', (
+    tester,
+  ) async {
+    tester.view.padding = const FakeViewPadding(top: 59, bottom: 34);
+    await show(
+      tester,
+      DemoDiscoveryRepository(clock: () => now),
+      size: const Size(390, 844),
+    );
+    // The header starts below the clock.
+    expect(tester.getTopLeft(find.text('Bharatpur')).dy, greaterThan(59));
+    await tester.drag(
+      find.byType(CustomScrollView).first,
+      const Offset(0, -500),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Bharatpur').hitTestable(), findsNothing);
+    expect(tester.getTopLeft(find.byType(CustomScrollView).first).dy, 0);
   });
 }

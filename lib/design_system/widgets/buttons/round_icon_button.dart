@@ -12,6 +12,8 @@ class RoundIconButton extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.badge,
+    this.onPhoto = false,
+    this.selected,
     super.key,
   });
 
@@ -24,14 +26,23 @@ class RoundIconButton extends StatelessWidget {
   /// A short count on the upper corner.
   final String? badge;
 
+  /// Sits on a photo or the navy panel, with its own dark circle so it can
+  /// be seen on any picture.
+  final bool onPhoto;
+
+  /// For a button that turns something on and off.
+  final bool? selected;
+
   static const diameter = 44.0;
 
   @override
   Widget build(BuildContext context) {
     final badge = this.badge;
+    final colors = AppPanelColors.of(context);
     return Pressable(
       onTap: onTap,
       label: label,
+      selected: selected,
       radius: AppSpacing.minTapTarget,
       child: SizedBox.square(
         dimension: AppSpacing.minTapTarget,
@@ -41,12 +52,18 @@ class RoundIconButton extends StatelessWidget {
             children: [
               DecoratedBox(
                 decoration: BoxDecoration(
-                  color: AppPanelColors.of(context).card,
+                  color: onPhoto ? colors.photoButton : colors.card,
                   shape: BoxShape.circle,
                 ),
                 child: SizedBox.square(
                   dimension: diameter,
-                  child: Center(child: AppIcon(icon, size: 22)),
+                  child: Center(
+                    child: AppIcon(
+                      icon,
+                      size: 22,
+                      color: onPhoto ? colors.onFeature : null,
+                    ),
+                  ),
                 ),
               ),
               if (badge != null)

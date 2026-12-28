@@ -3,8 +3,8 @@ import 'package:we_can/design_system/theme/app_panel_colors.dart';
 import 'package:we_can/design_system/tokens/app_radius.dart';
 import 'package:we_can/design_system/widgets/media/photo.dart';
 
-/// A rounded panel with words at its lower edge, over a [photo] or, without
-/// one, over the navy panel colour. A shade behind the words keeps them
+/// A rounded panel with words at its lower edge, over a [photo], over a
+/// [picture] the app draws itself, or over the navy panel colour. A shade behind the words keeps them
 /// readable whatever the photo shows.
 ///
 /// It grows with its words, so large text is never cut off.
@@ -13,6 +13,7 @@ class PhotoPanel extends StatelessWidget {
     required this.minHeight,
     required this.child,
     this.photo,
+    this.picture,
     this.onPhotoFailed,
     this.top,
     this.padding = 20,
@@ -21,6 +22,9 @@ class PhotoPanel extends StatelessWidget {
   });
 
   final String? photo;
+
+  /// Shown when there is no [photo].
+  final Widget? picture;
 
   /// Called when [photo] does not load, see `PhotoOr`.
   final VoidCallback? onPhotoFailed;
@@ -38,14 +42,17 @@ class PhotoPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppPanelColors.of(context);
     final photo = this.photo;
+    final backdrop = photo != null
+        ? Photo(photo, onFailed: onPhotoFailed)
+        : picture;
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: ColoredBox(
-        color: photo == null ? colors.feature : colors.photoShade,
+        color: backdrop == null ? colors.feature : colors.photoShade,
         child: Stack(
           children: [
-            if (photo != null) ...[
-              Positioned.fill(child: Photo(photo, onFailed: onPhotoFailed)),
+            if (backdrop != null) ...[
+              Positioned.fill(child: backdrop),
               Positioned.fill(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
