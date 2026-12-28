@@ -1,0 +1,54 @@
+/// What the button on the page of one thing offers or says.
+enum ItemOffer {
+  join,
+  askToJoin,
+  register,
+  connect,
+
+  /// The other person already asked; the answer is still open.
+  answerRequest,
+  apply,
+  directions,
+
+  joinedActivity,
+  joinedCommunity,
+  registered,
+  requestSent,
+  applicationSent,
+  connected,
+  applicationAccepted,
+
+  applicationDeclined,
+  full,
+  started,
+  registrationClosed,
+  closed,
+  cancelled;
+
+  /// Whether the person already did it.
+  bool get isDone => switch (this) {
+    joinedActivity ||
+    joinedCommunity ||
+    registered ||
+    requestSent ||
+    applicationSent ||
+    connected ||
+    applicationAccepted => true,
+    _ => false,
+  };
+
+  /// Whether what the person did can be undone from the page.
+  bool get canBeTakenBack =>
+      isDone && this != connected && this != applicationAccepted;
+
+  /// Whether there is nothing to do any more.
+  bool get isOver => switch (this) {
+    applicationDeclined ||
+    full ||
+    started ||
+    registrationClosed ||
+    closed ||
+    cancelled => true,
+    _ => false,
+  };
+}

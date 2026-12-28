@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/theme/app_panel_colors.dart';
-import 'package:we_can/design_system/tokens/app_radius.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/design_system/widgets/feedback/pressable.dart';
 import 'package:we_can/design_system/widgets/inputs/we_can_text_field.dart';
+import 'package:we_can/design_system/widgets/layout/app_sheet.dart';
 import 'package:we_can/features/discovery/domain/area.dart';
 import 'package:we_can/features/discovery/presentation/area/area_search_controller.dart';
 
@@ -22,17 +22,8 @@ typedef AreaChoice = ({Area? area});
 Future<AreaChoice?> showAreaPicker(
   BuildContext context, {
   required bool isAway,
-}) => showModalBottomSheet<AreaChoice>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  showDragHandle: true,
-  backgroundColor: AppPanelColors.of(context).sheet,
-  shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.vertical(
-      top: Radius.circular(AppRadius.extraLarge),
-    ),
-  ),
+}) => showAppSheet<AreaChoice>(
+  context,
   builder: (context) => AreaPicker(isAway: isAway),
 );
 

@@ -9,8 +9,12 @@ import 'package:we_can/design_system/tokens/app_motion.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/layout/we_can_scaffold.dart';
+import 'package:we_can/features/discovery/domain/discovery_item.dart';
+import 'package:we_can/features/discovery/domain/item_ref.dart';
+import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
+import 'package:we_can/features/discovery/presentation/item/item_page.dart';
 import 'package:we_can/features/discovery/presentation/shell/home_shell.dart';
 import 'package:we_can/features/login/presentation/login_providers.dart';
 import 'package:we_can/features/login/presentation/reset/new_password_screen.dart';
@@ -285,6 +289,27 @@ GoRouter createAppRouter({
           onBack: () => _back(context, RouteNames.home),
         ),
       ),
+      GoRoute(
+        path: RoutePaths.item,
+        name: RouteNames.item,
+        redirect: (context, state) =>
+            _itemRef(state) == null ? RoutePaths.home : null,
+        // Comes up over the page it was opened from, which stays as it was.
+        pageBuilder: (context, state) => MaterialPage(
+          key: state.pageKey,
+          fullscreenDialog: true,
+          child: ItemPage(
+            itemRef: _itemRef(state)!,
+            preview: state.extra is DiscoveryItem
+                ? state.extra! as DiscoveryItem
+                : null,
+            onClose: () => _back(context, RouteNames.home),
+            onFinishProfile: () =>
+                _openFromHome(context, const FinishProfileDestination()),
+            onSessionEnded: () => _endSession(context),
+          ),
+        ),
+      ),
       if (kDebugMode)
         GoRoute(
           path: RoutePaths.styleGuide,
@@ -334,6 +359,16 @@ void _openFromHome(BuildContext context, HomeDestination destination) {
   switch (destination) {
     case ProfileDestination():
       context.pushNamed(RouteNames.profile);
+    case ItemDestination(:final item):
+      _openItem(context, ItemRef.of(item), preview: item);
+    case PlanDestination(:final plan):
+      _openItem(
+        context,
+        ItemRef(switch (plan.type) {
+          PlanType.activity => ItemType.activity,
+          PlanType.event => ItemType.event,
+        }, plan.id),
+      );
     case FinishProfileDestination() ||
         SavedDestination() ||
         NotificationsDestination() ||
@@ -342,11 +377,25 @@ void _openFromHome(BuildContext context, HomeDestination destination) {
         InvitationsDestination() ||
         MatchChatDestination() ||
         SectionDestination() ||
-        ItemDestination() ||
-        PlanDestination() ||
         PlansDestination():
       _showMessage(context, AppLocalizations.of(context).comingSoonBody);
   }
+}
+
+/// Opens the page of one thing. [preview] is the card that was tapped; the
+/// page shows it until the rest has loaded.
+void _openItem(BuildContext context, ItemRef item, {DiscoveryItem? preview}) =>
+    context.pushNamed(
+      RouteNames.item,
+      pathParameters: {'type': item.type.name, 'id': item.id},
+      extra: preview,
+    );
+
+/// Which thing the address names, or null for an unknown kind.
+ItemRef? _itemRef(GoRouterState state) {
+  final type = ItemType.values.asNameMap()[state.pathParameters['type']];
+  final id = state.pathParameters['id'];
+  return type == null || id == null ? null : ItemRef(type, id);
 }
 
 /// Shows a short message at the bottom of the app, above any route change.

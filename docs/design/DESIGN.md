@@ -97,17 +97,20 @@ A 4-point grid, mostly steps of 8: **4, 8, 12, 16, 20, 24, 32, 48** (`AppSpacing
 
 Use the design system's widgets, not raw Material ones, so the Apple-style behaviour comes with them.
 
-- **`WeCanButton`**, six kinds, all pill-shaped and 52 tall:
+- **`WeCanButton`**, eight kinds, all pill-shaped and 52 tall:
   - `primary`: navy fill, white Button text. One per screen, for the main action.
   - `dark`: ink fill (near-black), white text; light fill in dark mode. A main action where the design calls for black, such as Continue on Get Started.
   - `secondary`: border outline, text colour. An alternative action.
   - `tonal`: grey fill, text colour. A quiet action, such as Sign out.
   - `provider`: white fill, 1px `#747775` border, `#1F1F1F` text, the same in dark mode. Only for Continue with Apple and Continue with Google, whose brand rules set these colours.
+  - `onFeature`: white fill, navy text, the same in dark mode. The main action on the navy panel or a photo.
+  - `onFeatureQuiet`: see-through white fill, white text. What is already done, on the same panels.
   - `text`: navy text, no fill. Links such as "Forgot password?".
   - Disabled: grey fill and grey text, same shape.
 - **`WeCanTextField`**: Footnote-size label (500) above the field, never inside it, indented 16 so it lines up with the typed text and helper text. 12 corners, field fill, 1px border; 2px navy when focused; red border with red Footnote error text below on error; helper text below in secondary colour.
 - **Brand** (`lib/design_system/brand`): `WeCanLogo` paints the mark and its launch animation in code; `WeCanWordmark` draws the "we can" lettering whose faces follow a finger and wink when tapped; `BrandIntro` plays the launch animation and lands the logo in a slot on the next screen. All three are drawn for light backgrounds, so the launch flow always uses the light theme on pale grey `#F5F5F7`, the same colour as the phone's splash screen on iOS and Android.
 - **`PhotoPanel`:** a 28-corner panel with white words at its lower edge, over a photo with a plain dark shade, or over navy without one. It grows with its words.
+- **`showAppSheet`, `SheetBody`, `SheetRow`:** the app's bottom sheet: a title, a sentence, and choices. `showConfirmSheet` asks before a step that others notice or that is hard to undo.
 - **`PhotoOr`:** builds a card with its picture, and again without one when the picture is missing or does not load.
 - **`AppIcon`:** Phosphor icons. Outlines for controls, filled ones for the chosen tab and in place of a picture.
 - **`CardRail`, `SectionHeader`:** a sideways row whose cards share one height and stop at the screen's edge, and the title above it.

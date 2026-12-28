@@ -1,0 +1,292 @@
+import 'package:we_can/features/discovery/domain/area.dart';
+import 'package:we_can/features/discovery/domain/choice.dart';
+import 'package:we_can/features/discovery/domain/discovery_item.dart';
+import 'package:we_can/features/discovery/domain/item_offer.dart';
+import 'package:we_can/features/discovery/domain/own_plan.dart';
+import 'package:we_can/features/discovery/domain/photo_links.dart';
+
+/// Everything the page of one thing shows: its card and what only the page
+/// tells.
+sealed class ItemDetails {
+  const ItemDetails();
+
+  DiscoveryItem get item;
+
+  /// Whether it belongs to the person who is looking. Nobody joins, saves
+  /// for later or reports what is their own.
+  bool get isOwn;
+
+  /// What the page's button offers at [now], or null when there is nothing
+  /// to offer. The backend checks everything again when it is pressed.
+  ItemOffer? offer(DateTime now);
+}
+
+/// Whether anybody can join, or the host or an admin answers each person.
+enum JoiningRule { open, approval }
+
+/// How the person who is looking stands with someone else.
+enum ContactState { none, requestSent, requestReceived, connected }
+
+final class PersonDetails extends ItemDetails {
+  const PersonDetails({
+    required this.item,
+    required this.bio,
+    required this.interests,
+    required this.languages,
+    required this.contact,
+    this.requestId,
+  });
+
+  @override
+  final Person item;
+  final String bio;
+
+  /// Names of all their interests.
+  final List<String> interests;
+  final List<String> languages;
+  final ContactState contact;
+
+  /// The waiting request, whoever sent it.
+  final String? requestId;
+
+  @override
+  bool get isOwn => false;
+
+  @override
+  ItemOffer offer(DateTime now) => switch (contact) {
+    ContactState.none => ItemOffer.connect,
+    ContactState.requestSent => ItemOffer.requestSent,
+    ContactState.requestReceived => ItemOffer.answerRequest,
+    ContactState.connected => ItemOffer.connected,
+  };
+}
+
+final class ActivityDetails extends ItemDetails {
+  const ActivityDetails({
+    required this.item,
+    required this.area,
+    required this.description,
+    required this.joining,
+    required this.isPublished,
+    required this.hasMeetingPlace,
+    this.role,
+    this.meetingPlace,
+    this.costNote,
+  });
+
+  @override
+  final Activity item;
+  final Area area;
+  final String description;
+  final JoiningRule joining;
+
+  /// False once it was cancelled.
+  final bool isPublished;
+  final PlanRole? role;
+
+  /// Whether the host named a place to meet, also while only members may
+  /// see which one.
+  final bool hasMeetingPlace;
+
+  /// Null when there is none, or when the person may not see it yet.
+  final String? meetingPlace;
+
+  /// Information only. The app takes no money.
+  final String? costNote;
+
+  @override
+  bool get isOwn => role == PlanRole.host;
+
+  @override
+  ItemOffer? offer(DateTime now) {
+    if (!isPublished) return ItemOffer.cancelled;
+    if (isOwn) return null;
+    if (role == PlanRole.accepted) return ItemOffer.joinedActivity;
+    if (role == PlanRole.pending) return ItemOffer.requestSent;
+    if (!item.startsAt.isAfter(now)) return ItemOffer.started;
+    if (item.seatsLeft == 0) return ItemOffer.full;
+    // Somebody who was invited is in at once.
+    return joining == JoiningRule.open || role == PlanRole.invited
+        ? ItemOffer.join
+        : ItemOffer.askToJoin;
+  }
+}
+
+final class EventDetails extends ItemDetails {
+  const EventDetails({
+    required this.item,
+    required this.area,
+    required this.description,
+    required this.organizerName,
+    required this.isPublished,
+    required this.isFull,
+    required this.isOnline,
+    required this.registrationEndsAt,
+    this.organizerPhoto,
+    this.role,
+    this.venue,
+    this.onlineLink,
+  });
+
+  @override
+  final Event item;
+  final Area area;
+  final String description;
+  final String organizerName;
+  final PhotoLinks? organizerPhoto;
+
+  /// False once it was cancelled.
+  final bool isPublished;
+  final bool isFull;
+  final PlanRole? role;
+  final String? venue;
+
+  /// Whether it has a link, also while the person may not see it.
+  final bool isOnline;
+
+  /// Only for the organizer and registered people. Staff checked it.
+  final Uri? onlineLink;
+  final DateTime registrationEndsAt;
+
+  @override
+  bool get isOwn => role == PlanRole.organizer;
+
+  @override
+  ItemOffer? offer(DateTime now) {
+    if (!isPublished) return ItemOffer.cancelled;
+    if (isOwn) return null;
+    if (role == PlanRole.registered) return ItemOffer.registered;
+    if (!registrationEndsAt.isAfter(now)) return ItemOffer.registrationClosed;
+    return isFull ? ItemOffer.full : ItemOffer.register;
+  }
+}
+
+/// How the person stands with a community.
+enum MembershipStatus { accepted, pending, invited }
+
+final class CommunityDetails extends ItemDetails {
+  const CommunityDetails({
+    required this.item,
+    required this.description,
+    required this.rules,
+    required this.joining,
+    required this.isActive,
+    required this.isOwn,
+    this.area,
+    this.membership,
+  });
+
+  @override
+  final Community item;
+  final String description;
+  final String rules;
+
+  /// Null for a community of the whole country.
+  final Area? area;
+  final JoiningRule joining;
+
+  /// False when it closed, or takes nobody in while it has no owner.
+  final bool isActive;
+  final MembershipStatus? membership;
+
+  @override
+  final bool isOwn;
+
+  @override
+  ItemOffer? offer(DateTime now) {
+    if (isOwn) return null;
+    if (membership == MembershipStatus.accepted) {
+      return ItemOffer.joinedCommunity;
+    }
+    if (membership == MembershipStatus.pending) return ItemOffer.requestSent;
+    if (!isActive) return ItemOffer.closed;
+    return joining == JoiningRule.open || membership == MembershipStatus.invited
+        ? ItemOffer.join
+        : ItemOffer.askToJoin;
+  }
+}
+
+/// What a place is known to have. One that is missing is unknown, so the
+/// app never says that something is absent.
+enum PlaceFacility { outdoorSeating, toilets, wheelchair, wifi }
+
+/// Who made a picture. Its licence asks to show this with a link.
+typedef PhotoCredit = ({String text, Uri url});
+
+final class PlaceDetails extends ItemDetails {
+  const PlaceDetails({
+    required this.item,
+    required this.latitude,
+    required this.longitude,
+    required this.facilities,
+    required this.creditsOpenStreetMap,
+    this.openingHours,
+    this.coverCredit,
+  });
+
+  @override
+  final Place item;
+
+  /// For directions in the phone's own map app only.
+  final double latitude;
+  final double longitude;
+
+  /// In OpenStreetMap's notation, such as "Mo-Fr 09:00-17:00".
+  final String? openingHours;
+  final List<PlaceFacility> facilities;
+  final PhotoCredit? coverCredit;
+
+  /// False for a place the team wrote down itself.
+  final bool creditsOpenStreetMap;
+
+  @override
+  bool get isOwn => false;
+
+  @override
+  ItemOffer offer(DateTime now) => ItemOffer.directions;
+}
+
+enum WorkArrangement { inPerson, remote, both }
+
+/// Where the person's application stands.
+enum ApplicationStatus { pending, accepted, declined }
+
+final class OpportunityDetails extends ItemDetails {
+  const OpportunityDetails({
+    required this.item,
+    required this.description,
+    required this.skills,
+    required this.workArrangement,
+    required this.isOpen,
+    required this.isOwn,
+    this.area,
+    this.applicationId,
+    this.application,
+  });
+
+  @override
+  final Opportunity item;
+  final String description;
+  final List<Choice> skills;
+  final WorkArrangement workArrangement;
+  final Area? area;
+
+  /// False once it closed.
+  final bool isOpen;
+  final String? applicationId;
+  final ApplicationStatus? application;
+
+  @override
+  final bool isOwn;
+
+  @override
+  ItemOffer? offer(DateTime now) {
+    if (isOwn) return null;
+    return switch (application) {
+      ApplicationStatus.pending => ItemOffer.applicationSent,
+      ApplicationStatus.accepted => ItemOffer.applicationAccepted,
+      ApplicationStatus.declined => ItemOffer.applicationDeclined,
+      null => isOpen ? ItemOffer.apply : ItemOffer.closed,
+    };
+  }
+}

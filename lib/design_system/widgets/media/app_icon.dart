@@ -7,13 +7,18 @@ import 'package:material_ui/material_ui.dart';
 enum AppIcons {
   back('arrow-left'),
   bell('bell'),
+  block('prohibit'),
   bookmark('bookmark-simple'),
+  bookmarkFilled('bookmark-simple-fill'),
+  check('check-bold'),
   chevronDown('caret-down'),
   chevronRight('caret-right-bold'),
   close('x-bold'),
+  more('dots-three-bold'),
   offline('wifi-slash'),
   person('user-circle'),
   problem('warning-circle'),
+  report('flag'),
   search('magnifying-glass'),
 
   activities('person-simple-walk'),

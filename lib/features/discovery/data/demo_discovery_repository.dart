@@ -1,9 +1,11 @@
 import 'package:we_can/core/time/nepal_time.dart';
+import 'package:we_can/features/discovery/data/demo_participation.dart';
 import 'package:we_can/features/discovery/domain/area.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
 import 'package:we_can/features/discovery/domain/discovery_home.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/discovery_repository.dart';
+import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/domain/photo_links.dart';
 import 'package:we_can/features/discovery/domain/profile_step.dart';
@@ -17,7 +19,9 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
     required this._clock,
     this.isNewcomer = false,
     this.delay = const Duration(milliseconds: 600),
-  });
+    DemoParticipation? participation,
+  }) : participation =
+           participation ?? DemoParticipation(isNewcomer: isNewcomer);
 
   final DateTime Function() _clock;
 
@@ -27,6 +31,9 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
 
   /// Imitates the network, so the loading state can be seen.
   final Duration delay;
+
+  /// What the person joined, asked for, saved and blocked so far.
+  final DemoParticipation participation;
 
   static const _bharatpur = Area(
     code: 'bharatpur',
@@ -66,7 +73,12 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
       area: chosen,
       missing: isNewcomer ? ProfileStep.values : const [],
       unread: isNewcomer ? 0 : 3,
-      people: isNewcomer ? null : _people(),
+      people: isNewcomer
+          ? null
+          : [
+              for (final person in _people())
+                if (!participation.blocked.contains(person.id)) person,
+            ],
       activities: here ? _activities() : const [],
       events: here ? _events() : const [],
       communities: here ? _communities() : const [],
@@ -80,28 +92,64 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
     await Future<void>.delayed(delay);
     if (isNewcomer) return const [];
     return [
-      OwnPlan(
-        id: 'hike',
-        type: PlanType.event,
-        title: 'Sunrise hike',
-        startsAt: _day(1, 5, 30),
-        endsAt: _day(1, 11),
-        isPublished: true,
-        role: PlanRole.registered,
-        cover: _photo('flags'),
-      ),
-      OwnPlan(
-        id: 'games',
-        type: PlanType.activity,
-        title: 'Board games night',
-        startsAt: _day(6, 17),
-        endsAt: _day(6, 20),
-        isPublished: true,
-        role: PlanRole.host,
-        hostPhoto: _photo('me'),
-      ),
+      for (final event in _events())
+        if (participation.joined.contains(ItemRef.of(event)))
+          OwnPlan(
+            id: event.id,
+            type: PlanType.event,
+            title: event.title,
+            startsAt: event.startsAt,
+            endsAt: event.startsAt.add(_planLength),
+            isPublished: true,
+            role: PlanRole.registered,
+            cover: event.cover,
+          ),
+      for (final activity in [..._activities(), _ownActivity()])
+        if (activity.id == ownActivityId ||
+            participation.joined.contains(ItemRef.of(activity)))
+          OwnPlan(
+            id: activity.id,
+            type: PlanType.activity,
+            title: activity.title,
+            startsAt: activity.startsAt,
+            endsAt: activity.startsAt.add(_planLength),
+            isPublished: true,
+            role: activity.id == ownActivityId
+                ? PlanRole.host
+                : PlanRole.accepted,
+            hostPhoto: activity.hostPhoto,
+          ),
     ];
   }
+
+  /// The card of one thing, or null when the demo has none by that name.
+  DiscoveryItem? find(ItemRef ref) {
+    final items = <DiscoveryItem>[
+      ..._people(),
+      ..._activities(),
+      _ownActivity(),
+      ..._events(),
+      ..._communities(),
+      for (final places in _places().values) ...places,
+      ..._opportunities(),
+    ];
+    return items.where((item) => ItemRef.of(item) == ref).firstOrNull;
+  }
+
+  /// The one activity the person hosts themselves.
+  static const ownActivityId = 'games';
+
+  static const _planLength = Duration(hours: 3);
+
+  Activity _ownActivity() => Activity(
+    id: ownActivityId,
+    title: 'Board games night',
+    startsAt: _day(6, 17),
+    hostName: 'Maya',
+    hostPhoto: _photo('me'),
+    capacity: 8,
+    going: 3,
+  );
 
   @override
   Future<PhotoLinks?> ownPhoto() async => isNewcomer ? null : _photo('me');

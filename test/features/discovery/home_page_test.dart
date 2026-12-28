@@ -40,6 +40,9 @@ final class _LinkOpener implements ExternalLinkOpener {
     opened.add(url);
     return true;
   }
+
+  @override
+  Future<bool> openChecked(Uri url) => open(url);
 }
 
 void main() {

@@ -19,6 +19,9 @@ final class _FakeLinkOpener implements ExternalLinkOpener {
     opened.add(url);
     return succeeds;
   }
+
+  @override
+  Future<bool> openChecked(Uri url) => open(url);
 }
 
 final _config = AppConfig.fromValues();

@@ -504,5 +504,266 @@
   "areaYours": "Back to your area",
   "areaNone": "No area with that name.",
   "areaFailed": "Couldn't search right now.",
-  "comingSoonBody": "This page is still being built."
+  "comingSoonBody": "This page is still being built.",
+  "close": "Close",
+  "cancel": "Cancel",
+  "notNow": "Not now",
+  "done": "Done",
+  "itemSave": "Save",
+  "itemUnsave": "Saved. Remove",
+  "itemMore": "Report or block",
+  "@itemMore": {
+    "description": "Label of the button with three dots on a person's page."
+  },
+  "itemReportLabel": "Report",
+  "@itemReportLabel": {
+    "description": "Label of the button with three dots on every other page."
+  },
+  "itemGoneTitle": "Not available",
+  "itemGoneBody": "This isn't here any more.",
+  "itemSubtitle": "{first} · {second}",
+  "@itemSubtitle": {
+    "description": "A category and a place.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "factWhere": "Where",
+  "factCost": "Cost",
+  "factOnline": "Online",
+  "factRules": "Rules",
+  "factInterests": "Interests",
+  "factLanguages": "Languages",
+  "factSkills": "Skills",
+  "factHours": "Opening hours",
+  "factFacilities": "Facilities",
+  "activityHostedBy": "Hosted by {host}. {seats}",
+  "@activityHostedBy": {
+    "description": "The seats are activitySeats.",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      },
+      "seats": {
+        "type": "String"
+      }
+    }
+  },
+  "activityHostedByYou": "{count, plural, =1{Hosted by you. Nobody else is in yet} other{Hosted by you. {count} people are in}}",
+  "@activityHostedByYou": {
+    "description": "The count includes the host.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityPlaceHidden": "{area}. You'll see the exact place once you're in.",
+  "@activityPlaceHidden": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "eventOrganizedBy": "Organized by {organizer}",
+  "@eventOrganizedBy": {
+    "placeholders": {
+      "organizer": {
+        "type": "String"
+      }
+    }
+  },
+  "eventOrganizedByYou": "Organized by you",
+  "eventLinkHidden": "You'll see the link once you're registered.",
+  "eventOpenLink": "Open {site}",
+  "@eventOpenLink": {
+    "description": "The host name of an online event's link.",
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "communityIn": "In {area}",
+  "@communityIn": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "communityEverywhere": "Everywhere in Nepal",
+  "personLivesIn": "Lives in {area}",
+  "@personLivesIn": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "workRemote": "From anywhere",
+  "workBoth": "{area} or from anywhere",
+  "@workBoth": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursLine": "{days}, {times}",
+  "@hoursLine": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursEveryDay": "Every day",
+  "hoursAllDay": "open 24 hours",
+  "hoursClosed": "closed",
+  "hoursRange": "{from} to {to}",
+  "@hoursRange": {
+    "description": "Two times or two days.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "facility": "{facility, select, outdoorSeating{outdoor seating} toilets{toilets} wheelchair{wheelchair access} other{Wi-Fi}}",
+  "@facility": {
+    "placeholders": {
+      "facility": {
+        "type": "String"
+      }
+    }
+  },
+  "offerJoin": "Join",
+  "offerAskToJoin": "Ask to join",
+  "offerRegister": "Register",
+  "offerConnect": "Connect",
+  "offerAnswerRequest": "Answer request",
+  "offerApply": "Apply",
+  "offerDirections": "Directions",
+  "offerJoinedActivity": "You're in",
+  "offerJoinedCommunity": "Joined",
+  "offerRegistered": "You're registered",
+  "offerRequestSent": "Request sent",
+  "offerApplicationSent": "Application sent",
+  "offerConnected": "You're connected",
+  "offerApplicationAccepted": "Application accepted",
+  "offerApplicationDeclined": "Not chosen this time",
+  "offerFull": "Full",
+  "offerStarted": "Already started",
+  "offerRegistrationClosed": "Registration closed",
+  "offerClosed": "Closed",
+  "offerCancelled": "Cancelled",
+  "leaveActivityTitle": "Leave this activity?",
+  "leaveActivityBody": "Someone else can take your seat.",
+  "leaveCommunityTitle": "Leave this community?",
+  "leaveCommunityBody": "You won't see its posts any more.",
+  "leaveEventTitle": "Give your seat back?",
+  "leaveEventBody": "You can register again while there is room.",
+  "takeBackTitle": "Take your request back?",
+  "takeBackBody": "You can ask again later.",
+  "withdrawTitle": "Take your application back?",
+  "withdrawBody": "It disappears for the person who posted this.",
+  "leaveAction": "Leave",
+  "giveBackAction": "Give it back",
+  "takeBackAction": "Take it back",
+  "answerTitle": "{name} wants to connect",
+  "@answerTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "answerBody": "You can chat once you accept. If you decline, they won't be told.",
+  "answerAccept": "Accept",
+  "answerDecline": "Decline",
+  "applyTitle": "Apply",
+  "applyBody": "Introduce yourself. Only the person who posted this reads it.",
+  "applyLabel": "Your introduction",
+  "applyHint": "Hi! I'd like to help because…",
+  "applyCount": "{used} / {limit}",
+  "@applyCount": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "applyCountLabel": "{left, plural, =1{1 character left} other{{left} characters left}}",
+  "@applyCountLabel": {
+    "description": "Read by screen readers instead of applyCount.",
+    "placeholders": {
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "applyTextNotAllowed": "Some words can't be used here. Change the text and try again.",
+  "needsProfileTitle": "Finish your profile first",
+  "needsProfileBody": "People want to know who they are meeting. It only takes a few short steps, and our team checks your photo.",
+  "needsProfileAction": "Finish profile",
+  "actionFailed": "That didn't work. Try again.",
+  "actionOffline": "You're offline. Check your connection and try again.",
+  "actionTooMany": "That's a lot for now. Try again later.",
+  "actionGone": "This isn't available any more.",
+  "actionProfileHidden": "Your profile is hidden. Show it in People first.",
+  "actionChanged": "Something changed here. This is how it looks now.",
+  "actionNotNow": "You can't do that right now.",
+  "savedListFull": "Your saved list is full. Remove something first.",
+  "mapOpenFailed": "Couldn't open a map app on this phone.",
+  "reportAction": "Report",
+  "blockAction": "Block",
+  "personMenuBody": "They won't be told.",
+  "itemMenuBody": "Tell us if something is wrong here.",
+  "reportTitle": "What's wrong?",
+  "reportBody": "Our team reads every report.",
+  "reportSent": "Report sent. Thank you.",
+  "reportReason": "{reason, select, incorrectPlaceData{Wrong information} harassment{Harassment} impersonation{Pretending to be someone else} scam{Scam} unsafeActivity{Unsafe activity} objectionableContent{Offensive content} underAge{Under 18} selfHarm{Self-harm} childAbuse{Child abuse} other{A threat}}",
+  "@reportReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "dangerTitle": "Is someone in danger now?",
+  "dangerBody": "{reason, select, selfHarm{Call the police on 100, or the suicide prevention helpline on 1166. We are not an emergency service.} childAbuse{Call the police on 100, or the child helpline on 1098. We are not an emergency service.} other{Call the police on 100 first. We are not an emergency service.}}",
+  "@dangerBody": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "dangerSend": "Send report",
+  "blockTitle": "Block {name}?",
+  "@blockTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blockBody": "You won't see or contact each other. They won't be told.",
+  "blocked": "Blocked"
 }

@@ -10,6 +10,7 @@ import 'package:we_can/app/router/route_names.dart';
 import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/time/clock.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
+import 'package:we_can/features/discovery/data/demo_item_repository.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/login/data/demo_login_repository.dart';
 import 'package:we_can/features/login/data/demo_password_reset_repository.dart';
@@ -31,6 +32,8 @@ void main() {
   }
 
   Future<void> start(WidgetTester tester, {bool withHome = false}) async {
+    final discovery = DemoDiscoveryRepository(clock: () => DateTime(2026, 6));
+    final items = DemoItemRepository(discovery);
     tester.view.physicalSize = const Size(393, 852);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -53,10 +56,11 @@ void main() {
             ),
           ),
           loginRepositoryProvider.overrideWithValue(login),
-          if (withHome)
-            discoveryRepositoryProvider.overrideWithValue(
-              DemoDiscoveryRepository(clock: () => DateTime(2026, 6)),
-            ),
+          if (withHome) ...[
+            discoveryRepositoryProvider.overrideWithValue(discovery),
+            itemRepositoryProvider.overrideWithValue(items),
+            safetyRepositoryProvider.overrideWithValue(items),
+          ],
           passwordResetRepositoryProvider.overrideWithValue(
             DemoPasswordResetRepository(),
           ),
@@ -133,6 +137,21 @@ void main() {
     router.goNamed(RouteNames.home);
     await wait(tester, 20);
     expect(find.text('Bharatpur'), findsOneWidget);
+
+    // A card opens its page over the home page, which stays as it was.
+    await tester.tap(find.text('Asha'));
+    await wait(tester, 20);
+    expect(find.text('Connect'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Close'));
+    await wait(tester);
+    expect(find.text('Connect'), findsNothing);
+
+    // An address that names no known kind of thing leads home.
+    unawaited(router.push('/items/planet/1'));
+    await wait(tester, 20);
+    expect(find.text('Bharatpur'), findsWidgets);
+    router.goNamed(RouteNames.home);
+    await wait(tester, 20);
 
     await tester.tap(find.bySemanticsLabel('Saved items'));
     await wait(tester);

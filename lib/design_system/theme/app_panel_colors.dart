@@ -70,6 +70,9 @@ class AppPanelColors extends ThemeExtension<AppPanelColors> {
   /// Less important words on [feature] or a photo.
   Color get onFeatureSecondary => onFeature.withValues(alpha: 0.84);
 
+  /// The circle behind a button on a photo or [feature].
+  Color get photoButton => photoShade.withValues(alpha: 0.5);
+
   /// The unfilled part of a ring on [feature].
   Color get featureTrack => onFeature.withValues(alpha: 0.2);
 

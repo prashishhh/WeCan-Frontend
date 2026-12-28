@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:we_can/design_system/theme/app_panel_colors.dart';
 import 'package:we_can/design_system/tokens/app_colors.dart';
 import 'package:we_can/design_system/tokens/app_haptics.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
@@ -22,6 +23,12 @@ enum WeCanButtonKind {
   /// White pill with a thin border, in light and dark mode: "Continue with
   /// Apple" and "Continue with Google", whose brand rules set the colours.
   provider,
+
+  /// White pill: the main action on the navy panel or over a photo.
+  onFeature,
+
+  /// See-through white pill: what is already done, on the same panels.
+  onFeatureQuiet,
 
   /// Navy text only: links such as "Forgot password?".
   text,
@@ -85,7 +92,8 @@ class _WeCanButtonState extends State<WeCanButton> {
 
   void _handlePressed() {
     if (widget.kind == WeCanButtonKind.primary ||
-        widget.kind == WeCanButtonKind.dark) {
+        widget.kind == WeCanButtonKind.dark ||
+        widget.kind == WeCanButtonKind.onFeature) {
       AppHaptics.tap();
     }
     widget.onPressed?.call();
@@ -97,10 +105,13 @@ class _WeCanButtonState extends State<WeCanButton> {
     // sits on the same fill; taps are absorbed below instead.
     final onPressed = widget.onPressed == null ? null : _handlePressed;
     final scheme = Theme.of(context).colorScheme;
+    final panel = AppPanelColors.of(context);
     final spinnerColor = switch (widget.kind) {
       WeCanButtonKind.primary => scheme.onPrimary,
       WeCanButtonKind.dark => scheme.onInverseSurface,
       WeCanButtonKind.provider => AppColors.providerInk,
+      WeCanButtonKind.onFeature => panel.feature,
+      WeCanButtonKind.onFeatureQuiet => panel.onFeature,
       _ => scheme.onSurface,
     };
     final icon = widget.icon;
@@ -171,6 +182,26 @@ class _WeCanButtonState extends State<WeCanButton> {
           backgroundColor: AppColors.white,
           foregroundColor: AppColors.providerInk,
           side: const BorderSide(color: AppColors.providerBorder),
+        ),
+        child: label,
+      ),
+      WeCanButtonKind.onFeature => FilledButton(
+        onPressed: onPressed,
+        statesController: _states,
+        style: FilledButton.styleFrom(
+          backgroundColor: panel.onFeature,
+          foregroundColor: panel.feature,
+        ),
+        child: label,
+      ),
+      WeCanButtonKind.onFeatureQuiet => FilledButton(
+        onPressed: onPressed,
+        statesController: _states,
+        style: FilledButton.styleFrom(
+          backgroundColor: panel.featureTrack,
+          foregroundColor: panel.onFeature,
+          disabledBackgroundColor: panel.featureTrack,
+          disabledForegroundColor: panel.onFeature,
         ),
         child: label,
       ),

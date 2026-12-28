@@ -48,4 +48,19 @@ void main() {
     );
     expect(await failing.open(Uri.parse('https://we-can.test/terms')), isFalse);
   });
+
+  test('opens a checked address on any host, but only over HTTPS', () async {
+    final credit = Uri.parse('https://photos.test/42');
+    expect(await opener.openChecked(credit), isTrue);
+    for (final url in [
+      'http://photos.test/42',
+      'https://user:pass@photos.test/42',
+      'javascript:alert(1)',
+      'tel:100',
+      'https:',
+    ]) {
+      expect(await opener.openChecked(Uri.parse(url)), isFalse, reason: url);
+    }
+    expect(launched, [(credit, LaunchMode.inAppBrowserView)]);
+  });
 }

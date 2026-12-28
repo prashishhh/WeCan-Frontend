@@ -52,6 +52,7 @@ lib/features/discovery/
   presentation/
     shell/                the tabs
     home/                 page, state, and its parts
+    item/, safety/        see ITEM_PAGES.md
     area/                 choosing another area
     widgets/              cards, shared with the lists and pages to come
 ```

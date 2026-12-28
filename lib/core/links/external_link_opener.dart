@@ -10,6 +10,14 @@ abstract interface class ExternalLinkOpener {
   /// Returns false, without opening anything, for an address that is not
   /// HTTPS or whose host is not on the allow-list.
   Future<bool> open(Uri url);
+
+  /// Opens an address that WeCan's team checked before the backend sends
+  /// it, such as the credit of a photo or the link of an online event.
+  ///
+  /// Its host cannot be known in advance, so any HTTPS address without
+  /// credentials is allowed. Never pass an address that only a person
+  /// typed, see decision 0006.
+  Future<bool> openChecked(Uri url);
 }
 
 /// Where OpenStreetMap explains its licence. Every list of places links to
@@ -48,13 +56,18 @@ final class UrlLauncherLinkOpener implements ExternalLinkOpener {
   /// Reports whether [url] may be opened: HTTPS, no credentials and an
   /// allowed host.
   bool allows(Uri url) =>
-      url.scheme == 'https' &&
-      url.userInfo.isEmpty &&
-      _allowedHosts.contains(url.host.toLowerCase());
+      _isSafe(url) && _allowedHosts.contains(url.host.toLowerCase());
+
+  static bool _isSafe(Uri url) =>
+      url.scheme == 'https' && url.userInfo.isEmpty && url.host.isNotEmpty;
 
   @override
-  Future<bool> open(Uri url) async {
-    if (!allows(url)) return false;
+  Future<bool> open(Uri url) async => allows(url) && await _show(url);
+
+  @override
+  Future<bool> openChecked(Uri url) async => _isSafe(url) && await _show(url);
+
+  Future<bool> _show(Uri url) async {
     try {
       return await _launch(url, LaunchMode.inAppBrowserView);
     } on Exception {

@@ -26,6 +26,9 @@ final class _Opener implements ExternalLinkOpener {
     opened.add(url);
     return true;
   }
+
+  @override
+  Future<bool> openChecked(Uri url) => open(url);
 }
 
 final _terms = RegistrationDocument(
