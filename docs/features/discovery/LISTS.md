@@ -31,7 +31,7 @@ There are no icons, arrows or lines. What an item has decides its look, in `Item
 | A photo of its own (event, community, place) | `PhotoEntry`: the photo across the page, with the words on it |
 | A host or a face (activity, person) | `PictureEntry`: the face, or the first letter of the name, with the words beside it |
 | A place without a photo | `PictureEntry` with the drawing of its category |
-| No picture (opportunity, the rest) | `TitleEntry`: the name, large enough to stand alone |
+| No picture (opportunity, the rest) | `TitleEntry`: the words alone, in the same sizes |
 
 Plans stand under a title for their day, so they only say the time. A photo that does not load gives way to the look without one.
 

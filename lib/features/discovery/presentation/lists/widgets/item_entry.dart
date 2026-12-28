@@ -11,7 +11,7 @@ import 'package:we_can/features/discovery/presentation/widgets/face_picture.dart
 
 /// One thing in a whole list. What has a photo shows it large; people and
 /// what they host show a face; a place without a photo shows its drawing;
-/// and what has no picture at all shows its name large.
+/// and what has no picture at all shows its words alone.
 class ItemEntry extends StatelessWidget {
   const ItemEntry({
     required this.item,

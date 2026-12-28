@@ -192,7 +192,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
                 ..sort((a, b) => a.startsAt.compareTo(b.startsAt)))
             : const [],
       ItemType.community =>
-        here ? [..._communities(), ..._moreCommunities] : const [],
+        here ? [..._communities(), ..._moreCommunities()] : const [],
       ItemType.place => <Place>[
         for (final entry in _places().entries)
           if (area == null || area.code == entry.key) ...entry.value,
@@ -481,23 +481,24 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
     ),
   ];
 
-  static const _moreCommunities = [
+  List<Community> _moreCommunities() => [
     Community(
       id: 'trail-walkers',
       name: 'Trail Walkers',
-      category: Choice(
+      category: const Choice(
         code: 'hiking-and-trekking',
         name: 'Hiking and trekking',
       ),
       members: 86,
+      cover: photo('flags'),
     ),
-    Community(
+    const Community(
       id: 'board-gamers',
       name: 'Tuesday Board Games',
       category: Choice(code: 'board-games', name: 'Board games'),
       members: 31,
     ),
-    Community(
+    const Community(
       id: 'film-circle',
       name: 'Film Circle',
       category: Choice(code: 'movies', name: 'Movies'),
@@ -554,6 +555,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
         name: name,
         category: placeCategories.firstWhere((one) => one.code == code),
         area: _bharatpur,
+        cover: name == 'Banyan Coffee House' ? photo('place_cafe') : null,
       ),
   ];
 }

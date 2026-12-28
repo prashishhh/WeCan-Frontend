@@ -117,13 +117,13 @@ class PictureEntry extends StatelessWidget {
             child: SizedBox.fromSize(size: _size, child: picture),
           ),
         ),
-        Expanded(child: _Words(words, AppTypography.title2)),
+        Expanded(child: _Words(words)),
       ],
     ),
   );
 }
 
-/// Something without a picture: its name, large enough to stand alone.
+/// Something without a picture: the same words, across the page.
 class TitleEntry extends StatelessWidget {
   const TitleEntry({required this.words, required this.onTap, super.key});
 
@@ -134,18 +134,14 @@ class TitleEntry extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
     radius: AppRadius.medium,
-    child: SizedBox(
-      width: double.infinity,
-      child: _Words(words, AppTypography.poster),
-    ),
+    child: SizedBox(width: double.infinity, child: _Words(words)),
   );
 }
 
 class _Words extends StatelessWidget {
-  const _Words(this.words, this.nameStyle);
+  const _Words(this.words);
 
   final EntryWords words;
-  final AppTextStyle nameStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -167,7 +163,7 @@ class _Words extends StatelessWidget {
             name,
             maxLines: 5,
             overflow: TextOverflow.ellipsis,
-            style: nameStyle
+            style: AppTypography.title2
                 .withWeight(FontWeight.w700)
                 .style(scheme.onSurface),
           ),
