@@ -39,8 +39,6 @@ class TimeDial extends StatefulWidget {
   /// Stands in the middle of the ring.
   final Widget child;
 
-  static const _stroke = 18.0;
-
   /// The share of the radius, from the outside, that reacts to a finger.
   /// The middle is left to scrolling.
   static const _band = 0.45;
@@ -122,7 +120,7 @@ class _TimeDialState extends State<TimeDial> {
           builder: (context, fraction, child) => TimeRing(
             fraction: fraction,
             size: widget.size,
-            stroke: TimeDial._stroke,
+            stroke: TimeRing.wideStroke,
             color: colors.onFeature,
             track: colors.featureTrack,
             knob: colors.midnight,

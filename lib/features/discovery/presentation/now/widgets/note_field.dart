@@ -33,7 +33,7 @@ class NoteField extends StatelessWidget {
     final error = this.error;
     final small = AppTypography.footnote.style(colors.onFeatureSecondary);
     final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppRadius.large),
+      borderRadius: BorderRadius.circular(AppRadius.extraLarge),
       borderSide: BorderSide.none,
     );
     return Column(
@@ -57,14 +57,14 @@ class NoteField extends StatelessWidget {
             hintStyle: AppTypography.callout.style(colors.onFeatureSecondary),
             fillColor: colors.featureTrack,
             contentPadding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.medium,
+              horizontal: AppSpacing.mediumLarge,
               vertical: AppSpacing.medium,
             ),
             border: border,
             enabledBorder: border,
             disabledBorder: border,
             focusedBorder: border.copyWith(
-              borderSide: BorderSide(color: colors.onFeature, width: 1.5),
+              borderSide: BorderSide(color: colors.onFeature, width: 2),
             ),
           ),
         ),

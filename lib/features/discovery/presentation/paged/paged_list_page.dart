@@ -118,9 +118,7 @@ class PagedListPage<T> extends StatelessWidget {
                     header: true,
                     child: Text(
                       title,
-                      style: AppTypography.title1
-                          .withWeight(FontWeight.w700)
-                          .style(Theme.of(context).colorScheme.onSurface),
+                      style: Theme.of(context).textTheme.headlineLarge,
                     ),
                   ),
                 ),

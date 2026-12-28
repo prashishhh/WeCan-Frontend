@@ -121,7 +121,10 @@ class _NowStartFormState extends State<NowStartForm> {
         PanelLink(label: strings.nowSeeOthers, onTap: widget.onSeeOthers),
       ],
       children: [
-        NowHeading(title: strings.nowPageTitle),
+        NowHeading(
+          title: strings.nowPageTitle,
+          titleStyle: AppTypography.poster,
+        ),
         TimeDial(
           stops: NowChoices.lengths,
           value: _minutes,
@@ -138,11 +141,11 @@ class _NowStartFormState extends State<NowStartForm> {
                 children: [
                   Text(
                     describe(_minutes),
-                    style: AppTypography.largeTitle.style(colors.onFeature),
+                    style: AppTypography.dial.style(colors.onFeature),
                   ),
                   Text(
                     ends,
-                    style: AppTypography.subheadline.style(
+                    style: AppTypography.callout.style(
                       colors.onFeatureSecondary,
                     ),
                   ),

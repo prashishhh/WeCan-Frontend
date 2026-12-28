@@ -114,7 +114,7 @@ class NowSessionView extends StatelessWidget {
         TimeRing(
           fraction: session.ringAt(now),
           size: NowLayout.ringSize(context),
-          stroke: 14,
+          stroke: TimeRing.wideStroke,
           color: colors.onFeature,
           track: colors.featureTrack,
           child: Padding(
@@ -127,13 +127,11 @@ class NowSessionView extends StatelessWidget {
                   children: [
                     Text(
                       text.timeLeft(session.leftAt(now)),
-                      style: AppTypography.title2
-                          .withWeight(FontWeight.w700)
-                          .style(colors.onFeature),
+                      style: AppTypography.title2.style(colors.onFeature),
                     ),
                     Text(
                       strings.nowEnds(text.time(session.endsAt)),
-                      style: AppTypography.subheadline.style(
+                      style: AppTypography.callout.style(
                         colors.onFeatureSecondary,
                       ),
                     ),
@@ -145,6 +143,7 @@ class NowSessionView extends StatelessWidget {
         ),
         switch (session.status) {
           NowStatus.matched => NowHeading(
+            titleStyle: AppTypography.poster,
             title: switch (session.matchedName) {
               final name? => strings.nowMeeting(name),
               null => strings.nowMeetingSomeone,
@@ -152,11 +151,13 @@ class NowSessionView extends StatelessWidget {
             lines: [strings.nowMatchedBody],
           ),
           NowStatus.paused => NowHeading(
+            titleStyle: AppTypography.poster,
             title: strings.nowPaused,
             detail: category,
             lines: [strings.nowPausedBody],
           ),
           NowStatus.active => NowHeading(
+            titleStyle: AppTypography.poster,
             title: strings.nowUntil(text.time(session.endsAt)),
             detail: category,
             lines: [

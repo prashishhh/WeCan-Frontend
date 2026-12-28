@@ -17,6 +17,9 @@ class TimeRing extends StatelessWidget {
     super.key,
   });
 
+  /// For a large ring with words in it, and for one that can be turned.
+  static const wideStroke = 20.0;
+
   /// 0 is empty, 1 is full.
   final double fraction;
   final double size;

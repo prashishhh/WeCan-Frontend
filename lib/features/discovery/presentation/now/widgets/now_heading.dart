@@ -10,6 +10,7 @@ class NowHeading extends StatelessWidget {
     required this.title,
     this.detail,
     this.lines = const [],
+    this.titleStyle = AppTypography.display,
     super.key,
   });
 
@@ -18,6 +19,9 @@ class NowHeading extends StatelessWidget {
   /// Stands out under the title, such as the time that is left.
   final String? detail;
   final List<String> lines;
+
+  /// Smaller for a question above a form.
+  final AppTextStyle titleStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -34,16 +38,14 @@ class NowHeading extends StatelessWidget {
               child: Text(
                 title,
                 textAlign: TextAlign.center,
-                style: AppTypography.title1
-                    .withWeight(FontWeight.w700)
-                    .style(colors.onFeature),
+                style: titleStyle.style(colors.onFeature),
               ),
             ),
             if (detail != null)
               Text(
                 detail,
                 textAlign: TextAlign.center,
-                style: AppTypography.subheadline
+                style: AppTypography.callout
                     .withWeight(FontWeight.w600)
                     .style(colors.onFeature),
               ),
@@ -51,9 +53,7 @@ class NowHeading extends StatelessWidget {
               Text(
                 line,
                 textAlign: TextAlign.center,
-                style: AppTypography.subheadline.style(
-                  colors.onFeatureSecondary,
-                ),
+                style: AppTypography.callout.style(colors.onFeatureSecondary),
               ),
           ],
         ),

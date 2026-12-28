@@ -106,7 +106,7 @@ class _Chip extends StatelessWidget {
           label,
           style: AppTypography.subheadline
               .withWeight(FontWeight.w600)
-              .style(isChosen ? colors.midnight : colors.onFeature),
+              .style(isChosen ? colors.feature : colors.onFeature),
         ),
       ),
     );
