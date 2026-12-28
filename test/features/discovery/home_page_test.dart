@@ -485,4 +485,24 @@ void main() {
       hasLength(2),
     );
   });
+
+  testWidgets('the page scrolls behind the clock without a bar', (
+    tester,
+  ) async {
+    tester.view.padding = const FakeViewPadding(top: 59, bottom: 34);
+    await show(
+      tester,
+      DemoDiscoveryRepository(clock: () => now),
+      size: const Size(390, 844),
+    );
+    // The header starts below the clock.
+    expect(tester.getTopLeft(find.text('Bharatpur')).dy, greaterThan(59));
+    await tester.drag(
+      find.byType(CustomScrollView).first,
+      const Offset(0, -500),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Bharatpur').hitTestable(), findsNothing);
+    expect(tester.getTopLeft(find.byType(CustomScrollView).first).dy, 0);
+  });
 }

@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/theme/app_panel_colors.dart';
+import 'package:we_can/design_system/theme/app_theme.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/design_system/widgets/buttons/round_icon_button.dart';
 import 'package:we_can/design_system/widgets/feedback/pressable.dart';
+import 'package:we_can/design_system/widgets/layout/top_fade.dart';
 import 'package:we_can/design_system/widgets/media/app_icon.dart';
 import 'package:we_can/design_system/widgets/media/avatar.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
@@ -13,7 +15,8 @@ import 'package:we_can/features/discovery/presentation/home/home_destination.dar
 /// The top of the home page: the date, the area with a way to change it,
 /// and the buttons for saved items, notifications and the profile.
 ///
-/// It slides away when the page scrolls down and returns on the way up.
+/// It slides away when the page scrolls down and returns on the way up. Its
+/// lower edge fades, so it never draws a line over the page.
 class HomeHeader extends StatelessWidget {
   const HomeHeader({
     required this.data,
@@ -48,14 +51,26 @@ class HomeHeader extends StatelessWidget {
     final unread = data.home.unread;
     final shown = unread >= _manyUnread ? strings.homeUnreadMany : '$unread';
     return SliverAppBar(
-      primary: false,
       floating: true,
       snap: true,
       automaticallyImplyLeading: false,
       elevation: 0,
       scrolledUnderElevation: 0,
-      backgroundColor: scheme.surface,
+      backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
+      // Without it the bar would guess the clock's colour from its own.
+      systemOverlayStyle: AppTheme.systemOverlayOf(context),
+      flexibleSpace: Column(
+        children: [
+          Expanded(
+            child: ColoredBox(
+              color: scheme.surface,
+              child: const SizedBox.expand(),
+            ),
+          ),
+          const FadeEdge(height: AppSpacing.smallMedium),
+        ],
+      ),
       toolbarHeight: height,
       titleSpacing: 0,
       title: MediaQuery(

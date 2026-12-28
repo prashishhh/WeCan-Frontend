@@ -114,7 +114,8 @@ Use the design system's widgets, not raw Material ones, so the Apple-style behav
 - **`PhotoOr`:** builds a card with its picture, and again without one when the picture is missing or does not load.
 - **`AppIcon`:** Phosphor icons. Outlines for controls, filled ones for the chosen tab and in place of a picture.
 - **`CardRail`, `SectionHeader`:** a sideways row whose cards share one height and stop at the screen's edge, and the title above it.
-- **`AppTabBar`:** solid, a hairline on top, filled icon and primary colour for the chosen tab. No blur.
+- **`AppTabBar`:** solid, a hairline on top, filled icon and primary colour for the chosen tab. No blur. On iPhone it reaches into the space around the home indicator, so it sits as low as in other apps.
+- **`TopFade`, `FadeEdge`:** let a page scroll behind the clock and battery and fade out there, instead of ending at a bar.
 - **`TimeRing`:** time left, clockwise from the top. Only for We Can Now.
 - **`Skeleton`, `MessageView`:** the outline of a page while it loads, and the reason when it has nothing to show.
 - **Card:** card colour, 18 corners, no shadow.
