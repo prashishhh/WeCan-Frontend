@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/theme/app_panel_colors.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
-import 'package:we_can/design_system/widgets/media/photo.dart';
 import 'package:we_can/design_system/widgets/media/photo_or.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
-import 'package:we_can/features/discovery/presentation/lists/widgets/entries.dart';
 import 'package:we_can/features/discovery/presentation/place_scene/place_picture.dart';
+import 'package:we_can/features/discovery/presentation/widgets/entries.dart';
+import 'package:we_can/features/discovery/presentation/widgets/face_picture.dart';
 
 /// One thing in a whole list. What has a photo shows it large; people and
 /// what they host show a face; a place without a photo shows its drawing;
@@ -33,7 +33,7 @@ class ItemEntry extends StatelessWidget {
   Widget build(BuildContext context) => switch (item) {
     Person(:final displayName) ||
     Activity(hostName: final displayName) => PictureEntry(
-      picture: _Face(photo: item.picture?.small, name: displayName),
+      picture: FacePicture(photo: item.picture?.small, name: displayName),
       words: _words(),
       onTap: onTap,
     ),
@@ -118,34 +118,6 @@ class ItemEntry extends StatelessWidget {
     };
     return (above: standing ?? above, name: name, below: below);
   }
-}
-
-/// A face that fills its box, or the first letter of the name without a
-/// photo.
-class _Face extends StatelessWidget {
-  const _Face({required this.photo, required this.name});
-
-  final String? photo;
-  final String name;
-
-  @override
-  Widget build(BuildContext context) => PhotoOr(
-    source: photo,
-    builder: (context, photo, onFailed) => photo != null
-        ? Photo(photo, onFailed: onFailed)
-        : ColoredBox(
-            color: AppPanelColors.of(context).tint,
-            child: Center(
-              child: Text(
-                name.characters.take(1).toString(),
-                textScaler: TextScaler.noScaling,
-                style: AppTypography.poster.style(
-                  Theme.of(context).colorScheme.primary,
-                ),
-              ),
-            ),
-          ),
-  );
 }
 
 /// "Today 27 December", above the first plan of each day.

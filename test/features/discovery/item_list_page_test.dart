@@ -24,7 +24,7 @@ import 'package:we_can/features/discovery/domain/plan_days.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
 import 'package:we_can/features/discovery/presentation/lists/item_list_page.dart';
-import 'package:we_can/features/discovery/presentation/lists/widgets/entries.dart';
+import 'package:we_can/features/discovery/presentation/widgets/entries.dart';
 
 import 'fake_discovery_repository.dart';
 import 'fake_list_repository.dart';

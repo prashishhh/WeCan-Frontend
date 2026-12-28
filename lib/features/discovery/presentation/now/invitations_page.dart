@@ -3,12 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
+import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/features/discovery/domain/now_people.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 import 'package:we_can/features/discovery/presentation/now/invitations_controller.dart';
-import 'package:we_can/features/discovery/presentation/now/widgets/now_person_row.dart';
 import 'package:we_can/features/discovery/presentation/paged/paged_list_page.dart';
+import 'package:we_can/features/discovery/presentation/widgets/entries.dart';
+import 'package:we_can/features/discovery/presentation/widgets/face_picture.dart';
 
 /// People who ask to meet during the person's own session.
 class InvitationsPage extends ConsumerWidget {
@@ -40,21 +42,22 @@ class InvitationsPage extends ConsumerWidget {
       title: strings.nowInvitationsTitle,
       emptyText: strings.nowInvitationsEmpty,
       // Invitations end together with the session.
-      list: ref
-          .watch(invitationsControllerProvider)
-          .whenData(
-            (loaded) => loaded.withItems([
-              for (final invitation in loaded.items)
-                if (invitation.isOpenAt(now)) invitation,
-            ]),
+      isShown: (invitation) => invitation.isOpenAt(now),
+      list: ref.watch(invitationsControllerProvider),
+      itemBuilder: (context, invitation, _) => Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.large),
+        child: PictureEntry(
+          picture: FacePicture(
+            photo: invitation.photo?.small,
+            name: invitation.name,
           ),
-      itemBuilder: (context, invitation, _) => NowPersonRow(
-        photo: invitation.photo?.small,
-        title: strings.nowWantsToMeet(invitation.name),
-        detail: invitation.note.isEmpty
-            ? text.timeLeft(invitation.leftAt(now))
-            : invitation.note,
-        onTap: () => onOpen(invitation),
+          words: (
+            above: text.timeLeft(invitation.leftAt(now)),
+            name: invitation.name,
+            below: invitation.note.isEmpty ? null : invitation.note,
+          ),
+          onTap: () => onOpen(invitation),
+        ),
       ),
       onBack: onBack,
       onRefresh: controller.refresh,

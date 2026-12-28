@@ -21,10 +21,10 @@ import 'package:we_can/features/discovery/presentation/home/home_destination.dar
 import 'package:we_can/features/discovery/presentation/home/home_section_text.dart';
 import 'package:we_can/features/discovery/presentation/lists/item_list_controller.dart';
 import 'package:we_can/features/discovery/presentation/lists/list_filter.dart';
-import 'package:we_can/features/discovery/presentation/lists/widgets/entries.dart';
 import 'package:we_can/features/discovery/presentation/lists/widgets/item_entry.dart';
 import 'package:we_can/features/discovery/presentation/paged/paged_items.dart';
 import 'package:we_can/features/discovery/presentation/paged/paged_list_page.dart';
+import 'package:we_can/features/discovery/presentation/widgets/entries.dart';
 import 'package:we_can/features/discovery/presentation/widgets/small_link.dart';
 
 /// The whole list behind one row of the home page, in the same area.

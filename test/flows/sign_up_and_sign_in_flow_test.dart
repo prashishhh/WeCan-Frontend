@@ -199,10 +199,10 @@ void main() {
     expect(find.text('How long are you free?'), findsOneWidget);
     await tap(find.text("I'm free").last);
     await tap(find.text('2 invitations'));
-    await tap(find.text('Kiran wants to meet'));
+    await tap(find.text('Kiran'));
     await tap(find.text('Meet Kiran'));
     await tap(find.bySemanticsLabel('Close').last);
-    expect(find.text('Kiran wants to meet'), findsNothing);
+    expect(find.text('Kiran'), findsNothing);
     await tap(find.bySemanticsLabel('Back').last);
     expect(find.text("You're meeting Kiran"), findsOneWidget);
 
@@ -215,7 +215,7 @@ void main() {
     // An address without its person leads to the list.
     unawaited(router.push('/now/people/riya'));
     await wait(tester, 20);
-    expect(find.text('Riya is free now'), findsOneWidget);
+    expect(find.text('Riya'), findsOneWidget);
   });
 
   testWidgets('someone looks through a whole list and joins from it', (

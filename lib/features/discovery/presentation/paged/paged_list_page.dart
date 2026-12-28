@@ -190,7 +190,13 @@ class _PagedListPageState<T> extends State<PagedListPage<T>> {
                   child: filters,
                 ),
               ),
-            const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.small)),
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: subtitle == null && filters == null
+                    ? AppSpacing.mediumLarge
+                    : AppSpacing.small,
+              ),
+            ),
             if (loaded != null)
               ..._items(context, loaded)
             else
