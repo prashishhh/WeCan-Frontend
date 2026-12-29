@@ -67,3 +67,21 @@ class PeopleProblem extends StatelessWidget {
     );
   }
 }
+
+/// A sentence above the rows that belongs to all of them.
+class PeopleNote extends StatelessWidget {
+  const PeopleNote(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.large),
+    child: Text(
+      text,
+      style: AppTypography.callout.style(
+        Theme.of(context).colorScheme.onSurface,
+      ),
+    ),
+  );
+}

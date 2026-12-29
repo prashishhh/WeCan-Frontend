@@ -82,6 +82,7 @@ final class DemoNotificationRepository implements NotificationRepository {
       now.subtract(const Duration(hours: 2)),
       from: 'bikash',
       about: const ItemRef(ItemType.community, 'cyclists'),
+      subjectId: 'hello',
     ),
     _one(
       discovery,

@@ -15,6 +15,9 @@ enum AreaButtonSize {
   /// "in Bharatpur" on a line of its own, as on the search page.
   line,
 
+  /// "In Bharatpur" as the title of a part of a page.
+  heading,
+
   /// The second line of a page's title, as in "Places in Bharatpur".
   title,
 }
@@ -41,6 +44,7 @@ class AreaButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final area = this.area?.name;
+    final isHeading = size == AreaButtonSize.heading;
     final secondary = AppPanelColors.of(context).secondary;
     final button = Pressable(
       onTap: onTap,
@@ -54,16 +58,23 @@ class AreaButton extends StatelessWidget {
             Flexible(
               child: size != AreaButtonSize.plain
                   ? Text(
-                      area == null
-                          ? strings.listsInNepal
-                          : strings.listsInArea(area),
+                      switch ((isHeading, area)) {
+                        (true, null) => strings.communitiesInNepal,
+                        (true, final area?) => strings.communitiesIn(area),
+                        (false, null) => strings.listsInNepal,
+                        (false, final area?) => strings.listsInArea(area),
+                      },
                       style:
                           (size == AreaButtonSize.title
                                   ? AppTypography.largeTitle
                                   : AppTypography.title2.withWeight(
                                       FontWeight.w700,
                                     ))
-                              .style(secondary),
+                              .style(
+                                isHeading
+                                    ? Theme.of(context).colorScheme.onSurface
+                                    : secondary,
+                              ),
                     )
                   : Text(
                       area ?? strings.homeAllNepal,

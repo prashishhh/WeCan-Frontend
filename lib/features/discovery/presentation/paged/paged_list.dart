@@ -5,6 +5,7 @@ import 'package:we_can/design_system/tokens/app_motion.dart';
 import 'package:we_can/design_system/tokens/app_radius.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
+import 'package:we_can/design_system/widgets/layout/sliver_fill_rest.dart';
 import 'package:we_can/features/discovery/presentation/paged/load_problem.dart';
 import 'package:we_can/features/discovery/presentation/paged/paged_items.dart';
 
@@ -160,6 +161,8 @@ class _PagedListState<T> extends State<PagedList<T>> {
                   slivers: [
                     SliverToBoxAdapter(child: sheetTop),
                     ...rows,
+                    // A short list still covers the page to its end.
+                    const SliverFillRest(),
                   ],
                 ),
               ),

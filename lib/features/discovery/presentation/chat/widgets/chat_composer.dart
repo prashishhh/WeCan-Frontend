@@ -7,14 +7,18 @@ import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/design_system/widgets/buttons/pill_button.dart';
 import 'package:we_can/features/discovery/domain/chat_message.dart';
 
-/// The field for a new message. "Send" appears once there is something to
-/// send, and a count once the longest text is near.
+/// The field for a new message, or for a reply in a community. The button
+/// appears once there is something to send, and a count once the longest
+/// text is near.
 class ChatComposer extends StatelessWidget {
   const ChatComposer({
     required this.controller,
     required this.onSend,
-    required this.onTyping,
     required this.maxLines,
+    this.onTyping,
+    this.longest = ChatMessage.longestText,
+    this.hint,
+    this.sendLabel,
     super.key,
   });
 
@@ -24,12 +28,20 @@ class ChatComposer extends StatelessWidget {
   final ValueChanged<String> onSend;
 
   /// Called with every change that leaves something to send.
-  final VoidCallback onTyping;
+  final VoidCallback? onTyping;
 
   /// How tall the field may grow before it scrolls.
   final int maxLines;
 
-  static const _countFrom = 1800;
+  /// The most characters the backend takes.
+  final int longest;
+
+  /// Null for the words of a chat.
+  final String? hint;
+  final String? sendLabel;
+
+  /// How much room is left when the count appears.
+  static const _countLast = 200;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -43,14 +55,14 @@ class ChatComposer extends StatelessWidget {
         final strings = AppLocalizations.of(context);
         final text = value.text.trim();
         // The backend counts UTF-16 code units, as Dart does.
-        final left = ChatMessage.longestText - text.length;
+        final left = longest - text.length;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           spacing: AppSpacing.extraSmall,
           children: [
-            if (text.length >= _countFrom)
+            if (left <= _countLast)
               Text(
-                strings.nowNoteCount(text.length, ChatMessage.longestText),
+                strings.nowNoteCount(text.length, longest),
                 semanticsLabel: left < 0 ? null : strings.applyCountLabel(left),
                 style: AppTypography.footnote.style(
                   left < 0
@@ -65,7 +77,7 @@ class ChatComposer extends StatelessWidget {
                 Expanded(child: field!),
                 if (text.isNotEmpty)
                   PillButton(
-                    label: strings.chatSend,
+                    label: sendLabel ?? strings.chatSend,
                     onTap: left < 0 ? null : () => onSend(text),
                   ),
               ],
@@ -86,7 +98,7 @@ class ChatComposer extends StatelessWidget {
     return TextField(
       controller: controller,
       onChanged: (text) {
-        if (text.trim().isNotEmpty) onTyping();
+        if (text.trim().isNotEmpty) onTyping?.call();
       },
       minLines: 1,
       maxLines: maxLines,
@@ -94,7 +106,7 @@ class ChatComposer extends StatelessWidget {
       keyboardType: TextInputType.multiline,
       style: AppTypography.body.style(Theme.of(context).colorScheme.onSurface),
       decoration: InputDecoration(
-        hintText: AppLocalizations.of(context).chatHint,
+        hintText: hint ?? AppLocalizations.of(context).chatHint,
         hintStyle: AppTypography.body.style(colors.secondary),
         filled: true,
         fillColor: colors.card,

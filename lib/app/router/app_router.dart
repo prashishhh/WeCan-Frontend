@@ -11,12 +11,21 @@ import 'package:we_can/design_system/tokens/app_motion.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/layout/we_can_scaffold.dart';
+import 'package:we_can/features/discovery/domain/community_people.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/now_people.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
+import 'package:we_can/features/discovery/domain/plan_form.dart';
 import 'package:we_can/features/discovery/domain/plan_people.dart';
 import 'package:we_can/features/discovery/presentation/chat/chat_page.dart';
+import 'package:we_can/features/discovery/presentation/community/about_page.dart';
+import 'package:we_can/features/discovery/presentation/community/community_page.dart';
+import 'package:we_can/features/discovery/presentation/community_people/community_invite_page.dart';
+import 'package:we_can/features/discovery/presentation/community_people/community_people_page.dart';
+import 'package:we_can/features/discovery/presentation/community_plans/community_plans_page.dart';
+import 'package:we_can/features/discovery/presentation/community_posts/post_page.dart';
+import 'package:we_can/features/discovery/presentation/community_posts/write_post_page.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/event_host/cover_page.dart';
 import 'package:we_can/features/discovery/presentation/event_host/guests_page.dart';
@@ -25,6 +34,10 @@ import 'package:we_can/features/discovery/presentation/event_host/write_update_p
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
 import 'package:we_can/features/discovery/presentation/item/item_page.dart';
 import 'package:we_can/features/discovery/presentation/lists/item_list_page.dart';
+import 'package:we_can/features/discovery/presentation/make_community/community_answer_page.dart';
+import 'package:we_can/features/discovery/presentation/make_community/community_cover_page.dart';
+import 'package:we_can/features/discovery/presentation/make_community/edit_community_page.dart';
+import 'package:we_can/features/discovery/presentation/make_community/make_community_page.dart';
 import 'package:we_can/features/discovery/presentation/make_plan/make_plan_page.dart';
 import 'package:we_can/features/discovery/presentation/notifications/notifications_page.dart';
 import 'package:we_can/features/discovery/presentation/now/free_person_page.dart';
@@ -417,6 +430,10 @@ GoRouter createAppRouter({
           key: state.pageKey,
           fullscreenDialog: true,
           child: MakePlanPage(
+            community: switch (state.extra) {
+              final PlanLink community => community,
+              _ => null,
+            },
             onOpen: (destination) => _openFromHome(context, destination),
             onClose: () => _back(context, RouteNames.home),
             onOpenPlan: (ref) => context.pushReplacementNamed(
@@ -429,6 +446,7 @@ GoRouter createAppRouter({
         ),
       ),
       ..._planRoutes,
+      ..._communityRoutes,
       ..._nowRoutes,
       if (kDebugMode)
         GoRoute(
@@ -517,13 +535,30 @@ void _openFromHome(BuildContext context, HomeDestination destination) {
       context.pushNamed(RouteNames.search);
     case SearchListDestination():
       context.pushNamed(RouteNames.searchList, extra: destination);
-    case SectionDestination(:final section) when section != HomeSection.people:
+    case SectionDestination(section: HomeSection.people):
+      _showTab(context, HomeTab.people);
+    case SectionDestination(section: HomeSection.communities):
+      _showTab(context, HomeTab.communities);
+    case PlansDestination():
+      _showTab(context, HomeTab.plans);
+    case SectionDestination(:final section):
       context.pushNamed(
         RouteNames.list,
         pathParameters: {'section': section.name},
       );
-    case MakePlanDestination():
-      context.pushNamed(RouteNames.makePlan);
+    case MakePlanDestination(:final community):
+      context.pushNamed(RouteNames.makePlan, extra: community);
+    case MakeCommunityDestination():
+      context.pushNamed(RouteNames.makeCommunity);
+    case CommunityPartDestination(:final communityId, :final part):
+      context.pushNamed(part.route, pathParameters: {'id': communityId});
+    case CommunityAnswerDestination(:final communityId, :final answer):
+      context.pushNamed(
+        RouteNames.communityAnswer,
+        pathParameters: {'id': communityId, 'answer': answer.name},
+      );
+    case PostDestination(:final postId):
+      context.pushNamed(RouteNames.post, pathParameters: {'id': postId});
     case PlanPartDestination(:final plan, :final part):
       context.pushNamed(
         part.route,
@@ -553,9 +588,18 @@ void _openFromHome(BuildContext context, HomeDestination destination) {
       context.pushNamed(RouteNames.connected, extra: destination);
     case ChatDestination(:final conversationId):
       _openChat(context, conversationId);
-    case NoticeDestination() || SectionDestination() || PlansDestination():
+    case NoticeDestination():
       _showMessage(context, AppLocalizations.of(context).comingSoonBody);
   }
+}
+
+/// Closes the pages above the tabs and turns to [tab].
+void _showTab(BuildContext context, HomeTab tab) {
+  ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(tabToShowProvider.notifier).show(tab);
+  context.goNamed(RouteNames.home);
 }
 
 void _finishProfile(BuildContext context) =>
@@ -592,6 +636,15 @@ Widget _itemPage(BuildContext context, GoRouterState state) {
     return PlanPage(
       plan: ref,
       preview: preview,
+      onOpen: (destination) => _openFromHome(context, destination),
+      onClose: () => _back(context, RouteNames.home),
+      onSessionEnded: () => _endSession(context),
+    );
+  }
+  if (ref.type == ItemType.community) {
+    return CommunityPage(
+      communityId: ref.id,
+      preview: preview is Community ? preview : null,
       onOpen: (destination) => _openFromHome(context, destination),
       onClose: () => _back(context, RouteNames.home),
       onSessionEnded: () => _endSession(context),
@@ -752,6 +805,197 @@ void _closePlanPart(BuildContext context, ItemRef plan) => context.canPop()
     : context.goNamed(
         RouteNames.item,
         pathParameters: {'type': plan.type.name, 'id': plan.id},
+      );
+
+extension on CommunityPart {
+  String get route => switch (this) {
+    CommunityPart.about => RouteNames.communityAbout,
+    CommunityPart.people => RouteNames.communityPeople,
+    CommunityPart.requests => RouteNames.communityRequests,
+    CommunityPart.invite => RouteNames.communityInvite,
+    CommunityPart.plans => RouteNames.communityPlans,
+    CommunityPart.write => RouteNames.writePost,
+    CommunityPart.edit => RouteNames.editCommunity,
+    CommunityPart.cover => RouteNames.communityCover,
+    CommunityPart.draft => RouteNames.communityDraft,
+  };
+}
+
+/// Making a community, and the pages behind the page of one. The backend
+/// decides who may read or change it, also when one is opened by its
+/// address.
+final _communityRoutes = [
+  _communityRoute(
+    RoutePaths.makeCommunity,
+    RouteNames.makeCommunity,
+    isTask: true,
+    (context, state) => _makeCommunity(context),
+  ),
+  _communityRoute(
+    RoutePaths.communityDraft,
+    RouteNames.communityDraft,
+    isTask: true,
+    (context, state) => _makeCommunity(context, draftId: _id(state)),
+  ),
+  _communityRoute(
+    RoutePaths.communityAbout,
+    RouteNames.communityAbout,
+    (context, state) => CommunityAboutPage(
+      communityId: _id(state),
+      onOpen: (destination) => _openFromHome(context, destination),
+      onBack: () => _closeCommunityPart(context, _id(state)),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  for (final (path, name, first) in [
+    (
+      RoutePaths.communityPeople,
+      RouteNames.communityPeople,
+      CommunityPeopleList.accepted,
+    ),
+    (
+      RoutePaths.communityRequests,
+      RouteNames.communityRequests,
+      CommunityPeopleList.pending,
+    ),
+  ])
+    _communityRoute(
+      path,
+      name,
+      (context, state) => CommunityPeoplePage(
+        communityId: _id(state),
+        first: first,
+        onOpen: (destination) => _openFromHome(context, destination),
+        onBack: () => _closeCommunityPart(context, _id(state)),
+        onSessionEnded: () => _endSession(context),
+      ),
+    ),
+  _communityRoute(
+    RoutePaths.communityInvite,
+    RouteNames.communityInvite,
+    isTask: true,
+    (context, state) => CommunityInvitePage(
+      communityId: _id(state),
+      onOpen: (destination) => _openFromHome(context, destination),
+      onClose: () => _closeCommunityPart(context, _id(state)),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _communityRoute(
+    RoutePaths.communityPlans,
+    RouteNames.communityPlans,
+    (context, state) => CommunityPlansPage(
+      communityId: _id(state),
+      onOpen: (destination) => _openFromHome(context, destination),
+      onBack: () => _closeCommunityPart(context, _id(state)),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _communityRoute(
+    RoutePaths.writePost,
+    RouteNames.writePost,
+    isTask: true,
+    (context, state) => WritePostPage(
+      communityId: _id(state),
+      onClose: () => _closeCommunityPart(context, _id(state)),
+      onFinishProfile: () => _finishProfile(context),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _communityRoute(
+    RoutePaths.editCommunity,
+    RouteNames.editCommunity,
+    (context, state) => EditCommunityPage(
+      communityId: _id(state),
+      onOpen: (destination) => _openFromHome(context, destination),
+      onBack: () => _closeCommunityPart(context, _id(state)),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _communityRoute(
+    RoutePaths.communityAnswer,
+    RouteNames.communityAnswer,
+    isTask: true,
+    isKnown: (state) => _answer(state) != null,
+    (context, state) => CommunityAnswerPage(
+      communityId: _id(state),
+      answer: _answer(state)!,
+      onClose: () => _closeCommunityPart(context, _id(state)),
+      onFinishProfile: () => _finishProfile(context),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _communityRoute(
+    RoutePaths.communityCover,
+    RouteNames.communityCover,
+    (context, state) => CommunityCoverPage(
+      communityId: _id(state),
+      onBack: () => _closeCommunityPart(context, _id(state)),
+      onFinishProfile: () => _finishProfile(context),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _communityRoute(
+    RoutePaths.post,
+    RouteNames.post,
+    (context, state) => PostPage(
+      postId: _id(state),
+      onOpen: (destination) => _openFromHome(context, destination),
+      onBack: () => _back(context, RouteNames.home),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+];
+
+Widget _makeCommunity(BuildContext context, {String? draftId}) =>
+    MakeCommunityPage(
+      draftId: draftId,
+      onOpen: (destination) => _openFromHome(context, destination),
+      onClose: () => _back(context, RouteNames.home),
+      // The page of a draft lies under this one.
+      onOpenCommunity: (id) => draftId != null
+          ? _closeCommunityPart(context, id)
+          : context.pushReplacementNamed(
+              RouteNames.item,
+              pathParameters: {'type': ItemType.community.name, 'id': id},
+            ),
+      onFinishProfile: () => _finishProfile(context),
+      onSessionEnded: () => _endSession(context),
+    );
+
+/// One page about communities. A task comes up from below and is closed,
+/// any other page slides in.
+GoRoute _communityRoute(
+  String path,
+  String name,
+  Widget Function(BuildContext context, GoRouterState state) page, {
+  bool isTask = false,
+  bool Function(GoRouterState state)? isKnown,
+}) => GoRoute(
+  path: path,
+  name: name,
+  redirect: (context, state) => isKnown?.call(state) ?? true
+      ? _onlyWithDiscovery(context, state)
+      : RoutePaths.home,
+  pageBuilder: (context, state) => MaterialPage(
+    key: state.pageKey,
+    fullscreenDialog: isTask,
+    child: page(context, state),
+  ),
+);
+
+String _id(GoRouterState state) => state.pathParameters['id']!;
+
+CommunityAnswer? _answer(GoRouterState state) =>
+    CommunityAnswer.values.asNameMap()[state.pathParameters['answer']];
+
+/// Goes back to the page of the community, also when only its address was
+/// opened.
+void _closeCommunityPart(BuildContext context, String id) => context.canPop()
+    ? context.pop()
+    : context.goNamed(
+        RouteNames.item,
+        pathParameters: {'type': ItemType.community.name, 'id': id},
       );
 
 /// Marks the profile opened by the news that the photo was approved.
@@ -1073,12 +1317,15 @@ void _openItem(BuildContext context, ItemRef item, {DiscoveryItem? preview}) =>
       extra: preview,
     );
 
-/// Which list the address names, or null for an unknown one. People have a
-/// page of their own, with more than a list.
+/// Which list the address names, or null for an unknown one. People and
+/// communities have a tab of their own, with more than a list.
 HomeSection? _section(GoRouterState state) {
   final section = HomeSection.values
       .asNameMap()[state.pathParameters['section']];
-  return section == HomeSection.people ? null : section;
+  return switch (section) {
+    HomeSection.people || HomeSection.communities => null,
+    _ => section,
+  };
 }
 
 /// Which thing the address names, or null for an unknown kind.

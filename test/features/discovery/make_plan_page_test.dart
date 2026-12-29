@@ -362,6 +362,8 @@ void main() {
     await tap(tester, 'Invited people');
     expect(find.text('Weekend Cyclists'), findsNothing);
     await tap(tester, 'My community');
+    // They are in more than one, so they say which.
+    await tap(tester, 'Weekend Cyclists');
     await tap(tester, 'See how it looks');
     await tap(tester, 'Publish');
     expect(maker.sent!.visibility, PlanVisibility.community);

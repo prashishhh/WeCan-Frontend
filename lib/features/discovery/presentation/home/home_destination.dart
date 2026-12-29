@@ -3,6 +3,7 @@ import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/own_entry.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
+import 'package:we_can/features/discovery/domain/plan_form.dart';
 
 /// The rows of the home page, in their order.
 enum HomeSection {
@@ -162,7 +163,10 @@ final class PlanDestination extends HomeDestination {
 
 /// The questions that make a new activity or event.
 final class MakePlanDestination extends HomeDestination {
-  const MakePlanDestination();
+  const MakePlanDestination({this.community});
+
+  /// The community it is made for. The person can still choose another.
+  final PlanLink? community;
 }
 
 /// Everything the person takes part in.
@@ -199,4 +203,58 @@ final class PlanPartDestination extends HomeDestination {
 
   final ItemRef plan;
   final PlanPart part;
+}
+
+/// The questions that make a new community.
+final class MakeCommunityDestination extends HomeDestination {
+  const MakeCommunityDestination();
+}
+
+/// The pages behind the page of a community.
+enum CommunityPart {
+  about,
+
+  /// Who is in it, and who waits for an answer.
+  people,
+  requests,
+
+  /// Inviting connections.
+  invite,
+
+  /// Its activities and events.
+  plans,
+
+  /// Writing to everybody in it.
+  write,
+
+  /// The answers, to change them one by one.
+  edit,
+  cover,
+
+  /// The questions of a draft.
+  draft,
+}
+
+final class CommunityPartDestination extends HomeDestination {
+  const CommunityPartDestination(this.communityId, this.part);
+
+  final String communityId;
+  final CommunityPart part;
+}
+
+/// What can be changed about a community, one by one.
+enum CommunityAnswer { name, about, rules, kind, place, visibility, joining }
+
+final class CommunityAnswerDestination extends HomeDestination {
+  const CommunityAnswerDestination(this.communityId, this.answer);
+
+  final String communityId;
+  final CommunityAnswer answer;
+}
+
+/// Something written in a community, with the replies to it.
+final class PostDestination extends HomeDestination {
+  const PostDestination(this.postId);
+
+  final String postId;
 }

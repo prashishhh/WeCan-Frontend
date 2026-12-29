@@ -70,6 +70,20 @@ class PersonRow extends StatelessWidget {
       runSpacing: AppSpacing.small,
       children: actions,
     );
+    final more = onMore == null
+        ? null
+        : Pressable(
+            onTap: onMore,
+            label: AppLocalizations.of(context).nowMoreAbout(name),
+            radius: AppRadius.pill,
+            child: SizedBox.square(
+              dimension: AppSpacing.minTapTarget,
+              child: Center(child: AppIcon(AppIcons.more, color: secondary)),
+            ),
+          );
+    final tappable = onTap == null
+        ? MergeSemantics(child: words)
+        : Pressable(onTap: onTap, radius: AppRadius.small, child: words);
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.mediumLarge),
       child: Row(
@@ -91,31 +105,43 @@ class PersonRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: AppSpacing.small,
               children: [
-                if (onTap == null)
-                  MergeSemantics(child: words)
+                if (isStacked && more != null)
+                  // The answers below then have the whole width.
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: tappable),
+                      more,
+                    ],
+                  )
                 else
-                  Pressable(
-                    onTap: onTap,
-                    radius: AppRadius.small,
-                    child: words,
-                  ),
+                  tappable,
                 if (isStacked && actions.isNotEmpty) buttons,
               ],
             ),
           ),
           if (!isStacked && actions.isNotEmpty) buttons,
-          if (onMore != null)
-            Pressable(
-              onTap: onMore,
-              label: AppLocalizations.of(context).nowMoreAbout(name),
-              radius: AppRadius.pill,
-              child: SizedBox.square(
-                dimension: AppSpacing.minTapTarget,
-                child: Center(child: AppIcon(AppIcons.more, color: secondary)),
-              ),
-            ),
+          if (!isStacked) ?more,
         ],
       ),
     );
   }
+}
+
+/// How somebody stands, in the place of a button.
+class PersonStanding extends StatelessWidget {
+  const PersonStanding(this.word, {super.key});
+
+  final String word;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Text(
+      word,
+      style: AppTypography.subheadline
+          .withWeight(FontWeight.w600)
+          .style(AppPanelColors.of(context).secondary),
+    ),
+  );
 }

@@ -24,8 +24,8 @@ List<ItemFact> factsOf(ItemDetails details, DiscoveryText text) {
       : (label: label, value: value, link: link);
   return switch (details) {
     // Plans have a page of their own, see `planFactsOf`.
-    ActivityDetails() || EventDetails() => const [],
-    CommunityDetails() => [?fact(strings.factRules, details.rules)],
+    // Communities have one too.
+    ActivityDetails() || EventDetails() || CommunityDetails() => const [],
     PlaceDetails(:final openingHours, :final facilities) => [
       ?fact(
         strings.factHours,
@@ -56,11 +56,10 @@ String _sentence(Iterable<String> parts) =>
 String? byLineOf(ItemDetails details, DiscoveryText text) {
   final strings = text.strings;
   switch (details) {
-    case CommunityDetails(:final area):
-      return area == null
-          ? strings.communityEverywhere
-          : strings.communityIn(area.name);
-    case PlaceDetails() || ActivityDetails() || EventDetails():
+    case PlaceDetails() ||
+        ActivityDetails() ||
+        EventDetails() ||
+        CommunityDetails():
       return null;
     case OpportunityDetails(:final item):
       return strings.opportunityFrom(item.publisherName);

@@ -65,10 +65,25 @@ extension NotificationWords on AppNotification {
     NotificationKind.eventCoverApproved ||
     NotificationKind.eventCoverRefused => _planPart(PlanPart.cover),
     NotificationKind.eventUpdated => _planPart(PlanPart.updates),
+    NotificationKind.communityRequested => _communityPart(
+      CommunityPart.requests,
+    ),
+    NotificationKind.communityCoverApproved ||
+    NotificationKind.communityCoverRefused => _communityPart(
+      CommunityPart.cover,
+    ),
+    NotificationKind.communityReplied when subjectId != null => PostDestination(
+      subjectId!,
+    ),
     _ => switch (subject) {
       final subject? => RefDestination(subject.ref),
       null => null,
     },
+  };
+
+  HomeDestination? _communityPart(CommunityPart part) => switch (subject) {
+    final subject? => CommunityPartDestination(subject.ref.id, part),
+    null => null,
   };
 
   HomeDestination? _planPart(PlanPart part) => switch (subject) {

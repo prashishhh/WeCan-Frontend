@@ -17,12 +17,12 @@ class PeopleLayout<T> extends StatelessWidget {
   const PeopleLayout({
     required this.bar,
     required this.headline,
-    required this.line,
     required this.list,
     required this.itemBuilder,
     required this.onRefresh,
     required this.onLoadMore,
     required this.onFinishProfile,
+    this.line,
     this.faces,
     this.chips,
     this.empty,
@@ -36,7 +36,7 @@ class PeopleLayout<T> extends StatelessWidget {
 
   /// Such as "2 seats left".
   final String headline;
-  final String line;
+  final String? line;
   final Widget? faces;
 
   /// What the list can be narrowed to, from edge to edge.
@@ -129,6 +129,7 @@ class PeopleLayout<T> extends StatelessWidget {
 
   Widget _top(BuildContext context) {
     final colors = AppPanelColors.of(context);
+    final line = this.line;
     final faces = this.faces;
     return PageInset(
       child: Padding(
@@ -152,10 +153,11 @@ class PeopleLayout<T> extends StatelessWidget {
                 ),
               ),
             ),
-            Text(
-              line,
-              style: AppTypography.callout.style(colors.onFeatureSecondary),
-            ),
+            if (line != null)
+              Text(
+                line,
+                style: AppTypography.callout.style(colors.onFeatureSecondary),
+              ),
             if (faces != null)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.medium),

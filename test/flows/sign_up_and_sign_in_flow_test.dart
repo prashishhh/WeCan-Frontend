@@ -11,6 +11,7 @@ import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/photos/photo_picker.dart';
 import 'package:we_can/core/time/clock.dart';
 import 'package:we_can/features/discovery/data/demo_chat_repository.dart';
+import 'package:we_can/features/discovery/data/demo_community_repository.dart';
 import 'package:we_can/features/discovery/data/demo_connection_repository.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
 import 'package:we_can/features/discovery/data/demo_item_repository.dart';
@@ -69,6 +70,7 @@ void main() {
       isNewcomer: isNewcomer,
     );
     final items = DemoItemRepository(discovery);
+    final communities = DemoCommunityRepository(discovery);
     tester.view.physicalSize = const Size(393, 852);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -106,6 +108,9 @@ void main() {
               DemoConnectionRepository(discovery),
             ),
             peopleViewStoreProvider.overrideWithValue(FakePeopleViewStore()),
+            communityPostsProvider.overrideWithValue(communities),
+            communityPeopleProvider.overrideWithValue(communities),
+            communityMakerProvider.overrideWithValue(communities),
             planMakerProvider.overrideWithValue(DemoPlanMaker(discovery)),
             planHostProvider.overrideWithValue(DemoPlanHost(discovery)),
             planFormStoreProvider.overrideWithValue(planForms),
@@ -339,14 +344,21 @@ void main() {
     await tap(find.bySemanticsLabel('Back').last);
 
     // Communities are a tab; joining one moves it to the person's own.
-    await tap(find.text('Communities').last);
-    await tap(find.text('Trail Walkers'));
-    await tap(find.text('Join'));
-    await tap(find.bySemanticsLabel('Close').last);
-    expect(find.text('You are a member'), findsNWidgets(2));
+    await tester.tap(find.text('Communities').last);
+    await wait(tester, 20);
+    await tap(find.text('Trail Walkers').last);
+    await tap(find.text('Ask to join'));
+    expect(find.text('Before you join'), findsOneWidget);
+    await tap(find.text('Ask to join').last);
+    expect(
+      find.text('You asked to join. An admin will answer.'),
+      findsOneWidget,
+    );
+    await tap(find.bySemanticsLabel('Back').last);
+    expect(find.text('86 members'), findsNothing);
 
     // People have a page of their own, so this address leads home.
-    final router = GoRouter.of(tester.element(find.text('Trail Walkers')));
+    final router = GoRouter.of(tester.element(find.text('Home Bakers').last));
     unawaited(router.push('/lists/people'));
     await wait(tester, 20);
     expect(find.text('Free right now?'), findsOneWidget);
@@ -569,8 +581,9 @@ void main() {
     await tester.enterText(find.byType(TextField), 'trail');
     await wait(tester, 20);
     await tap(find.text('Trail Walkers'));
-    await tap(find.bySemanticsLabel('Save'));
-    await tap(find.bySemanticsLabel('Close').last);
+    await tap(find.bySemanticsLabel('More about Trail Walkers'));
+    await tap(find.text('Save'));
+    await tap(find.bySemanticsLabel('Back').last);
     // What was typed is never part of an address.
     expect(router.state.uri.toString(), '/search');
     await tap(find.bySemanticsLabel('Back').last);

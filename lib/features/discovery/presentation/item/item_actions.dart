@@ -43,7 +43,7 @@ mixin ItemActions<T extends ConsumerStatefulWidget> on ActionRunner<T> {
     if (!mounted) return;
     switch (choice) {
       case SafetyChoice.report:
-        await _report();
+        await reportItem();
       case SafetyChoice.block:
         await _block(titleOf(item));
       case null:
@@ -51,7 +51,7 @@ mixin ItemActions<T extends ConsumerStatefulWidget> on ActionRunner<T> {
     }
   }
 
-  Future<void> _report() async {
+  Future<void> reportItem() async {
     final reason = await chooseReportReason(context, type: itemRef.type);
     if (reason == null || !mounted) return;
     final sent = await run(
