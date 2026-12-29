@@ -11,7 +11,7 @@ From top to bottom:
 | Part | From | Rule |
 | --- | --- | --- |
 | Area, saved, notifications, profile | `area`, `unread` | "99+" from 100. They open [Saved](SAVED.md) and [Notifications](NOTIFICATIONS.md). "All Nepal" without an area. |
-| Search | — | A button to the [search page](SEARCH.md). People cannot be searched for, so the hint leaves them out. |
+| Search | — | A round button at the top that opens the [search page](SEARCH.md). People cannot be searched for, so its label leaves them out. |
 | We Can Now | `nowSession` | "I'm free", or the person's own session with a ring; a full ring is two hours |
 | Finish your profile | `missing` | Only while something is missing |
 | Shortcuts | The lists below | One for each list that is switched on |

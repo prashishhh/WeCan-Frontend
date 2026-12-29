@@ -10,7 +10,6 @@ import 'package:we_can/features/discovery/presentation/home/home_destination.dar
 import 'package:we_can/features/discovery/presentation/home/widgets/finish_profile_card.dart';
 import 'package:we_can/features/discovery/presentation/home/widgets/home_header.dart';
 import 'package:we_can/features/discovery/presentation/home/widgets/home_row.dart';
-import 'package:we_can/features/discovery/presentation/home/widgets/home_search_button.dart';
 import 'package:we_can/features/discovery/presentation/home/widgets/next_plans.dart';
 import 'package:we_can/features/discovery/presentation/home/widgets/now_card.dart';
 import 'package:we_can/features/discovery/presentation/home/widgets/section_shortcuts.dart';
@@ -57,9 +56,6 @@ class HomeContent extends ConsumerWidget {
         ),
         SliverList.list(
           children: [
-            _inset(
-              HomeSearchButton(onTap: () => onOpen(const SearchDestination())),
-            ),
             if (home.nowIsOn)
               _inset(
                 NowCard(

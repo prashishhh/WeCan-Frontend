@@ -5,6 +5,7 @@ import 'package:we_can/design_system/tokens/app_radius.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/design_system/widgets/feedback/pressable.dart';
+import 'package:we_can/design_system/widgets/media/app_icon.dart';
 
 /// One line to search in, with a word that clears it once there is text.
 ///
@@ -34,6 +35,11 @@ class SearchField extends StatelessWidget {
   /// with its vowel sign can be more than one.
   final int longest;
 
+  static const _icon = 20.0;
+
+  /// From here on the words need the room of the icon.
+  static const _largeText = 1.5;
+
   void _clear() {
     controller.clear();
     onChanged('');
@@ -50,9 +56,13 @@ class SearchField extends StatelessWidget {
         color: colors.card,
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
-      padding: const EdgeInsetsDirectional.only(start: AppSpacing.mediumLarge),
+      padding: const EdgeInsetsDirectional.only(start: AppSpacing.medium),
       child: Row(
         children: [
+          if (MediaQuery.textScalerOf(context).scale(1) < _largeText) ...[
+            AppIcon(AppIcons.search, size: _icon, color: colors.secondary),
+            const SizedBox(width: AppSpacing.smallMedium),
+          ],
           Expanded(
             child: Semantics(
               label: label,
