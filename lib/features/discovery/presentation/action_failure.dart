@@ -7,6 +7,9 @@ enum ActionRefusal {
   /// The profile has to be finished before anybody can take part.
   profileIncomplete,
 
+  /// Others have to be able to see the profile first.
+  profileHidden,
+
   /// The page is out of date, for example because the last seat went. It
   /// loads again and the button then says how it stands.
   changed,
@@ -16,6 +19,7 @@ enum ActionRefusal {
 
   static ActionRefusal of(AppException error) => switch (error.code) {
     'profile_incomplete' => profileIncomplete,
+    'profile_hidden' => profileHidden,
     'activity_full' ||
     'activity_closed' ||
     'already_connected' ||
@@ -62,7 +66,6 @@ String actionFailureText(AppException error, AppLocalizations strings) {
     'contact_details_not_allowed' => strings.noteNoContactDetails,
     'now_matched' => strings.nowMatchedFirst,
     'now_paused' => strings.nowPausedFirst,
-    'profile_hidden' => strings.actionProfileHidden,
     'saved_list_full' => strings.savedListFull,
     'invalid_note' || 'text_not_allowed' => strings.applyTextNotAllowed,
     'already_applied' ||

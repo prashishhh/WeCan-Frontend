@@ -50,13 +50,14 @@ Saying "I'm free right now" for up to two hours, finding others who are, and mee
 | --- | --- |
 | 404 on the main page | "Not available right now": We Can Now is switched off |
 | 404 on a person or request | "This is no longer available", and a way to the others |
-| 409 `profile_incomplete` | Offers to finish the profile |
+| 409 `profile_incomplete` | Offers to finish the [profile](PROFILE.md) |
 | 409 `now_already_active`, `now_ended`, `now_not_longer`, `invitation_closed` | Says that something changed and loads again |
 | 409 `already_invited` | Shows "Asked" |
 | 409 `now_matched`, `now_paused` | Says to show oneself again first |
 | 409 `now_unavailable` | Says that it is not possible right now |
 | 400 `contact_details_not_allowed`, `text_not_allowed`, `invalid_note` | Says so under the note |
-| 409 `profile_hidden`, 429, no connection | Says so in one sentence |
+| 409 `profile_hidden` | Offers to show the profile |
+| 429, no connection | Says so in one sentence |
 | 401 | Back to Get started, "session ended" |
 
 ## Where things are

@@ -68,8 +68,12 @@ class HomeContent extends ConsumerWidget {
             if (!home.profileIsComplete)
               _inset(
                 FinishProfileCard(
-                  missing: home.missing,
-                  onTap: () => onOpen(const FinishProfileDestination()),
+                  open: data.openSteps,
+                  onTap: () => onOpen(
+                    data.openSteps.isEmpty
+                        ? const ProfileDestination()
+                        : const FinishProfileDestination(),
+                  ),
                 ),
               ),
             if (rows.isNotEmpty)

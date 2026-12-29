@@ -4,6 +4,7 @@ import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
 import 'package:we_can/features/discovery/data/demo_groups.dart';
 import 'package:we_can/features/discovery/data/demo_participation.dart';
 import 'package:we_can/features/discovery/data/demo_plan.dart';
+import 'package:we_can/features/discovery/data/demo_text_check.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/domain/plan_form.dart';
 import 'package:we_can/features/discovery/domain/plan_maker.dart';
@@ -20,8 +21,6 @@ final class DemoPlanMaker implements PlanMaker {
 
   static const _activitiesADay = 5;
   static const _eventsADay = 3;
-
-  static final _contact = RegExp(r'\d{7,}|@|https?:|www\.');
 
   /// How many were made. One that was given up still counts.
   final _made = {for (final type in PlanType.values) type: 0};
@@ -46,13 +45,7 @@ final class DemoPlanMaker implements PlanMaker {
 
   /// Refuses what the backend would refuse in the words.
   void _check(PlanForm form) {
-    if (_discovery.isNewcomer) {
-      throw const AppException(
-        AppFailure.validation,
-        statusCode: 409,
-        code: 'profile_incomplete',
-      );
-    }
+    _discovery.needProfile();
     for (final (field, text) in [
       ('title', form.title),
       ('description', form.description),
@@ -62,7 +55,7 @@ final class DemoPlanMaker implements PlanMaker {
       ),
       ('costNote', form.costNote),
     ]) {
-      if (!_contact.hasMatch(text)) continue;
+      if (!demoContactDetails.hasMatch(text)) continue;
       throw AppException(
         AppFailure.validation,
         statusCode: 400,

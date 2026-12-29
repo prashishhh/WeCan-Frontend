@@ -9,15 +9,12 @@ import 'package:we_can/design_system/widgets/media/app_icon.dart';
 import 'package:we_can/features/discovery/domain/profile_step.dart';
 
 /// Says how many answers the profile still needs, with one bar for each of
-/// its steps. Shown only while something is missing.
+/// its steps. With no step left it says that the photo is being checked.
 class FinishProfileCard extends StatelessWidget {
-  const FinishProfileCard({
-    required this.missing,
-    required this.onTap,
-    super.key,
-  });
+  const FinishProfileCard({required this.open, required this.onTap, super.key});
 
-  final List<ProfileStep> missing;
+  /// The steps the person still has to do.
+  final List<ProfileStep> open;
   final VoidCallback onTap;
 
   static const _barHeight = 4.0;
@@ -27,7 +24,8 @@ class FinishProfileCard extends StatelessWidget {
     final strings = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final colors = AppPanelColors.of(context);
-    final done = ProfileStep.values.length - missing.length;
+    final isChecking = open.isEmpty;
+    final done = ProfileStep.values.length - open.length;
     return Pressable(
       onTap: onTap,
       radius: AppRadius.card,
@@ -45,39 +43,44 @@ class FinishProfileCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    strings.profileFinish,
+                    isChecking
+                        ? strings.homePhotoChecking
+                        : strings.profileFinish,
                     style: AppTypography.callout
                         .withWeight(FontWeight.w600)
                         .style(scheme.onSurface),
                   ),
                   Text(
-                    strings.profileStepsLeft(missing.length),
+                    isChecking
+                        ? strings.homePhotoCheckingBody
+                        : strings.profileStepsLeft(open.length),
                     style: AppTypography.subheadline.style(colors.secondary),
                   ),
-                  const SizedBox(height: AppSpacing.small),
-                  Row(
-                    spacing: AppSpacing.extraSmall,
-                    children: [
-                      for (
-                        var step = 0;
-                        step < ProfileStep.values.length;
-                        step++
-                      )
-                        Expanded(
-                          child: SizedBox(
-                            height: _barHeight,
-                            child: DecoratedBox(
-                              decoration: ShapeDecoration(
-                                color: step < done
-                                    ? scheme.primary
-                                    : scheme.outlineVariant,
-                                shape: const StadiumBorder(),
+                  if (!isChecking) const SizedBox(height: AppSpacing.small),
+                  if (!isChecking)
+                    Row(
+                      spacing: AppSpacing.extraSmall,
+                      children: [
+                        for (
+                          var step = 0;
+                          step < ProfileStep.values.length;
+                          step++
+                        )
+                          Expanded(
+                            child: SizedBox(
+                              height: _barHeight,
+                              child: DecoratedBox(
+                                decoration: ShapeDecoration(
+                                  color: step < done
+                                      ? scheme.primary
+                                      : scheme.outlineVariant,
+                                  shape: const StadiumBorder(),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
-                  ),
+                      ],
+                    ),
                 ],
               ),
             ),

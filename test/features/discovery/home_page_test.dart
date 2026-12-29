@@ -19,6 +19,7 @@ import 'package:we_can/features/discovery/domain/discovery_repository.dart';
 import 'package:we_can/features/discovery/domain/now_session.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/domain/photo_links.dart';
+import 'package:we_can/features/discovery/domain/profile_photo.dart';
 import 'package:we_can/features/discovery/domain/profile_step.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
@@ -27,6 +28,7 @@ import 'package:we_can/features/discovery/presentation/shell/home_shell.dart';
 
 import 'fake_discovery_repository.dart';
 import 'fake_plan_repository.dart';
+import 'fake_profile_repository.dart';
 import 'now_samples.dart';
 
 const _bharatpur = Area(
@@ -56,6 +58,7 @@ void main() {
   late List<HomeDestination> opened;
   late int sessionsEnded;
   late _LinkOpener links;
+  late FakeProfileRepository profile;
 
   setUpAll(() async {
     // Real letters, so overflow checks mean something.
@@ -72,6 +75,7 @@ void main() {
     opened = [];
     sessionsEnded = 0;
     links = _LinkOpener();
+    profile = FakeProfileRepository();
   });
 
   Future<void> show(
@@ -97,6 +101,7 @@ void main() {
                 : FakePlanRepository(),
           ),
           externalLinkOpenerProvider.overrideWithValue(links),
+          profileRepositoryProvider.overrideWithValue(profile),
         ],
         child: MaterialApp(
           theme: theme ?? AppTheme.light,
@@ -227,6 +232,27 @@ void main() {
     expect(find.text('Nothing planned yet'), findsNothing);
     await tester.tap(find.text('Finish your profile'));
     expect(opened.single, isA<FinishProfileDestination>());
+  });
+
+  testWidgets('a photo that is being checked is no step', (tester) async {
+    profile.kept = [samplePhoto('p1', state: PhotoState.waiting)];
+    final repository = FakeDiscoveryRepository(
+      const DiscoveryHome(
+        area: null,
+        missing: [ProfileStep.bio, ProfileStep.photo],
+      ),
+    );
+    await show(tester, repository);
+    expect(find.textContaining('One short step left'), findsOneWidget);
+
+    repository.answer = const DiscoveryHome(
+      area: null,
+      missing: [ProfileStep.photo],
+    );
+    await tester.pumpWidget(const SizedBox());
+    await show(tester, repository);
+    await tester.tap(find.text('We are checking your photo'));
+    expect(opened.single, isA<ProfileDestination>());
   });
 
   testWidgets('counts unread notifications up to 99', (tester) async {

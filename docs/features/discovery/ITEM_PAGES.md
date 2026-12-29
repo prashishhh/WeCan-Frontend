@@ -44,7 +44,8 @@ Each `ItemDetails` decides in `offer` what its button says. The backend checks e
 | --- | --- |
 | 409 `profile_incomplete` | Offers to finish the profile |
 | 409 because it filled up, started, closed or was answered | Says that something changed and loads the page again |
-| 409 `profile_hidden`, 409 `saved_list_full`, 429, no connection | Says so in one sentence |
+| 409 `profile_hidden` | Offers to show the [profile](PROFILE.md) |
+| 409 `saved_list_full`, 429, no connection | Says so in one sentence |
 | 400 `text_not_allowed` on an application | Says so in the sheet and keeps the words |
 | 404 when opening | "Not available", without a reason, as the backend gives none |
 | 401 | Back to Get started, "session ended" |
@@ -73,7 +74,3 @@ Run the demo as the [home page](HOME.md#trying-it) says. Badminton asks its host
 ## Tests
 
 `test/features/discovery/item_rules_test.dart` covers the button, the reasons and the opening hours. `item_page_test.dart` covers each action, its refusals, both credits, and every page on a small phone with large text. `test/core` covers the links.
-
-## Open
-
-- Finishing the profile has no page yet.

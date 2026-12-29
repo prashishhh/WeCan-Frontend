@@ -444,7 +444,7 @@
   "nowOffTitle": "Not available right now",
   "nowOffBody": "We Can Now is switched off for the moment. Everything else works as usual.",
   "nowHiddenProfileTitle": "Show your profile to take part",
-  "nowHiddenProfileBody": "Your profile is hidden. Show it in People, and you can see who is free.",
+  "nowHiddenProfileBody": "Your profile is hidden. Show it, and you can see who is free.",
   "nowToday": "Today near you",
   "nowSafetyTip": "Meet in a public place, and tell a friend.",
   "nowRequestsLeft": "{count, plural, =1{1 request left.} other{{count} requests left.}}",
@@ -1254,7 +1254,7 @@
   "actionOffline": "You're offline. Check your connection and try again.",
   "actionTooMany": "That's a lot for now. Try again later.",
   "actionGone": "This isn't available any more.",
-  "actionProfileHidden": "Your profile is hidden. Show it in People first.",
+  "actionProfileHidden": "Others cannot find you while your profile is hidden.",
   "actionChanged": "Something changed here. This is how it looks now.",
   "actionNotNow": "You can't do that right now.",
   "savedListFull": "Your saved list is full. Remove something first.",
@@ -1971,6 +1971,357 @@
         "type": "String"
       },
       "numbers": {
+        "type": "String"
+      }
+    }
+  },
+  "homePhotoChecking": "We are checking your photo",
+  "homePhotoCheckingBody": "It takes up to 24 hours. Then you can meet people.",
+  "profileEdit": "Edit profile",
+  "profileMenu": "More about your profile",
+  "profileVisible": "Others can see you. This is how you look to them.",
+  "profileOnlyYou": "Only you can see this.",
+  "profileHidden": "Hidden",
+  "profileShow": "Show my profile",
+  "profileHide": "Hide my profile",
+  "profileHideTitle": "Hide your profile?",
+  "profileHideBody": "People can no longer find you, and your free time ends. Your connections, chats and plans stay.",
+  "profileKeepVisible": "Keep it visible",
+  "profileNowHidden": "Your profile is hidden.",
+  "profileNowVisible": "Others can find you now.",
+  "profileChecking": "We are checking your photo",
+  "profileCheckingBody": "It takes up to 24 hours.",
+  "profileTryAnother": "Try another",
+  "profileAddYour": "Add your",
+  "profilePhotoWord": "photo",
+  "profileMeeting": "People want to know who they are meeting.",
+  "profileOnceChecked": "Others can see you once we have checked it.",
+  "profileFinishYours": "Finish your profile",
+  "profileGoOn": "Go on",
+  "profileLeft": "left",
+  "profileAnswersSaved": "Your answers so far are saved.",
+  "profileReady": "You are ready",
+  "profileReadyBody": "Your photo is approved. Show your profile, and people can find you and ask to meet.",
+  "profileStayHiddenNow": "Stay hidden for now",
+  "profileAdd": "Add",
+  "profileAbout": "About you",
+  "profileLookingFor": "Looking for",
+  "profileInto": "Into",
+  "profileSpeaks": "Speaks",
+  "profileUsername": "Username",
+  "profileCity": "City",
+  "profileLanguages": "Languages",
+  "profileNames": "Name and username",
+  "profilePhotos": "Photos",
+  "profileSignOutTitle": "Sign out?",
+  "profileSignOutBody": "You can sign in again any time. Nothing is deleted.",
+  "profileStaySignedIn": "Stay signed in",
+  "profileShowAge": "Show my age",
+  "save": "Save",
+  "profileAboutHint": "What do you enjoy? What would you say yes to?",
+  "profileIntentsHint": "Choose as many as you like.",
+  "profileChooseOne": "Choose at least one. Others can see your profile.",
+  "profileInterestsTitle": "What are you into?",
+  "profileLanguagesTitle": "What do you speak?",
+  "profileCityTitle": "Where do you live?",
+  "profileCityHint": "Only the city is shown, never where you are.",
+  "profileBioContact": "Leave out phone numbers, emails and links. Everyone can read this.",
+  "profileBioWords": "Some words can't be used here. Change the text and try again.",
+  "profileKeepTitle": "Keep your changes?",
+  "profileKeepBody": "You changed your answer but have not saved it.",
+  "profileLeaveUnsaved": "Leave without saving",
+  "profileLeaveTitle": "Leave without saving?",
+  "profileLeaveBody": "Your answer cannot be saved like this yet.",
+  "profileKeepWriting": "Go on with it",
+  "profileLater": "Later",
+  "profileNext": "Next",
+  "profileHello": "Say hello",
+  "profileShowYour": "Show your",
+  "profileFace": "face",
+  "profileOnePhoto": "One photo of you",
+  "profileOnePhotoBody": "Clear, bright, and only you or you in front.",
+  "profileByTeam": "Checked by our team",
+  "profileByTeamBody": "Nobody else sees it before that. It takes up to 24 hours.",
+  "profileThatIs": "That is",
+  "profileEverything": "everything",
+  "profileDoneBody": "We check your photo now. It takes up to 24 hours, and we tell you when it is done.",
+  "profileUntilThen": "Until then",
+  "profileUntilThenBody": "Look around, save what you like, and see what is on.",
+  "profileAfterThat": "After that",
+  "profileAfterThatBody": "You can join plans, and choose if people can find you.",
+  "profileLookAround": "Look around",
+  "profileSee": "See my profile",
+  "profileShowTitle": "Show your profile?",
+  "profileShowHint": "You decide, and you can hide it again any time.",
+  "profileOthersSee": "Others see",
+  "profileNobodySees": "Nobody sees",
+  "profileNobodySeesBody": "Your birthday, full name, phone number, email or where you are.",
+  "profileReadUse": "Read how your profile is used",
+  "profileAgree": "Agree and show my profile",
+  "profileStayHidden": "Stay hidden",
+  "profileConsentChanged": "This page has changed. Please read it again.",
+  "profileShowUnavailable": "Profiles can't be shown right now. Try again later.",
+  "profileOneMore": "One more thing first",
+  "profileOneMoreBody": "You need a photo that shows your face before others can see you.",
+  "photosTitle": "Your photos",
+  "photosHint": "Up to four. The first one is what people see first.",
+  "photosFull": "All four places are taken.",
+  "photosNone": "You have no photo yet.",
+  "photosAdd": "Add a photo",
+  "photosSeen": "Others see it",
+  "photosSeenLater": "Others see it once your profile is shown",
+  "photosWaits": "Being checked",
+  "photosWaitsBody": "Up to 24 hours",
+  "photosWaitsReplacing": "Others see your old one until then",
+  "photosRefused": "Not accepted",
+  "photosChange": "Change",
+  "photosFirst": "Make it the first photo",
+  "photosChangeThis": "Change this photo",
+  "photosRemove": "Remove",
+  "photosFaceTitle": "Your first photo has to show your face",
+  "photosFaceBody": "You can keep this one as your second, third or fourth photo.",
+  "ok": "OK",
+  "photosRemoveTitle": "Remove this photo?",
+  "photosRemoveBody": "It is taken away for good.",
+  "photosRemoveYes": "Remove photo",
+  "photosKeep": "Keep it",
+  "photosRemoveFaceTitle": "Remove your only photo of you?",
+  "photosRemoveFaceBody": "Others cannot see your profile until you add another one and we have checked it.",
+  "photosRemoveFaceVisible": "Your profile is hidden until you add another one and we have checked it.",
+  "photosRemoveFaceYes": "Remove and hide me",
+  "photoUse": "Use this photo",
+  "photoOther": "Choose another",
+  "photoTeam": "Our team checks it before others see it.",
+  "photoSending": "Sending your photo…",
+  "photoSent": "We are checking your photo. It takes up to 24 hours.",
+  "photoSmallTitle": "This picture is too small",
+  "photoSmallBody": "Choose a larger one, so people can see you clearly.",
+  "photoManyTitle": "That was a lot of photos",
+  "photoManyBody": "You can add 10 in 24 hours. Try again tomorrow.",
+  "photoYours": "Your photo",
+  "namesTitle": "Your names",
+  "namesName": "Name",
+  "namesNameHint": "What everyone sees. Others may have the same one.",
+  "namesUsernameHint": "Yours alone. It is how people find you.",
+  "namesChange": "Change",
+  "namesNameWait": "After this you can change it again in 14 days.",
+  "namesUsernameRule": "Letters, numbers, _ and . only.",
+  "namesTaken": "Already taken. Try another one.",
+  "namesNameNotAllowed": "This name isn't allowed.",
+  "namesNameInvalid": "Use 1 to 50 letters.",
+  "namesTooSoon": "You changed it a short time ago.",
+  "namesConfirmYes": "Change username",
+  "namesNameChanged": "Your name is changed.",
+  "namesChooseA": "Choose a",
+  "namesNewName": "new name",
+  "namesTakenAway": "Our team removed your last one because it broke our rules.",
+  "namesOthersSee": "Until then others see “WeCan user”.",
+  "namesOthersSeeUsername": "Until then others see a random username.",
+  "namesPickNow": "You can pick a new one right away. Your chats and plans stay as they are.",
+  "namesChoose": "Choose a name",
+  "namesChooseUsername": "Choose a username",
+  "profileAgeCity": "{age}, {city}",
+  "@profileAgeCity": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      },
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "profileStepsWord": "{count, select, 1{One step} 2{Two steps} 3{Three steps} 4{Four steps} 5{Five steps} other{A few steps}}",
+  "@profileStepsWord": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "profileStepsOnlyYou": "{count, select, 1{One step} 2{Two steps} 3{Three steps} 4{Four steps} 5{Five steps} other{A few steps}} left. Only you can see this.",
+  "@profileStepsOnlyYou": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "profileRefused": "{reason, select, notYourself{Your last one did not show you.} unclear{Your last one was too dark or blurred to see you.} objectionable{Your last one broke our rules.} contactDetails{Your last one showed a phone number, an address or a code.} other{Your last one could not be used.}}",
+  "@profileRefused": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "photosReason": "{reason, select, notYourself{It does not show you.} unclear{We could not make you out.} objectionable{It breaks our rules.} contactDetails{It shows a phone number, an address or a code.} other{It could not be used.}}",
+  "@photosReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "photosPlace": "{place, select, 1{First photo} 2{Second photo} 3{Third photo} other{Fourth photo}}",
+  "@photosPlace": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "photosMore": "More about the {photo}",
+  "@photosMore": {
+    "placeholders": {
+      "photo": {
+        "type": "String"
+      }
+    }
+  },
+  "profilePhotoOf": "Photo {index} of {count}",
+  "@profilePhotoOf": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileAgeOn": "Others see: {age}",
+  "@profileAgeOn": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "profileAgeOff": "Only you see this. If you turn it on, others see: {age}",
+  "@profileAgeOff": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "profileChosen": "{count} of {most} chosen",
+  "@profileChosen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "most": {
+        "type": "int"
+      }
+    }
+  },
+  "profileChosenAll": "{most} of {most}. Take one away to add another.",
+  "@profileChosenAll": {
+    "placeholders": {
+      "most": {
+        "type": "int"
+      }
+    }
+  },
+  "profileBioShort": "{left, plural, =1{One more character, please.} other{{left} more characters, please.}}",
+  "@profileBioShort": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStepOf": "{step} of {count}",
+  "@profileStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileOthersSeeAge": "Your name and username, photos, city, about you, what you are looking for, your interests and languages, and your age, {age}.",
+  "@profileOthersSeeAge": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "profileOthersSeeNoAge": "Your name and username, photos, city, about you, what you are looking for, and your interests and languages.",
+  "profileAreaDetail": "{district}, {province}",
+  "@profileAreaDetail": {
+    "placeholders": {
+      "district": {
+        "type": "String"
+      },
+      "province": {
+        "type": "String"
+      }
+    }
+  },
+  "profileNamesBoth": "{name}, @{username}",
+  "@profileNamesBoth": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "profileAt": "@{username}",
+  "@profileAt": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "namesAgain": "You can change it again on {date}.",
+  "@namesAgain": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "namesConfirmTitle": "Change to @{username}?",
+  "@namesConfirmTitle": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "namesConfirmBody": "You can change it again on {date}. Until then nobody can take @{old}, and you can't go back to it.",
+  "@namesConfirmBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "old": {
+        "type": "String"
+      }
+    }
+  },
+  "namesKeep": "Keep @{username}",
+  "@namesKeep": {
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "namesNow": "You are now @{username}",
+  "@namesNow": {
+    "placeholders": {
+      "username": {
         "type": "String"
       }
     }

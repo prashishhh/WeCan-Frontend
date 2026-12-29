@@ -3,13 +3,20 @@ import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/time/clock.dart';
 import 'package:we_can/features/discovery/domain/discovery_home.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
+import 'package:we_can/features/discovery/domain/profile_photo.dart';
+import 'package:we_can/features/discovery/domain/profile_step.dart';
 import 'package:we_can/features/discovery/presentation/area/chosen_area.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/photo_expiry.dart';
 
 /// Everything the home page shows.
 final class HomeData {
-  const HomeData({required this.home, required this.plans, this.ownPhoto});
+  const HomeData({
+    required this.home,
+    required this.plans,
+    this.ownPhoto,
+    this.photoIsChecked = false,
+  });
 
   final DiscoveryHome home;
 
@@ -19,6 +26,17 @@ final class HomeData {
 
   /// The person's own photo, small. Null without one.
   final String? ownPhoto;
+
+  /// Whether the team is looking at the photo the profile needs. The
+  /// backend still calls it missing then, although there is nothing left to
+  /// do about it.
+  final bool photoIsChecked;
+
+  /// What the person still has to do for their profile.
+  List<ProfileStep> get openSteps => [
+    for (final step in home.missing)
+      if (step != ProfileStep.photo || !photoIsChecked) step,
+  ];
 }
 
 /// Supplies the home page's data, and loads it again for another area.
@@ -47,6 +65,9 @@ class HomeController extends AsyncNotifier<HomeData> {
     final home = await repository.home(area: area);
     final plans = await ownPlans;
     final photo = await ownPhoto;
+    final photos = home.missing.contains(ProfileStep.photo)
+        ? await _optional(ref.read(profileRepositoryProvider).photos())
+        : null;
     reloadWhenPhotosExpire(ref, home.photosExpireAt, now());
     return HomeData(
       home: home,
@@ -54,6 +75,7 @@ class HomeController extends AsyncNotifier<HomeData> {
           ? null
           : OwnPlan.upcoming(plans, now: now(), limit: _plans),
       ownPhoto: photo?.small,
+      photoIsChecked: photos?.waitForFace ?? false,
     );
   }
 

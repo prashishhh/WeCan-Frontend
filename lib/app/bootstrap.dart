@@ -17,6 +17,7 @@ import 'package:we_can/features/discovery/data/demo_now_repository.dart';
 import 'package:we_can/features/discovery/data/demo_plan_host.dart';
 import 'package:we_can/features/discovery/data/demo_plan_maker.dart';
 import 'package:we_can/features/discovery/data/demo_plan_repository.dart';
+import 'package:we_can/features/discovery/data/demo_profile_repository.dart';
 import 'package:we_can/features/discovery/data/demo_saved_repository.dart';
 import 'package:we_can/features/discovery/data/demo_search_repository.dart';
 import 'package:we_can/features/discovery/data/secure_plan_form_store.dart';
@@ -35,6 +36,8 @@ import 'package:we_can/features/registration/data/registration_api.dart';
 import 'package:we_can/features/registration/data/registration_vault.dart';
 import 'package:we_can/features/registration/data/remote_registration_repository.dart';
 import 'package:we_can/features/registration/presentation/registration_providers.dart';
+import 'package:we_can/features/users/data/demo_account_names_repository.dart';
+import 'package:we_can/features/users/presentation/users_providers.dart';
 import 'package:we_can/features/welcome/data/preferences_welcome_repository.dart';
 import 'package:we_can/features/welcome/presentation/welcome_providers.dart';
 
@@ -111,6 +114,15 @@ void bootstrap(AppConfig config) {
           planFormStoreProvider.overrideWithValue(SecurePlanFormStore()),
           nowRepositoryProvider.overrideWithValue(DemoNowRepository(demo)),
           chatRepositoryProvider.overrideWithValue(DemoChatRepository(demo)),
+          profileRepositoryProvider.overrideWithValue(
+            DemoProfileRepository(demo),
+          ),
+          accountNamesRepositoryProvider.overrideWithValue(
+            DemoAccountNamesRepository(clock: DateTime.now),
+          ),
+          ownNamesProvider.overrideWith(
+            (ref) => ref.watch(accountNamesProvider.future),
+          ),
           savedRepositoryProvider.overrideWithValue(DemoSavedRepository(demo)),
           notificationRepositoryProvider.overrideWithValue(
             DemoNotificationRepository(demo),
@@ -128,8 +140,8 @@ void bootstrap(AppConfig config) {
   );
 }
 
-/// The licences of the bundled fonts, icons and sample photos ask to travel
-/// with the app. Flutter shows them on the licences page.
+/// The licences of the bundled fonts, icons and sample photos, and of the
+/// list of areas, ask to travel with the app. Flutter shows them on the licences page.
 void _registerLicences() {
   LicenseRegistry.addLicense(() async* {
     for (final (name, file) in const [
@@ -142,6 +154,12 @@ void _registerLicences() {
         name,
       ], await rootBundle.loadString(file));
     }
+    yield const LicenseEntryWithLineBreaks(
+      ['Area data'],
+      'Survey Department of Nepal and OCHA (CC BY 3.0 IGO), '
+      'Nepali Canonical Local Levels and Open Knowledge Nepal (CC BY 4.0), '
+      'modified.',
+    );
   });
 }
 

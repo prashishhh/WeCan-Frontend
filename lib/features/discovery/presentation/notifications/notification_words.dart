@@ -54,9 +54,11 @@ extension NotificationWords on AppNotification {
     // The plan is gone, so there is nothing to open but the page itself.
     NotificationKind.nowPlanCancelled ||
     NotificationKind.nowEnding => const NowDestination(),
-    NotificationKind.photoApproved ||
-    NotificationKind.photoRefused ||
-    NotificationKind.newNameRequired => const ProfileDestination(),
+    NotificationKind.photoApproved => const ProfileDestination(
+      photoWasApproved: true,
+    ),
+    NotificationKind.photoRefused => const ProfileDestination(),
+    NotificationKind.newNameRequired => const NamesDestination(),
     NotificationKind.warningReceived ||
     NotificationKind.contentRemoved => const NoticeDestination(),
     NotificationKind.activityRequested => _planPart(PlanPart.requests),

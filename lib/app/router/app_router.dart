@@ -35,6 +35,14 @@ import 'package:we_can/features/discovery/presentation/now/requests_page.dart';
 import 'package:we_can/features/discovery/presentation/plan/plan_page.dart';
 import 'package:we_can/features/discovery/presentation/plan_people/invite_page.dart';
 import 'package:we_can/features/discovery/presentation/plan_people/plan_people_page.dart';
+import 'package:we_can/features/discovery/presentation/profile/edit_profile_page.dart';
+import 'package:we_can/features/discovery/presentation/profile/finish_profile_page.dart';
+import 'package:we_can/features/discovery/presentation/profile/photos_page.dart';
+import 'package:we_can/features/discovery/presentation/profile/profile_page.dart';
+import 'package:we_can/features/discovery/presentation/profile/profile_part.dart';
+import 'package:we_can/features/discovery/presentation/profile/profile_question_page.dart';
+import 'package:we_can/features/discovery/presentation/profile/show_profile_page.dart';
+import 'package:we_can/features/discovery/presentation/profile/use_photo_page.dart';
 import 'package:we_can/features/discovery/presentation/saved/saved_page.dart';
 import 'package:we_can/features/discovery/presentation/search/search_list_page.dart';
 import 'package:we_can/features/discovery/presentation/search/search_page.dart';
@@ -58,6 +66,11 @@ import 'package:we_can/features/registration/presentation/start/start_registrati
 import 'package:we_can/features/registration/presentation/username/choose_username_screen.dart';
 import 'package:we_can/features/registration/presentation/verify/verify_code_args.dart';
 import 'package:we_can/features/registration/presentation/verify/verify_code_screen.dart';
+import 'package:we_can/features/users/domain/account_names.dart';
+import 'package:we_can/features/users/presentation/names/change_name_page.dart';
+import 'package:we_can/features/users/presentation/names/change_username_page.dart';
+import 'package:we_can/features/users/presentation/names/name_kind.dart';
+import 'package:we_can/features/users/presentation/names/names_page.dart';
 import 'package:we_can/features/welcome/presentation/launch/launch_screen.dart';
 
 /// Supplies the app's router and disposes of it with the app.
@@ -307,11 +320,27 @@ GoRouter createAppRouter({
       GoRoute(
         path: RoutePaths.profile,
         name: RouteNames.profile,
-        builder: (context, state) => _signedInScreen(
-          context,
-          onBack: () => _back(context, RouteNames.home),
+        builder: (context, state) => Consumer(
+          builder: (context, ref, _) =>
+              ref.watch(discoveryRepositoryProvider) == null
+              ? _signedInScreen(
+                  context,
+                  onBack: () => _back(context, RouteNames.home),
+                )
+              : ProfilePage(
+                  photoWasApproved: state.extra == _photoApproved,
+                  onOpen: (part) => _openProfilePart(context, part),
+                  onUsePhoto: (photo) => _usePhoto(context, photo),
+                  onSignOut: () async {
+                    await ref.read(loginRepositoryProvider).signOut();
+                    if (context.mounted) _leaveSignedOut(context);
+                  },
+                  onBack: () => _back(context, RouteNames.home),
+                  onSessionEnded: () => _endSession(context),
+                ),
         ),
       ),
+      ..._profileRoutes,
       GoRoute(
         path: RoutePaths.item,
         name: RouteNames.item,
@@ -432,12 +461,14 @@ GoRouter createAppRouter({
 Widget _signedInScreen(BuildContext context, {VoidCallback? onBack}) =>
     SignedInScreen(
       onBack: onBack,
-      onSignedOut: () {
-        _forgetUnfinishedPlan(context);
-        context.goNamed(RouteNames.startRegistration);
-      },
+      onSignedOut: () => _leaveSignedOut(context),
       onSessionEnded: () => _endSession(context),
     );
+
+void _leaveSignedOut(BuildContext context) {
+  _forgetUnfinishedPlan(context);
+  context.goNamed(RouteNames.startRegistration);
+}
 
 void _endSession(BuildContext context) {
   _forgetUnfinishedPlan(context);
@@ -456,8 +487,15 @@ void _forgetUnfinishedPlan(BuildContext context) => unawaited(
 /// here; until then a short message says that it is not there yet.
 void _openFromHome(BuildContext context, HomeDestination destination) {
   switch (destination) {
-    case ProfileDestination():
-      context.pushNamed(RouteNames.profile);
+    case ProfileDestination(:final photoWasApproved):
+      context.pushNamed(
+        RouteNames.profile,
+        extra: photoWasApproved ? _photoApproved : null,
+      );
+    case FinishProfileDestination():
+      _openProfilePart(context, const FinishPart());
+    case NamesDestination():
+      _openProfilePart(context, const NamesPart());
     case ItemDestination(:final item):
       _openItem(context, ItemRef.of(item), preview: item);
     case PlanDestination(:final plan):
@@ -502,10 +540,7 @@ void _openFromHome(BuildContext context, HomeDestination destination) {
       context.pushNamed(RouteNames.nowRequests);
     case ChatDestination(:final conversationId):
       _openChat(context, conversationId);
-    case FinishProfileDestination() ||
-        NoticeDestination() ||
-        SectionDestination() ||
-        PlansDestination():
+    case NoticeDestination() || SectionDestination() || PlansDestination():
       _showMessage(context, AppLocalizations.of(context).comingSoonBody);
   }
 }
@@ -696,6 +731,180 @@ void _closePlanPart(BuildContext context, ItemRef plan) => context.canPop()
         RouteNames.item,
         pathParameters: {'type': plan.type.name, 'id': plan.id},
       );
+
+/// Marks the profile opened by the news that the photo was approved.
+const _photoApproved = 'photoApproved';
+
+void _openProfilePart(BuildContext context, ProfilePart part) {
+  switch (part) {
+    case EditPart():
+      context.pushNamed(RouteNames.editProfile);
+    case QuestionPart(:final question):
+      context.pushNamed(
+        RouteNames.profileQuestion,
+        pathParameters: {'question': question.name},
+      );
+    case PhotosPart():
+      context.pushNamed(RouteNames.profilePhotos);
+    case NamesPart():
+      context.pushNamed(RouteNames.names);
+    case FinishPart():
+      context.pushNamed(RouteNames.finishProfile);
+    case ShowPart():
+      context.pushNamed(RouteNames.showProfile);
+  }
+}
+
+Future<bool> _usePhoto(BuildContext context, ChosenPhoto photo) async =>
+    await context.pushNamed<bool>(RouteNames.usePhoto, extra: photo) ?? false;
+
+/// The pages behind the person's own profile.
+final _profileRoutes = [
+  GoRoute(
+    path: RoutePaths.editProfile,
+    name: RouteNames.editProfile,
+    redirect: _onlyWithDiscovery,
+    builder: (context, state) => EditProfilePage(
+      onOpen: (part) => _openProfilePart(context, part),
+      onBack: () => _back(context, RouteNames.profile),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _profileTask(
+    RoutePaths.profileQuestion,
+    RouteNames.profileQuestion,
+    isKnown: (state) => ProfileQuestion.values.asNameMap().containsKey(
+      state.pathParameters['question'],
+    ),
+    fallback: RoutePaths.editProfile,
+    (context, state) => ProfileQuestionPage(
+      question: ProfileQuestion.values.byName(
+        state.pathParameters['question']!,
+      ),
+      onClose: () => _back(context, RouteNames.editProfile),
+      onFinishProfile: () => _finishProfile(context),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  GoRoute(
+    path: RoutePaths.profilePhotos,
+    name: RouteNames.profilePhotos,
+    redirect: _onlyWithDiscovery,
+    builder: (context, state) => PhotosPage(
+      onUsePhoto: (photo) => _usePhoto(context, photo),
+      onBack: () => _back(context, RouteNames.profile),
+      onFinishProfile: () => _finishProfile(context),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _profileTask(
+    RoutePaths.usePhoto,
+    RouteNames.usePhoto,
+    // The picture stays on the phone and travels in memory only.
+    isKnown: (state) => state.extra is ChosenPhoto,
+    fallback: RoutePaths.profilePhotos,
+    (context, state) => UsePhotoPage(
+      photo: state.extra! as ChosenPhoto,
+      onDone: ({required wasSent}) => context.canPop()
+          ? context.pop(wasSent)
+          : context.goNamed(RouteNames.profilePhotos),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _profileTask(
+    RoutePaths.finishProfile,
+    RouteNames.finishProfile,
+    (context, state) => FinishProfilePage(
+      onUsePhoto: (photo) => _usePhoto(context, photo),
+      onClose: () => _back(context, RouteNames.home),
+      onSeeProfile: () => context.pushReplacementNamed(RouteNames.profile),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _profileTask(
+    RoutePaths.showProfile,
+    RouteNames.showProfile,
+    (context, state) => ShowProfilePage(
+      onClose: () => _back(context, RouteNames.profile),
+      onFinishProfile: () =>
+          context.pushReplacementNamed(RouteNames.finishProfile),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  GoRoute(
+    path: RoutePaths.names,
+    name: RouteNames.names,
+    redirect: _onlyWithDiscovery,
+    builder: (context, state) => NamesPage(
+      onChange: (kind, names) => context.pushNamed(
+        RouteNames.changeName,
+        pathParameters: {'kind': kind.name},
+        extra: names,
+      ),
+      onBack: () => _back(context, RouteNames.profile),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _profileTask(
+    RoutePaths.changeName,
+    RouteNames.changeName,
+    // The names travel in memory only. Opened without them, the page that
+    // reads them comes first.
+    isKnown: (state) =>
+        state.extra is AccountNames &&
+        NameKind.values.asNameMap().containsKey(state.pathParameters['kind']),
+    fallback: RoutePaths.names,
+    (context, state) {
+      final names = state.extra! as AccountNames;
+      void close() => _back(context, RouteNames.names);
+      void end() => _endSession(context);
+      return switch (NameKind.values.byName(state.pathParameters['kind']!)) {
+        NameKind.displayName => ChangeNamePage(
+          names: names,
+          onClose: close,
+          onSessionEnded: end,
+        ),
+        NameKind.username => ChangeUsernamePage(
+          names: names,
+          onClose: close,
+          onSessionEnded: end,
+        ),
+      };
+    },
+  ),
+];
+
+/// Something to do about the profile, which comes up from below. Without
+/// what it needs the page at [fallback] opens instead.
+GoRoute _profileTask(
+  String path,
+  String name,
+  Widget Function(BuildContext context, GoRouterState state) page, {
+  bool Function(GoRouterState state)? isKnown,
+  String fallback = RoutePaths.profile,
+}) => GoRoute(
+  path: path,
+  name: name,
+  redirect: (context, state) =>
+      _onlyWithDiscovery(context, state) ??
+      (isKnown?.call(state) ?? true ? null : fallback),
+  pageBuilder: (context, state) => MaterialPage(
+    key: state.pageKey,
+    fullscreenDialog: true,
+    child: page(context, state),
+  ),
+);
+
+/// Until the home page is connected to the backend there is no profile to
+/// change.
+String? _onlyWithDiscovery(BuildContext context, GoRouterState state) =>
+    ProviderScope.containerOf(
+          context,
+          listen: false,
+        ).read(discoveryRepositoryProvider) ==
+        null
+    ? RoutePaths.home
+    : null;
 
 /// WE CAN NOW. Every page can be opened by its address alone; what a list
 /// knew already is passed along so that a page shows at once.

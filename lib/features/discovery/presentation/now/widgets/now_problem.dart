@@ -44,10 +44,12 @@ class NowProblem extends StatelessWidget {
           onAction: onFinishProfile,
         );
       }
-      if (error.code == 'profile_hidden') {
+      if (ActionRefusal.of(error) == ActionRefusal.profileHidden) {
         return PageMessage(
           title: strings.nowHiddenProfileTitle,
           message: strings.nowHiddenProfileBody,
+          actionLabel: strings.profileShow,
+          onAction: onFinishProfile,
         );
       }
       if (error.failure == AppFailure.notFound) {

@@ -24,7 +24,8 @@ What happened while the person was away, the newest first, in the groups Today, 
 | Connection | The person in `actor` |
 | A request to meet, or a yes to one | That request, by its `subjectId` |
 | A cancelled plan, or time that runs out | We Can Now. A cancelled request can no longer be opened |
-| Photo, new name | The profile |
+| Photo | The [profile](PROFILE.md); after a yes it asks whether others may see it |
+| New name | [Name and username](../users/NAMES.md) |
 | Message | The [chat](CHAT.md), by its `subjectId` |
 | Warning, removed content | Pages still to come |
 | `report_reviewed` | None |
@@ -33,7 +34,7 @@ What happened while the person was away, the newest first, in the groups Today, 
 
 For `community_replied`, `subjectId` is the post and `subject` its community. Until there is a page for posts, a tap opens the community.
 
-Settings and quiet hours exist in the backend (`/notifications/settings`, `/notifications/quiet-hours`). Their page comes with the profile, and alerts on the phone come later.
+Settings and quiet hours exist in the backend (`/notifications/settings`, `/notifications/quiet-hours`). Their page comes with the settings, and alerts on the phone come later.
 
 ## Where things are
 

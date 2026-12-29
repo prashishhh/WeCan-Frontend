@@ -15,7 +15,8 @@ mixin ActionRunner<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   /// Called when the server no longer accepts the session.
   void endSession();
 
-  /// Called when the person wants to finish their profile first.
+  /// Called when the person wants to finish their profile first, or to show
+  /// it to others.
   void finishProfile();
 
   /// Loads the page again after a refusal that shows it is out of date.
@@ -58,6 +59,15 @@ mixin ActionRunner<T extends ConsumerStatefulWidget> on ConsumerState<T> {
           cancelLabel: strings.notNow,
         );
         if (finish && mounted) finishProfile();
+      case ActionRefusal.profileHidden:
+        final show = await showConfirmSheet(
+          context,
+          title: strings.nowHiddenProfileTitle,
+          message: strings.actionProfileHidden,
+          confirmLabel: strings.profileShow,
+          cancelLabel: strings.notNow,
+        );
+        if (show && mounted) finishProfile();
       case ActionRefusal.changed:
         say(actionFailureText(refusal, strings));
         await reload();
