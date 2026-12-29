@@ -38,6 +38,7 @@ Future<void> showPage(
   bool isDark = false,
   double scale = 1,
   Size size = const Size(390, 844),
+  bool settle = true,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -61,5 +62,5 @@ Future<void> showPage(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
 }

@@ -5,12 +5,15 @@ import 'package:we_can/design_system/widgets/layout/app_sheet.dart';
 
 /// Asks before a step that others notice or that is hard to undo. Returns
 /// whether the person said yes; closing the sheet means no.
+///
+/// With [isDanger] the step is red, for one that takes something away.
 Future<bool> showConfirmSheet(
   BuildContext context, {
   required String title,
   required String message,
   required String confirmLabel,
   required String cancelLabel,
+  bool isDanger = false,
 }) async =>
     await showAppSheet<bool>(
       context,
@@ -20,12 +23,13 @@ Future<bool> showConfirmSheet(
         children: [
           WeCanButton(
             label: confirmLabel,
+            kind: isDanger ? WeCanButtonKind.danger : WeCanButtonKind.primary,
             onPressed: () => Navigator.of(context).pop(true),
           ),
-          const SizedBox(height: AppSpacing.extraSmall),
+          SizedBox(height: isDanger ? AppSpacing.small : AppSpacing.extraSmall),
           WeCanButton(
             label: cancelLabel,
-            kind: WeCanButtonKind.text,
+            kind: isDanger ? WeCanButtonKind.tonal : WeCanButtonKind.text,
             onPressed: () => Navigator.of(context).pop(false),
           ),
         ],

@@ -11,6 +11,7 @@ import 'package:we_can/design_system/tokens/app_motion.dart';
 import 'package:we_can/design_system/widgets/layout/confirm_sheet.dart';
 import 'package:we_can/design_system/widgets/layout/page_bar.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
+import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/domain/plan_form.dart';
@@ -20,6 +21,7 @@ import 'package:we_can/features/discovery/presentation/area/area_picker.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 import 'package:we_can/features/discovery/presentation/home/home_controller.dart';
+import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
 import 'package:we_can/features/discovery/presentation/item/item_controller.dart';
 import 'package:we_can/features/discovery/presentation/make_plan/make_plan_providers.dart';
 import 'package:we_can/features/discovery/presentation/make_plan/make_plan_words.dart';
@@ -40,9 +42,11 @@ import 'package:we_can/features/registration/domain/idempotency_key.dart';
 ///
 /// Nothing is sent before the last page. Until then the answers stay on the
 /// phone, also when the app closes. A [draft] that is being changed is kept
-/// by the backend already, so leaving asks first instead.
+/// by the backend already, so leaving asks first instead. One that others
+/// see already is only saved, not published again.
 class MakePlanPage extends ConsumerStatefulWidget {
   const MakePlanPage({
+    required this.onOpen,
     required this.onClose,
     required this.onOpenPlan,
     required this.onFinishProfile,
@@ -51,9 +55,11 @@ class MakePlanPage extends ConsumerStatefulWidget {
     super.key,
   });
 
+  /// Opens a page over this one, such as the cover or somebody's profile.
+  final ValueChanged<HomeDestination> onOpen;
   final VoidCallback onClose;
 
-  /// The person's own draft to change. Null makes a new plan.
+  /// The person's own plan to change. Null makes a new plan.
   final ItemRef? draft;
 
   /// Opens the page of the new plan in place of this one.
@@ -206,7 +212,9 @@ class _MakePlanPageState extends ConsumerState<MakePlanPage> with ActionRunner {
       final sure = await showConfirmSheet(
         context,
         title: strings.makePlanLeaveTitle,
-        message: strings.makePlanLeaveBody,
+        message: _form!.isPublished
+            ? strings.makePlanLeavePlanBody
+            : strings.makePlanLeaveBody,
         confirmLabel: strings.makePlanLeave,
         cancelLabel: strings.makePlanStay,
       );
@@ -254,35 +262,22 @@ class _MakePlanPageState extends ConsumerState<MakePlanPage> with ActionRunner {
   /// When only the second part fails, the next try goes on from the draft.
   Future<void> _send({required bool publish}) async {
     final maker = ref.read(planMakerProvider);
+    final savedText = AppLocalizations.of(context).makePlanSaved;
     PlanStatus? status;
-    AppException? refused;
-    final worked = await run(() async {
-      try {
-        final saved = await savePlan(maker, _form!, onSending: _remember);
-        _remember(saved);
-        if (publish) status = await maker.publish(saved.type, saved.savedId!);
-      } on AppException catch (error) {
-        if (!_canExplain(error)) rethrow;
-        refused = error;
-      }
-    });
-    if (!mounted) return;
-    if (refused case final error?) return _explainRefusal(error);
-    if (!worked) return;
+    if (!await _try(() async {
+      final saved = await savePlan(maker, _form!, onSending: _remember);
+      _remember(saved);
+      if (publish) status = await maker.publish(saved.type, saved.savedId!);
+    })) {
+      return;
+    }
     _forget();
-    ref
-      ..invalidate(plansProvider)
-      ..invalidate(homeControllerProvider);
-    if (widget.draft case final draft?) {
-      ref.invalidate(itemControllerProvider(draft));
-    } else if (!publish) {
-      final saved = _form!;
-      ref
-          .read(planToShowProvider.notifier)
-          .show(ItemRef(saved.type.itemType, saved.savedId!));
+    _refreshPlans();
+    if (widget.draft == null && !publish) {
+      ref.read(planToShowProvider.notifier).show(_savedRef!);
     }
     if (!publish) {
-      say(AppLocalizations.of(context).makePlanSaved);
+      say(savedText);
       widget.onClose();
       return;
     }
@@ -293,6 +288,73 @@ class _MakePlanPageState extends ConsumerState<MakePlanPage> with ActionRunner {
     });
   }
 
+  /// Saves what was changed in a plan that others see already.
+  Future<void> _saveChanges() async {
+    final form = _form!;
+    final strings = AppLocalizations.of(context);
+    if (!form.isChanged) return widget.onClose();
+    var waits = false;
+    if (!await _try(() async {
+      waits = await ref.read(planMakerProvider).update(form.savedId!, form);
+    })) {
+      return;
+    }
+    _form = form.saved(form.savedId!);
+    _refreshPlans();
+    unawaited(AppHaptics.success());
+    say(waits ? strings.makePlanChangeWaits : strings.makePlanChanged);
+    widget.onClose();
+  }
+
+  /// A cover belongs to a plan that is saved, so the draft comes first.
+  Future<void> _openCover() async {
+    final maker = ref.read(planMakerProvider);
+    if (!await _try(
+      () async =>
+          _remember(await savePlan(maker, _form!, onSending: _remember)),
+    )) {
+      return;
+    }
+    _refreshPlans();
+    setState(() {});
+    widget.onOpen(PlanPartDestination(_savedRef!, PlanPart.cover));
+  }
+
+  /// The plan on the backend, once it is there.
+  ItemRef? get _savedRef => switch (_form) {
+    PlanForm(:final type, savedId: final id?) => ItemRef(type.itemType, id),
+    _ => null,
+  };
+
+  void _refreshPlans() {
+    ref
+      ..invalidate(plansProvider)
+      ..invalidate(homeControllerProvider);
+    if (_savedRef case final plan?) {
+      ref.invalidate(itemControllerProvider(plan));
+    }
+  }
+
+  /// Runs [send] and leads back to the answer that was refused. Returns
+  /// whether it worked.
+  Future<bool> _try(Future<void> Function() send) async {
+    AppException? refused;
+    final worked = await run(() async {
+      try {
+        await send();
+      } on AppException catch (error) {
+        if (!_canExplain(error)) rethrow;
+        refused = error;
+      }
+    });
+    if (!mounted) return false;
+    if (refused case final error?) {
+      _explainRefusal(error);
+      return false;
+    }
+    return worked;
+  }
+
   /// Keeps what is known about the draft, also when the page is gone before
   /// an answer arrives.
   void _remember(PlanForm form) {
@@ -300,16 +362,18 @@ class _MakePlanPageState extends ConsumerState<MakePlanPage> with ActionRunner {
     if (mounted) _keep();
   }
 
+  bool get _isPublished => _form?.isPublished ?? false;
+
   bool _canExplain(AppException error) {
     if (!mounted) return false;
     final strings = AppLocalizations.of(context);
-    return planRefusal(error, strings) != null ||
+    return planRefusal(error, strings, isPublished: _isPublished) != null ||
         planFailureText(error, strings) != null;
   }
 
   void _explainRefusal(AppException error) {
     final strings = AppLocalizations.of(context);
-    final refusal = planRefusal(error, strings);
+    final refusal = planRefusal(error, strings, isPublished: _isPublished);
     if (refusal == null) return say(planFailureText(error, strings)!);
     unawaited(AppHaptics.warning());
     // What is gone cannot stay chosen.
@@ -443,6 +507,7 @@ class _MakePlanPageState extends ConsumerState<MakePlanPage> with ActionRunner {
             now: now,
             needsCheck:
                 form.type == PlanType.event &&
+                !form.isPublished &&
                 (allowances?.events?.needsCheck ?? false),
             text: text,
             onChanged: _change,
@@ -471,25 +536,52 @@ class _MakePlanPageState extends ConsumerState<MakePlanPage> with ActionRunner {
     );
   }
 
-  Widget _preview(PlanForm form) => PlanPreview(
-    form: form,
-    ownPhoto: ref.watch(
-      homeControllerProvider.select((home) => home.value?.ownPhoto),
-    ),
-    text: _text(),
-    isBusy: isBusy,
-    onPublish: () => _send(publish: true),
-    onSave: () => _send(publish: false),
-    onBack: _back,
-  );
+  Widget _preview(PlanForm form) {
+    final saved = _savedRef;
+    final event = saved != null && form.type == PlanType.event
+        ? ref.watch(
+            itemControllerProvider(saved).select(
+              (state) => switch (state.value?.details) {
+                final EventDetails event => event,
+                _ => null,
+              },
+            ),
+          )
+        : null;
+    final categories = ref.watch(planCategoriesProvider).value;
+    return PlanPreview(
+      form: form,
+      ownPhoto: ref.watch(
+        homeControllerProvider.select((home) => home.value?.ownPhoto),
+      ),
+      cover: switch (event?.newCover) {
+        (:final links, isRefused: false, refusal: _) => links,
+        _ => event?.item.cover,
+      },
+      category:
+          categories
+              ?.where((category) => category.code == form.category)
+              .firstOrNull
+              ?.name ??
+          '',
+      text: _text(),
+      isBusy: isBusy,
+      onPublish: () => _send(publish: true),
+      onSave: () => form.isPublished ? _saveChanges() : _send(publish: false),
+      onCover: _openCover,
+      onBack: _back,
+    );
+  }
 
   Widget _done(PlanForm form, PlanStatus status) => PlanDone(
-    form: form,
+    plan: _savedRef!,
     status: status,
     isSoon:
         form.startsAt.difference(ref.watch(currentTimeProvider)) < _checkTakes,
-    onSee: () => widget.onOpenPlan(ItemRef(form.type.itemType, form.savedId!)),
+    onSee: () => widget.onOpenPlan(_savedRef!),
+    onOpen: widget.onOpen,
     onClose: widget.onClose,
+    onSessionEnded: widget.onSessionEnded,
   );
 
   /// What stands here before the page knows enough to ask anything.

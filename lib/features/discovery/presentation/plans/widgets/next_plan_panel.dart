@@ -1,20 +1,21 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:we_can/design_system/theme/app_panel_colors.dart';
 import 'package:we_can/design_system/tokens/app_radius.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/design_system/widgets/buttons/pill_button.dart';
 import 'package:we_can/design_system/widgets/feedback/pressable.dart';
-import 'package:we_can/design_system/widgets/media/avatar.dart';
+import 'package:we_can/design_system/widgets/media/photo.dart';
 import 'package:we_can/design_system/widgets/media/photo_or.dart';
-import 'package:we_can/design_system/widgets/media/photo_panel.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
-import 'package:we_can/features/discovery/domain/plan_repository.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
+import 'package:we_can/features/discovery/presentation/plan/plan_colors.dart';
+import 'package:we_can/features/discovery/presentation/plan/widgets/plan_day.dart';
 import 'package:we_can/features/discovery/presentation/plans/plan_words.dart';
+import 'package:we_can/features/discovery/presentation/widgets/letter_face.dart';
 
-/// What comes next, large at the top of the Plans page: on the cover of an
-/// event, or on navy with the face of the host.
+/// What comes next, large at the top of the Plans page. It looks like the
+/// page it leads to: an activity on navy with the face of its host, an
+/// event with its cover above the words.
 class NextPlanPanel extends StatelessWidget {
   const NextPlanPanel({
     required this.plan,
@@ -31,16 +32,15 @@ class NextPlanPanel extends StatelessWidget {
   /// Null while there is no chat.
   final VoidCallback? onOpenChat;
 
-  static const _withCover = 320.0;
-  static const _plain = 220.0;
-  static const _face = 84.0;
+  static const _cover = 210.0;
+  static const _face = 96.0;
   static const _maxTitleScale = 1.4;
 
   @override
   Widget build(BuildContext context) {
     final strings = text.strings;
     final onOpenChat = this.onOpenChat;
-    final face = plan.hostPhoto?.small;
+    final colors = PlanColors.of(context, plan.type);
     return PhotoOr(
       source: plan.cover?.large,
       builder: (context, photo, onFailed) => GestureDetector(
@@ -48,40 +48,45 @@ class NextPlanPanel extends StatelessWidget {
         // panel only reacts to a finger as well.
         onTap: onTap,
         excludeFromSemantics: true,
-        child: PhotoPanel(
-          photo: photo,
-          onPhotoFailed: onFailed,
-          minHeight: photo != null ? _withCover : _plain,
-          top: plan.type == PlanType.activity && face != null
-              ? Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    ExcludeSemantics(
-                      child: Avatar(photo: face, size: _face),
-                    ),
-                  ],
-                )
-              : null,
+        child: Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: colors.isOnNavy ? colors.background : colors.card,
+            borderRadius: BorderRadius.circular(AppRadius.extraLarge),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Pressable(
-                onTap: onTap,
-                radius: AppRadius.medium,
-                child: _words(context),
-              ),
-              if (onOpenChat != null) ...[
-                const SizedBox(height: AppSpacing.medium),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: PillButton(
-                    label: strings.plansOpenChat,
-                    semanticLabel: strings.plansOpenChatOf(plan.title),
-                    kind: PillKind.onFeature,
-                    onTap: onOpenChat,
-                  ),
+              if (photo != null)
+                SizedBox(
+                  height: _cover,
+                  child: Photo(photo, onFailed: onFailed),
                 ),
-              ],
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.mediumLarge),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Pressable(
+                      onTap: onTap,
+                      radius: AppRadius.medium,
+                      child: _words(colors),
+                    ),
+                    if (onOpenChat != null) ...[
+                      const SizedBox(height: AppSpacing.medium),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: PillButton(
+                          label: strings.plansOpenChat,
+                          semanticLabel: strings.plansOpenChatOf(plan.title),
+                          kind: PillKind.onFeature,
+                          onTap: onOpenChat,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -89,33 +94,47 @@ class NextPlanPanel extends StatelessWidget {
     );
   }
 
-  Widget _words(BuildContext context) {
-    final colors = AppPanelColors.of(context);
-    final detail = planDetail(plan, text.strings);
+  Widget _words(PlanColors colors) {
+    final isActivity = plan.type == PlanType.activity;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          text.dayAndTime(plan.startsAt),
-          style: AppTypography.subheadline
-              .withWeight(FontWeight.w600)
-              .style(colors.onFeature),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AppSpacing.smallMedium,
+          children: [
+            Expanded(
+              child: PlanDay(
+                day: text.bigDay(plan.startsAt),
+                time: text.time(plan.startsAt),
+                dayColor: colors.quiet,
+                timeColor: colors.link,
+              ),
+            ),
+            if (isActivity)
+              LetterFace(
+                photo: plan.hostPhoto?.small,
+                name: plan.hostName ?? plan.title,
+                size: _face,
+                isOnNavy: true,
+              ),
+          ],
         ),
+        SizedBox(height: isActivity ? AppSpacing.large : AppSpacing.small),
         MediaQuery.withClampedTextScaling(
           maxScaleFactor: _maxTitleScale,
           child: Text(
             plan.title,
             maxLines: 4,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.largeTitle.style(colors.onFeature),
+            style: AppTypography.title1
+                .withWeight(FontWeight.w700)
+                .style(colors.words),
           ),
         ),
         Text(
-          [
-            planStanding(plan, PlanPeriod.current, text.strings),
-            ?detail,
-          ].join(' · '),
-          style: AppTypography.subheadline.style(colors.onFeatureSecondary),
+          nextPlanLine(plan, text.strings),
+          style: AppTypography.subheadline.style(colors.quiet),
         ),
       ],
     );

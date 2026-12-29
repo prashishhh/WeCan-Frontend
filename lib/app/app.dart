@@ -9,6 +9,7 @@ import 'package:we_can/app/router/app_router.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/theme/app_scroll_behavior.dart';
 import 'package:we_can/design_system/theme/app_theme.dart';
+import 'package:we_can/design_system/widgets/layout/lower_edge.dart';
 
 /// The root widget: applies the themes, translations and router, and keeps
 /// the same Apple-style scrolling on every platform.
@@ -19,7 +20,10 @@ class WeCanApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
       locale: DevicePreview.locale(context),
-      builder: DevicePreview.appBuilder,
+      builder: (context, child) => DevicePreview.appBuilder(
+        context,
+        LowerEdge(child: child ?? const SizedBox.shrink()),
+      ),
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       debugShowCheckedModeBanner: false,
       scrollBehavior: const AppScrollBehavior(),

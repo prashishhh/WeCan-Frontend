@@ -7,6 +7,7 @@ import 'package:we_can/design_system/tokens/app_radius.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/design_system/widgets/feedback/pressable.dart';
+import 'package:we_can/design_system/widgets/layout/page_inset.dart';
 import 'package:we_can/design_system/widgets/media/app_icon.dart';
 import 'package:we_can/design_system/widgets/media/photo.dart';
 import 'package:we_can/design_system/widgets/media/photo_or.dart';
@@ -20,7 +21,6 @@ import 'package:we_can/features/discovery/presentation/make_plan/widgets/plan_ch
 import 'package:we_can/features/discovery/presentation/make_plan/widgets/plan_notice.dart';
 import 'package:we_can/features/discovery/presentation/place_scene/place_picture.dart';
 import 'package:we_can/features/discovery/presentation/questions/note_field.dart';
-import 'package:we_can/features/discovery/presentation/questions/question_layout.dart';
 import 'package:we_can/features/discovery/presentation/questions/question_title.dart';
 
 /// The third question of a plan: the city or municipality, and where to
@@ -78,7 +78,7 @@ class WhereStep extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        QuestionInset(
+        PageInset(
           child: NoteField(
             controller: place,
             enabled: true,
@@ -99,7 +99,7 @@ class WhereStep extends ConsumerWidget {
         // The list is a help: while it loads or when it fails, the place
         // can still be typed.
         for (final one in places?.value ?? const <Place>[])
-          QuestionInset(
+          PageInset(
             child: _PlaceRow(place: one, text: text, onTap: () => _choose(one)),
           ),
         if (!isEvent && form.placeText.trim().isNotEmpty)
@@ -114,14 +114,14 @@ class WhereStep extends ConsumerWidget {
                 onChanged(form.copyWith(isPlacePublic: isPublic)),
           ),
         const SizedBox(height: AppSpacing.medium),
-        QuestionInset(child: _areaRow(strings, colors)),
+        PageInset(child: _areaRow(strings, colors)),
         if (refusal != null &&
             aboutPlace == null &&
             refusal.field != 'onlineLink')
           PlanNotice(refusal.message),
         if (isEvent) ...[
           QuestionTitle(strings.makePlanLink, hint: strings.nowOptional),
-          QuestionInset(
+          PageInset(
             child: NoteField(
               controller: link,
               enabled: true,

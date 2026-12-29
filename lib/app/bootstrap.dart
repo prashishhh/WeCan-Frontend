@@ -14,6 +14,7 @@ import 'package:we_can/features/discovery/data/demo_item_repository.dart';
 import 'package:we_can/features/discovery/data/demo_list_repository.dart';
 import 'package:we_can/features/discovery/data/demo_notification_repository.dart';
 import 'package:we_can/features/discovery/data/demo_now_repository.dart';
+import 'package:we_can/features/discovery/data/demo_plan_host.dart';
 import 'package:we_can/features/discovery/data/demo_plan_maker.dart';
 import 'package:we_can/features/discovery/data/demo_plan_repository.dart';
 import 'package:we_can/features/discovery/data/demo_saved_repository.dart';
@@ -106,6 +107,7 @@ void bootstrap(AppConfig config) {
           listRepositoryProvider.overrideWithValue(DemoListRepository(demo)),
           planRepositoryProvider.overrideWithValue(DemoPlanRepository(demo)),
           planMakerProvider.overrideWithValue(DemoPlanMaker(demo)),
+          planHostProvider.overrideWithValue(DemoPlanHost(demo)),
           planFormStoreProvider.overrideWithValue(SecurePlanFormStore()),
           nowRepositoryProvider.overrideWithValue(DemoNowRepository(demo)),
           chatRepositoryProvider.overrideWithValue(DemoChatRepository(demo)),

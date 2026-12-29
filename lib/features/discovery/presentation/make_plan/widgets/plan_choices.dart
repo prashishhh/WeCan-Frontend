@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/inputs/word_chip.dart';
-import 'package:we_can/features/discovery/presentation/questions/question_layout.dart';
+import 'package:we_can/design_system/widgets/layout/page_inset.dart';
 import 'package:we_can/features/discovery/presentation/questions/question_title.dart';
 
 /// A question of which one answer is chosen, with all answers in sight.
@@ -28,7 +28,7 @@ class PlanChoices<T> extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       QuestionTitle(question, hint: hint),
-      QuestionInset(
+      PageInset(
         child: Wrap(
           spacing: AppSpacing.small,
           runSpacing: AppSpacing.small,

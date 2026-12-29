@@ -32,6 +32,16 @@ enum WeCanButtonKind {
 
   /// Navy text only: links such as "Forgot password?".
   text,
+
+  /// White text only, for a lesser step on the navy panel.
+  onFeatureText,
+
+  /// Red pill: takes something away for good. Only where the person is
+  /// asked whether they are sure.
+  danger,
+
+  /// Red text only: leads to such a question.
+  dangerText,
 }
 
 /// The app's button: themed Material buttons with Apple-style press feedback
@@ -111,7 +121,9 @@ class _WeCanButtonState extends State<WeCanButton> {
       WeCanButtonKind.dark => scheme.onInverseSurface,
       WeCanButtonKind.provider => AppColors.providerInk,
       WeCanButtonKind.onFeature => panel.feature,
-      WeCanButtonKind.onFeatureQuiet => panel.onFeature,
+      WeCanButtonKind.onFeatureQuiet ||
+      WeCanButtonKind.onFeatureText => panel.onFeature,
+      WeCanButtonKind.danger => scheme.onError,
       _ => scheme.onSurface,
     };
     final icon = widget.icon;
@@ -208,6 +220,27 @@ class _WeCanButtonState extends State<WeCanButton> {
       WeCanButtonKind.text => TextButton(
         onPressed: onPressed,
         statesController: _states,
+        child: label,
+      ),
+      WeCanButtonKind.onFeatureText => TextButton(
+        onPressed: onPressed,
+        statesController: _states,
+        style: TextButton.styleFrom(foregroundColor: panel.onFeature),
+        child: label,
+      ),
+      WeCanButtonKind.danger => FilledButton(
+        onPressed: onPressed,
+        statesController: _states,
+        style: FilledButton.styleFrom(
+          backgroundColor: scheme.error,
+          foregroundColor: scheme.onError,
+        ),
+        child: label,
+      ),
+      WeCanButtonKind.dangerText => TextButton(
+        onPressed: onPressed,
+        statesController: _states,
+        style: TextButton.styleFrom(foregroundColor: scheme.error),
         child: label,
       ),
     };

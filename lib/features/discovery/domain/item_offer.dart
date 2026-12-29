@@ -5,6 +5,9 @@ enum ItemOffer {
   join,
   askToJoin,
   register,
+
+  /// The host invited the person; the answer is still open.
+  answerInvitation,
   connect,
 
   /// The other person already asked; the answer is still open.
@@ -25,6 +28,9 @@ enum ItemOffer {
   started,
   registrationClosed,
   closed,
+
+  /// Not possible for this person. The backend gives no reason.
+  notOpen,
 
   /// The plan took place.
   over,
@@ -53,6 +59,7 @@ enum ItemOffer {
     started ||
     registrationClosed ||
     closed ||
+    notOpen ||
     over ||
     cancelled => true,
     _ => false,

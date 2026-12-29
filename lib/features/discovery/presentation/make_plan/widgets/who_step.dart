@@ -3,6 +3,7 @@ import 'package:we_can/core/time/nepal_time.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/inputs/number_stepper.dart';
 import 'package:we_can/design_system/widgets/inputs/time_sheet.dart';
+import 'package:we_can/design_system/widgets/layout/page_inset.dart';
 import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/domain/plan_form.dart';
@@ -11,7 +12,6 @@ import 'package:we_can/features/discovery/presentation/make_plan/make_plan_words
 import 'package:we_can/features/discovery/presentation/make_plan/widgets/plan_choices.dart';
 import 'package:we_can/features/discovery/presentation/make_plan/widgets/plan_notice.dart';
 import 'package:we_can/features/discovery/presentation/questions/note_field.dart';
-import 'package:we_can/features/discovery/presentation/questions/question_layout.dart';
 import 'package:we_can/features/discovery/presentation/questions/question_title.dart';
 
 /// The last question of a plan: how many people, who sees it, and how they
@@ -91,7 +91,7 @@ class WhoStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        QuestionInset(
+        PageInset(
           child: NumberStepper(
             value: form.capacity,
             min: form.limits.fewest,
@@ -150,7 +150,7 @@ class WhoStep extends StatelessWidget {
           ),
         if (isActivity) ...[
           QuestionTitle(strings.makePlanCost, hint: strings.nowOptional),
-          QuestionInset(
+          PageInset(
             child: NoteField(
               controller: cost,
               enabled: true,

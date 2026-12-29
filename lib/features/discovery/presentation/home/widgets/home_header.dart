@@ -15,9 +15,9 @@ import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 import 'package:we_can/features/discovery/presentation/home/home_controller.dart';
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
 
-/// The top of the home page: the WeCan lettering, the buttons for saved
-/// items, notifications and the profile, and the area with a way to change
-/// it.
+/// The top of the home page: the WeCan lettering, the buttons for search,
+/// saved items, notifications and the profile, and the area with a way to
+/// change it. The label of the search says what can be found; people cannot.
 ///
 /// It slides away when the page scrolls down and returns on the way up. Its
 /// lower edge fades, so it never draws a line over the page.
@@ -93,12 +93,25 @@ class HomeHeader extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  DancingWordmark(
-                    semanticLabel: strings.appName,
-                    // Fresh data after a pull to refresh.
-                    occasion: data.home,
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      // A little smaller on the narrowest phones.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: DancingWordmark(
+                          semanticLabel: strings.appName,
+                          // Fresh data after a pull to refresh.
+                          occasion: data.home,
+                        ),
+                      ),
+                    ),
                   ),
-                  const Spacer(),
+                  RoundIconButton(
+                    icon: AppIcons.search,
+                    label: strings.homeSearchLabel,
+                    onTap: () => onOpen(const SearchDestination()),
+                  ),
                   RoundIconButton(
                     icon: AppIcons.bookmark,
                     label: strings.homeSaved,

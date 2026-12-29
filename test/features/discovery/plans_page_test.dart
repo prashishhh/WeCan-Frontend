@@ -129,7 +129,7 @@ void main() {
     // Nothing shows twice.
     expect(find.textContaining('Plan invited'), findsOneWidget);
     expect(find.text('Asha invites you'), findsOneWidget);
-    expect(find.text('Going · With Asha · 5 of 6 going'), findsOneWidget);
+    expect(find.text('Going, with Asha. 5 of 6 going'), findsOneWidget);
     expect(find.text('Requested'), findsOneWidget);
     final order = [
       top(tester, 'Asha invites you'),
@@ -187,7 +187,7 @@ void main() {
     await show(tester);
     expect(find.text('3 people want to join'), findsOneWidget);
     await tap(tester, find.text('See requests'));
-    expect((opened.single as PlanDestination).plan.id, 'mine');
+    expect((opened.single as PlanPartDestination).plan.id, 'mine');
   });
 
   testWidgets('loads more answers when asked', (tester) async {
@@ -299,9 +299,45 @@ void main() {
       )
       ..current[PlanType.activity] = [plan('next')];
     await show(tester);
-    await tap(tester, find.text('Events'));
+    expect(find.text('Activities'), findsOneWidget);
     expect(find.text('Events'), findsNothing);
     expect(find.text('Plan next'), findsOneWidget);
+  });
+
+  testWidgets('switches at once, and the chosen name is the larger one', (
+    tester,
+  ) async {
+    plans
+      ..current[PlanType.activity] = [plan('walk')]
+      ..current[PlanType.event] = [plan('concert')];
+    await show(tester);
+    double height(String name) => tester.getRect(find.text(name)).height;
+    expect(height('Activities'), greaterThan(height('Events') * 1.4));
+
+    await tester.tap(find.text('Events'));
+    // No spinner in between: the list was loaded already.
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('Plan concert'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 60));
+    final between = height('Events');
+    await tester.pumpAndSettle();
+    expect(height('Events'), greaterThan(between));
+    expect(height('Events'), greaterThan(height('Activities') * 1.4));
+  });
+
+  testWidgets('tries again when the other list failed behind this one', (
+    tester,
+  ) async {
+    plans
+      ..failures[PlanType.event] = const AppException(
+        AppFailure.networkUnavailable,
+      )
+      ..current[PlanType.event] = [plan('concert')];
+    await show(tester);
+    plans.failures.clear();
+    await tap(tester, find.text('Events'));
+    expect(find.text('Plan concert'), findsOneWidget);
   });
 
   testWidgets('ends the session when the backend asks for it', (tester) async {

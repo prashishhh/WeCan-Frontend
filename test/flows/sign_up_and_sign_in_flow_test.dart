@@ -15,6 +15,7 @@ import 'package:we_can/features/discovery/data/demo_item_repository.dart';
 import 'package:we_can/features/discovery/data/demo_list_repository.dart';
 import 'package:we_can/features/discovery/data/demo_notification_repository.dart';
 import 'package:we_can/features/discovery/data/demo_now_repository.dart';
+import 'package:we_can/features/discovery/data/demo_plan_host.dart';
 import 'package:we_can/features/discovery/data/demo_plan_maker.dart';
 import 'package:we_can/features/discovery/data/demo_plan_repository.dart';
 import 'package:we_can/features/discovery/data/demo_saved_repository.dart';
@@ -76,6 +77,7 @@ void main() {
               DemoListRepository(discovery),
             ),
             planMakerProvider.overrideWithValue(DemoPlanMaker(discovery)),
+            planHostProvider.overrideWithValue(DemoPlanHost(discovery)),
             planFormStoreProvider.overrideWithValue(planForms),
             planRepositoryProvider.overrideWithValue(
               DemoPlanRepository(discovery),
@@ -406,9 +408,17 @@ void main() {
     await tap(find.text('See how it looks'));
     await tap(find.text('Save as draft'));
     expect(find.text('Candle walk'), findsOneWidget);
+    // The message about the saved draft lies over the button for a while.
+    await wait(tester, 40);
     await tap(find.text('Delete draft'));
     await tap(find.text('Delete draft').last);
     expect(find.text('Candle walk'), findsNothing);
+    await wait(tester, 40);
+    await tester.drag(
+      find.byType(CustomScrollView).last,
+      const Offset(0, 2000),
+    );
+    await wait(tester, 20);
 
     await tap(find.text('Make a plan'));
     await tap(find.text('Event'));
@@ -596,5 +606,55 @@ void main() {
     expect(find.text('Welcome to'), findsOneWidget);
     await wait(tester, 30);
     expect(find.text('Hi, Alex'), findsOneWidget);
+  });
+
+  testWidgets('a host answers, invites, and cancels an event with a reason', (
+    tester,
+  ) async {
+    await start(tester, withHome: true);
+    unawaited(login.signIn());
+    await wait(tester);
+    final router = GoRouter.of(tester.element(find.byType(TextField).first))
+      ..goNamed(RouteNames.home);
+    await wait(tester, 20);
+
+    Future<void> tap(Finder what) async {
+      await tester.ensureVisible(what);
+      await wait(tester, 3);
+      await tester.tap(what);
+      await wait(tester, 20);
+    }
+
+    await tap(find.text('Plans').last);
+    await tap(find.text('See requests').first);
+    await tap(find.text('Accept').first);
+    await tap(find.text('Invited'));
+    await tap(find.text('Invite').last);
+    await tap(find.text('Invite').first);
+    expect(find.text('Invited'), findsWidgets);
+    await tap(find.bySemanticsLabel('Back').last);
+    await tap(find.bySemanticsLabel('Back').last);
+
+    // Every page of a plan opens by its address alone.
+    unawaited(router.push('/plans/event/river-music/registered'));
+    await wait(tester, 20);
+    expect(find.text('42 registered'), findsOneWidget);
+    await tap(find.bySemanticsLabel('Back').last);
+
+    unawaited(router.push('/items/event/river-music'));
+    await wait(tester, 20);
+    await tap(find.bySemanticsLabel('More about this plan'));
+    await tap(find.text('Cancel this event'));
+    await tap(find.text('Cancel this event').last);
+    await tester.enterText(find.byType(TextField).last, 'The river is high.');
+    await wait(tester, 5);
+    await tap(find.textContaining('Send to'));
+    expect(find.text('Cancelled'), findsOneWidget);
+    expect(find.bySemanticsLabel('Save'), findsNothing);
+
+    // An activity has no registrations, so this address leads home.
+    unawaited(router.push('/plans/activity/games/registered'));
+    await wait(tester, 20);
+    expect(find.text('Free right now?'), findsOneWidget);
   });
 }

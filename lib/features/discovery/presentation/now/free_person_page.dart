@@ -19,6 +19,7 @@ import 'package:we_can/features/discovery/presentation/now/now_controller.dart';
 import 'package:we_can/features/discovery/presentation/now/now_safety.dart';
 import 'package:we_can/features/discovery/presentation/now/widgets/free_person_view.dart';
 import 'package:we_can/features/discovery/presentation/now/widgets/now_problem.dart';
+import 'package:we_can/features/discovery/presentation/safety/person_safety.dart';
 
 /// Somebody who is free right now, and a button to ask them to meet.
 class FreePersonPage extends ConsumerStatefulWidget {
@@ -50,7 +51,7 @@ class FreePersonPage extends ConsumerStatefulWidget {
 }
 
 class _FreePersonPageState extends ConsumerState<FreePersonPage>
-    with ActionRunner, NowSafety {
+    with ActionRunner, PersonSafety, NowSafety {
   final _note = TextEditingController();
   String? _noteError;
   var _isAsked = false;

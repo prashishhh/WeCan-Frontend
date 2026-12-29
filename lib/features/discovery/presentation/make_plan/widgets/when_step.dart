@@ -7,11 +7,11 @@ import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/design_system/widgets/feedback/pressable.dart';
 import 'package:we_can/design_system/widgets/inputs/day_row.dart';
 import 'package:we_can/design_system/widgets/inputs/time_sheet.dart';
+import 'package:we_can/design_system/widgets/layout/page_inset.dart';
 import 'package:we_can/features/discovery/domain/plan_form.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 import 'package:we_can/features/discovery/presentation/make_plan/make_plan_words.dart';
 import 'package:we_can/features/discovery/presentation/make_plan/widgets/plan_notice.dart';
-import 'package:we_can/features/discovery/presentation/questions/question_layout.dart';
 
 /// The second question of a plan: its day, and from when until when.
 /// Moving the start keeps the length.
@@ -134,7 +134,7 @@ class WhenStep extends StatelessWidget {
           onTap: () => _endTime(context),
         ),
         const SizedBox(height: AppSpacing.large),
-        QuestionInset(
+        PageInset(
           child: Text(
             strings.makePlanTimeHelp(
               form.limits.daysAhead,
@@ -174,7 +174,7 @@ class _TimeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppPanelColors.of(context);
-    return QuestionInset(
+    return PageInset(
       child: Pressable(
         onTap: onTap,
         radius: AppRadius.medium,

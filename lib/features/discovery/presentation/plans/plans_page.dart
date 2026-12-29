@@ -141,7 +141,9 @@ class _PlansPageState extends ConsumerState<PlansPage> with ActionRunner {
 
   void _listen(PlansQuery query) => ref.listen(plansProvider(query), (_, next) {
     if (next.error case AppException(:final failure)) {
-      if (failure == AppFailure.unauthorized) widget.onSessionEnded();
+      if (failure == AppFailure.unauthorized && query.type == _type) {
+        widget.onSessionEnded();
+      }
       if (failure == AppFailure.notFound && _switchedOff.isEmpty) {
         setState(() => _switchedOff.add(query.type));
       }
@@ -157,6 +159,14 @@ class _PlansPageState extends ConsumerState<PlansPage> with ActionRunner {
     final query = (type: type, period: _period);
     _listen(query);
     final plans = ref.watch(plansProvider(query));
+    // The other kinds load behind this one, so switching shows them at once.
+    if (plans.hasValue) {
+      for (final other in types.where((other) => other != type)) {
+        final behind = (type: other, period: _period);
+        _listen(behind);
+        ref.watch(plansProvider(behind));
+      }
+    }
     ref.listen(planToShowProvider, (_, plan) {
       if (plan != null) _show(plan);
     });
@@ -190,6 +200,7 @@ class _PlansPageState extends ConsumerState<PlansPage> with ActionRunner {
     final isNew = hasNothing && _period == PlanPeriod.current;
     return PagedListPage<OwnPlan>(
       scrollController: _scroll,
+      shows: query,
       header: Padding(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.screenEdge,
@@ -208,7 +219,7 @@ class _PlansPageState extends ConsumerState<PlansPage> with ActionRunner {
               ),
           ],
           chosen: type,
-          onTap: (type) => setState(() => _type = type),
+          onTap: _switchTo,
         ),
       ),
       filters: _periods(strings, canMake: !isNew),
@@ -278,6 +289,14 @@ class _PlansPageState extends ConsumerState<PlansPage> with ActionRunner {
     ),
   );
 
+  void _switchTo(PlanType type) {
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    // One that failed behind the other list gets another try.
+    final list = plansProvider((type: type, period: _period));
+    if (ref.read(list).hasError) ref.invalidate(list);
+    setState(() => _type = type);
+  }
+
   void _makePlan() => widget.onOpen(const MakePlanDestination());
 
   Widget _nothing(AppLocalizations strings, PlanType type) => Padding(
@@ -324,6 +343,8 @@ class _PlansPageState extends ConsumerState<PlansPage> with ActionRunner {
             onTap: () => widget.onOpen(PlanDestination(plan)),
             onAccept: isBusy ? null : () => _answer(plan, accept: true),
             onRefuse: isBusy ? null : () => _answer(plan, accept: false),
+            onSeeRequests: () =>
+                widget.onOpen(PlanPartDestination(plan.ref, PlanPart.requests)),
           ),
         if (toAnswer?.nextCursor != null)
           Padding(

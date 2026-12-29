@@ -42,6 +42,20 @@ final class DiscoveryText {
     };
   }
 
+  /// "Today", "Tomorrow", "Friday" within a week, or "Sat 16 Jan", for the
+  /// large day of a plan.
+  String bigDay(DateTime moment) {
+    final days = NepalTime.dayOf(moment).difference(today).inDays;
+    return days >= 0 && days < 7
+        ? dayName(moment)
+        : DateFormat('E d MMM', _locale).format(NepalTime.of(moment));
+  }
+
+  /// When something that began at [from] ends: "8:00 PM", with the day when
+  /// that is another one.
+  String until(DateTime from, DateTime to) =>
+      NepalTime.dayOf(from) == NepalTime.dayOf(to) ? time(to) : dayAndTime(to);
+
   /// "Today", "Tomorrow" or "Wednesday", for beside the date.
   String dayName(DateTime moment) =>
       switch (NepalTime.dayOf(moment).difference(today).inDays) {
@@ -65,6 +79,21 @@ final class DiscoveryText {
         return date(moment);
     }
   }
+
+  /// "10 minutes ago", "Yesterday" or "24 December", where no title above
+  /// names the day.
+  String since(DateTime moment, {required DateTime now}) =>
+      _daysAgo(moment) == 1 ? strings.dayYesterday : ago(moment, now: now);
+
+  /// "Today", "Yesterday" or "24 December".
+  String pastDay(DateTime moment) => switch (_daysAgo(moment)) {
+    <= 0 => strings.dayToday,
+    1 => strings.dayYesterday,
+    _ => date(moment),
+  };
+
+  int _daysAgo(DateTime moment) =>
+      today.difference(NepalTime.dayOf(moment)).inDays;
 
   /// "5:30 AM", or "05:30" when the phone uses a 24-hour clock.
   String time(DateTime moment) =>

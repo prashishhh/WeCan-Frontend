@@ -1,6 +1,5 @@
 import 'package:intl/intl.dart';
 import 'package:we_can/features/discovery/domain/item_details.dart';
-import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 
 /// One labelled detail of a page. With a [link], a tap opens it.
@@ -29,30 +28,8 @@ List<ItemFact> factsOf(ItemDetails details, DiscoveryText text) {
       ?fact(strings.factInterests, details.interests.join(', ')),
       ?fact(strings.factLanguages, details.languages.join(', ')),
     ],
-    ActivityDetails(:final area, :final meetingPlace) => [
-      ?fact(
-        strings.factWhere,
-        meetingPlace ??
-            (details.hasMeetingPlace && details.role != PlanRole.accepted
-                ? strings.activityPlaceHidden(area.name)
-                : area.name),
-      ),
-      ?fact(strings.factCost, details.costNote),
-    ],
-    EventDetails(:final onlineLink) => [
-      ?fact(
-        strings.factWhere,
-        details.venue ?? (details.isOnline ? null : details.area.name),
-      ),
-      if (onlineLink != null)
-        ?fact(
-          strings.factOnline,
-          strings.eventOpenLink(onlineLink.host),
-          link: onlineLink,
-        )
-      else if (details.isOnline)
-        ?fact(strings.factOnline, strings.eventLinkHidden),
-    ],
+    // Plans have a page of their own, see `planFactsOf`.
+    ActivityDetails() || EventDetails() => const [],
     CommunityDetails() => [?fact(strings.factRules, details.rules)],
     PlaceDetails(:final openingHours, :final facilities) => [
       ?fact(
@@ -88,22 +65,11 @@ String? byLineOf(ItemDetails details, DiscoveryText text) {
       return item.sameArea
           ? strings.personInYourCity
           : strings.personLivesIn(item.area.name);
-    case ActivityDetails(:final item):
-      return details.isOwn
-          ? strings.activityHostedByYou(item.going)
-          : strings.activityHostedBy(
-              item.hostName,
-              strings.activitySeats(item.seatsLeft),
-            );
-    case EventDetails():
-      return details.isOwn
-          ? strings.eventOrganizedByYou
-          : strings.eventOrganizedBy(details.organizerName);
     case CommunityDetails(:final area):
       return area == null
           ? strings.communityEverywhere
           : strings.communityIn(area.name);
-    case PlaceDetails():
+    case PlaceDetails() || ActivityDetails() || EventDetails():
       return null;
     case OpportunityDetails(:final item):
       return strings.opportunityFrom(item.publisherName);

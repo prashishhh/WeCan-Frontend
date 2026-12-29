@@ -1,6 +1,6 @@
 # Discovery — item pages
 
-The page of one person, activity, event, community, place or opportunity, and the one thing to do with it. The backend contracts are [PEOPLE](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/PEOPLE.md), [ACTIVITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/ACTIVITIES.md), [EVENTS](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/EVENTS.md), [COMMUNITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/COMMUNITIES.md), [PLACES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/PLACES.md), [OPPORTUNITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/OPPORTUNITIES.md), [CONNECTIONS](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/CONNECTIONS.md) and [SAFETY](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/SAFETY.md).
+The page of one person, community, place or opportunity, and the one thing to do with it. Activities and events share its rules, its contract and its address; their page is described in [PLANS.md](PLANS.md). The backend contracts are [PEOPLE](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/PEOPLE.md), [ACTIVITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/ACTIVITIES.md), [EVENTS](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/EVENTS.md), [COMMUNITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/COMMUNITIES.md), [PLACES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/PLACES.md), [OPPORTUNITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/OPPORTUNITIES.md), [CONNECTIONS](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/CONNECTIONS.md) and [SAFETY](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/SAFETY.md).
 
 **Status:** built with sample data. Connecting it means one class in `data/` for `ItemRepository` and one for `SafetyRepository`.
 
@@ -10,8 +10,8 @@ Each `ItemDetails` decides in `offer` what its button says. The backend checks e
 
 | Page | Offers | Afterwards | Backend |
 | --- | --- | --- | --- |
-| Activity | Join, or Ask to join | You're in, Request sent | `POST /activities/{id}/join`, `/leave` |
-| Event | Register | You're registered | `PUT`, `DELETE /events/{id}/registration` |
+| Activity | Join, or Ask to join | Going, Requested | `POST /activities/{id}/join`, `/leave` |
+| Event | Register | Going | `PUT`, `DELETE /events/{id}/registration` |
 | Community | Join, or Ask to join | Joined, Request sent | `POST /communities/{id}/join`, `/leave` |
 | Person | Connect, or Answer request | Request sent, You're connected | `POST /connections/requests`, `/cancel`, `/accept`, `/decline` |
 | Opportunity | Apply, with 1 to 200 characters | Application sent | `POST /opportunities/{id}/applications`, `/withdraw` |
@@ -20,7 +20,7 @@ Each `ItemDetails` decides in `offer` what its button says. The backend checks e
 - What is done can be taken back with the same button, after a question.
 - What is full, started, closed or cancelled says so and cannot be pressed.
 - After a change the page loads again, because a meeting place or a link is told only to people who are in. The home page behind it loads too.
-- The person's own things have no button until editing is built.
+- The person's own communities and opportunities have no button until editing them is built.
 
 ## What it shows
 
@@ -76,4 +76,4 @@ Run the demo as the [home page](HOME.md#trying-it) says. Badminton asks its host
 
 ## Open
 
-- Finishing the profile and editing an activity have no page yet.
+- Finishing the profile has no page yet.

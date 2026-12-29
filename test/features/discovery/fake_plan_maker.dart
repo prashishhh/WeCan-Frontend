@@ -38,10 +38,17 @@ final class FakePlanMaker implements PlanMaker {
     return 'plan';
   }
 
+  AppException? updateFailure;
+
+  /// Whether the team looks at a change first.
+  bool changeWaits = false;
+
   @override
-  Future<void> update(String id, PlanForm form) async {
+  Future<bool> update(String id, PlanForm form) async {
     calls.add('update $id ${form.title}');
     sent = form;
+    if (updateFailure case final failure?) throw failure;
+    return changeWaits;
   }
 
   @override

@@ -17,16 +17,13 @@ import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/item_repository.dart';
-import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/domain/photo_links.dart';
-import 'package:we_can/features/discovery/domain/plan_form.dart';
 import 'package:we_can/features/discovery/domain/safety_repository.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/item/item_page.dart';
 import 'package:we_can/features/discovery/presentation/place_scene/place_picture.dart';
 
 import 'fake_item_repository.dart';
-import 'fake_plan_maker.dart';
 
 const _area = Area(code: 'bharatpur', name: 'Bharatpur', district: 'Chitwan');
 
@@ -67,9 +64,6 @@ void main() {
   final now = DateTime.utc(2026, 12, 27, 4, 15);
   late _Links links;
   late _Maps maps;
-  late FakePlanMaker maker;
-  late FakePlanFormStore store;
-  late int edited;
   late int closed;
   late int profilesAsked;
   late int sessionsEnded;
@@ -87,9 +81,6 @@ void main() {
   setUp(() {
     links = _Links();
     maps = _Maps();
-    maker = FakePlanMaker();
-    store = FakePlanFormStore();
-    edited = 0;
     closed = 0;
     profilesAsked = 0;
     sessionsEnded = 0;
@@ -101,29 +92,20 @@ void main() {
     expiresAt: now.add(const Duration(hours: 1)),
   );
 
-  ActivityDetails activity({
-    PlanRole? role,
-    JoiningRule joining = JoiningRule.open,
-    String? meetingPlace,
-    String description = 'A slow hour.',
-    PlanStatus status = PlanStatus.published,
-  }) => ActivityDetails(
-    item: Activity(
-      id: 'walk',
-      title: 'Market walk',
-      startsAt: now.add(const Duration(hours: 6)),
-      hostName: 'Asha',
-      capacity: 6,
-      going: 4,
-    ),
-    area: _area,
-    description: description,
-    joining: joining,
-    status: status,
-    hasMeetingPlace: true,
-    role: role,
-    meetingPlace: meetingPlace,
-  );
+  CommunityDetails community({String description = 'We bake.'}) =>
+      CommunityDetails(
+        item: const Community(
+          id: 'bakers',
+          name: 'Sunday bakers',
+          category: Choice(code: 'food', name: 'Food'),
+          members: 3,
+        ),
+        description: description,
+        rules: '',
+        joining: JoiningRule.open,
+        isActive: true,
+        isOwn: false,
+      );
 
   PersonDetails person({
     ContactState contact = ContactState.none,
@@ -199,8 +181,6 @@ void main() {
           mapAppOpenerProvider.overrideWithValue(maps),
           itemRepositoryProvider.overrideWithValue(items),
           safetyRepositoryProvider.overrideWithValue(safety),
-          planMakerProvider.overrideWithValue(maker),
-          planFormStoreProvider.overrideWithValue(store),
         ],
         child: MaterialApp(
           theme: theme ?? AppTheme.light,
@@ -215,7 +195,6 @@ void main() {
             itemRef: item,
             preview: preview,
             onClose: () => closed++,
-            onEditPlan: () => edited++,
             onFinishProfile: () => profilesAsked++,
             onSessionEnded: () => sessionsEnded++,
           ),
@@ -250,113 +229,6 @@ void main() {
     await tester.tap(find.bySemanticsLabel(label));
     await tester.pumpAndSettle();
   }
-
-  group('Taking part', () {
-    testWidgets('joining shows the place to meet', (tester) async {
-      final fake = await open(
-        tester,
-        activity(),
-        prepare: (fake) => fake.next = activity(
-          role: PlanRole.accepted,
-          meetingPlace: 'North Gate',
-        ),
-      );
-      expect(find.text('Hosted by Asha. 2 seats left'), findsOneWidget);
-      expect(find.textContaining('once you\'re in'), findsOneWidget);
-
-      await tap(tester, 'Join');
-      expect(fake.changes, ['join walk']);
-      expect(find.text('You\'re in'), findsOneWidget);
-      expect(find.text('North Gate'), findsOneWidget);
-    });
-
-    testWidgets('leaving asks first', (tester) async {
-      final fake = await open(
-        tester,
-        activity(role: PlanRole.accepted),
-        prepare: (fake) => fake.next = activity(),
-      );
-      await tap(tester, 'You\'re in');
-      await tap(tester, 'Not now');
-      expect(fake.changes, isEmpty);
-      await tap(tester, 'You\'re in');
-      await tap(tester, 'Leave');
-      expect(fake.changes, ['leave walk']);
-      expect(find.text('Join'), findsOneWidget);
-    });
-
-    testWidgets('asking to join can be taken back', (tester) async {
-      final fake = await open(
-        tester,
-        activity(joining: JoiningRule.approval),
-        prepare: (fake) => fake.next = activity(role: PlanRole.pending),
-      );
-      await tap(tester, 'Ask to join');
-      await tap(tester, 'Request sent');
-      await tap(tester, 'Take it back');
-      expect(fake.changes, ['join walk', 'leave walk']);
-    });
-
-    testWidgets('an unfinished profile leads to finishing it', (tester) async {
-      await open(
-        tester,
-        activity(),
-        prepare: (fake) => fake.changeFailure = const AppException(
-          AppFailure.validation,
-          code: 'profile_incomplete',
-        ),
-      );
-      await tap(tester, 'Join');
-      expect(find.text('Finish your profile first'), findsOneWidget);
-      await tap(tester, 'Finish profile');
-      expect(profilesAsked, 1);
-    });
-
-    testWidgets('a seat that just went loads the page again', (tester) async {
-      final fake = await open(
-        tester,
-        activity(),
-        prepare: (fake) => fake.changeFailure = const AppException(
-          AppFailure.validation,
-          code: 'activity_full',
-        ),
-      );
-      await tap(tester, 'Join');
-      expect(fake.loads, 2);
-      expect(find.textContaining('Something changed here'), findsOneWidget);
-    });
-
-    testWidgets('being offline keeps the page and its button', (tester) async {
-      await open(
-        tester,
-        activity(),
-        prepare: (fake) => fake.changeFailure = const AppException(
-          AppFailure.networkUnavailable,
-        ),
-      );
-      await tap(tester, 'Join');
-      expect(find.textContaining('You\'re offline'), findsOneWidget);
-      expect(find.text('Join'), findsOneWidget);
-    });
-
-    testWidgets('an ended session leaves the page', (tester) async {
-      await open(
-        tester,
-        activity(),
-        prepare: (fake) =>
-            fake.changeFailure = const AppException(AppFailure.unauthorized),
-      );
-      await tap(tester, 'Join');
-      expect(sessionsEnded, 1);
-    });
-
-    testWidgets('own things have no button and no report', (tester) async {
-      await open(tester, activity(role: PlanRole.host));
-      expect(find.text('Hosted by you. 4 people are in'), findsOneWidget);
-      expect(find.text('Join'), findsNothing);
-      expect(find.bySemanticsLabel('Report'), findsNothing);
-    });
-  });
 
   group('People', () {
     testWidgets('a request can be sent and taken back', (tester) async {
@@ -410,7 +282,7 @@ void main() {
     });
 
     testWidgets('says whom to call before a critical one', (tester) async {
-      final fake = await open(tester, activity());
+      final fake = await open(tester, community());
       await menu(tester, 'Report');
       expect(find.text('Block'), findsNothing);
       await tap(tester, 'Report');
@@ -419,7 +291,7 @@ void main() {
       expect(find.textContaining('1098'), findsOneWidget);
       expect(fake.changes, isEmpty);
       await tap(tester, 'Send report');
-      expect(fake.changes, ['report activity walk: child_abuse']);
+      expect(fake.changes, ['report community bakers: child_abuse']);
     });
   });
 
@@ -492,7 +364,7 @@ void main() {
   testWidgets('the bookmark turns over, and back when it fails', (
     tester,
   ) async {
-    final fake = await open(tester, activity());
+    final fake = await open(tester, community());
     await menu(tester, 'Save');
     expect(fake.changes, ['save']);
     expect(find.bySemanticsLabel('Saved. Remove'), findsOneWidget);
@@ -506,7 +378,7 @@ void main() {
   ) async {
     await open(
       tester,
-      activity(),
+      community(),
       prepare: (fake) =>
           fake.detailsFailure = const AppException(AppFailure.notFound),
     );
@@ -519,106 +391,37 @@ void main() {
   testWidgets('loading again after a lost connection works', (tester) async {
     final fake = await open(
       tester,
-      activity(),
+      community(),
       prepare: (fake) => fake.detailsFailure = const AppException(
         AppFailure.networkUnavailable,
       ),
     );
     fake.detailsFailure = null;
     await tap(tester, 'Try again');
-    expect(find.text('Market walk'), findsOneWidget);
+    expect(find.text('Sunday bakers'), findsOneWidget);
   });
 
   testWidgets('the tapped card is shown while the page loads', (tester) async {
     final demo = DemoDiscoveryRepository(clock: () => now);
     final items = DemoItemRepository(demo);
-    const item = ItemRef(ItemType.activity, 'spice');
+    const item = ItemRef(ItemType.community, 'bakers');
+    final preview = demo.find(item);
     await show(
       tester,
       item: item,
       items: items,
       safety: items,
-      preview: demo.find(item),
+      preview: preview,
       wait: false,
     );
-    expect(find.text('Spice market walk'), findsOneWidget);
+    expect(find.text((preview! as Community).name), findsOneWidget);
     expect(find.text('Join'), findsNothing);
     await tester.pumpAndSettle();
     expect(find.text('Join'), findsOneWidget);
   });
 
-  group('An own draft', () {
-    ActivityDetails draft() =>
-        activity(role: PlanRole.host, status: PlanStatus.draft);
-
-    PlanForm kept(String id) => PlanForm(
-      type: PlanType.activity,
-      clientId: 'client',
-      startsAt: now,
-      endsAt: now,
-      capacity: 6,
-    ).saved(id);
-
-    testWidgets('is published from its page', (tester) async {
-      store.kept = kept('walk');
-      await open(tester, draft(), prepare: (fake) => fake.saved = true);
-      expect(find.text('Draft'), findsOneWidget);
-      expect(find.text('Only you see it until you publish it.'), findsOne);
-      expect(find.bySemanticsLabel('Save'), findsNothing);
-      await tap(tester, 'Edit');
-      expect(edited, 1);
-      await tap(tester, 'Publish');
-      expect(maker.calls, ['publish walk']);
-      expect(find.text('Your plan is on'), findsOneWidget);
-      expect(store.kept, isNull);
-    });
-
-    testWidgets('stays when publishing is refused, and says why', (
-      tester,
-    ) async {
-      store.kept = kept('another');
-      maker.publishFailure = const AppException(
-        AppFailure.validation,
-        code: 'place_not_listed',
-      );
-      await open(tester, draft());
-      await tap(tester, 'Publish');
-      expect(find.textContaining('not listed any more'), findsOneWidget);
-      expect(find.text('Draft'), findsOneWidget);
-
-      maker.publishFailure = const AppException(
-        AppFailure.validation,
-        code: 'profile_incomplete',
-      );
-      await tap(tester, 'Publish');
-      expect(find.text('Finish your profile first'), findsOneWidget);
-      expect(store.kept, isNotNull);
-    });
-
-    testWidgets('is deleted once the person is sure', (tester) async {
-      await open(tester, draft());
-      await tap(tester, 'Delete draft');
-      await tap(tester, 'Keep it');
-      expect(maker.calls, isEmpty);
-      await tap(tester, 'Delete draft');
-      await tap(tester, 'Delete draft');
-      expect(maker.calls, ['cancel walk']);
-      expect(find.text('Draft deleted'), findsOneWidget);
-      expect(closed, 1);
-    });
-
-    testWidgets('stays when deleting fails', (tester) async {
-      maker.cancelFailure = const AppException(AppFailure.networkUnavailable);
-      await open(tester, draft());
-      await tap(tester, 'Delete draft');
-      await tap(tester, 'Delete draft');
-      expect(closed, 0);
-      expect(find.text('Draft'), findsOneWidget);
-    });
-  });
-
   testWidgets('a long text scrolls and the button stays', (tester) async {
-    await open(tester, activity(description: 'Bring water. ' * 150));
+    await open(tester, community(description: 'Bring water. ' * 150));
     expect(find.text('Join').hitTestable(), findsOneWidget);
   });
 
@@ -626,9 +429,6 @@ void main() {
     for (final theme in [AppTheme.light, AppTheme.dark]) {
       for (final item in const [
         ItemRef(ItemType.person, 'riya'),
-        ItemRef(ItemType.activity, 'badminton'),
-        ItemRef(ItemType.activity, 'card-games'),
-        ItemRef(ItemType.event, 'mic'),
         ItemRef(ItemType.community, 'bakers'),
         ItemRef(ItemType.place, 'riverside'),
         ItemRef(ItemType.opportunity, 'guitar'),

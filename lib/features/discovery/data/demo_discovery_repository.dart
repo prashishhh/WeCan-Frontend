@@ -1,6 +1,7 @@
 import 'package:we_can/core/time/nepal_time.dart';
 import 'package:we_can/features/discovery/data/demo_own_plans.dart';
 import 'package:we_can/features/discovery/data/demo_participation.dart';
+import 'package:we_can/features/discovery/data/demo_plan_samples.dart';
 import 'package:we_can/features/discovery/domain/area.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
 import 'package:we_can/features/discovery/domain/discovery_home.dart';
@@ -25,8 +26,9 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
   }) : participation =
            participation ?? DemoParticipation(isNewcomer: isNewcomer) {
     if (isNewcomer) return;
-    this.participation.made[DemoOwnPlans.sampleDraftId] =
-        DemoOwnPlans.sampleDraft(_day(10, 16));
+    this.participation
+      ..made.addAll(demoPlansOf(this))
+      ..updates.addAll(demoUpdatesAt(clock()));
   }
 
   final DateTime Function() clock;
@@ -134,7 +136,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
               for (final person in _people())
                 if (!participation.blocked.contains(person.id)) person,
             ],
-      activities: here ? _activities() : const [],
+      activities: here ? _counted(_activities()) : const [],
       events: here ? _events() : const [],
       communities: here ? _communities() : const [],
       places: _places()[chosen.code] ?? const [],
@@ -163,7 +165,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
       ],
       ItemType.activity =>
         here
-            ? (<Activity>[..._activities(), ..._moreActivities()]
+            ? (_counted([..._activities(), ..._moreActivities()])
                 ..sort((a, b) => a.startsAt.compareTo(b.startsAt)))
             : const [],
       ItemType.event =>
@@ -183,25 +185,32 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
     };
   }
 
+  /// [activities] with the person among those who go, once they joined.
+  List<Activity> _counted(List<Activity> activities) => [
+    for (final one in activities)
+      if (one.id != DemoParticipation.joinedBefore &&
+          participation.joined.contains(ItemRef.of(one)))
+        Activity(
+          id: one.id,
+          title: one.title,
+          startsAt: one.startsAt,
+          hostName: one.hostName,
+          hostPhoto: one.hostPhoto,
+          capacity: one.capacity,
+          going: one.going + 1,
+        )
+      else
+        one,
+  ];
+
   /// The card of one thing, or null when the demo has none by that name.
   DiscoveryItem? find(ItemRef ref) => [
     ...all(ref.type),
-    if (ref.type == ItemType.activity) ownActivity,
     ...DemoOwnPlans(this).hidden,
   ].where((item) => ItemRef.of(item) == ref).firstOrNull;
 
-  /// The one activity the person hosts themselves.
+  /// The activity the person hosted before the demo began.
   static const ownActivityId = 'games';
-
-  Activity get ownActivity => Activity(
-    id: ownActivityId,
-    title: 'Board games night',
-    startsAt: _day(6, 17),
-    hostName: DemoOwnPlans.ownName,
-    hostPhoto: photo('me'),
-    capacity: 8,
-    going: 3,
-  );
 
   @override
   Future<PhotoLinks?> ownPhoto() async => isNewcomer ? null : photo('me');
@@ -219,7 +228,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
   }
 
   /// A time of day in Nepal, [days] from today.
-  DateTime _day(int days, int hour, [int minute = 0]) {
+  DateTime day(int days, int hour, [int minute = 0]) {
     final today = NepalTime.dayOf(clock());
     return NepalTime.at(
       today.year,
@@ -292,7 +301,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
     Activity(
       id: 'spice',
       title: 'Spice market walk',
-      startsAt: _day(0, 18),
+      startsAt: day(0, 18),
       hostName: 'Asha',
       hostPhoto: photo('asha'),
       capacity: 6,
@@ -301,7 +310,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
     Activity(
       id: 'badminton',
       title: 'Badminton doubles',
-      startsAt: _day(4, 17, 30),
+      startsAt: day(4, 17, 30),
       hostName: 'Bikash',
       hostPhoto: photo('bikash'),
       capacity: 4,
@@ -310,7 +319,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
     Activity(
       id: 'water',
       title: 'Evening by the water',
-      startsAt: _day(5, 17),
+      startsAt: day(5, 17),
       hostName: 'Nima',
       hostPhoto: photo('nima'),
       capacity: 10,
@@ -322,16 +331,16 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
     Event(
       id: 'mic',
       title: 'Open mic night',
-      startsAt: _day(0, 19),
+      startsAt: day(0, 19),
       cover: photo('cafe'),
     ),
     Event(
       id: 'hike',
       title: 'Sunrise hike',
-      startsAt: _day(1, 5, 30),
+      startsAt: day(1, 5, 30),
       cover: photo('flags'),
     ),
-    Event(id: 'craft', title: 'Craft morning', startsAt: _day(3, 7)),
+    Event(id: 'craft', title: 'Craft morning', startsAt: day(3, 7)),
   ];
 
   List<Community> _communities() => [
@@ -412,14 +421,14 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
       title: 'Saturday reading club',
       category: _volunteering,
       publisherName: 'Book Friends',
-      closesAt: _day(14, 18),
+      closesAt: day(14, 18),
     ),
     Opportunity(
       id: 'guitar',
       title: 'Guitar for English lessons',
       category: const Choice(code: 'skill-exchange', name: 'Skill exchange'),
       publisherName: 'Priya',
-      closesAt: _day(19, 18),
+      closesAt: day(19, 18),
     ),
     const Opportunity(
       id: 'river-clean-up',
@@ -433,7 +442,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
     Activity(
       id: 'sketching',
       title: 'Sketching in the park',
-      startsAt: _day(2, 15),
+      startsAt: day(2, 15),
       hostName: 'Riya',
       hostPhoto: photo('riya'),
       capacity: 5,
@@ -442,7 +451,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
     Activity(
       id: 'football',
       title: 'Five-a-side football',
-      startsAt: _day(8, 16, 30),
+      startsAt: day(8, 16, 30),
       hostName: 'Suman',
       hostPhoto: photo('suman'),
       capacity: 10,
@@ -451,11 +460,11 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
   ];
 
   List<Event> _moreEvents() => [
-    Event(id: 'book-swap', title: 'Winter book swap', startsAt: _day(9, 11)),
+    Event(id: 'book-swap', title: 'Winter book swap', startsAt: day(9, 11)),
     Event(
       id: 'ride',
       title: 'Sunday river ride',
-      startsAt: _day(12, 7),
+      startsAt: day(12, 7),
       cover: photo('bike'),
     ),
   ];
@@ -494,7 +503,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
         name: 'Creative partnership',
       ),
       publisherName: 'Asha',
-      closesAt: _day(25, 18),
+      closesAt: day(25, 18),
     ),
     const Opportunity(
       id: 'study-group',

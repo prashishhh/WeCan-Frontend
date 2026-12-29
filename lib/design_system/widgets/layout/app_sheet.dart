@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/theme/app_panel_colors.dart';
 import 'package:we_can/design_system/tokens/app_radius.dart';
@@ -47,8 +49,10 @@ class SheetBody extends StatelessWidget {
         AppSpacing.screenEdge,
         0,
         AppSpacing.screenEdge,
-        AppSpacing.medium +
-            MediaQuery.paddingOf(context).bottom +
+        max(
+              AppSpacing.medium,
+              AppSpacing.small + MediaQuery.paddingOf(context).bottom,
+            ) +
             MediaQuery.viewInsetsOf(context).bottom,
       ),
       child: Column(
@@ -86,11 +90,15 @@ class SheetRow extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.icon,
+    this.isDanger = false,
     super.key,
   });
 
   final String label;
   final AppIcons? icon;
+
+  /// Red, for what cannot be undone.
+  final bool isDanger;
   final VoidCallback onTap;
 
   static const _minHeight = 56.0;
@@ -111,7 +119,9 @@ class SheetRow extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: AppTypography.headline.style(scheme.onSurface),
+                style: AppTypography.headline.style(
+                  isDanger ? scheme.error : scheme.onSurface,
+                ),
               ),
             ),
           ],

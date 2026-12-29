@@ -14,6 +14,7 @@ class AnswerEntry extends StatelessWidget {
     required this.onTap,
     required this.onAccept,
     required this.onRefuse,
+    required this.onSeeRequests,
     super.key,
   });
 
@@ -24,6 +25,9 @@ class AnswerEntry extends StatelessWidget {
   /// The answers to an invitation. Null while one is on its way.
   final VoidCallback? onAccept;
   final VoidCallback? onRefuse;
+
+  /// Opens the people who want to join.
+  final VoidCallback onSeeRequests;
 
   static const _face = 88.0;
 
@@ -65,7 +69,7 @@ class AnswerEntry extends StatelessWidget {
               PillButton(
                 label: strings.plansSeeRequests,
                 semanticLabel: '${strings.plansSeeRequests}, ${plan.title}',
-                onTap: onTap,
+                onTap: onSeeRequests,
               ),
             ],
     );

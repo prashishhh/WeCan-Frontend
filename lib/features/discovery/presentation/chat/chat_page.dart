@@ -27,6 +27,7 @@ import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 import 'package:we_can/features/discovery/presentation/item/answer_sheet.dart';
 import 'package:we_can/features/discovery/presentation/now/now_safety.dart';
 import 'package:we_can/features/discovery/presentation/paged/load_problem.dart';
+import 'package:we_can/features/discovery/presentation/safety/person_safety.dart';
 import 'package:we_can/features/discovery/presentation/safety/safety_sheets.dart';
 
 /// One chat: its messages, until when it takes new ones, and the field to
@@ -54,7 +55,7 @@ class ChatPage extends ConsumerStatefulWidget {
 }
 
 class _ChatPageState extends ConsumerState<ChatPage>
-    with ActionRunner, NowSafety {
+    with ActionRunner, PersonSafety, NowSafety {
   final _draft = TextEditingController();
   late final AppLifecycleListener _lifecycle;
 

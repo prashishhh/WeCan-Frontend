@@ -39,6 +39,17 @@ String? planDetail(OwnPlan plan, AppLocalizations strings) {
   }
 }
 
+/// The line below the next plan, such as "Going, with Asha. 5 of 6 going".
+String nextPlanLine(OwnPlan plan, AppLocalizations strings) {
+  final standing = planStanding(plan, PlanPeriod.current, strings);
+  final hostName = plan.role.isOwn ? null : plan.hostName;
+  final line = hostName == null
+      ? standing
+      : strings.plansNextWith(standing, hostName);
+  final numbers = _numbers(plan, strings);
+  return numbers == null ? line : strings.plansNextLine(line, numbers);
+}
+
 String? _numbers(OwnPlan plan, AppLocalizations strings) {
   final (going, capacity) = (plan.going, plan.capacity);
   if (going == null || capacity == null) return null;

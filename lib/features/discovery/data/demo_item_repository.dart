@@ -1,6 +1,7 @@
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
+import 'package:we_can/features/discovery/data/demo_groups.dart';
 import 'package:we_can/features/discovery/data/demo_own_plans.dart';
 import 'package:we_can/features/discovery/data/demo_participation.dart';
 import 'package:we_can/features/discovery/domain/area.dart';
@@ -48,7 +49,6 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
     'spice': 'A slow hour through the old market, tasting as we go.',
     'badminton': 'Friendly games, any level. Bring your own racket.',
     'water': 'Bring snacks. We stay until the light goes.',
-    'games': 'Bring a favourite game. Tea is on me.',
     'mic': 'Songs, poems and jokes. Ten minutes each.',
     'hike': 'Up in the dark, tea at the top, home by noon.',
     'craft': 'Learn to dye and spin silk with people who do it daily.',
@@ -72,7 +72,6 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
     'spice': 'North Gate of the market',
     'badminton': 'Court 2, City Sports Hall',
     'water': 'The steps by the river',
-    DemoDiscoveryRepository.ownActivityId: 'Riverside Café, upstairs',
   };
 
   /// Who organizes the sample events.
@@ -82,7 +81,6 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
     'craft': 'Asha',
     'book-swap': 'Riya',
     'ride': 'Bikash',
-    'open-air-film': DemoOwnPlans.ownName,
     'poetry': 'Priya',
   };
 
@@ -146,6 +144,11 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
         : _orNull(made.placeText);
     return ActivityDetails(
       item: activity,
+      hostId: made != null ? DemoGroups.own : activity.hostName.toLowerCase(),
+      endsAt: DemoOwnPlans(_discovery).endOf(activity.id, activity.startsAt),
+      isPlacePublic: made?.isPlacePublic ?? false,
+      conversationId: plan?.conversationId,
+      waiting: plan?.waiting ?? 0,
       area: made?.area ?? _area,
       description: made?.description ?? _about[activity.id] ?? '',
       joining:
@@ -168,35 +171,49 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
   static String? _orNull(String? text) =>
       text == null || text.trim().isEmpty ? null : text.trim();
 
+  /// What the sample events are about.
+  static const _eventCategories = {
+    'mic': 'music',
+    'hike': 'hiking-and-trekking',
+    'craft': 'arts-and-culture',
+    'book-swap': 'studying',
+    'ride': 'cycling',
+  };
+
   EventDetails _event(Event event, ItemRef ref) {
-    final plan = DemoOwnPlans(_discovery).find(ref);
-    final made = _state.made[event.id]?.form;
-    final organizer = made != null
-        ? DemoOwnPlans.ownName
-        : organizers[event.id] ?? '';
-    final host = _discovery.find(
-      ItemRef(ItemType.person, organizer.toLowerCase()),
-    );
+    final plans = DemoOwnPlans(_discovery);
+    final plan = plans.find(ref);
+    final own = _state.made[event.id];
+    final made = own?.form;
+    final link = _orNull(made?.onlineLink);
+    final category = made?.category ?? _eventCategories[event.id] ?? 'other';
+    final (registered, capacity) = plans.seatsOf(event.id);
     return EventDetails(
       item: event,
+      category: DemoDiscoveryRepository.interests.firstWhere(
+        (one) => one.code == category,
+      ),
       area: made?.area ?? _area,
       description: made?.description ?? _about[event.id] ?? '',
-      organizerName: organizer,
-      organizerPhoto: host is Person ? host.photo : null,
+      endsAt: plans.endOf(event.id, event.startsAt),
+      organizerName: own != null
+          ? DemoOwnPlans.ownName
+          : organizers[event.id] ?? '',
       status: plan?.status ?? PlanStatus.published,
-      isFull: false,
+      capacity: capacity,
+      registered: registered,
       role: plan?.role,
       venue: made != null
           ? _orNull(made.placeText)
           : event.id == 'mic'
           ? 'Riverside Café, River Road'
           : 'City Park',
-      isOnline: _orNull(made?.onlineLink) != null,
-      onlineLink: switch (_orNull(made?.onlineLink)) {
-        final link? => Uri.parse(link),
-        null => null,
-      },
+      isOnline: link != null,
+      onlineLink: link == null ? null : Uri.parse(link),
       registrationEndsAt: made?.registrationEndsAt ?? event.startsAt,
+      newCover: own?.newCover,
+      refusal: own?.refusal,
+      hasWaitingChange: own?.change != null,
     );
   }
 
