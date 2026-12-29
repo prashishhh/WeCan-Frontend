@@ -17,15 +17,17 @@ class ChatBubble extends StatelessWidget {
     required this.isMine,
     required this.label,
     this.sender,
+    this.face,
     this.isSending = false,
     this.problem,
     this.isNews = false,
     this.onTap,
-    this.onReport,
+    this.onHold,
+    this.holdLabel,
     super.key,
   });
 
-  /// Null for a message whose sender deleted their account.
+  /// Null for a message that was deleted.
   final String? text;
   final bool isMine;
 
@@ -34,6 +36,9 @@ class ChatBubble extends StatelessWidget {
 
   /// Shown above the words in a group.
   final String? sender;
+
+  /// Beside the words in a group.
+  final Widget? face;
 
   /// Whether the server has not taken it yet.
   final bool isSending;
@@ -47,9 +52,16 @@ class ChatBubble extends StatelessWidget {
   /// Null when a tap does nothing.
   final VoidCallback? onTap;
 
-  /// Opened by pressing and holding. Null when there is nothing to report.
-  final VoidCallback? onReport;
+  /// Called by pressing and holding. Null when there is nothing to do about
+  /// it.
+  final VoidCallback? onHold;
 
+  /// Names [onHold] for screen readers.
+  final String? holdLabel;
+
+  static const faceSize = 40.0;
+  static const _besideFace =
+      faceSize + AppSpacing.small + AppSpacing.extraSmall;
   static const _widthShare = 0.78;
   static const _widest = 420.0;
   static const _sendingOpacity = 0.6;
@@ -61,7 +73,8 @@ class ChatBubble extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final text = this.text;
     final sender = this.sender;
-    final onReport = this.onReport;
+    final face = this.face;
+    final holdLabel = this.holdLabel;
     final word = isMine ? colors.onFeature : scheme.onSurface;
     final problem = this.problem;
     final bubble = Container(
@@ -73,7 +86,13 @@ class ChatBubble extends StatelessWidget {
         vertical: AppSpacing.smallMedium,
       ),
       decoration: BoxDecoration(
-        color: isMine ? colors.feature : colors.card,
+        // Only an outline is left of a deleted message.
+        color: text == null
+            ? null
+            : isMine
+            ? colors.feature
+            : colors.card,
+        border: text == null ? Border.all(color: colors.card, width: 2) : null,
         borderRadius: BorderRadius.circular(AppRadius.card),
       ),
       child: Text(
@@ -95,11 +114,12 @@ class ChatBubble extends StatelessWidget {
         excludeSemantics: true,
         onTap: onTap,
         customSemanticsActions: {
-          CustomSemanticsAction(label: strings.chatReportMessage): ?onReport,
+          if (holdLabel != null)
+            CustomSemanticsAction(label: holdLabel): ?onHold,
         },
         child: GestureDetector(
           onTap: onTap,
-          onLongPress: onReport,
+          onLongPress: onHold,
           child: Column(
             crossAxisAlignment: isMine
                 ? CrossAxisAlignment.end
@@ -107,11 +127,28 @@ class ChatBubble extends StatelessWidget {
             spacing: AppSpacing.extraSmall,
             children: [
               if (sender != null)
-                Text(
-                  sender,
-                  style: AppTypography.footnote.style(colors.secondary),
+                Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: face == null ? 0 : _besideFace,
+                  ),
+                  child: Text(
+                    sender,
+                    style: AppTypography.footnote
+                        .withWeight(FontWeight.w600)
+                        .style(scheme.onSurface),
+                  ),
                 ),
-              Opacity(opacity: isSending ? _sendingOpacity : 1, child: bubble),
+              if (face == null)
+                Opacity(opacity: isSending ? _sendingOpacity : 1, child: bubble)
+              else
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  spacing: AppSpacing.small,
+                  children: [
+                    SizedBox.square(dimension: faceSize, child: face),
+                    Flexible(child: bubble),
+                  ],
+                ),
               if (problem != null)
                 Text(
                   problem,

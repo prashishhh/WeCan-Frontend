@@ -13,6 +13,7 @@ class ChatComposer extends StatelessWidget {
   const ChatComposer({
     required this.controller,
     required this.onSend,
+    required this.onTyping,
     required this.maxLines,
     super.key,
   });
@@ -21,6 +22,9 @@ class ChatComposer extends StatelessWidget {
 
   /// Called with the text, without spaces around it.
   final ValueChanged<String> onSend;
+
+  /// Called with every change that leaves something to send.
+  final VoidCallback onTyping;
 
   /// How tall the field may grow before it scrolls.
   final int maxLines;
@@ -81,6 +85,9 @@ class ChatComposer extends StatelessWidget {
     );
     return TextField(
       controller: controller,
+      onChanged: (text) {
+        if (text.trim().isNotEmpty) onTyping();
+      },
       minLines: 1,
       maxLines: maxLines,
       textCapitalization: TextCapitalization.sentences,

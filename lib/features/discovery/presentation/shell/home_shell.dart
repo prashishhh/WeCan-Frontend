@@ -1,10 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/tokens/app_motion.dart';
-import 'package:we_can/design_system/widgets/feedback/message_view.dart';
 import 'package:we_can/design_system/widgets/media/app_icon.dart';
 import 'package:we_can/design_system/widgets/navigation/app_tab_bar.dart';
+import 'package:we_can/features/discovery/presentation/chats/chat_list_controller.dart';
+import 'package:we_can/features/discovery/presentation/chats/chats_page.dart';
 import 'package:we_can/features/discovery/presentation/home/home_controller.dart';
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
 import 'package:we_can/features/discovery/presentation/home/home_page.dart';
@@ -56,6 +59,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       _tab = tab;
       _seen.add(tab);
     });
+    // A chat may have opened on another page since.
+    if (tab == HomeTab.chats && ref.read(chatListProvider.exists)) {
+      unawaited(ref.read(chatListProvider.notifier).refresh());
+    }
   }
 
   void _scrollHomeToTop() {
@@ -146,13 +153,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                   onSessionEnded: widget.onSessionEnded,
                 ),
               ),
-            if (current == HomeTab.chats)
-              SafeArea(
-                child: MessageView(
-                  key: ValueKey(current),
-                  icon: _look(current, strings).icon,
-                  title: _look(current, strings).label,
-                  message: strings.comingSoonBody,
+            if (_seen.contains(HomeTab.chats))
+              _kept(
+                isCurrent: current == HomeTab.chats,
+                child: ChatsPage(
+                  onOpen: _open,
+                  onSessionEnded: widget.onSessionEnded,
                 ),
               ),
           ],

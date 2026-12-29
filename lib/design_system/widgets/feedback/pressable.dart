@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/widgets/feedback/press_feedback.dart';
 
@@ -7,6 +8,8 @@ class Pressable extends StatefulWidget {
   const Pressable({
     required this.onTap,
     required this.child,
+    this.onLongPress,
+    this.longPressLabel,
     this.label,
     this.selected,
     this.radius = 0,
@@ -15,6 +18,11 @@ class Pressable extends StatefulWidget {
 
   /// Null while it cannot be pressed.
   final VoidCallback? onTap;
+
+  /// A shortcut to something that can be reached another way as well. Screen
+  /// readers offer it as an action named [longPressLabel].
+  final VoidCallback? onLongPress;
+  final String? longPressLabel;
   final Widget child;
 
   /// Replaces the child's own text for screen readers. Needed when the
@@ -38,14 +46,20 @@ class _PressableState extends State<Pressable> {
   @override
   Widget build(BuildContext context) {
     final label = widget.label;
+    final onLongPress = widget.onLongPress;
+    final longPressLabel = widget.longPressLabel;
     return MergeSemantics(
       child: Semantics(
         button: true,
         enabled: widget.onTap == null ? false : null,
         selected: widget.selected,
         label: label,
+        customSemanticsActions: longPressLabel == null || onLongPress == null
+            ? null
+            : {CustomSemanticsAction(label: longPressLabel): onLongPress},
         child: InkWell(
           onTap: widget.onTap,
+          onLongPress: onLongPress,
           onHighlightChanged: (value) => setState(() => _pressed = value),
           onFocusChange: (value) => setState(() => _focused = value),
           focusColor: Colors.transparent,

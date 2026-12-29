@@ -5,49 +5,61 @@ import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
+import 'package:we_can/core/time/nepal_time.dart';
 import 'package:we_can/design_system/tokens/app_haptics.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/feedback/page_message.dart';
 import 'package:we_can/design_system/widgets/layout/app_sheet.dart';
+import 'package:we_can/design_system/widgets/layout/confirm_sheet.dart';
 import 'package:we_can/features/discovery/domain/chat_message.dart';
 import 'package:we_can/features/discovery/domain/contact.dart';
+import 'package:we_can/features/discovery/domain/conversation.dart';
+import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/now_people.dart';
+import 'package:we_can/features/discovery/domain/own_plan.dart';
+import 'package:we_can/features/discovery/domain/plan_people.dart';
 import 'package:we_can/features/discovery/presentation/action_runner.dart';
+import 'package:we_can/features/discovery/presentation/chat/chat_actions.dart';
 import 'package:we_can/features/discovery/presentation/chat/chat_contact.dart';
 import 'package:we_can/features/discovery/presentation/chat/chat_controller.dart';
+import 'package:we_can/features/discovery/presentation/chat/chat_group.dart';
+import 'package:we_can/features/discovery/presentation/chat/chat_menu.dart';
+import 'package:we_can/features/discovery/presentation/chat/chat_typing.dart';
+import 'package:we_can/features/discovery/presentation/chat/chat_words.dart';
 import 'package:we_can/features/discovery/presentation/chat/widgets/chat_composer.dart';
+import 'package:we_can/features/discovery/presentation/chat/widgets/chat_group_parts.dart';
 import 'package:we_can/features/discovery/presentation/chat/widgets/chat_header.dart';
 import 'package:we_can/features/discovery/presentation/chat/widgets/chat_messages.dart';
 import 'package:we_can/features/discovery/presentation/chat/widgets/chat_skeleton.dart';
 import 'package:we_can/features/discovery/presentation/chat/widgets/chat_status.dart';
+import 'package:we_can/features/discovery/presentation/chats/chat_list_controller.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
+import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
 import 'package:we_can/features/discovery/presentation/now/now_safety.dart';
 import 'package:we_can/features/discovery/presentation/paged/load_problem.dart';
 import 'package:we_can/features/discovery/presentation/people/answer_sheet.dart';
+import 'package:we_can/features/discovery/presentation/people/people_changes.dart';
 import 'package:we_can/features/discovery/presentation/safety/person_safety.dart';
-import 'package:we_can/features/discovery/presentation/safety/safety_sheets.dart';
 
 /// One chat: its messages, until when it takes new ones, and the field to
 /// write in. After that time it can still be read.
 class ChatPage extends ConsumerStatefulWidget {
   const ChatPage({
     required this.conversationId,
-    required this.onOpenProfile,
+    required this.onOpen,
     required this.onBack,
-    required this.onFinishProfile,
     required this.onSessionEnded,
     super.key,
   });
 
   final String conversationId;
 
-  /// Called with the id of the other person.
-  final ValueChanged<String> onOpenProfile;
+  /// Opens a screen over the chat.
+  final ValueChanged<HomeDestination> onOpen;
   final VoidCallback onBack;
-  final VoidCallback onFinishProfile;
   final VoidCallback onSessionEnded;
 
   @override
@@ -55,7 +67,7 @@ class ChatPage extends ConsumerStatefulWidget {
 }
 
 class _ChatPageState extends ConsumerState<ChatPage>
-    with ActionRunner, PersonSafety, NowSafety {
+    with ActionRunner, PersonSafety, NowSafety, ChatActions {
   final _draft = TextEditingController();
   late final AppLifecycleListener _lifecycle;
 
@@ -86,19 +98,55 @@ class _ChatPageState extends ConsumerState<ChatPage>
     super.dispose();
   }
 
+  Conversation? get _chatNow => ref
+      .read(chatControllerProvider(widget.conversationId))
+      .value
+      ?.conversation;
+
   @override
-  void close() => widget.onBack();
+  void open(HomeDestination destination) => widget.onOpen(destination);
+
+  @override
+  void chatLeft(String conversationId) => widget.onBack();
+
+  @override
+  Future<void> chatMuted(String conversationId) => _controller.catchUp();
+
+  @override
+  void afterBlock(String userId) {
+    personLeft(ref, userId);
+    if (ref.read(chatListProvider.exists)) ref.invalidate(chatListProvider);
+    super.afterBlock(userId);
+  }
+
+  /// A group goes on without the person who was blocked. Their messages are
+  /// no longer in it.
+  @override
+  void close() {
+    if (!(_chatNow?.isGroup ?? false)) {
+      widget.onBack();
+      return;
+    }
+    _reloadGroup();
+    ref.invalidate(chatControllerProvider(widget.conversationId));
+  }
+
+  void _reloadGroup() {
+    final activityId = _chatNow?.activityId;
+    if (activityId == null) return;
+    ref
+      ..invalidate(chatActivityProvider(activityId))
+      ..invalidate(chatMembersProvider(activityId));
+  }
 
   @override
   void endSession() => widget.onSessionEnded();
 
   @override
-  void finishProfile() => widget.onFinishProfile();
-
-  @override
   Future<void> reload() {
     ref.invalidate(chatContactProvider(widget.conversationId));
-    return _controller.catchUp();
+    _reloadGroup();
+    return _controller.readAgain();
   }
 
   void _send(String text) {
@@ -192,25 +240,56 @@ class _ChatPageState extends ConsumerState<ChatPage>
     await reload();
   }
 
-  Future<void> _openMenu(NowPerson person) async {
-    final choice = await showSafetyMenu(
+  /// Between two people the only thing to do about a message of the other
+  /// one is to report it, so no menu stands in between.
+  Future<void> _holdMessage(ChatMessage message, ChatData data) async {
+    if (!message.isMine && !data.conversation.isGroup) {
+      await _reportMessage(message);
+      return;
+    }
+    final senderId = message.senderId;
+    final option = await showMessageMenu(
       context,
-      title: person.name,
-      type: ItemType.person,
-      message: AppLocalizations.of(context).chatMenuBody,
+      message: message,
+      hasProfile: senderId != null && _isVisible(senderId, data.conversation),
     );
     if (!mounted) return;
-    switch (choice) {
-      case SafetyChoice.report:
-        final target = ItemRef(ItemType.person, person.userId);
-        await reportPerson(
-          (reason) => ref.read(safetyRepositoryProvider).report(target, reason),
-        );
-      case SafetyChoice.block:
-        await blockPerson(person.name, person.userId);
+    switch (option) {
+      case MessageOption.profile:
+        open(RefDestination(ItemRef(ItemType.person, senderId!)));
+      case MessageOption.report:
+        await _reportMessage(message);
+      case MessageOption.block:
+        await blockPerson(message.senderName ?? '', senderId!);
+      case MessageOption.delete:
+        await _delete(message);
       case null:
         break;
     }
+  }
+
+  /// A member without a username does not appear in People, so nobody can
+  /// open their page.
+  bool _isVisible(String userId, Conversation conversation) {
+    final activityId = conversation.activityId;
+    if (activityId == null) return true;
+    final members = ref.read(chatMembersProvider(activityId)).value ?? const [];
+    return members
+        .where((one) => one.userId == userId)
+        .every((one) => one.username != null);
+  }
+
+  Future<void> _delete(ChatMessage message) async {
+    final strings = AppLocalizations.of(context);
+    final sure = await showConfirmSheet(
+      context,
+      title: strings.chatDeleteTitle,
+      message: strings.chatDeleteBody,
+      confirmLabel: strings.chatDeleteConfirm,
+      cancelLabel: strings.chatDeleteKeep,
+    );
+    if (!sure || !mounted) return;
+    await run(() => _controller.delete(message));
   }
 
   Future<void> _reportMessage(ChatMessage message) => reportPerson(
@@ -229,7 +308,15 @@ class _ChatPageState extends ConsumerState<ChatPage>
       }
     });
     final state = ref.watch(provider);
-    final data = state.value;
+    final isGone = switch (state.error) {
+      AppException(failure: AppFailure.notFound) => true,
+      _ => false,
+    };
+    final data = isGone ? null : state.value;
+    final activityId = data?.conversation.activityId;
+    final activity = activityId == null
+        ? null
+        : ref.watch(chatActivityProvider(activityId)).value;
     return Scaffold(
       body: SafeArea(
         minimum: const EdgeInsets.only(bottom: AppSpacing.smallMedium),
@@ -238,11 +325,14 @@ class _ChatPageState extends ConsumerState<ChatPage>
             ChatHeader(
               conversation: data?.conversation,
               onBack: widget.onBack,
-              onOpenProfile: widget.onOpenProfile,
+              groupTime: activity == null ? null : _timeOf(activity),
+              onOpenProfile: (userId) =>
+                  open(RefDestination(ItemRef(ItemType.person, userId))),
               onMore: () {
-                if (data?.conversation.person case final person?) {
-                  unawaited(_openMenu(person));
-                }
+                if (data == null) return;
+                unawaited(
+                  openChatMenu(data.conversation, role: activity?.role),
+                );
               },
             ),
             Expanded(
@@ -258,6 +348,24 @@ class _ChatPageState extends ConsumerState<ChatPage>
     );
   }
 
+  /// "Saturday, 7:00 PM", and afterwards "Was on Saturday".
+  String _timeOf(ActivityDetails activity) {
+    final text = DiscoveryText(context, today: ref.watch(todayProvider));
+    final strings = text.strings;
+    if (activity.status == PlanStatus.cancelled) {
+      return strings.chatGroupCancelled;
+    }
+    final startsAt = activity.item.startsAt;
+    if (activity.endsAt.isAfter(ref.watch(currentTimeProvider))) {
+      return text.dayAndTime(startsAt);
+    }
+    return switch (text.today.difference(NepalTime.dayOf(startsAt)).inDays) {
+      <= 0 => strings.chatGroupWasToday,
+      1 => strings.chatGroupWasYesterday,
+      _ => strings.chatGroupWas(chatWhen(startsAt, text)),
+    };
+  }
+
   Widget _problem(Object? error) {
     final strings = AppLocalizations.of(context);
     return SingleChildScrollView(
@@ -271,7 +379,7 @@ class _ChatPageState extends ConsumerState<ChatPage>
           error: error,
           onRetry: () =>
               ref.invalidate(chatControllerProvider(widget.conversationId)),
-          onFinishProfile: widget.onFinishProfile,
+          onFinishProfile: finishProfile,
         ),
       },
     );
@@ -279,14 +387,33 @@ class _ChatPageState extends ConsumerState<ChatPage>
 
   Widget _chat(ChatData data) {
     final conversation = data.conversation;
-    final isOpen = conversation.isOpenAt(ref.watch(currentTimeProvider));
+    final now = ref.watch(currentTimeProvider);
+    final isOpen = conversation.isOpenAt(now);
+    final activityId = conversation.activityId;
+    final members = !conversation.isGroup
+        ? null
+        : activityId == null
+        ? const <PlanPerson>[]
+        : ref.watch(chatMembersProvider(activityId)).value;
+    final typists = ref.watch(chatTypingProvider)[conversation.id];
     final text = DiscoveryText(context, today: ref.watch(todayProvider));
     return LayoutBuilder(
       builder: (context, box) {
         final isTight =
             box.maxHeight < _lowPage ||
             MediaQuery.textScalerOf(context).scale(1) >= _largeText;
-        final status = ChatStatus.isNeeded(conversation, isOpen: isOpen)
+        final status = conversation.isGroup
+            ? ChatGroupStatus.isNeeded(conversation, isOpen: isOpen, now: now)
+                  ? ChatGroupStatus(
+                      conversation: conversation,
+                      isOpen: isOpen,
+                      text: text,
+                      onLeave: isBusy
+                          ? null
+                          : () => unawaited(leaveChat(conversation)),
+                    )
+                  : null
+            : ChatStatus.isNeeded(conversation, isOpen: isOpen)
             ? _status(data, text, isOpen: isOpen, isStacked: isTight)
             : null;
         return Column(
@@ -298,7 +425,9 @@ class _ChatPageState extends ConsumerState<ChatPage>
                 text: text,
                 onLoadOlder: ({again = false}) =>
                     unawaited(_controller.loadOlder(again: again)),
-                onReport: (message) => unawaited(_reportMessage(message)),
+                onHold: (message) => unawaited(_holdMessage(message, data)),
+                typists: isOpen ? typists ?? const [] : const [],
+                members: members,
                 onNotSent: (message) =>
                     unawaited(_openNotSent(message, isOpen: isOpen)),
                 footer: isTight ? status : null,
@@ -310,6 +439,7 @@ class _ChatPageState extends ConsumerState<ChatPage>
                 controller: _draft,
                 maxLines: isTight ? _fewFieldLines : _fieldLines,
                 onSend: _send,
+                onTyping: _controller.typing,
               ),
           ],
         );

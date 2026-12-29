@@ -1057,9 +1057,8 @@ final _nowRoutes = [
     name: RouteNames.chat,
     builder: (context, state) => ChatPage(
       conversationId: state.pathParameters['id']!,
-      onOpenProfile: (userId) => _openPerson(context, userId),
+      onOpen: (destination) => _openFromHome(context, destination),
       onBack: () => _back(context, RouteNames.home),
-      onFinishProfile: () => _finishProfile(context),
       onSessionEnded: () => _endSession(context),
     ),
   ),

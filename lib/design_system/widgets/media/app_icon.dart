@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 enum AppIcons {
   back('arrow-left'),
   bell('bell'),
+  bellOff('bell-slash'),
   block('prohibit'),
   bookmark('bookmark-simple'),
   bookmarkFilled('bookmark-simple-fill'),

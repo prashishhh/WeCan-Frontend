@@ -9,19 +9,25 @@ import 'package:we_can/design_system/widgets/feedback/pressable.dart';
 import 'package:we_can/design_system/widgets/media/app_icon.dart';
 import 'package:we_can/design_system/widgets/media/avatar.dart';
 import 'package:we_can/features/discovery/domain/conversation.dart';
+import 'package:we_can/features/discovery/presentation/chat/chat_words.dart';
 
-/// The top of a chat: the way back, whom it is with, and how they met.
+/// The top of a chat: the way back, whom it is with, and how they met or
+/// when the activity is.
 class ChatHeader extends StatelessWidget {
   const ChatHeader({
     required this.conversation,
     required this.onBack,
     required this.onOpenProfile,
     required this.onMore,
+    this.groupTime,
     super.key,
   });
 
   /// Null while the chat loads.
   final Conversation? conversation;
+
+  /// When the activity of a group is or was. Null while that is not known.
+  final String? groupTime;
   final VoidCallback onBack;
 
   /// Called with the id of the other person.
@@ -71,10 +77,10 @@ class ChatHeader extends StatelessWidget {
                       ),
                     ),
             ),
-            if (person != null)
+            if (conversation != null)
               RoundIconButton(
                 icon: AppIcons.more,
-                label: strings.chatMore(person.name),
+                label: strings.chatOptions,
                 onTap: onMore,
               ),
           ],
@@ -89,9 +95,7 @@ class ChatHeader extends StatelessWidget {
     AppLocalizations strings,
   ) {
     final person = conversation.person;
-    final name = conversation.isGroup
-        ? conversation.groupTitle ?? strings.chatGroup
-        : person?.name ?? strings.chatDeletedPerson;
+    final isGroup = conversation.isGroup;
     final reasons = conversation.reasons;
     // How they met says more than that they are connected by now.
     final reason = person == null || reasons.isEmpty
@@ -100,11 +104,15 @@ class ChatHeader extends StatelessWidget {
             (one) => one != ChatReason.connection,
             orElse: () => ChatReason.connection,
           );
+    final below = isGroup
+        ? groupTime
+        : reason == null
+        ? null
+        : strings.chatReason(reason.name);
     return Row(
       spacing: AppSpacing.smallMedium,
       children: [
-        if (!conversation.isGroup)
-          Avatar(photo: person?.photo?.small, size: _face),
+        if (!isGroup) Avatar(photo: person?.photo?.small, size: _face),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,17 +121,19 @@ class ChatHeader extends StatelessWidget {
               Semantics(
                 header: true,
                 child: Text(
-                  name,
+                  conversation.name(strings),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.headline.style(
-                    Theme.of(context).colorScheme.onSurface,
-                  ),
+                  style:
+                      (isGroup
+                              ? AppTypography.title3.withWeight(FontWeight.w700)
+                              : AppTypography.headline)
+                          .style(Theme.of(context).colorScheme.onSurface),
                 ),
               ),
-              if (reason != null)
+              if (below != null)
                 Text(
-                  strings.chatReason(reason.name),
+                  below,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.footnote.style(

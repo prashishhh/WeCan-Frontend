@@ -30,7 +30,9 @@ enum ActionRefusal {
     'community_closed' ||
     'event_closed' ||
     'event_full' ||
+    'host_cannot_leave' ||
     'invitation_closed' ||
+    'leave_activity_first' ||
     'listing_closed' ||
     'not_open' ||
     'now_already_active' ||

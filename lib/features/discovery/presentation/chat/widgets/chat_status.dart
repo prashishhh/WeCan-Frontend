@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:we_can/core/time/nepal_time.dart';
 import 'package:we_can/design_system/theme/app_panel_colors.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/design_system/widgets/buttons/pill_button.dart';
 import 'package:we_can/features/discovery/domain/contact.dart';
 import 'package:we_can/features/discovery/domain/conversation.dart';
+import 'package:we_can/features/discovery/presentation/chat/chat_words.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 
-/// Says until when a chat takes messages, or that it is closed, with the
-/// step that keeps it open. A chat without an end shows nothing.
+/// Says until when a chat of two takes messages, or that it is closed, with
+/// the step that keeps it open. A chat without an end shows nothing.
 class ChatStatus extends StatelessWidget {
   const ChatStatus({
     required this.conversation,
@@ -80,7 +80,7 @@ class ChatStatus extends StatelessWidget {
     if (person == null || contact == ContactState.connected) {
       return (strings.chatClosed, null);
     }
-    final until = isOpen && closesAt != null ? _until(closesAt) : null;
+    final until = isOpen && closesAt != null ? chatUntil(closesAt, text) : null;
     return switch (contact) {
       ContactState.requestReceived => (
         until == null
@@ -111,15 +111,4 @@ class ChatStatus extends StatelessWidget {
       ),
     };
   }
-
-  /// "tomorrow, 5:15 PM", within a sentence.
-  String _until(DateTime moment) => text.strings.chatUntil(
-    switch (NepalTime.dayOf(moment).difference(text.today).inDays) {
-      0 => 'today',
-      1 => 'tomorrow',
-      _ => 'other',
-    },
-    text.date(moment),
-    text.time(moment),
-  );
 }

@@ -1,10 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:we_can/core/errors/app_exception.dart';
+import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/core/time/clock.dart';
 import 'package:we_can/features/discovery/domain/chat_message.dart';
 import 'package:we_can/features/discovery/domain/chat_repository.dart';
+import 'package:we_can/features/discovery/domain/chat_signal.dart';
 import 'package:we_can/features/discovery/domain/conversation.dart';
+import 'package:we_can/features/discovery/presentation/chat/chat_typing.dart';
+import 'package:we_can/features/discovery/presentation/chats/chat_list_controller.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/home/home_controller.dart';
 import 'package:we_can/features/discovery/presentation/photo_expiry.dart';
@@ -90,16 +94,28 @@ class ChatController extends AsyncNotifier<ChatData> {
   /// being sent would otherwise also arrive as a new one.
   Future<void> _line = Future.value();
   int _readUpTo = 0;
+  DateTime? _saidTyping;
+
+  static const _typingPause = Duration(seconds: 3);
 
   ChatRepository get _repository => ref.read(chatRepositoryProvider);
 
   @override
   Future<ChatData> build() async {
     // Listening begins before reading, so nothing falls between the two.
-    final changes = _repository
-        .changes(conversationId)
-        .listen((_) => catchUp());
-    ref.onDispose(changes.cancel);
+    final signals = _repository.signals.listen((signal) {
+      switch (signal) {
+        case ChatChanged(conversationId: final id) when id == conversationId:
+          catchUp();
+        case ChatMessageDeleted(:final messageId):
+          _empty(messageId);
+        case ChatSignalsMissed():
+          readAgain();
+        case ChatChanged() || ChatTyping():
+          break;
+      }
+    });
+    ref.onDispose(signals.cancel);
     final loading = _repository.messages(conversationId);
     // When both fail, the first failure is the one that is shown.
     loading.ignore();
@@ -141,26 +157,57 @@ class ChatController extends AsyncNotifier<ChatData> {
 
   /// Reads the chat and everything that was written after the last message
   /// on the page. What is there stays, also when this fails.
-  Future<void> catchUp() => _inLine(() async {
-    if (!state.hasValue) return;
-    try {
-      final conversation = await _repository.conversation(conversationId);
-      _show((data) => data.copyWith(conversation: conversation));
-      await _readNewer();
-    } on AppException {
-      // The next signal, or opening the chat again, brings the rest.
-    }
+  Future<void> catchUp() => _update(_readNewer);
+
+  /// Reads the chat and every message on the page once more, for one that
+  /// was deleted while nothing said so.
+  Future<void> readAgain() => _update(() async {
+    final first = state.value?.messages.firstOrNull;
+    await _readNewer(after: first == null ? null : first.sequence - 1);
   });
 
-  Future<void> _readNewer() async {
+  Future<void> _update(Future<void> Function() readMessages) =>
+      _inLine(() async {
+        if (!state.hasValue) return;
+        try {
+          final conversation = await _repository.conversation(conversationId);
+          _show((data) => data.copyWith(conversation: conversation));
+          await readMessages();
+        } on AppException catch (error, stack) {
+          // The person is no longer in the chat. After any other failure the
+          // next signal, or opening the chat again, brings the rest.
+          if (error.failure == AppFailure.notFound && ref.mounted) {
+            state = AsyncError(error, stack);
+          }
+        }
+      });
+
+  void _empty(String messageId) => _show(
+    (data) => data.copyWith(
+      messages: [
+        for (final one in data.messages)
+          one.id == messageId ? one.emptied() : one,
+      ],
+    ),
+  );
+
+  /// Reads what comes after the last message on the page, or after the
+  /// sequence [after].
+  Future<void> _readNewer({int? after}) async {
+    var from = after;
     var hasMore = true;
     while (hasMore && ref.mounted) {
       final known = state.value?.messages ?? const [];
       final page = await _repository.messages(
         conversationId,
-        after: known.isEmpty ? 0 : known.last.sequence,
+        after: from ?? (known.isEmpty ? 0 : known.last.sequence),
       );
       hasMore = page.hasMore && page.messages.isNotEmpty;
+      if (from != null) from = page.messages.lastOrNull?.sequence;
+      final last = known.isEmpty ? 0 : known.last.sequence;
+      for (final one in page.messages) {
+        if (!one.isMine && one.sequence > last) _stoppedTyping(one.senderId);
+      }
       _show(
         (data) => data.copyWith(
           messages: mergeMessages(data.messages, page.messages),
@@ -197,6 +244,27 @@ class ChatController extends AsyncNotifier<ChatData> {
     }
   }
 
+  void _stoppedTyping(String? userId) {
+    if (!ref.mounted || !ref.read(chatTypingProvider.exists)) return;
+    ref.read(chatTypingProvider.notifier).stopped(conversationId, userId);
+  }
+
+  /// Tells the others that the person is writing, now and then while they
+  /// do. The others show it for a little longer than the pause.
+  void typing() {
+    final now = ref.read(clockProvider)();
+    final last = _saidTyping;
+    if (last != null && now.difference(last).abs() < _typingPause) return;
+    _saidTyping = now;
+    _repository.sendTyping(conversationId);
+  }
+
+  /// Deletes a message of the person for everyone.
+  Future<void> delete(ChatMessage message) async {
+    await _repository.deleteMessage(conversationId, messageId: message.id);
+    _empty(message.id);
+  }
+
   /// Shows [text] at once and sends it. Throws when it was not taken; the
   /// message then stays on the page and can be sent again.
   Future<void> send(String text) {
@@ -205,6 +273,8 @@ class ChatController extends AsyncNotifier<ChatData> {
       text: text,
     );
     _show((data) => data.copyWith(outgoing: [...data.outgoing, message]));
+    // Whatever is written next is a new message.
+    _saidTyping = null;
     return _send(message);
   }
 
@@ -298,7 +368,11 @@ class ChatController extends AsyncNotifier<ChatData> {
     try {
       await _repository.markRead(conversationId, sequence: newest.sequence);
       // The number on the bell counts the message as well.
-      if (ref.mounted) ref.invalidate(homeControllerProvider);
+      if (!ref.mounted) return;
+      ref.invalidate(homeControllerProvider);
+      if (ref.read(chatListProvider.exists)) {
+        await ref.read(chatListProvider.notifier).readAgain(conversationId);
+      }
     } on AppException {
       _readUpTo = before;
     }

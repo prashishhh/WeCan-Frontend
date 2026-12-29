@@ -1,9 +1,14 @@
 import 'package:we_can/features/discovery/domain/chat_message.dart';
 
-/// One chat of the demo with an invented person.
+/// One chat of the demo with an invented person or group.
 final class DemoChat {
+  DemoChat({this.openedAt});
+
   /// Somebody met before the demo began. That chat is closed by now.
   static const earlierFriend = 'bikash';
+
+  /// Orders the chat while nobody wrote anything.
+  final DateTime? openedAt;
 
   /// When the meeting it was opened for ends.
   DateTime? meetingEndsAt;
@@ -15,4 +20,8 @@ final class DemoChat {
 
   /// How far the person has read.
   int readUpTo = 0;
+  bool isMuted = false;
+
+  /// Whether the person left it. Being in contact again brings it back.
+  bool wasLeft = false;
 }
