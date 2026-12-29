@@ -2,6 +2,7 @@ import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
 import 'package:we_can/features/discovery/data/demo_groups.dart';
+import 'package:we_can/features/discovery/data/demo_own_plans.dart';
 import 'package:we_can/features/discovery/data/demo_participation.dart';
 import 'package:we_can/features/discovery/data/demo_plan.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
@@ -72,7 +73,8 @@ final class DemoPlanHost implements PlanHost {
       return _page(_groups.listOfOwn(activityId, status), cursor);
     }
     final ref = ItemRef(ItemType.activity, activityId);
-    if (!_state.joined.contains(ref) || status != MemberStatus.accepted) {
+    final role = DemoOwnPlans(_discovery).find(ref)?.role;
+    if (!(role?.isIn ?? false) || status != MemberStatus.accepted) {
       throw _gone;
     }
     return _page(_groups.ofOthers(ref), cursor);

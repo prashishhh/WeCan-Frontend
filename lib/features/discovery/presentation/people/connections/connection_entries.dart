@@ -10,10 +10,9 @@ import 'package:we_can/design_system/widgets/buttons/pill_button.dart';
 import 'package:we_can/design_system/widgets/feedback/pressable.dart';
 import 'package:we_can/design_system/widgets/layout/card_rail.dart';
 import 'package:we_can/design_system/widgets/media/app_icon.dart';
-import 'package:we_can/design_system/widgets/media/photo.dart';
-import 'package:we_can/design_system/widgets/media/photo_or.dart';
 import 'package:we_can/features/discovery/domain/connection.dart';
 import 'package:we_can/features/discovery/presentation/widgets/letter_face.dart';
+import 'package:we_can/features/discovery/presentation/widgets/portrait_tile.dart';
 
 const _aWeek = 7;
 
@@ -60,88 +59,27 @@ class NewConnections extends StatelessWidget {
   final DateTime today;
   final ValueChanged<Connection> onChat;
 
-  static const _width = 156.0;
-
   @override
   Widget build(BuildContext context) => CardRail(
-    cardWidth: _width,
-    children: [
-      for (final one in connections)
-        _Portrait(
-          key: ValueKey(one.id),
-          connection: one,
-          since: sinceText(one, today: today, context: context),
-          onTap: () => onChat(one),
-        ),
-    ],
+    cardWidth: PortraitTile.width,
+    children: [for (final one in connections) _portrait(context, one)],
   );
-}
 
-class _Portrait extends StatelessWidget {
-  const _Portrait({
-    required this.connection,
-    required this.since,
-    required this.onTap,
-    super.key,
-  });
-
-  final Connection connection;
-  final String since;
-  final VoidCallback onTap;
-
-  static const _height = 190.0;
-  static const _maxScale = 1.2;
-
-  /// A face is mostly in the upper part.
-  static const _onFace = Alignment(0, -0.6);
-
-  @override
-  Widget build(BuildContext context) {
-    final person = connection.person;
-    final colors = AppPanelColors.of(context);
-    return Pressable(
-      onTap: onTap,
-      label:
-          '${AppLocalizations.of(context).meetChatWith(person.name)}, $since',
-      radius: AppRadius.extraLarge,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            height: _height,
-            width: double.infinity,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.extraLarge),
-              child: PhotoOr(
-                source: person.photo?.large,
-                builder: (context, photo, onFailed) => photo == null
-                    ? ColoredBox(
-                        color: colors.tint,
-                        child: Center(
-                          child: LetterFace(
-                            photo: null,
-                            name: person.name,
-                            size: NewConnections._width,
-                          ),
-                        ),
-                      )
-                    : Photo(
-                        photo,
-                        preview: person.photo?.small,
-                        alignment: _onFace,
-                        onFailed: onFailed,
-                      ),
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.small),
-          // The portrait keeps its width, so a word has to fit into it.
-          MediaQuery.withClampedTextScaling(
-            maxScaleFactor: _maxScale,
-            child: _Names(name: person.name, since: since),
-          ),
-        ],
+  Widget _portrait(BuildContext context, Connection one) {
+    final name = one.person.name;
+    final since = sinceText(one, today: today, context: context);
+    return PortraitTile(
+      key: ValueKey(one.id),
+      name: name,
+      photo: one.person.photo,
+      words: Text(
+        since,
+        style: AppTypography.subheadline.style(
+          AppPanelColors.of(context).secondary,
+        ),
       ),
+      label: '${AppLocalizations.of(context).meetChatWith(name)}, $since',
+      onTap: () => onChat(one),
     );
   }
 }

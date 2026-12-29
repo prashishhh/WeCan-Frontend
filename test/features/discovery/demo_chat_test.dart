@@ -6,6 +6,7 @@ import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
 import 'package:we_can/features/discovery/data/demo_now_repository.dart';
 import 'package:we_can/features/discovery/data/demo_participation.dart';
 import 'package:we_can/features/discovery/domain/chat_message.dart';
+import 'package:we_can/features/discovery/domain/chat_signal.dart';
 import 'package:we_can/features/discovery/domain/contact.dart';
 import 'package:we_can/features/discovery/domain/now_choices.dart';
 
@@ -91,6 +92,68 @@ void main() {
     expect(unread, isNot(contains(DemoParticipation.messageNotification)));
   });
 
+  group('all chats', () {
+    Future<List<String>> ids() async => [
+      for (final chat in (await chats.conversations()).items) chat.id,
+    ];
+
+    test('come the last active first, with every case', () async {
+      final all = (await chats.conversations()).items;
+      final times = [for (final chat in all) chat.lastActivityAt];
+      expect(times, [...times]..sort((a, b) => b.compareTo(a)));
+      expect(all.where((chat) => chat.isGroup), isNotEmpty);
+      expect(all.where((chat) => chat.unread > 0), isNotEmpty);
+      expect(all.where((chat) => chat.isMuted), isNotEmpty);
+      expect(all.where((chat) => !chat.isOpenAt(clock)), isNotEmpty);
+    });
+
+    test('are none for somebody new', () async {
+      chats = DemoChatRepository(
+        DemoDiscoveryRepository(
+          clock: () => clock,
+          delay: Duration.zero,
+          isNewcomer: true,
+        ),
+      );
+      expect(await ids(), isEmpty);
+    });
+
+    test('lose one that the person left', () async {
+      expect(await ids(), contains('riya'));
+      await chats.leave('riya');
+      expect(await ids(), isNot(contains('riya')));
+      await expectLater(chats.conversation('riya'), refusedWith('not_found'));
+    });
+
+    test('keep the open one of an activity until it is left', () async {
+      final group = (await chats.conversations()).items.firstWhere(
+        (chat) => chat.isGroup && chat.canSend,
+      );
+      await expectLater(
+        chats.leave(group.id),
+        refusedWith('leave_activity_first'),
+      );
+    });
+  });
+
+  test('deleting an own message empties it and tells the app', () async {
+    final sent = await chats.send('sunita', clientMessageId: 'a', text: 'Hi');
+    final signals = <ChatSignal>[];
+    final listening = chats.signals.listen(signals.add);
+    await chats.deleteMessage('sunita', messageId: sent.id);
+    await Future<void>.delayed(Duration.zero);
+    await listening.cancel();
+    expect((await chats.conversation('sunita')).lastMessage!.isDeleted, isTrue);
+    expect(signals.whereType<ChatMessageDeleted>(), hasLength(1));
+    expect(signals.last, isA<ChatChanged>());
+    // Never a message of somebody else.
+    final theirs = (await chats.messages('sunita')).messages.first;
+    await expectLater(
+      chats.deleteMessage('sunita', messageId: theirs.id),
+      refusedWith('not_found'),
+    );
+  });
+
   test('messages stay in order and never double', () {
     ChatMessage message(int sequence) => ChatMessage(
       id: '$sequence',
@@ -104,6 +167,24 @@ void main() {
         [message(4), message(1), message(2)],
       ).map((one) => one.sequence),
       [1, 2, 3, 4],
+    );
+  });
+
+  test('a deleted message stays so, whatever arrives late', () {
+    ChatMessage message(String? text) => ChatMessage(
+      id: '1',
+      sequence: 1,
+      isMine: true,
+      sentAt: clock,
+      text: text,
+    );
+    expect(
+      mergeMessages([message(null)], [message('Hi')]).single.isDeleted,
+      isTrue,
+    );
+    expect(
+      mergeMessages([message('Hi')], [message(null)]).single.isDeleted,
+      isTrue,
     );
   });
 }

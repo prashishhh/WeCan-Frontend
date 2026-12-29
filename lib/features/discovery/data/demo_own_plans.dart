@@ -212,9 +212,7 @@ final class DemoOwnPlans {
         : 0,
     going: item.going,
     capacity: item.capacity,
-    conversationId:
-        role.isIn &&
-            (status == PlanStatus.published || status == PlanStatus.cancelled)
+    conversationId: role.isIn && status != PlanStatus.draft
         ? '$_groupPrefix${item.id}'
         : null,
   );

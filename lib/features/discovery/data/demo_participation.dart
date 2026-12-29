@@ -147,7 +147,7 @@ final class DemoParticipation {
     requested.remove(userId);
     choices.remove(userId);
     connected[userId] = since;
-    chats[userId] ??= DemoChat();
+    (chats[userId] ??= DemoChat(openedAt: since)).wasLeft = false;
   }
 
   void ask(String userId, DateTime at, {String? introduction}) =>

@@ -1472,19 +1472,11 @@
       }
     }
   },
-  "chatMore": "Report or block {name}",
-  "@chatMore": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "chatMenuBody": "They won't be told. To report one message, press and hold it.",
+  "chatMenuBody": "To report one message, press and hold it.",
   "chatHint": "Message",
   "chatSend": "Send",
   "chatYou": "You",
-  "chatDeletedMessage": "This message was deleted.",
+  "chatDeletedMessage": "Message deleted",
   "chatBubbleLabel": "{sender}, {time}: {text}",
   "@chatBubbleLabel": {
     "placeholders": {
@@ -1559,6 +1551,178 @@
   },
   "chatEmpty": "Say hello.",
   "chatTextRefused": "This text can't be sent. Take out unusual characters and try again.",
+  "chatsNew": "New for you",
+  "chatsEarlier": "Earlier",
+  "chatsNone": "No chats yet",
+  "chatsNoneBody": "A chat opens when you connect with somebody, or join an activity.",
+  "chatsSeeActivities": "See activities",
+  "chatsOffline": "Your chats appear when you are connected again.",
+  "chatsSayHello": "Say hello",
+  "chatsYouWrote": "You: {text}",
+  "@chatsYouWrote": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "chatsSomebodyWrote": "{name}: {text}",
+  "@chatsSomebodyWrote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "chatsClosed": "This chat is closed",
+  "chatsOpenUntil": "Open until {until}",
+  "@chatsOpenUntil": {
+    "placeholders": {
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "chatsMuted": "Muted",
+  "chatsUnread": "New",
+  "chatsMenuOf": "Options for the chat with {name}",
+  "@chatsMenuOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatTypingOne": "{name} is typing",
+  "@chatTypingOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatTypingTwo": "{first} and {second} are typing",
+  "@chatTypingTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "chatTypingMany": "Several people are typing",
+  "chatOptions": "Options for this chat",
+  "chatSeePlan": "See the plan",
+  "chatWhoIsGoing": "Who is going",
+  "chatMute": "Mute",
+  "chatUnmute": "Unmute",
+  "chatMuted": "Muted. Your phone stays silent about this chat.",
+  "chatUnmuted": "Your phone tells you about this chat again.",
+  "chatReportActivity": "Report activity",
+  "chatLeaveActivity": "Leave activity",
+  "chatLeave": "Leave chat",
+  "chatLeaveTitle": "Leave the chat with {name}?",
+  "@chatLeaveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatLeaveGroupTitle": "Leave this chat?",
+  "chatLeaveBody": "It goes away for you, and nobody can write in it any more.",
+  "chatLeaveConnectedBody": "It goes away for you, and nobody can write in it any more. You stay connected.",
+  "chatLeaveClosedBody": "It goes away for you. You can't read it any more.",
+  "chatLeaveActivityTitle": "Leave the activity?",
+  "chatLeaveActivityBody": "You lose this chat too, and someone else can take your seat.",
+  "chatStay": "Stay",
+  "chatOpenUntilGroup": "You can write until {until}.",
+  "@chatOpenUntilGroup": {
+    "placeholders": {
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "chatGroupWas": "Was on {day}",
+  "@chatGroupWas": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "chatGroupWasYesterday": "Was yesterday",
+  "chatGroupWasToday": "Was today",
+  "chatGroupCancelled": "Cancelled",
+  "chatOthersIn": "{names} {count, plural, =1{is} other{are}} in too.",
+  "@chatOthersIn": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatOthersMany": "{names} and {count} more are in too.",
+  "@chatOthersMany": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatOnlyYou": "Nobody else is in yet.",
+  "chatTwoNames": "{first} and {second}",
+  "@chatTwoNames": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "chatThreeNames": "{first}, {second} and {third}",
+  "@chatThreeNames": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "third": {
+        "type": "String"
+      }
+    }
+  },
+  "chatYourMessage": "Your message",
+  "chatDeleteMessage": "Delete message",
+  "chatDeleteTitle": "Delete for everyone?",
+  "chatDeleteBody": "This cannot be undone.",
+  "chatDeleteConfirm": "Delete for everyone",
+  "chatDeleteKeep": "Keep it",
+  "chatMessageMenu": "Options for this message",
+  "chatBlock": "Block {name}",
+  "@chatBlock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "planHost": "Host",
   "planBy": "By",
   "planSeats": "Seats",
