@@ -3,13 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/theme/app_panel_colors.dart';
-import 'package:we_can/design_system/theme/app_theme.dart';
-import 'package:we_can/design_system/tokens/app_radius.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/design_system/widgets/layout/page_inset.dart';
+import 'package:we_can/design_system/widgets/layout/sheet_page.dart';
 import 'package:we_can/design_system/widgets/media/photo.dart';
 import 'package:we_can/design_system/widgets/media/photo_or.dart';
+import 'package:we_can/design_system/widgets/media/top_shade.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/domain/photo_links.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
@@ -161,98 +161,36 @@ class PlanLook extends StatelessWidget {
     String? photo,
     VoidCallback onFailed,
   ) {
-    final colors = AppPanelColors.of(context);
-    final page = Theme.of(context).scaffoldBackgroundColor;
     final top = MediaQuery.paddingOf(context).top + PlanToolbar.height;
     final height = (MediaQuery.sizeOf(context).height * _coverShare)
         .roundToDouble();
     final gap = photo != null
         ? math.max(0.0, height - _covered - top)
         : _withoutCover;
-    const corners = BorderRadius.vertical(
-      top: Radius.circular(AppRadius.extraLarge),
-    );
-    return AnnotatedRegion(
-      value: SystemUiOverlayStyle.light.copyWith(
-        systemNavigationBarIconBrightness: AppTheme.systemOverlayOf(context)
-            .systemNavigationBarIconBrightness,
-      ),
-      child: Scaffold(
-        backgroundColor: page,
-        body: Stack(
-          children: [
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: height,
-              child: ColoredBox(
-                color: colors.feature,
-                child: photo != null
-                    ? _Cover(
-                        photo: photo,
-                        preview: cover.cover?.small,
-                        onFailed: onFailed,
-                      )
-                    : null,
+    return SheetPage(
+      toolbar: toolbar,
+      toolbarHeight: PlanToolbar.height,
+      backgroundHeight: height,
+      background: photo == null
+          ? null
+          : TopShade(
+              child: Photo(
+                photo,
+                preview: cover.cover?.small,
+                onFailed: onFailed,
               ),
             ),
-            if (photo == null && cover.category.isNotEmpty)
-              Positioned(
-                top: top + AppSpacing.mediumLarge,
-                left: 0,
-                right: 0,
+      top: SizedBox(
+        height: gap,
+        child: photo == null && cover.category.isNotEmpty
+            ? Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.mediumLarge),
                 child: PageInset(child: _CategoryWord(cover.category)),
-              ),
-            Column(
-              children: [
-                SizedBox(height: top),
-                Expanded(
-                  // The words end at a round edge below the toolbar, as
-                  // they began.
-                  child: ClipRRect(
-                    borderRadius: corners,
-                    child: LayoutBuilder(
-                      builder: (context, box) => SingleChildScrollView(
-                        child: Column(
-                          children: [
-                            SizedBox(height: gap),
-                            Container(
-                              width: double.infinity,
-                              constraints: BoxConstraints(
-                                minHeight: math.max(0, box.maxHeight - gap),
-                              ),
-                              padding: const EdgeInsets.only(
-                                top: AppSpacing.mediumLarge,
-                              ),
-                              decoration: BoxDecoration(
-                                color: page,
-                                borderRadius: corners,
-                              ),
-                              child: Align(
-                                alignment: Alignment.topCenter,
-                                heightFactor: 1,
-                                child: PageInset(
-                                  child: _words(context, PlanType.event),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                ColoredBox(
-                  color: page,
-                  child: SafeArea(top: false, child: _buttons()),
-                ),
-              ],
-            ),
-            SafeArea(bottom: false, child: toolbar),
-          ],
-        ),
+              )
+            : null,
       ),
+      buttons: buttons,
+      child: PageInset(child: _words(context, PlanType.event)),
     );
   }
 
@@ -312,35 +250,6 @@ class PlanLook extends StatelessWidget {
             ),
           ),
         );
-}
-
-class _Cover extends StatelessWidget {
-  const _Cover({
-    required this.photo,
-    required this.preview,
-    required this.onFailed,
-  });
-
-  final String photo;
-  final String? preview;
-  final VoidCallback onFailed;
-
-  @override
-  Widget build(BuildContext context) {
-    final shade = AppPanelColors.of(context).photoShade;
-    return DecoratedBox(
-      position: DecorationPosition.foreground,
-      // Keeps the clock of the phone readable on a bright picture.
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.center,
-          colors: [shade.withValues(alpha: 0.45), shade.withValues(alpha: 0)],
-        ),
-      ),
-      child: Photo(photo, preview: preview, onFailed: onFailed),
-    );
-  }
 }
 
 /// Stands in for a missing cover. It gets smaller to stay on one line.

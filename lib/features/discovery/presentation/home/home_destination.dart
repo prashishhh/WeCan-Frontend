@@ -27,7 +27,15 @@ sealed class HomeDestination {
 
 /// The person's own profile and settings.
 final class ProfileDestination extends HomeDestination {
-  const ProfileDestination();
+  const ProfileDestination({this.photoWasApproved = false});
+
+  /// Whether the news about the photo led here.
+  final bool photoWasApproved;
+}
+
+/// The person's name and username.
+final class NamesDestination extends HomeDestination {
+  const NamesDestination();
 }
 
 /// The questions the profile still needs answered.

@@ -1,17 +1,22 @@
+import 'package:we_can/core/errors/app_exception.dart';
+import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/core/time/nepal_time.dart';
 import 'package:we_can/features/discovery/data/demo_own_plans.dart';
 import 'package:we_can/features/discovery/data/demo_participation.dart';
 import 'package:we_can/features/discovery/data/demo_plan_samples.dart';
+import 'package:we_can/features/discovery/data/demo_profile.dart';
 import 'package:we_can/features/discovery/domain/area.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
 import 'package:we_can/features/discovery/domain/discovery_home.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/discovery_repository.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
+import 'package:we_can/features/discovery/domain/now_intent.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
+import 'package:we_can/features/discovery/domain/own_profile.dart';
 import 'package:we_can/features/discovery/domain/photo_links.dart';
 import 'package:we_can/features/discovery/domain/plan_repository.dart';
-import 'package:we_can/features/discovery/domain/profile_step.dart';
+import 'package:we_can/features/discovery/domain/profile_photo.dart';
 
 /// Sample data for trying the home page without a server. The people,
 /// plans and groups are invented and the pictures are stock photos.
@@ -43,29 +48,118 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
   /// What the person joined, asked for, saved and blocked so far.
   final DemoParticipation participation;
 
-  /// Where the person lives in the demo.
+  /// What the person says about themselves, and their photos.
+  late final DemoProfile profile = isNewcomer
+      ? DemoProfile(clock: clock, onChecked: _tellPhotoChecked)
+      : DemoProfile(
+          clock: clock,
+          onChecked: _tellPhotoChecked,
+          answers: _answers,
+          isVisible: true,
+          photos: [
+            _sample('me', isMain: true),
+            _sample('flags'),
+            _sample('bike'),
+          ],
+        );
+
+  void _tellPhotoChecked() =>
+      participation.unread.add(DemoParticipation.photoChecked);
+
+  static const _answers = ProfileAnswers(
+    intents: {NowIntent.friendship, NowIntent.exploration},
+    interests: {'cycling', 'cooking', 'trekking'},
+    area: homeArea,
+    bio: 'I cycle early, cook badly and always say yes to a new trail.',
+    languages: {'nepali', 'english', 'tharu'},
+    showsAge: true,
+  );
+
+  ProfilePhoto _sample(String name, {bool isMain = false}) => ProfilePhoto(
+    id: name,
+    state: PhotoState.approved,
+    links: photo(name),
+    isMain: isMain,
+    showsFace: isMain,
+  );
+
+  /// Refuses what the backend refuses to somebody whose profile is not
+  /// finished, or with [visible] to somebody who is hidden.
+  void needProfile({bool visible = false}) {
+    if (profile.missing.isEmpty && (profile.isVisible || !visible)) return;
+    throw AppException(
+      AppFailure.validation,
+      statusCode: 409,
+      code: profile.missing.isNotEmpty
+          ? 'profile_incomplete'
+          : 'profile_hidden',
+    );
+  }
+
+  /// Where the person lives, as far as they said so.
+  Area get ownArea => profile.answers.area ?? homeArea;
+
+  /// Where the person of the samples lives.
   static const homeArea = _bharatpur;
 
   static const _bharatpur = Area(
     code: 'bharatpur',
     name: 'Bharatpur',
     district: 'Chitwan',
+    province: 'Bagmati',
   );
   static const _kathmandu = Area(
     code: 'kathmandu',
     name: 'Kathmandu',
     district: 'Kathmandu',
+    province: 'Bagmati',
   );
   static const _pokhara = Area(
     code: 'pokhara',
     name: 'Pokhara',
     district: 'Kaski',
+    province: 'Gandaki',
   );
   static const _areas = [
     _bharatpur,
     _kathmandu,
     _pokhara,
-    Area(code: 'dharan', name: 'Dharan', district: 'Sunsari'),
+    Area(
+      code: 'dharan',
+      name: 'Dharan',
+      district: 'Sunsari',
+      province: 'Koshi',
+    ),
+    Area(
+      code: 'bhaktapur',
+      name: 'Bhaktapur',
+      district: 'Bhaktapur',
+      province: 'Bagmati',
+    ),
+    Area(
+      code: 'bhadrapur',
+      name: 'Bhadrapur',
+      district: 'Jhapa',
+      province: 'Koshi',
+    ),
+    Area(
+      code: 'biratnagar',
+      name: 'Biratnagar',
+      district: 'Morang',
+      province: 'Koshi',
+    ),
+    Area(
+      code: 'butwal',
+      name: 'Butwal',
+      district: 'Rupandehi',
+      province: 'Lumbini',
+    ),
+    Area(
+      code: 'lalitpur',
+      name: 'Lalitpur',
+      district: 'Lalitpur',
+      province: 'Bagmati',
+    ),
   ];
 
   /// The backend's categories of activities, communities and WE CAN NOW.
@@ -123,14 +217,14 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
   @override
   Future<DiscoveryHome> home({Area? area}) async {
     await Future<void>.delayed(delay);
-    final chosen = area ?? _bharatpur;
+    final chosen = area ?? ownArea;
     final here = chosen == _bharatpur;
     return DiscoveryHome(
       area: chosen,
-      missing: isNewcomer ? ProfileStep.values : const [],
+      missing: profile.missing,
       unread: participation.unread.length,
       nowSession: participation.nowSession,
-      people: isNewcomer
+      people: profile.missing.isNotEmpty
           ? null
           : [
               for (final person in _people())
@@ -159,7 +253,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
     final here = area == null || area == _bharatpur;
     return switch (type) {
       ItemType.person => [
-        if (!isNewcomer)
+        if (profile.missing.isEmpty)
           for (final person in _people())
             if (!participation.blocked.contains(person.id)) person,
       ],
@@ -213,7 +307,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
   static const ownActivityId = 'games';
 
   @override
-  Future<PhotoLinks?> ownPhoto() async => isNewcomer ? null : photo('me');
+  Future<PhotoLinks?> ownPhoto() async => profile.mainPhoto;
 
   @override
   Future<List<Area>> searchAreas(String query) async {

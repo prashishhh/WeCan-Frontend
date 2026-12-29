@@ -8,6 +8,7 @@ import 'package:we_can/app/app.dart';
 import 'package:we_can/app/router/app_router.dart';
 import 'package:we_can/app/router/route_names.dart';
 import 'package:we_can/core/config/app_config.dart';
+import 'package:we_can/core/photos/photo_picker.dart';
 import 'package:we_can/core/time/clock.dart';
 import 'package:we_can/features/discovery/data/demo_chat_repository.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
@@ -18,6 +19,7 @@ import 'package:we_can/features/discovery/data/demo_now_repository.dart';
 import 'package:we_can/features/discovery/data/demo_plan_host.dart';
 import 'package:we_can/features/discovery/data/demo_plan_maker.dart';
 import 'package:we_can/features/discovery/data/demo_plan_repository.dart';
+import 'package:we_can/features/discovery/data/demo_profile_repository.dart';
 import 'package:we_can/features/discovery/data/demo_saved_repository.dart';
 import 'package:we_can/features/discovery/data/demo_search_repository.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
@@ -26,8 +28,17 @@ import 'package:we_can/features/login/data/demo_password_reset_repository.dart';
 import 'package:we_can/features/login/presentation/login_providers.dart';
 import 'package:we_can/features/registration/data/demo_registration_repository.dart';
 import 'package:we_can/features/registration/presentation/registration_providers.dart';
+import 'package:we_can/features/users/data/demo_account_names_repository.dart';
+import 'package:we_can/features/users/presentation/users_providers.dart';
 
 import '../features/discovery/fake_plan_maker.dart';
+
+final class _Picker implements PhotoPicker {
+  const _Picker();
+
+  @override
+  Future<String?> pick() async => 'assets/demo/cafe.jpg';
+}
 
 /// Runs the whole journey through the real router and screens, with the
 /// demo repositories standing in for the backend: sign up, get welcomed,
@@ -43,8 +54,17 @@ void main() {
     }
   }
 
-  Future<void> start(WidgetTester tester, {bool withHome = false}) async {
-    final discovery = DemoDiscoveryRepository(clock: () => DateTime(2026, 6));
+  Future<void> start(
+    WidgetTester tester, {
+    bool withHome = false,
+    bool isNewcomer = false,
+    DateTime Function()? clock,
+  }) async {
+    final time = clock ?? () => DateTime(2026, 6);
+    final discovery = DemoDiscoveryRepository(
+      clock: time,
+      isNewcomer: isNewcomer,
+    );
     final items = DemoItemRepository(discovery);
     tester.view.physicalSize = const Size(393, 852);
     tester.view.devicePixelRatio = 1;
@@ -61,7 +81,7 @@ void main() {
         overrides: [
           appRouterProvider.overrideWithValue(router),
           appConfigProvider.overrideWithValue(AppConfig.fromValues()),
-          clockProvider.overrideWithValue(() => DateTime(2026, 6)),
+          clockProvider.overrideWithValue(time),
           registrationRepositoryProvider.overrideWithValue(
             DemoRegistrationRepository(
               termsUrl: Uri.parse('https://we-can.test/terms'),
@@ -94,6 +114,16 @@ void main() {
             notificationRepositoryProvider.overrideWithValue(
               DemoNotificationRepository(discovery),
             ),
+            profileRepositoryProvider.overrideWithValue(
+              DemoProfileRepository(discovery),
+            ),
+            photoPickerProvider.overrideWithValue(const _Picker()),
+            accountNamesRepositoryProvider.overrideWithValue(
+              DemoAccountNamesRepository(clock: time),
+            ),
+            ownNamesProvider.overrideWith(
+              (ref) => ref.watch(accountNamesProvider.future),
+            ),
             searchRepositoryProvider.overrideWithValue(
               DemoSearchRepository(discovery),
             ),
@@ -105,6 +135,16 @@ void main() {
         child: const WeCanApp(),
       ),
     );
+    await wait(tester);
+  }
+
+  /// Signs out from the menu of the profile.
+  Future<void> signOut(WidgetTester tester) async {
+    await tester.tap(find.bySemanticsLabel('More about your profile').last);
+    await wait(tester);
+    await tester.tap(find.text('Sign out'));
+    await wait(tester);
+    await tester.tap(find.text('Sign out').last);
     await wait(tester);
   }
 
@@ -192,14 +232,13 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel('Your profile'));
     await wait(tester);
-    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.tap(find.bySemanticsLabel('Close'));
     await wait(tester);
     expect(find.text('Bharatpur'), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel('Your profile'));
     await wait(tester);
-    await tester.tap(find.text('Sign out'));
-    await wait(tester);
+    await signOut(tester);
     expect(find.text('Get started with'), findsOneWidget);
   });
 
@@ -427,8 +466,78 @@ void main() {
     // Whoever signs in next must not find it.
     unawaited(router.push('/profile'));
     await wait(tester, 20);
-    await tap(find.text('Sign out'));
+    await signOut(tester);
     expect(planForms.kept, isNull);
+  });
+
+  testWidgets('somebody new finishes their profile and shows it', (
+    tester,
+  ) async {
+    var now = DateTime(2026, 6);
+    await start(tester, withHome: true, isNewcomer: true, clock: () => now);
+    unawaited(login.signIn());
+    await wait(tester);
+    GoRouter.of(tester.element(find.byType(TextField).first))
+        .goNamed(RouteNames.home);
+    await wait(tester, 20);
+
+    Future<void> tap(Finder what) async {
+      await tester.ensureVisible(what);
+      await wait(tester, 3);
+      await tester.tap(what);
+      await wait(tester, 20);
+    }
+
+    await tap(find.text('Finish your profile'));
+    expect(find.text('1 of 5'), findsOneWidget);
+    await tap(find.text('Friendship'));
+    // Stopping half-way keeps the answer.
+    await tap(find.text('Later'));
+    expect(find.textContaining('4 short steps left'), findsOneWidget);
+    await tap(find.text('Finish your profile'));
+    expect(find.text('2 of 5'), findsOneWidget);
+    await tap(find.text('Trekking'));
+    await tap(find.text('Next'));
+    await tester.enterText(find.byType(TextField), 'Pokhara');
+    await wait(tester, 10);
+    await tap(find.textContaining('Pokhara').last);
+    await tap(find.text('Next'));
+    await tester.enterText(
+      find.byType(TextField),
+      'I like long walks and strong tea.',
+    );
+    await wait(tester, 5);
+    await tap(find.text('Next'));
+    await tap(find.text('Choose a photo'));
+    await tap(find.text('Use this photo'));
+    await wait(tester, 20);
+    expect(find.bySemanticsLabel('That is everything'), findsOneWidget);
+    await tap(find.text('Look around'));
+    expect(find.text('We are checking your photo'), findsOneWidget);
+
+    now = now.add(const Duration(minutes: 1));
+    await tester.tap(find.text('We are checking your photo'));
+    await wait(tester, 20);
+    await tap(find.text('Show my profile'));
+    await tap(find.text('Agree and show my profile'));
+    expect(
+      find.text('Others can see you. This is how you look to them.'),
+      findsOneWidget,
+    );
+    expect(find.text('Aayush'), findsOneWidget);
+
+    // The names have pages of their own, and the profile takes them over.
+    // The message about being visible lies over the button for a while.
+    await wait(tester, 40);
+    await tap(find.text('Edit profile'));
+    await tap(find.text('Name and username'));
+    await tap(find.text('Change').first);
+    await tester.enterText(find.byType(TextField), 'Aayush C');
+    await wait(tester, 5);
+    await tap(find.text('Save'));
+    expect(find.textContaining('You can change it again on'), findsOneWidget);
+    await tap(find.bySemanticsLabel('Back').last);
+    expect(find.text('Aayush C, @aayush.c'), findsOneWidget);
   });
 
   testWidgets('someone searches, saves what they find and reads the news', (

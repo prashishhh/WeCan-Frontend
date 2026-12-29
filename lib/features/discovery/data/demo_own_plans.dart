@@ -38,11 +38,19 @@ final class DemoOwnPlans {
 
   /// Everything of [type] in one period, in the backend's order.
   List<OwnPlan> of(PlanType type, PlanPeriod period) {
-    if (_discovery.isNewcomer) return const [];
-    return switch (type) {
+    final plans = switch (type) {
       PlanType.activity => _activities(period),
       PlanType.event => _events(period),
     };
+    if (!_discovery.isNewcomer) return plans;
+    // The samples belong to somebody who has been here for a while.
+    return [
+      for (final plan in plans)
+        if (_state.made.containsKey(plan.id) ||
+            _state.joined.contains(plan.ref) ||
+            _state.asked.contains(plan.ref))
+          plan,
+    ];
   }
 
   /// The person's side of [ref], or null when they have nothing to do with
@@ -82,7 +90,7 @@ final class DemoOwnPlans {
             title: form.title.trim(),
             startsAt: form.startsAt,
             hostName: ownName,
-            hostPhoto: _discovery.photo('me'),
+            hostPhoto: _discovery.profile.mainPhoto,
             capacity: form.capacity,
             going: _groups.count(id, MemberStatus.accepted) + 1,
           ),

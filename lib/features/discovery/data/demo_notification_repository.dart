@@ -1,5 +1,6 @@
 import 'package:we_can/features/discovery/data/demo_chat.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
+import 'package:we_can/features/discovery/data/demo_participation.dart';
 import 'package:we_can/features/discovery/domain/app_notification.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
@@ -22,7 +23,9 @@ final class DemoNotificationRepository implements NotificationRepository {
   @override
   Future<ListPage<AppNotification>> notifications({String? cursor}) async {
     await Future<void>.delayed(_discovery.delay);
+    final checked = _photoChecked();
     return ListPage([
+      ?checked,
       for (final one in _all)
         if (!_discovery.participation.blocked.contains(one.actor?.userId) &&
             // This one is taken back once the chat was read.
@@ -41,6 +44,20 @@ final class DemoNotificationRepository implements NotificationRepository {
         for (final one in _all)
           if (!one.createdAt.isAfter(newest.createdAt)) one.id,
       ]);
+
+  /// Tells about a photo that was sent and approved since the app opened.
+  AppNotification? _photoChecked() {
+    if (!_discovery.profile.wasChecked) return null;
+    final one = _one(
+      _discovery,
+      NotificationKind.photoApproved,
+      _checkedAt ??= _discovery.clock(),
+      id: DemoParticipation.photoChecked,
+    );
+    return _unread.contains(one.id) ? one : one.asRead();
+  }
+
+  DateTime? _checkedAt;
 
   static List<AppNotification> _samples(
     DemoDiscoveryRepository discovery,
@@ -113,6 +130,7 @@ final class DemoNotificationRepository implements NotificationRepository {
     String? from,
     ItemRef? about,
     String? subjectId,
+    String? id,
   }) {
     final person = from == null
         ? null
@@ -123,7 +141,7 @@ final class DemoNotificationRepository implements NotificationRepository {
       _ => null,
     };
     return AppNotification(
-      id: kind.name,
+      id: id ?? kind.name,
       kind: kind,
       createdAt: createdAt,
       createdAtText: createdAt.toUtc().toIso8601String(),

@@ -88,13 +88,7 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
 
   Future<void> _change(void Function() change) async {
     await _wait();
-    if (_discovery.isNewcomer) {
-      throw const AppException(
-        AppFailure.validation,
-        statusCode: 409,
-        code: 'profile_incomplete',
-      );
-    }
+    _discovery.needProfile();
     change();
   }
 

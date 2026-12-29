@@ -13,9 +13,11 @@ import 'package:we_can/features/discovery/domain/plan_form_store.dart';
 import 'package:we_can/features/discovery/domain/plan_host.dart';
 import 'package:we_can/features/discovery/domain/plan_maker.dart';
 import 'package:we_can/features/discovery/domain/plan_repository.dart';
+import 'package:we_can/features/discovery/domain/profile_repository.dart';
 import 'package:we_can/features/discovery/domain/safety_repository.dart';
 import 'package:we_can/features/discovery/domain/saved_repository.dart';
 import 'package:we_can/features/discovery/domain/search_repository.dart';
+import 'package:we_can/features/users/domain/account_names.dart';
 
 /// Supplies the discovery repository. Null until the one that talks to the
 /// backend exists; the app then keeps its plain signed-in screen as home.
@@ -91,6 +93,19 @@ final notificationRepositoryProvider = Provider<NotificationRepository>(
 /// [discoveryRepositoryProvider].
 final searchRepositoryProvider = Provider<SearchRepository>(
   (ref) => throw StateError('SearchRepository must be supplied by the app.'),
+);
+
+/// Supplies the person's own profile and photos. Supplied together with
+/// [discoveryRepositoryProvider].
+final profileRepositoryProvider = Provider<ProfileRepository>(
+  (ref) => throw StateError('ProfileRepository must be supplied by the app.'),
+);
+
+/// The person's own name and username, which the users feature looks after.
+/// The app connects the two.
+final ownNamesProvider = FutureProvider.autoDispose<AccountNames>(
+  (ref) => throw StateError('The own names must be supplied by the app.'),
+  retry: (_, _) => null,
 );
 
 /// The current time, refreshed while a screen shows time left.

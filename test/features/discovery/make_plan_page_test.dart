@@ -449,6 +449,8 @@ void main() {
         await write(tester, 0, 'Riverside Café');
         await tap(tester, 'Next');
         await tap(tester, 'See how it looks');
+        // In very large text the buttons come after the words.
+        await tester.scrollUntilVisible(find.text('Publish'), 200);
         await tap(tester, 'Publish');
         expect(
           find.text(

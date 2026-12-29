@@ -70,6 +70,9 @@ final class DemoParticipation {
 
   /// The unread message in the chat with [DemoChat.earlierFriend].
   static const messageNotification = 'messageReceived';
+
+  /// Tells that a photo sent in the demo was approved.
+  static const photoChecked = 'photoChecked';
   final blocked = <String>{};
 
   /// The person's own WE CAN NOW session as it was last changed, and what

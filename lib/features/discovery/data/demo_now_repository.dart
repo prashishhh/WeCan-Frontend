@@ -117,7 +117,7 @@ final class DemoNowRepository implements NowRepository {
   Future<OwnNow> own() async {
     await _wait();
     return OwnNow(
-      area: DemoDiscoveryRepository.homeArea,
+      area: _discovery.ownArea,
       session: _open,
       choices:
           _state.nowChoices ??
@@ -134,7 +134,7 @@ final class DemoNowRepository implements NowRepository {
   @override
   Future<void> start(NowChoices choices) async {
     await _wait();
-    if (_discovery.isNewcomer) throw _refused('profile_incomplete');
+    _discovery.needProfile(visible: true);
     if (_open != null) throw _refused('now_already_active');
     _state
       ..nowChoices = choices
@@ -145,7 +145,7 @@ final class DemoNowRepository implements NowRepository {
         intents: choices.intents.toList(),
         category: _category(choices.category),
         note: choices.note,
-        area: choices.area ?? DemoDiscoveryRepository.homeArea,
+        area: choices.area ?? _discovery.ownArea,
         audience: choices.audience,
         minutes: choices.minutes,
         endsAt: _discovery.clock().add(Duration(minutes: choices.minutes)),
@@ -256,7 +256,7 @@ final class DemoNowRepository implements NowRepository {
   @override
   Future<ListPage<FreePerson>> freePeople({String? cursor}) async {
     await _wait();
-    if (_discovery.isNewcomer) throw _refused('profile_incomplete');
+    _discovery.needProfile(visible: true);
     return ListPage([
       for (final one in _freeNow)
         // Whoever said yes is not seen by anybody else.

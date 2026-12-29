@@ -495,8 +495,10 @@ void main() {
       await show(tester);
       await tester.tap(find.text('Connect'));
       await tester.pumpAndSettle();
-      expect(find.byType(SnackBar), findsOneWidget);
       expect(find.text('Connect'), findsOneWidget);
+      await tester.tap(find.text('Show my profile'));
+      await tester.pumpAndSettle();
+      expect(events, ['profile']);
     });
 
     testWidgets('closes the page by itself', (tester) async {

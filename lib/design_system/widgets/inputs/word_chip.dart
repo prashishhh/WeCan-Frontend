@@ -16,6 +16,7 @@ class WordChip extends StatelessWidget {
     required this.onTap,
     this.onPanel = false,
     this.onSheet = false,
+    this.isTall = false,
     super.key,
   });
 
@@ -29,10 +30,16 @@ class WordChip extends StatelessWidget {
   /// Whether it stands on a sheet, which has the colour of a chip in dark
   /// mode.
   final bool onSheet;
-  final VoidCallback onTap;
+
+  /// Fills the area that reacts to a tap, for a page that is all choices.
+  final bool isTall;
+
+  /// Null while it cannot be chosen, such as when enough others are.
+  final VoidCallback? onTap;
 
   /// On the page a chip looks smaller than the area that reacts to a tap.
   static const _pageHeight = 40.0;
+  static const _unavailable = 0.45;
 
   @override
   Widget build(BuildContext context) {
@@ -51,12 +58,15 @@ class WordChip extends StatelessWidget {
             scheme.onSurface,
             scheme.surface,
           );
-    final height = onPanel ? AppSpacing.minTapTarget : _pageHeight;
+    final height = onPanel || isTall ? AppSpacing.minTapTarget : _pageHeight;
+    final onTap = this.onTap;
     return Pressable(
-      onTap: () {
-        AppHaptics.selection();
-        onTap();
-      },
+      onTap: onTap == null
+          ? null
+          : () {
+              AppHaptics.selection();
+              onTap();
+            },
       selected: isChosen,
       radius: AppRadius.pill,
       child: Padding(
@@ -82,7 +92,13 @@ class WordChip extends StatelessWidget {
               textAlign: TextAlign.center,
               style: AppTypography.subheadline
                   .withWeight(FontWeight.w600)
-                  .style(isChosen ? chosenWord : word),
+                  .style(
+                    isChosen
+                        ? chosenWord
+                        : onTap == null
+                        ? word.withValues(alpha: _unavailable)
+                        : word,
+                  ),
             ),
           ),
         ),

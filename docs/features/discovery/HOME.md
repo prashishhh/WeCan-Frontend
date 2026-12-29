@@ -13,7 +13,7 @@ From top to bottom:
 | Area, saved, notifications, profile | `area`, `unread` | "99+" from 100. They open [Saved](SAVED.md) and [Notifications](NOTIFICATIONS.md). "All Nepal" without an area. |
 | Search | — | A round button at the top that opens the [search page](SEARCH.md). People cannot be searched for, so its label leaves them out. |
 | We Can Now | `nowSession` | "I'm free", or the person's own session with a ring; a full ring is two hours |
-| Finish your profile | `missing` | Only while something is missing |
+| Finish your profile | `missing`, and the photos of the [profile](PROFILE.md) | Only while something is missing. A photo that the team is looking at is no step; alone, it says so |
 | Shortcuts | The lists below | One for each list that is switched on |
 | People, Activities, Events, Communities, Places, Opportunities | The list of the same name | Up to 6 cards and "See all" |
 | Your next plan | `GET /discovery/mine` | One large card and up to two small ones |
