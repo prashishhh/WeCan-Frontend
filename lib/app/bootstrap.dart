@@ -9,6 +9,7 @@ import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/logging/app_logger.dart';
 import 'package:we_can/core/network/api_client.dart';
 import 'package:we_can/features/discovery/data/demo_chat_repository.dart';
+import 'package:we_can/features/discovery/data/demo_community_repository.dart';
 import 'package:we_can/features/discovery/data/demo_connection_repository.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
 import 'package:we_can/features/discovery/data/demo_item_repository.dart';
@@ -65,6 +66,7 @@ void bootstrap(AppConfig config) {
           isNewcomer: const bool.fromEnvironment('DEMO_NEWCOMER'),
         )
       : null;
+  final demoCommunities = demo == null ? null : DemoCommunityRepository(demo);
   final demoItems = demo == null ? null : DemoItemRepository(demo);
   runApp(
     ProviderScope(
@@ -108,6 +110,11 @@ void bootstrap(AppConfig config) {
         if (demoItems != null) ...[
           itemRepositoryProvider.overrideWithValue(demoItems),
           safetyRepositoryProvider.overrideWithValue(demoItems),
+        ],
+        if (demoCommunities != null) ...[
+          communityPostsProvider.overrideWithValue(demoCommunities),
+          communityPeopleProvider.overrideWithValue(demoCommunities),
+          communityMakerProvider.overrideWithValue(demoCommunities),
         ],
         if (demo != null) ...[
           listRepositoryProvider.overrideWithValue(DemoListRepository(demo)),

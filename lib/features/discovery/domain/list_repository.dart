@@ -27,6 +27,10 @@ abstract interface class ListRepository {
     String? cursor,
   });
 
+  /// The plans that belong to a community, activities and events together,
+  /// the soonest first. At most one page of each.
+  Future<List<DiscoveryItem>> plansOf(String communityId);
+
   /// What a list of [type] can be narrowed to, in the backend's order.
   /// Empty for activities and events, which are narrowed by day.
   Future<List<Choice>> categories(ItemType type);

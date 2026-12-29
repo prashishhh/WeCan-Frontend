@@ -1,6 +1,7 @@
 import 'package:we_can/features/discovery/domain/photo_links.dart';
 
-/// Somebody in an activity, or somebody the person is connected with.
+/// Somebody in an activity or a community, or somebody the person is
+/// connected with.
 final class PlanPerson {
   const PlanPerson({
     required this.userId,

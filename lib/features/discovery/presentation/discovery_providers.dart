@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:we_can/core/time/clock.dart';
 import 'package:we_can/core/time/nepal_time.dart';
 import 'package:we_can/features/discovery/domain/chat_repository.dart';
+import 'package:we_can/features/discovery/domain/community_maker.dart';
+import 'package:we_can/features/discovery/domain/community_people.dart';
+import 'package:we_can/features/discovery/domain/community_posts.dart';
 import 'package:we_can/features/discovery/domain/connection_repository.dart';
 import 'package:we_can/features/discovery/domain/discovery_repository.dart';
 import 'package:we_can/features/discovery/domain/item_repository.dart';
@@ -56,6 +59,22 @@ final planMakerProvider = Provider<PlanMaker>(
 /// [discoveryRepositoryProvider].
 final planHostProvider = Provider<PlanHost>(
   (ref) => throw StateError('PlanHost must be supplied by the app.'),
+);
+
+/// Supplies what members of a community write. Supplied together with
+/// [discoveryRepositoryProvider], like the two after it.
+final communityPostsProvider = Provider<CommunityPosts>(
+  (ref) => throw StateError('CommunityPosts must be supplied by the app.'),
+);
+
+/// Supplies the people of a community.
+final communityPeopleProvider = Provider<CommunityPeople>(
+  (ref) => throw StateError('CommunityPeople must be supplied by the app.'),
+);
+
+/// Makes and changes the person's own communities.
+final communityMakerProvider = Provider<CommunityMaker>(
+  (ref) => throw StateError('CommunityMaker must be supplied by the app.'),
 );
 
 /// Keeps a half-finished plan. Null keeps it only while its page is open.

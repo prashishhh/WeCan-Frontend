@@ -1,9 +1,11 @@
 import 'package:we_can/features/discovery/domain/area.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
+import 'package:we_can/features/discovery/domain/community_terms.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/item_offer.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/domain/photo_links.dart';
+import 'package:we_can/features/discovery/domain/plan_people.dart';
 
 /// Everything the page of one thing shows: its card and what only the page
 /// tells.
@@ -201,42 +203,106 @@ final class EventDetails extends ItemDetails {
 /// How the person stands with a community.
 enum MembershipStatus { accepted, pending, invited }
 
+/// New answers of a community that the team looks at. Others see the
+/// approved ones until then.
+final class CommunityChange {
+  const CommunityChange({
+    required this.name,
+    required this.description,
+    required this.rules,
+    required this.category,
+    required this.scope,
+    required this.visibility,
+    this.area,
+  });
+
+  final String name;
+  final String description;
+  final String rules;
+
+  /// A category's code.
+  final String category;
+  final CommunityScope scope;
+  final CommunityVisibility visibility;
+  final Area? area;
+}
+
 final class CommunityDetails extends ItemDetails {
   const CommunityDetails({
     required this.item,
     required this.description,
     required this.rules,
     required this.joining,
-    required this.isActive,
-    required this.isOwn,
+    this.status = CommunityStatus.active,
+    this.scope = CommunityScope.local,
+    this.visibility = CommunityVisibility.public,
     this.area,
     this.membership,
+    this.role,
+    this.owner,
+    this.waitingRequests = 0,
+    this.closesAt,
+    this.refusal,
+    this.change,
+    this.newCover,
   });
 
   @override
   final Community item;
   final String description;
   final String rules;
+  final CommunityScope scope;
+  final CommunityVisibility visibility;
 
   /// Null for a community of the whole country.
   final Area? area;
   final JoiningRule joining;
-
-  /// False when it closed, or takes nobody in while it has no owner.
-  final bool isActive;
+  final CommunityStatus status;
   final MembershipStatus? membership;
 
+  /// Null for anybody who is not in it.
+  final CommunityRole? role;
+
+  /// Null while it has none.
+  final PlanPerson? owner;
+
+  /// How many people wait for an answer. Only its owner and admins have
+  /// any.
+  final int waitingRequests;
+
+  /// When it closes by itself, while it has no owner.
+  final DateTime? closesAt;
+
+  /// Why the team gave the draft back. For its owner only.
+  final String? refusal;
+
+  /// The next two are for the owner and admins only.
+  final CommunityChange? change;
+  final NewCover? newCover;
+
   @override
-  final bool isOwn;
+  bool get isOwn => role == CommunityRole.owner;
+
+  bool get isMember => membership == MembershipStatus.accepted;
+
+  /// Whether the person may read what members write.
+  bool get showsPosts =>
+      status != CommunityStatus.draft &&
+      status != CommunityStatus.waitingForCheck &&
+      (isMember || visibility == CommunityVisibility.public);
+
+  bool get canWrite => isMember && status == CommunityStatus.active;
+
+  /// Whether the person may edit it and answer requests now.
+  bool get canManage =>
+      (role?.canManage ?? false) && status == CommunityStatus.active;
 
   @override
   ItemOffer? offer(DateTime now) {
     if (isOwn) return null;
-    if (membership == MembershipStatus.accepted) {
-      return ItemOffer.joinedCommunity;
-    }
+    if (isMember) return ItemOffer.joinedCommunity;
     if (membership == MembershipStatus.pending) return ItemOffer.requestSent;
-    if (!isActive) return ItemOffer.closed;
+    if (status != CommunityStatus.active) return ItemOffer.closed;
     return joining == JoiningRule.open || membership == MembershipStatus.invited
         ? ItemOffer.join
         : ItemOffer.askToJoin;

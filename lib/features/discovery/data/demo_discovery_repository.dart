@@ -1,6 +1,8 @@
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/core/time/nepal_time.dart';
+import 'package:we_can/features/discovery/data/demo_community.dart';
+import 'package:we_can/features/discovery/data/demo_community_samples.dart';
 import 'package:we_can/features/discovery/data/demo_own_plans.dart';
 import 'package:we_can/features/discovery/data/demo_participation.dart';
 import 'package:we_can/features/discovery/data/demo_people.dart';
@@ -8,6 +10,7 @@ import 'package:we_can/features/discovery/data/demo_plan_samples.dart';
 import 'package:we_can/features/discovery/data/demo_profile.dart';
 import 'package:we_can/features/discovery/domain/area.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
+import 'package:we_can/features/discovery/domain/community_terms.dart';
 import 'package:we_can/features/discovery/domain/discovery_home.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/discovery_repository.dart';
@@ -49,6 +52,11 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
 
   /// What the person joined, asked for, saved and blocked so far.
   final DemoParticipation participation;
+
+  /// Every sample community by its id, also those only some people find.
+  late final Map<String, DemoCommunity> communities = {
+    for (final one in demoCommunitiesOf(this)) one.id: one,
+  };
 
   /// What the person says about themselves, and their photos.
   late final DemoProfile profile = isNewcomer
@@ -234,7 +242,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
           : DemoPeople(this).all.take(_mostOnHome).toList(),
       activities: here ? _counted(_activities()) : const [],
       events: here ? _events() : const [],
-      communities: here ? _communities() : const [],
+      communities: here ? _communities().take(_mostOnHome).toList() : const [],
       places: _places()[chosen.code] ?? const [],
       opportunities: here ? _opportunities() : const [],
     );
@@ -266,8 +274,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
             ? (<Event>[..._events(), ..._moreEvents()]
                 ..sort((a, b) => a.startsAt.compareTo(b.startsAt)))
             : const [],
-      ItemType.community =>
-        here ? [..._communities(), ..._moreCommunities()] : const [],
+      ItemType.community => here ? _communities() : const [],
       ItemType.place => <Place>[
         for (final entry in _places().entries)
           if (area == null || area.code == entry.key) ...entry.value,
@@ -300,6 +307,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
   DiscoveryItem? find(ItemRef ref) => [
     ...all(ref.type),
     ...DemoOwnPlans(this).hidden,
+    for (final one in communities.values) card(one),
   ].where((item) => ItemRef.of(item) == ref).firstOrNull;
 
   /// The activity the person hosted before the demo began.
@@ -385,22 +393,24 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
     Event(id: 'craft', title: 'Craft morning', startsAt: day(3, 7)),
   ];
 
-  List<Community> _communities() => [
-    Community(
-      id: 'cyclists',
-      name: 'Weekend Cyclists',
-      category: const Choice(code: 'cycling', name: 'Cycling'),
-      members: 128,
-      cover: photo('bike'),
+  /// The card of a sample community.
+  Community card(DemoCommunity community) => Community(
+    id: community.id,
+    name: community.form.name,
+    category: interests.firstWhere(
+      (one) => one.code == community.form.category,
     ),
-    const Community(
-      id: 'bakers',
-      name: 'Home Bakers',
-      category: Choice(code: 'food', name: 'Food'),
-      members: 64,
-    ),
-  ];
+    members: community.members,
+    cover: community.cover,
+  );
 
+  /// The communities everybody finds. The home page shows the first ones.
+  List<Community> _communities() => [
+    for (final one in communities.values)
+      if (one.status == CommunityStatus.active &&
+          one.form.visibility != CommunityVisibility.inviteOnly)
+        card(one),
+  ];
   Map<String, List<Place>> _places() => {
     _bharatpur.code: [
       Place(
@@ -510,32 +520,6 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
       cover: photo('bike'),
     ),
   ];
-
-  List<Community> _moreCommunities() => [
-    Community(
-      id: 'trail-walkers',
-      name: 'Trail Walkers',
-      category: const Choice(
-        code: 'hiking-and-trekking',
-        name: 'Hiking and trekking',
-      ),
-      members: 86,
-      cover: photo('flags'),
-    ),
-    const Community(
-      id: 'board-gamers',
-      name: 'Tuesday Board Games',
-      category: Choice(code: 'board-games', name: 'Board games'),
-      members: 31,
-    ),
-    const Community(
-      id: 'film-circle',
-      name: 'Film Circle',
-      category: Choice(code: 'movies', name: 'Movies'),
-      members: 47,
-    ),
-  ];
-
   List<Opportunity> _moreOpportunities() => [
     Opportunity(
       id: 'mural',

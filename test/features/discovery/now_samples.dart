@@ -100,6 +100,4 @@ const unusedDetails = CommunityDetails(
   description: '',
   rules: '',
   joining: JoiningRule.open,
-  isActive: true,
-  isOwn: false,
 );
