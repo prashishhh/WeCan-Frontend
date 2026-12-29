@@ -113,7 +113,10 @@ class _RequestsPageState extends ConsumerState<RequestsPage>
             )
           : null,
       // Requests end together with the session they are for.
-      isShown: (request) => request.isOpenAt(now),
+      arrange: (requests) => [
+        for (final request in requests)
+          if (request.isOpenAt(now)) request,
+      ],
       list: list,
       problem: (error) => NowProblem(
         error: error,

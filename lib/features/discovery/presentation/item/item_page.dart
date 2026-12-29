@@ -118,6 +118,7 @@ class _ItemPageState extends ConsumerState<ItemPage> with ActionRunner {
           ItemOffer.started ||
           ItemOffer.registrationClosed ||
           ItemOffer.closed ||
+          ItemOffer.over ||
           ItemOffer.cancelled:
         break;
     }

@@ -15,6 +15,7 @@ import 'package:we_can/features/discovery/data/demo_item_repository.dart';
 import 'package:we_can/features/discovery/data/demo_list_repository.dart';
 import 'package:we_can/features/discovery/data/demo_notification_repository.dart';
 import 'package:we_can/features/discovery/data/demo_now_repository.dart';
+import 'package:we_can/features/discovery/data/demo_plan_repository.dart';
 import 'package:we_can/features/discovery/data/demo_saved_repository.dart';
 import 'package:we_can/features/discovery/data/demo_search_repository.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
@@ -68,6 +69,9 @@ void main() {
             safetyRepositoryProvider.overrideWithValue(items),
             listRepositoryProvider.overrideWithValue(
               DemoListRepository(discovery),
+            ),
+            planRepositoryProvider.overrideWithValue(
+              DemoPlanRepository(discovery),
             ),
             nowRepositoryProvider.overrideWithValue(
               DemoNowRepository(discovery),
@@ -288,6 +292,45 @@ void main() {
     unawaited(router.push('/lists/people'));
     await wait(tester, 20);
     expect(find.text('Free right now?'), findsOneWidget);
+  });
+
+  testWidgets('someone accepts an invitation and writes in its chat', (
+    tester,
+  ) async {
+    await start(tester, withHome: true);
+    unawaited(login.signIn());
+    await wait(tester);
+    GoRouter.of(tester.element(find.byType(TextField).first))
+        .goNamed(RouteNames.home);
+    await wait(tester, 20);
+
+    Future<void> tap(Finder what) async {
+      await tester.ensureVisible(what);
+      await wait(tester, 3);
+      await tester.tap(what);
+      await wait(tester, 20);
+    }
+
+    await tap(find.text('Plans').last);
+    expect(find.text('Nima invites you'), findsOneWidget);
+    await tap(find.text('Accept'));
+    expect(find.text('Nima invites you'), findsNothing);
+    await tester.drag(
+      find.byType(CustomScrollView).last,
+      const Offset(0, -400),
+    );
+    await wait(tester, 10);
+    await tap(
+      find.bySemanticsLabel('Open the chat of Evening by the water').last,
+    );
+    expect(find.text('Evening by the water'), findsOneWidget);
+    expect(find.text('Nima'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'I bring the snacks');
+    await wait(tester, 3);
+    await tap(find.text('Send'));
+    expect(find.text('I bring the snacks'), findsOneWidget);
+    // The sample host answers after two seconds.
+    await wait(tester, 30);
   });
 
   testWidgets('someone searches, saves what they find and reads the news', (

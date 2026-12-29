@@ -6,8 +6,8 @@ import 'package:we_can/design_system/widgets/buttons/pill_button.dart';
 import 'package:we_can/features/discovery/domain/now_people.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 import 'package:we_can/features/discovery/presentation/now/now_words.dart';
-import 'package:we_can/features/discovery/presentation/now/widgets/now_entry.dart';
 import 'package:we_can/features/discovery/presentation/now/widgets/now_face.dart';
+import 'package:we_can/features/discovery/presentation/widgets/words_entry.dart';
 
 /// Somebody who is free, in the list. Asking happens on their page, where
 /// a note can be added and the advice for a first meeting stands.
@@ -29,7 +29,7 @@ class FreePersonEntry extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = text.strings;
     final name = free.person.name;
-    return NowEntry(
+    return WordsEntry(
       headline: free.details.headline(strings),
       name: name,
       detail: free.details.about(strings),

@@ -78,7 +78,6 @@ Nothing from this page is written to the phone or to a log.
 ## Open
 
 - `cover` of a place follows the backend's description of 2026-12-28; it was not in its published contract yet.
-- `GET /discovery/mine` sends no cover and no host photo, so the cards of real plans will be plain until it does.
 
 ## Measuring how smoothly it scrolls
 

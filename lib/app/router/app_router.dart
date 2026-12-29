@@ -469,6 +469,7 @@ void _openFromHome(BuildContext context, HomeDestination destination) {
       _openChat(context, conversationId);
     case FinishProfileDestination() ||
         NoticeDestination() ||
+        MakePlanDestination() ||
         SectionDestination() ||
         PlansDestination():
       _showMessage(context, AppLocalizations.of(context).comingSoonBody);

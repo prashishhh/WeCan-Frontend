@@ -14,7 +14,10 @@ final class DemoParticipation {
     joined.addAll(const [
       ItemRef(ItemType.event, 'hike'),
       ItemRef(ItemType.community, 'cyclists'),
+      ItemRef(ItemType.activity, 'sketching'),
     ]);
+    asked.add(const ItemRef(ItemType.activity, 'football'));
+    invitations.add(const ItemRef(ItemType.activity, 'water'));
     saved.addAll(const [
       // Nothing has this name: it stands for something that was cancelled.
       ItemRef(ItemType.activity, 'cancelled'),
@@ -36,6 +39,9 @@ final class DemoParticipation {
 
   /// Requests and applications that wait for an answer.
   final asked = <ItemRef>{};
+
+  /// Activities whose host invited the person, until they answer.
+  final invitations = <ItemRef>{};
   final connected = <String>{};
 
   /// People whose request the person declined.

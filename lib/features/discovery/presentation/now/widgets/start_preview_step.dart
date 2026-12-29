@@ -9,7 +9,7 @@ import 'package:we_can/features/discovery/domain/now_details.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 import 'package:we_can/features/discovery/presentation/now/now_words.dart';
 import 'package:we_can/features/discovery/presentation/now/widgets/free_person_entry.dart';
-import 'package:we_can/features/discovery/presentation/now/widgets/now_entry.dart';
+import 'package:we_can/features/discovery/presentation/widgets/words_entry.dart';
 
 /// The last step of "I'm free": the row that others will see, before
 /// anybody sees it.
@@ -53,7 +53,7 @@ class StartPreviewStep extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          NowEntry(
+                          WordsEntry(
                             headline: details.headline(strings),
                             name: strings.nowYou,
                             detail: details.about(strings),

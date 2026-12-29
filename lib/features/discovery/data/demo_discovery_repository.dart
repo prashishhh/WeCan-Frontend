@@ -1,4 +1,5 @@
 import 'package:we_can/core/time/nepal_time.dart';
+import 'package:we_can/features/discovery/data/demo_own_plans.dart';
 import 'package:we_can/features/discovery/data/demo_participation.dart';
 import 'package:we_can/features/discovery/domain/area.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
@@ -8,6 +9,7 @@ import 'package:we_can/features/discovery/domain/discovery_repository.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/domain/photo_links.dart';
+import 'package:we_can/features/discovery/domain/plan_repository.dart';
 import 'package:we_can/features/discovery/domain/profile_step.dart';
 
 /// Sample data for trying the home page without a server. The people,
@@ -139,35 +141,9 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
   @override
   Future<List<OwnPlan>> ownPlans() async {
     await Future<void>.delayed(delay);
-    if (isNewcomer) return const [];
+    final plans = DemoOwnPlans(this);
     return [
-      for (final event in _events())
-        if (participation.joined.contains(ItemRef.of(event)))
-          OwnPlan(
-            id: event.id,
-            type: PlanType.event,
-            title: event.title,
-            startsAt: event.startsAt,
-            endsAt: event.startsAt.add(_planLength),
-            isPublished: true,
-            role: PlanRole.registered,
-            cover: event.cover,
-          ),
-      for (final activity in [..._activities(), _ownActivity()])
-        if (activity.id == ownActivityId ||
-            participation.joined.contains(ItemRef.of(activity)))
-          OwnPlan(
-            id: activity.id,
-            type: PlanType.activity,
-            title: activity.title,
-            startsAt: activity.startsAt,
-            endsAt: activity.startsAt.add(_planLength),
-            isPublished: true,
-            role: activity.id == ownActivityId
-                ? PlanRole.host
-                : PlanRole.accepted,
-            hostPhoto: activity.hostPhoto,
-          ),
+      for (final type in PlanType.values) ...plans.of(type, PlanPeriod.current),
     ];
   }
 
@@ -206,19 +182,18 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
   /// The card of one thing, or null when the demo has none by that name.
   DiscoveryItem? find(ItemRef ref) => [
     ...all(ref.type),
-    if (ref.type == ItemType.activity) _ownActivity(),
-  ].where((item) => item.id == ref.id).firstOrNull;
+    if (ref.type == ItemType.activity) ownActivity,
+    ...DemoOwnPlans(this).hidden,
+  ].where((item) => ItemRef.of(item) == ref).firstOrNull;
 
   /// The one activity the person hosts themselves.
   static const ownActivityId = 'games';
 
-  static const _planLength = Duration(hours: 3);
-
-  Activity _ownActivity() => Activity(
+  Activity get ownActivity => Activity(
     id: ownActivityId,
     title: 'Board games night',
     startsAt: _day(6, 17),
-    hostName: 'Maya',
+    hostName: DemoOwnPlans.ownName,
     hostPhoto: photo('me'),
     capacity: 8,
     going: 3,

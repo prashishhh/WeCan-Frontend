@@ -29,7 +29,7 @@ class PagedListPage<T> extends StatefulWidget {
     this.header,
     this.bottomBar,
     this.problem,
-    this.isShown,
+    this.arrange,
     this.subtitle,
     this.filters,
     this.lead,
@@ -71,9 +71,9 @@ class PagedListPage<T> extends StatefulWidget {
   final Widget? footer;
   final AsyncValue<PagedItems<T>> list;
 
-  /// Leaves out loaded items that do not belong here any more. Null shows
-  /// everything.
-  final bool Function(T item)? isShown;
+  /// Leaves out loaded items that do not belong here any more, or puts them
+  /// in another order. Null shows everything as it came.
+  final List<T> Function(List<T> items)? arrange;
 
   /// Builds one item. It also gets the one shown before it, so a list can
   /// put a title above each new group.
@@ -245,10 +245,7 @@ class _PagedListPageState<T> extends State<PagedListPage<T>> {
   }
 
   List<Widget> _items(BuildContext context, PagedItems<T> loaded) {
-    final isShown = widget.isShown;
-    final items = isShown == null
-        ? loaded.items
-        : loaded.items.where(isShown).toList();
+    final items = widget.arrange?.call(loaded.items) ?? loaded.items;
     final emptyText = widget.emptyText;
     final lead = widget.lead;
     final footer = widget.footer;

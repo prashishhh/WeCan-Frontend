@@ -23,6 +23,9 @@ enum ItemOffer {
   started,
   registrationClosed,
   closed,
+
+  /// The plan took place.
+  over,
   cancelled;
 
   /// Whether the person already did it.
@@ -48,6 +51,7 @@ enum ItemOffer {
     started ||
     registrationClosed ||
     closed ||
+    over ||
     cancelled => true,
     _ => false,
   };

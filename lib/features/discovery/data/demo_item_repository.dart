@@ -1,6 +1,7 @@
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
+import 'package:we_can/features/discovery/data/demo_own_plans.dart';
 import 'package:we_can/features/discovery/data/demo_participation.dart';
 import 'package:we_can/features/discovery/domain/area.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
@@ -35,7 +36,7 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
   static const asksFirst = 'kiran';
 
   /// Activities whose host answers each person.
-  static const _byApproval = {'badminton'};
+  static const _byApproval = {'badminton', 'football'};
 
   static const _about = {
     'asha': 'Runs the craft morning on Wednesdays.',
@@ -74,12 +75,15 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
     DemoDiscoveryRepository.ownActivityId: 'Riverside Café, upstairs',
   };
 
-  static const _organizers = {
+  /// Who organizes the sample events.
+  static const organizers = {
     'mic': 'Priya',
     'hike': 'Kiran',
     'craft': 'Asha',
     'book-swap': 'Riya',
     'ride': 'Bikash',
+    'open-air-film': DemoOwnPlans.ownName,
+    'poetry': 'Priya',
   };
 
   Future<void> _wait() => Future<void>.delayed(_discovery.delay);
@@ -134,8 +138,8 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
   }
 
   ActivityDetails _activity(Activity activity, ItemRef ref) {
-    final isIn = _state.joined.contains(ref);
-    final isOwn = activity.id == DemoDiscoveryRepository.ownActivityId;
+    final plan = DemoOwnPlans(_discovery).find(ref);
+    final isMember = plan != null && plan.role.isIn;
     return ActivityDetails(
       item: activity,
       area: _area,
@@ -143,22 +147,17 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
       joining: _byApproval.contains(activity.id)
           ? JoiningRule.approval
           : JoiningRule.open,
-      isPublished: true,
-      role: isOwn
-          ? PlanRole.host
-          : isIn
-          ? PlanRole.accepted
-          : _state.asked.contains(ref)
-          ? PlanRole.pending
-          : null,
+      status: plan?.status ?? PlanStatus.published,
+      role: plan?.role,
       hasMeetingPlace: _meetingPlaces.containsKey(activity.id),
-      meetingPlace: isIn || isOwn ? _meetingPlaces[activity.id] : null,
+      meetingPlace: isMember ? _meetingPlaces[activity.id] : null,
       costNote: activity.id == 'badminton' ? 'Rs 150 each for the court' : null,
     );
   }
 
   EventDetails _event(Event event, ItemRef ref) {
-    final organizer = _organizers[event.id] ?? '';
+    final plan = DemoOwnPlans(_discovery).find(ref);
+    final organizer = organizers[event.id] ?? '';
     final host = _discovery.find(
       ItemRef(ItemType.person, organizer.toLowerCase()),
     );
@@ -168,9 +167,9 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
       description: _about[event.id] ?? '',
       organizerName: organizer,
       organizerPhoto: host is Person ? host.photo : null,
-      isPublished: true,
+      status: plan?.status ?? PlanStatus.published,
       isFull: false,
-      role: _state.joined.contains(ref) ? PlanRole.registered : null,
+      role: plan?.role,
       venue: event.id == 'mic' ? 'Riverside Café, River Road' : 'City Park',
       isOnline: false,
       registrationEndsAt: event.startsAt,
@@ -247,15 +246,16 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
   }
 
   @override
-  Future<void> join(ItemRef ref) => _change(
-    () =>
-        (_byApproval.contains(ref.id) ? _state.asked : _state.joined).add(ref),
-  );
+  Future<void> join(ItemRef ref) => _change(() {
+    _state.invitations.remove(ref);
+    (_byApproval.contains(ref.id) ? _state.asked : _state.joined).add(ref);
+  });
 
   @override
   Future<void> leave(ItemRef ref) => _change(() {
     _state.joined.remove(ref);
     _state.asked.remove(ref);
+    _state.invitations.remove(ref);
   });
 
   @override

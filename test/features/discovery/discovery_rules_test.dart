@@ -38,14 +38,14 @@ void main() {
       String id, {
       int startsIn = 1,
       PlanRole role = PlanRole.accepted,
-      bool isPublished = true,
+      PlanStatus status = PlanStatus.published,
     }) => OwnPlan(
       id: id,
       type: PlanType.activity,
       title: id,
       startsAt: now.add(Duration(hours: startsIn)),
       endsAt: now.add(Duration(hours: startsIn + 2)),
-      isPublished: isPublished,
+      status: status,
       role: role,
     );
     List<String> upcoming(List<OwnPlan> plans, {int limit = 9}) => [
@@ -70,7 +70,7 @@ void main() {
       expect(
         upcoming([
           for (final role in PlanRole.values) plan(role.name, role: role),
-          plan('draft', role: PlanRole.host, isPublished: false),
+          plan('draft', role: PlanRole.host, status: PlanStatus.draft),
         ]),
         unorderedEquals(['host', 'accepted', 'organizer', 'registered']),
       );

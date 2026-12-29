@@ -9,6 +9,7 @@ import 'package:we_can/features/discovery/domain/item_repository.dart';
 import 'package:we_can/features/discovery/domain/list_repository.dart';
 import 'package:we_can/features/discovery/domain/notification_repository.dart';
 import 'package:we_can/features/discovery/domain/now_repository.dart';
+import 'package:we_can/features/discovery/domain/plan_repository.dart';
 import 'package:we_can/features/discovery/domain/safety_repository.dart';
 import 'package:we_can/features/discovery/domain/saved_repository.dart';
 import 'package:we_can/features/discovery/domain/search_repository.dart';
@@ -29,6 +30,12 @@ final itemRepositoryProvider = Provider<ItemRepository>(
 /// [discoveryRepositoryProvider].
 final listRepositoryProvider = Provider<ListRepository>(
   (ref) => throw StateError('ListRepository must be supplied by the app.'),
+);
+
+/// Supplies the person's own plans. Supplied together with
+/// [discoveryRepositoryProvider].
+final planRepositoryProvider = Provider<PlanRepository>(
+  (ref) => throw StateError('PlanRepository must be supplied by the app.'),
 );
 
 /// Supplies WE CAN NOW. Supplied together with

@@ -830,6 +830,85 @@
   "areaYours": "Back to your area",
   "areaNone": "No area with that name.",
   "areaFailed": "Couldn't search right now.",
+  "plansUpcoming": "Upcoming",
+  "plansPast": "Past",
+  "plansPeriod": "Which plans",
+  "plansMake": "Make a plan",
+  "plansLookAround": "Look around",
+  "plansNoneBody": "Think of something small, like tea by the river. Two people are enough.",
+  "plansNonePast": "Plans that are over will show here.",
+  "plansInvitesYou": "{host} invites you",
+  "@plansInvitesYou": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "plansInvited": "You are invited",
+  "plansWantToJoin": "{count, plural, =1{1 person wants to join} other{{count} people want to join}}",
+  "@plansWantToJoin": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plansAccept": "Accept",
+  "plansNoThanks": "No thanks",
+  "plansSeeRequests": "See requests",
+  "plansMoreToAnswer": "Show more",
+  "plansStanding": "{standing, select, hosting{Hosting} going{Going} requested{Requested} invited{Invited} draft{Draft} checked{Being checked} cancelled{Cancelled} hosted{You hosted} joined{You joined} other{}}",
+  "@plansStanding": {
+    "placeholders": {
+      "standing": {
+        "type": "String"
+      }
+    }
+  },
+  "plansWith": "With {host}",
+  "@plansWith": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "plansGoing": "{going} of {capacity} going",
+  "@plansGoing": {
+    "description": "The number includes the host.",
+    "placeholders": {
+      "going": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "plansRegistered": "{registered} of {capacity} registered",
+  "@plansRegistered": {
+    "placeholders": {
+      "registered": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "plansOnlyYou": "Only you see it",
+  "plansByTeam": "Our team looks at it first",
+  "plansDrafts": "Not published yet",
+  "plansOpenChat": "Open chat",
+  "plansOpenChatOf": "Open the chat of {title}",
+  "@plansOpenChatOf": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "comingSoonBody": "This page is still being built.",
   "close": "Close",
   "cancel": "Cancel",
@@ -995,6 +1074,7 @@
   "offerStarted": "Already started",
   "offerRegistrationClosed": "Registration closed",
   "offerClosed": "Closed",
+  "offerOver": "This is over",
   "offerCancelled": "Cancelled",
   "leaveActivityTitle": "Leave this activity?",
   "leaveActivityBody": "Someone else can take your seat.",
