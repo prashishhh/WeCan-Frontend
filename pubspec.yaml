@@ -26,6 +26,7 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   flutter_web_auth_2: ^6.1.0
   crypto: ^3.0.8
+  image_picker: ^1.2.4
 dev_dependencies:
   flutter_test:
     sdk: flutter

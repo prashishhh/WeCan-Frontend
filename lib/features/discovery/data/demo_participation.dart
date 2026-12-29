@@ -1,11 +1,11 @@
 import 'package:we_can/features/discovery/data/demo_chat.dart';
+import 'package:we_can/features/discovery/data/demo_plan.dart';
 import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/now_choices.dart';
 import 'package:we_can/features/discovery/domain/now_people.dart';
 import 'package:we_can/features/discovery/domain/now_session.dart';
-import 'package:we_can/features/discovery/domain/own_plan.dart';
-import 'package:we_can/features/discovery/domain/plan_form.dart';
+import 'package:we_can/features/discovery/domain/plan_people.dart';
 
 /// What the person did in the demo. The home page and the pages of single
 /// things share it, so joining on one shows on the other. It is forgotten
@@ -16,10 +16,11 @@ final class DemoParticipation {
     joined.addAll(const [
       ItemRef(ItemType.event, 'hike'),
       ItemRef(ItemType.community, 'cyclists'),
-      ItemRef(ItemType.activity, 'sketching'),
+      ItemRef(ItemType.activity, joinedBefore),
     ]);
     asked.add(const ItemRef(ItemType.activity, 'football'));
     invitations.add(const ItemRef(ItemType.activity, 'water'));
+    connected.addAll(const ['riya', 'suman', 'priya', 'sunita', 'anil']);
     saved.addAll(const [
       // Nothing has this name: it stands for something that was cancelled.
       ItemRef(ItemType.activity, 'cancelled'),
@@ -36,6 +37,9 @@ final class DemoParticipation {
     ]);
   }
 
+  /// The activity whose card counts the person already.
+  static const joinedBefore = 'sketching';
+
   /// Activities, events and communities the person is in.
   final joined = <ItemRef>{};
 
@@ -50,7 +54,13 @@ final class DemoParticipation {
   final declined = <String>{};
 
   /// Plans the person made, by their id.
-  final made = <String, ({PlanForm form, PlanStatus status})>{};
+  final made = <String, DemoPlan>{};
+
+  /// The people of the person's own activities, see `DemoGroups`.
+  final members = <String, Map<String, DemoMember>>{};
+
+  /// What organizers wrote about their events, newest first.
+  final updates = <String, List<EventUpdate>>{};
 
   /// In the order they were saved.
   final saved = <ItemRef>{};

@@ -11,6 +11,7 @@ import 'package:we_can/features/discovery/presentation/now/now_safety.dart';
 import 'package:we_can/features/discovery/presentation/now/request_actions.dart';
 import 'package:we_can/features/discovery/presentation/now/requests_controller.dart';
 import 'package:we_can/features/discovery/presentation/now/widgets/now_problem.dart';
+import 'package:we_can/features/discovery/presentation/safety/person_safety.dart';
 
 /// One request to meet, opened from a notification. It may be over by then,
 /// and the page does not say why.
@@ -43,7 +44,7 @@ class RequestPage extends ConsumerStatefulWidget {
 }
 
 class _RequestPageState extends ConsumerState<RequestPage>
-    with ActionRunner, NowSafety, RequestActions {
+    with ActionRunner, PersonSafety, NowSafety, RequestActions {
   @override
   void close() => widget.onBack();
 

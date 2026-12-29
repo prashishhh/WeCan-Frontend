@@ -3,6 +3,7 @@ import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/inputs/choice_chips.dart';
 import 'package:we_can/design_system/widgets/inputs/word_chip.dart';
+import 'package:we_can/design_system/widgets/layout/page_inset.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
 import 'package:we_can/features/discovery/domain/now_intent.dart';
 import 'package:we_can/features/discovery/presentation/questions/note_field.dart';
@@ -49,7 +50,7 @@ class StartWordsStep extends StatelessWidget {
       onBack: onBack,
       onNext: intents.isEmpty ? null : onNext,
       children: [
-        QuestionInset(
+        PageInset(
           child: NoteField(
             controller: note,
             enabled: true,
@@ -74,7 +75,7 @@ class StartWordsStep extends StatelessWidget {
           strings.nowIntentsTitle,
           hint: intents.isEmpty ? strings.nowIntentsHint : null,
         ),
-        QuestionInset(
+        PageInset(
           child: Wrap(
             spacing: AppSpacing.small,
             runSpacing: AppSpacing.small,

@@ -1057,52 +1057,6 @@
   "makePlanRegisterOther": "Another time",
   "makePlanSee": "See how it looks",
   "makePlanPreview": "What others see",
-  "makePlanTimes": "{from} to {until}",
-  "@makePlanTimes": {
-    "placeholders": {
-      "from": {
-        "type": "String"
-      },
-      "until": {
-        "type": "String"
-      }
-    }
-  },
-  "makePlanHosted": "{count, plural, =1{Hosted by you. 1 seat left} other{Hosted by you. {count} seats left}}",
-  "@makePlanHosted": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "makePlanOrganized": "{count, plural, =1{Organized by you. 1 seat left} other{Organized by you. {count} seats left}}",
-  "@makePlanOrganized": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "makePlanWhere": "Where",
-  "makePlanCostTitle": "Cost",
-  "makePlanPlaceLaterShown": "{area}. The place is not decided yet.",
-  "@makePlanPlaceLaterShown": {
-    "placeholders": {
-      "area": {
-        "type": "String"
-      }
-    }
-  },
-  "makePlanPlaceHidden": "{area}. Members see the meeting place.",
-  "@makePlanPlaceHidden": {
-    "placeholders": {
-      "area": {
-        "type": "String"
-      }
-    }
-  },
-  "makePlanOnline": "Online",
   "makePlanPublish": "Publish",
   "makePlanSave": "Save as draft",
   "makePlanSaved": "Saved as a draft. Only you see it.",
@@ -1110,7 +1064,6 @@
   "makePlanLeaveBody": "The draft stays as it was before.",
   "makePlanLeave": "Leave",
   "makePlanStay": "Keep editing",
-  "draftNote": "Only you see it until you publish it.",
   "draftEdit": "Edit",
   "draftDelete": "Delete draft",
   "draftDeleteTitle": "Delete this draft?",
@@ -1118,8 +1071,6 @@
   "draftKeep": "Keep it",
   "draftDeleted": "Draft deleted",
   "makePlanOn": "Your plan is on",
-  "makePlanOnBody": "Others can find it now, and the group chat is open.",
-  "makePlanOnInvited": "Only people you invite can see it. The group chat is open.",
   "makePlanEventOn": "Your event is on",
   "makePlanEventOnBody": "Others can find it and register now.",
   "makePlanChecking": "Our team is checking your event",
@@ -1149,18 +1100,6 @@
   },
   "itemGoneTitle": "Not available",
   "itemGoneBody": "This isn't here any more.",
-  "itemSubtitle": "{first} · {second}",
-  "@itemSubtitle": {
-    "description": "A category and a place.",
-    "placeholders": {
-      "first": {
-        "type": "String"
-      },
-      "second": {
-        "type": "String"
-      }
-    }
-  },
   "factWhere": "Where",
   "factCost": "Cost",
   "factOnline": "Online",
@@ -1170,50 +1109,10 @@
   "factSkills": "Skills",
   "factHours": "Opening hours",
   "factFacilities": "Facilities",
-  "activityHostedBy": "Hosted by {host}. {seats}",
-  "@activityHostedBy": {
-    "description": "The seats are activitySeats.",
-    "placeholders": {
-      "host": {
-        "type": "String"
-      },
-      "seats": {
-        "type": "String"
-      }
-    }
-  },
-  "activityHostedByYou": "{count, plural, =1{Hosted by you. Nobody else is in yet} other{Hosted by you. {count} people are in}}",
-  "@activityHostedByYou": {
-    "description": "The count includes the host.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "activityPlaceHidden": "{area}. You'll see the exact place once you're in.",
   "@activityPlaceHidden": {
     "placeholders": {
       "area": {
-        "type": "String"
-      }
-    }
-  },
-  "eventOrganizedBy": "Organized by {organizer}",
-  "@eventOrganizedBy": {
-    "placeholders": {
-      "organizer": {
-        "type": "String"
-      }
-    }
-  },
-  "eventOrganizedByYou": "Organized by you",
-  "eventLinkHidden": "You'll see the link once you're registered.",
-  "eventOpenLink": "Open {site}",
-  "@eventOpenLink": {
-    "description": "The host name of an online event's link.",
-    "placeholders": {
-      "site": {
         "type": "String"
       }
     }
@@ -1669,5 +1568,411 @@
     }
   },
   "chatEmpty": "Say hello.",
-  "chatTextRefused": "This text can't be sent. Take out unusual characters and try again."
+  "chatTextRefused": "This text can't be sent. Take out unusual characters and try again.",
+  "planHost": "Host",
+  "planBy": "By",
+  "planSeats": "Seats",
+  "planUntil": "Until",
+  "planHostYou": "You",
+  "planSeatsLeft": "{left} of {capacity} left",
+  "@planSeatsLeft": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "planSeatsTaken": "{capacity, plural, =1{The one seat is taken} =2{Both taken} other{All {capacity} taken}}",
+  "@planSeatsTaken": {
+    "placeholders": {
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "planSeatsWithYou": "{capacity}, with you",
+  "@planSeatsWithYou": {
+    "placeholders": {
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "planRegisteredOf": "{registered} of {capacity} registered",
+  "@planRegisteredOf": {
+    "placeholders": {
+      "registered": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "planOnlyMembersSee": "{place}. Only members see it.",
+  "@planOnlyMembersSee": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "planMembersSee": "{area}. Members see the meeting place.",
+  "@planMembersSee": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "planNoPlaceYet": "{area}. The place is not decided yet.",
+  "@planNoPlaceYet": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "planOnlineAt": "Online, {site}",
+  "@planOnlineAt": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "planOnlineLater": "Online. You see the link once you register.",
+  "planSeeOtherActivities": "See other plans",
+  "planSeeOtherEvents": "See other events",
+  "planHostSaysYes": "{host} says yes first.",
+  "@planHostSaysYes": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "planToldWhenYes": "You are told when {host} says yes.",
+  "@planToldWhenYes": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "planTakeBackRequest": "Take back request",
+  "planOpenGroupChat": "Open group chat",
+  "planGroupChat": "Group chat",
+  "planInvite": "Invite",
+  "planPeople": "People",
+  "planSeeRequests": "{count, plural, =1{See 1 request} other{See {count} requests}}",
+  "@planSeeRequests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planSaveForLater": "Save it to look again later.",
+  "planCannotJoin": "You can't join this plan",
+  "planHasStarted": "This has started",
+  "planRegistrationClosed": "Registration is closed",
+  "planRegisterUntil": "Registration closes: {when}",
+  "@planRegisterUntil": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "planGiveBackSeat": "Give back my seat",
+  "planJoinOnline": "Join online",
+  "planCancelledBy": "{kind, select, activity{{name} cancelled this plan} other{{name} cancelled this event}}",
+  "@planCancelledBy": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planYouCancelled": "Everyone was told",
+  "planChatStaysOpen": "The group chat stays open until {day}.",
+  "@planChatStaysOpen": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "planFaces": "{going, plural, =1{1 person is going} other{{going} people are going}}. See who",
+  "@planFaces": {
+    "placeholders": {
+      "going": {
+        "type": "int"
+      }
+    }
+  },
+  "planUpdate": "Update, {when}",
+  "@planUpdate": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "planAllUpdates": "All updates",
+  "planSendUpdate": "Send an update",
+  "planCover": "Cover",
+  "planSayWhy": "Say why",
+  "planTagOnlyYou": "Only you see it",
+  "planBeingChecked": "Our team is checking your event",
+  "planBeingCheckedBody": "You are told when it is published. Until then only you see it.",
+  "planSentBack": "Our team could not publish this",
+  "planChangeAndSend": "Change and send again",
+  "planChangeWaits": "Your change is being checked",
+  "planChangeWaitsBody": "Others see the old version until then. New times and seats are already on.",
+  "planChangeRefused": "Our team could not use your last change",
+  "planMenu": "More about this plan",
+  "planMenuPeople": "People going and invited",
+  "planMenuCancelActivity": "Cancel this plan",
+  "planMenuCancelEvent": "Cancel this event",
+  "planCancelTitle": "Cancel {title}?",
+  "@planCancelTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "planCancelActivityBody": "Everyone is told. This cannot be undone. To say why, write in the group chat. It stays open for 7 more days.",
+  "planCancelEventBody": "Everyone who registered is told. This cannot be undone. You can say why afterwards.",
+  "planCancelWaitingBody": "Our team stops checking it. This cannot be undone.",
+  "planCancelled": "Cancelled. Everyone was told.",
+  "planCancelledQuietly": "Your event is cancelled.",
+  "peopleSeatsLeft": "{count, plural, =0{Full} =1{1 seat left} other{{count} seats left}}",
+  "@peopleSeatsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleGoing": "{going} of {capacity} going, with you",
+  "@peopleGoing": {
+    "placeholders": {
+      "going": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleWhich": "Which people",
+  "peopleRequests": "{count, plural, =0{Requests} =1{1 request} other{{count} requests}}",
+  "@peopleRequests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleGoingTab": "Going",
+  "peopleInvitedTab": "Invited",
+  "peopleDecline": "Decline",
+  "peopleRemove": "Remove",
+  "peopleTakeBack": "Take back",
+  "peopleHost": "Host",
+  "peopleAnswer": "{action}, {name}",
+  "@peopleAnswer": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleFull": "No seats left. You can add seats with Edit, or wait until someone leaves.",
+  "peopleNoRequests": "No requests right now",
+  "peopleNoRequestsBody": "You get a notification when someone asks to join.",
+  "peopleNobodyInvited": "Nobody invited yet",
+  "peopleNobodyInvitedBody": "You can invite people you are connected with.",
+  "peopleDeclineTitle": "Decline {name}?",
+  "@peopleDeclineTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleDeclineBody": "They cannot ask again for this plan. You can still invite them if you are connected.",
+  "peopleGoBack": "Go back",
+  "peopleRemoveTitle": "Remove {name}?",
+  "@peopleRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleRemoveBody": "{name} loses their seat and the group chat, and cannot ask again for this plan.",
+  "@peopleRemoveBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleKeep": "Keep",
+  "peopleTakeBackTitle": "Take back the invitation?",
+  "peopleTakeBackBody": "{name} can no longer accept it. You can invite them again.",
+  "@peopleTakeBackBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteTitle": "Invite people you are connected with",
+  "inviteDone": "Invited",
+  "inviteAsked": "Asked to join",
+  "inviteNobody": "No connections yet",
+  "inviteNobodyBody": "You can invite someone after you connect with them.",
+  "guestsCount": "{count, plural, =1{1 registered} other{{count} registered}}",
+  "@guestsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guestsNone": "Nobody registered yet",
+  "guestsNoneBody": "People who register appear here by name.",
+  "guestsSeatsLeft": "{left} of {capacity} seats left",
+  "@guestsSeatsLeft": {
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "guestsRemoveBody": "{name} loses their seat and cannot register again for this event.",
+  "@guestsRemoveBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesTitle": "Updates",
+  "updatesNone": "No updates yet",
+  "updatesNoneBody": "What the organizer writes appears here.",
+  "updatesNoneOwn": "Write to everyone who registered. Nobody can answer.",
+  "updateHint": "What should everyone know?",
+  "updateHelp": "Everyone who registered gets this. It cannot be changed later. Up to {count} a day.",
+  "@updateHelp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "updateSend": "{count, plural, =1{Send to 1 person} other{Send to {count} people}}",
+  "@updateSend": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "updateSent": "Sent to everyone who registered.",
+  "updateLimit": "You have sent {count} updates today. Try again tomorrow. Your words stay here until you close this page.",
+  "@updateLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "updateClosed": "This event is over, so no more updates can be sent.",
+  "updateDiscardTitle": "Leave without sending?",
+  "updateDiscardBody": "What you wrote is not kept.",
+  "updateWhyTitle": "Your event is cancelled",
+  "updateWhyBody": "Everyone was told. Would you like to say why?",
+  "updateWhyHint": "What happened?",
+  "updateWhyHelp": "You can still send this until {day}.",
+  "@updateWhyHelp": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "coverTitle": "Cover photo",
+  "coverBody": "Show what it will be like. No text or logos needed.",
+  "coverNone": "No photo yet",
+  "coverTeam": "Our team looks at every photo before others see it.",
+  "coverWaits": "Being checked",
+  "coverWaitsBody": "Others see your old photo until our team has checked this one.",
+  "coverWaitsFirst": "Others see it once our team has checked it.",
+  "coverRefused": "Our team could not use this photo",
+  "coverRefusedBody": "Please choose another one.",
+  "coverOn": "Others see this photo.",
+  "coverChoose": "Choose a photo",
+  "coverChooseOther": "Choose another photo",
+  "coverRemove": "Remove photo",
+  "coverRemoveTitle": "Remove this photo?",
+  "coverRemoveBody": "The event shows its category instead. You can add another photo later.",
+  "coverRemoved": "Photo removed.",
+  "coverSent": "Sent to our team.",
+  "coverNotReadable": "This file could not be read. Please choose another photo.",
+  "coverTooSmall": "This photo is too small. Please choose a larger one.",
+  "coverTooLarge": "This photo is too large. Please choose another one.",
+  "coverUnavailable": "Photos cannot be sent right now. Try again later.",
+  "coverAdd": "Add a cover",
+  "coverChange": "Change cover",
+  "makePlanSaveChanges": "Save changes",
+  "makePlanActivityNote": "Everyone going is told if the time or place changes.",
+  "makePlanEventNote": "New times and seats are on at once. Our team checks other changes first.",
+  "makePlanChanged": "Your changes are saved.",
+  "makePlanChangeWaits": "Our team checks your change. Others see the old version until then.",
+  "makePlanLeavePlanBody": "Your plan stays as it was before.",
+  "makePlanBelowMembers": "More people are in already. Choose a higher number, or remove someone first.",
+  "makePlanBelowRegistered": "More people are registered already. Choose a higher number, or remove someone first.",
+  "makePlanWaits": "Our team is checking this event, so it cannot be changed now.",
+  "makePlanAlreadyOver": "This plan has started or was cancelled, so it cannot be changed any more.",
+  "makePlanBring": "Who would you like to bring?",
+  "plansNextWith": "{standing}, with {host}",
+  "@plansNextWith": {
+    "placeholders": {
+      "standing": {
+        "type": "String"
+      },
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "plansNextLine": "{line}. {numbers}",
+  "@plansNextLine": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "numbers": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -22,6 +22,7 @@ void main() {
       int going = 2,
       DateTime? startsAt,
       PlanStatus status = PlanStatus.published,
+      bool canJoin = true,
     }) => ActivityDetails(
       item: Activity(
         id: 'a',
@@ -31,6 +32,9 @@ void main() {
         capacity: 4,
         going: going,
       ),
+      hostId: 'asha',
+      endsAt: later.add(const Duration(hours: 2)),
+      canJoin: canJoin,
       area: _area,
       description: '',
       joining: joining,
@@ -44,8 +48,9 @@ void main() {
       expect(offer(joining: JoiningRule.approval), ItemOffer.askToJoin);
       expect(
         offer(joining: JoiningRule.approval, role: PlanRole.invited),
-        ItemOffer.join,
+        ItemOffer.answerInvitation,
       );
+      expect(offer(canJoin: false), ItemOffer.notOpen);
     });
 
     test('nothing when it is full, started or cancelled', () {
@@ -66,14 +71,17 @@ void main() {
   });
 
   test('an event closes registration at its own time', () {
-    ItemOffer? offer({DateTime? endsAt, PlanRole? role, bool isFull = false}) =>
+    ItemOffer? offer({DateTime? endsAt, PlanRole? role, int registered = 2}) =>
         EventDetails(
           item: Event(id: 'e', title: 'Hike', startsAt: later),
           area: _area,
           description: '',
           organizerName: 'Kiran',
           status: PlanStatus.published,
-          isFull: isFull,
+          category: const Choice(code: 'music', name: 'Music'),
+          endsAt: later.add(const Duration(hours: 2)),
+          capacity: 4,
+          registered: registered,
           isOnline: false,
           registrationEndsAt: endsAt ?? later,
           role: role,
@@ -81,7 +89,7 @@ void main() {
 
     expect(offer(), ItemOffer.register);
     expect(offer(endsAt: now), ItemOffer.registrationClosed);
-    expect(offer(isFull: true), ItemOffer.full);
+    expect(offer(registered: 4), ItemOffer.full);
     expect(offer(endsAt: now, role: PlanRole.registered), ItemOffer.registered);
     expect(offer(role: PlanRole.organizer), isNull);
   });

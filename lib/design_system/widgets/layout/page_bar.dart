@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
+import 'package:we_can/design_system/theme/app_panel_colors.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/design_system/widgets/buttons/round_icon_button.dart';
@@ -12,12 +13,16 @@ class PageBar extends StatelessWidget {
     required this.title,
     required this.onBack,
     this.action,
+    this.onPanel = false,
     super.key,
   });
 
   final String title;
   final VoidCallback onBack;
   final Widget? action;
+
+  /// Whether it stands on the navy panel.
+  final bool onPanel;
 
   static const _maxTitleScale = 1.3;
 
@@ -39,6 +44,7 @@ class PageBar extends StatelessWidget {
             RoundIconButton(
               icon: AppIcons.back,
               label: AppLocalizations.of(context).backLabel,
+              onPhoto: onPanel,
               onTap: onBack,
             ),
             Expanded(
@@ -48,7 +54,9 @@ class PageBar extends StatelessWidget {
                   title,
                   textAlign: TextAlign.center,
                   style: AppTypography.headline.style(
-                    Theme.of(context).colorScheme.onSurface,
+                    onPanel
+                        ? AppPanelColors.of(context).onFeature
+                        : Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
               ),

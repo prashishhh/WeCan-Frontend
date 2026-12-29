@@ -15,8 +15,13 @@ import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/now_people.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
+import 'package:we_can/features/discovery/domain/plan_people.dart';
 import 'package:we_can/features/discovery/presentation/chat/chat_page.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
+import 'package:we_can/features/discovery/presentation/event_host/cover_page.dart';
+import 'package:we_can/features/discovery/presentation/event_host/guests_page.dart';
+import 'package:we_can/features/discovery/presentation/event_host/updates_page.dart';
+import 'package:we_can/features/discovery/presentation/event_host/write_update_page.dart';
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
 import 'package:we_can/features/discovery/presentation/item/item_page.dart';
 import 'package:we_can/features/discovery/presentation/lists/item_list_page.dart';
@@ -27,6 +32,9 @@ import 'package:we_can/features/discovery/presentation/now/now_page.dart';
 import 'package:we_can/features/discovery/presentation/now/now_start_page.dart';
 import 'package:we_can/features/discovery/presentation/now/request_page.dart';
 import 'package:we_can/features/discovery/presentation/now/requests_page.dart';
+import 'package:we_can/features/discovery/presentation/plan/plan_page.dart';
+import 'package:we_can/features/discovery/presentation/plan_people/invite_page.dart';
+import 'package:we_can/features/discovery/presentation/plan_people/plan_people_page.dart';
 import 'package:we_can/features/discovery/presentation/saved/saved_page.dart';
 import 'package:we_can/features/discovery/presentation/search/search_list_page.dart';
 import 'package:we_can/features/discovery/presentation/search/search_page.dart';
@@ -313,20 +321,7 @@ GoRouter createAppRouter({
         pageBuilder: (context, state) => MaterialPage(
           key: state.pageKey,
           fullscreenDialog: true,
-          child: ItemPage(
-            itemRef: _itemRef(state)!,
-            preview: state.extra is DiscoveryItem
-                ? state.extra! as DiscoveryItem
-                : null,
-            onClose: () => _back(context, RouteNames.home),
-            onEditPlan: () => context.pushNamed(
-              RouteNames.editPlan,
-              pathParameters: state.pathParameters,
-            ),
-            onFinishProfile: () =>
-                _openFromHome(context, const FinishProfileDestination()),
-            onSessionEnded: () => _endSession(context),
-          ),
+          child: _itemPage(context, state),
         ),
       ),
       GoRoute(
@@ -388,6 +383,7 @@ GoRouter createAppRouter({
           key: state.pageKey,
           fullscreenDialog: true,
           child: MakePlanPage(
+            onOpen: (destination) => _openFromHome(context, destination),
             onClose: () => _back(context, RouteNames.home),
             onOpenPlan: (ref) => context.pushReplacementNamed(
               RouteNames.item,
@@ -398,26 +394,7 @@ GoRouter createAppRouter({
           ),
         ),
       ),
-      GoRoute(
-        path: RoutePaths.editPlan,
-        name: RouteNames.editPlan,
-        redirect: (context, state) =>
-            PlanType.of(_itemRef(state)?.type ?? ItemType.person) == null
-            ? RoutePaths.home
-            : null,
-        pageBuilder: (context, state) => MaterialPage(
-          key: state.pageKey,
-          fullscreenDialog: true,
-          child: MakePlanPage(
-            draft: _itemRef(state),
-            onClose: () => _back(context, RouteNames.home),
-            // The page of the plan lies under this one.
-            onOpenPlan: (_) => _back(context, RouteNames.home),
-            onFinishProfile: () => _finishProfile(context),
-            onSessionEnded: () => _endSession(context),
-          ),
-        ),
-      ),
+      ..._planRoutes,
       ..._nowRoutes,
       if (kDebugMode)
         GoRoute(
@@ -504,6 +481,11 @@ void _openFromHome(BuildContext context, HomeDestination destination) {
       );
     case MakePlanDestination():
       context.pushNamed(RouteNames.makePlan);
+    case PlanPartDestination(:final plan, :final part):
+      context.pushNamed(
+        part.route,
+        pathParameters: {'type': plan.type.name, 'id': plan.id},
+      );
     case NowDestination():
       context.pushNamed(RouteNames.now);
     case NowStartDestination():
@@ -540,6 +522,180 @@ void _seeWhoIsFree(BuildContext context) =>
 
 void _openPerson(BuildContext context, String userId) =>
     _openItem(context, ItemRef(ItemType.person, userId));
+
+/// The page of one thing. Activities and events have their own, because
+/// they are planned, joined and looked after.
+Widget _itemPage(BuildContext context, GoRouterState state) {
+  final ref = _itemRef(state)!;
+  final preview = switch (state.extra) {
+    final DiscoveryItem item => item,
+    _ => null,
+  };
+  if (PlanType.of(ref.type) != null) {
+    return PlanPage(
+      plan: ref,
+      preview: preview,
+      onOpen: (destination) => _openFromHome(context, destination),
+      onClose: () => _back(context, RouteNames.home),
+      onSessionEnded: () => _endSession(context),
+    );
+  }
+  return ItemPage(
+    itemRef: ref,
+    preview: preview,
+    onClose: () => _back(context, RouteNames.home),
+    onFinishProfile: () => _finishProfile(context),
+    onSessionEnded: () => _endSession(context),
+  );
+}
+
+extension on PlanPart {
+  String get route => switch (this) {
+    PlanPart.edit => RouteNames.editPlan,
+    PlanPart.requests => RouteNames.planRequests,
+    PlanPart.going => RouteNames.planPeople,
+    PlanPart.invite => RouteNames.planInvite,
+    PlanPart.guests => RouteNames.planGuests,
+    PlanPart.updates => RouteNames.planUpdates,
+    PlanPart.newUpdate => RouteNames.planNewUpdate,
+    PlanPart.sayWhy => RouteNames.planSayWhy,
+    PlanPart.cover => RouteNames.planCover,
+  };
+}
+
+/// The pages behind the page of an activity or event. The backend decides
+/// who may read them, also when one is opened by its address.
+final _planRoutes = [
+  _planRoute(
+    RoutePaths.editPlan,
+    RouteNames.editPlan,
+    types: PlanType.values,
+    isTask: true,
+    (context, plan) => MakePlanPage(
+      draft: plan,
+      onOpen: (destination) => _openFromHome(context, destination),
+      onClose: () => _closePlanPart(context, plan),
+      // The page of the plan lies under this one.
+      onOpenPlan: (_) => _closePlanPart(context, plan),
+      onFinishProfile: () => _finishProfile(context),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _planRoute(
+    RoutePaths.planRequests,
+    RouteNames.planRequests,
+    types: const [PlanType.activity],
+    (context, plan) => PlanPeoplePage(
+      plan: plan,
+      first: MemberStatus.pending,
+      onOpen: (destination) => _openFromHome(context, destination),
+      onBack: () => _closePlanPart(context, plan),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _planRoute(
+    RoutePaths.planPeople,
+    RouteNames.planPeople,
+    types: const [PlanType.activity],
+    (context, plan) => PlanPeoplePage(
+      plan: plan,
+      onOpen: (destination) => _openFromHome(context, destination),
+      onBack: () => _closePlanPart(context, plan),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _planRoute(
+    RoutePaths.planInvite,
+    RouteNames.planInvite,
+    types: const [PlanType.activity],
+    (context, plan) => InvitePage(
+      plan: plan,
+      onOpen: (destination) => _openFromHome(context, destination),
+      onBack: () => _closePlanPart(context, plan),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _planRoute(
+    RoutePaths.planGuests,
+    RouteNames.planGuests,
+    types: const [PlanType.event],
+    (context, plan) => GuestsPage(
+      plan: plan,
+      onBack: () => _closePlanPart(context, plan),
+      onFinishProfile: () => _finishProfile(context),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _planRoute(
+    RoutePaths.planUpdates,
+    RouteNames.planUpdates,
+    types: const [PlanType.event],
+    (context, plan) => UpdatesPage(
+      plan: plan,
+      onBack: () => _closePlanPart(context, plan),
+      onFinishProfile: () => _finishProfile(context),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  for (final (path, name, saysWhy) in [
+    (RoutePaths.planNewUpdate, RouteNames.planNewUpdate, false),
+    (RoutePaths.planSayWhy, RouteNames.planSayWhy, true),
+  ])
+    _planRoute(
+      path,
+      name,
+      types: const [PlanType.event],
+      isTask: true,
+      (context, plan) => WriteUpdatePage(
+        plan: plan,
+        saysWhy: saysWhy,
+        onClose: () => _closePlanPart(context, plan),
+        onFinishProfile: () => _finishProfile(context),
+        onSessionEnded: () => _endSession(context),
+      ),
+    ),
+  _planRoute(
+    RoutePaths.planCover,
+    RouteNames.planCover,
+    types: const [PlanType.event],
+    (context, plan) => CoverPage(
+      plan: plan,
+      onBack: () => _closePlanPart(context, plan),
+      onFinishProfile: () => _finishProfile(context),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+];
+
+/// One page about a plan of [types]. A task comes up from below and is
+/// closed, any other page slides in.
+GoRoute _planRoute(
+  String path,
+  String name,
+  Widget Function(BuildContext context, ItemRef plan) page, {
+  required List<PlanType> types,
+  bool isTask = false,
+}) => GoRoute(
+  path: path,
+  name: name,
+  redirect: (context, state) => switch (_itemRef(state)) {
+    final ref? when types.contains(PlanType.of(ref.type)) => null,
+    _ => RoutePaths.home,
+  },
+  pageBuilder: (context, state) => MaterialPage(
+    key: state.pageKey,
+    fullscreenDialog: isTask,
+    child: page(context, _itemRef(state)!),
+  ),
+);
+
+/// Goes back to the page of [plan], also when only its address was opened.
+void _closePlanPart(BuildContext context, ItemRef plan) => context.canPop()
+    ? context.pop()
+    : context.goNamed(
+        RouteNames.item,
+        pathParameters: {'type': plan.type.name, 'id': plan.id},
+      );
 
 /// WE CAN NOW. Every page can be opened by its address alone; what a list
 /// knew already is passed along so that a page shows at once.

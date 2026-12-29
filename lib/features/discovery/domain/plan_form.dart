@@ -95,6 +95,7 @@ final class PlanForm {
     this.savedId,
     this.wasSent = false,
     this.isChanged = false,
+    this.isPublished = false,
   });
 
   final PlanType type;
@@ -144,6 +145,10 @@ final class PlanForm {
 
   /// Whether something changed since the backend last saved it.
   final bool isChanged;
+
+  /// Whether others see the plan already, so that saving is all there is
+  /// left to do.
+  final bool isPublished;
 
   PlanLimits get limits => PlanLimits.of(type);
 
@@ -240,36 +245,42 @@ final class PlanForm {
     savedId: savedId,
     wasSent: wasSent,
     isChanged: true,
+    isPublished: isPublished,
   );
 
   /// The same answers, just before they are sent.
   PlanForm sent() => _mark(savedId: savedId, isChanged: isChanged);
 
   /// The same answers, once the backend keeps them as [id].
-  PlanForm saved(String id) => _mark(savedId: id, isChanged: false);
+  PlanForm saved(String id, {bool? isPublished}) =>
+      _mark(savedId: id, isChanged: false, isPublished: isPublished);
 
-  PlanForm _mark({required String? savedId, required bool isChanged}) =>
-      PlanForm(
-        type: type,
-        clientId: clientId,
-        title: title,
-        description: description,
-        category: category,
-        area: area,
-        startsAt: startsAt,
-        endsAt: endsAt,
-        placeText: placeText,
-        place: place,
-        isPlacePublic: isPlacePublic,
-        onlineLink: onlineLink,
-        capacity: capacity,
-        joining: joining,
-        visibility: visibility,
-        community: community,
-        costNote: costNote,
-        registrationEndsAt: registrationEndsAt,
-        savedId: savedId,
-        wasSent: true,
-        isChanged: isChanged,
-      );
+  PlanForm _mark({
+    required String? savedId,
+    required bool isChanged,
+    bool? isPublished,
+  }) => PlanForm(
+    type: type,
+    clientId: clientId,
+    title: title,
+    description: description,
+    category: category,
+    area: area,
+    startsAt: startsAt,
+    endsAt: endsAt,
+    placeText: placeText,
+    place: place,
+    isPlacePublic: isPlacePublic,
+    onlineLink: onlineLink,
+    capacity: capacity,
+    joining: joining,
+    visibility: visibility,
+    community: community,
+    costNote: costNote,
+    registrationEndsAt: registrationEndsAt,
+    savedId: savedId,
+    wasSent: true,
+    isChanged: isChanged,
+    isPublished: isPublished ?? this.isPublished,
+  );
 }

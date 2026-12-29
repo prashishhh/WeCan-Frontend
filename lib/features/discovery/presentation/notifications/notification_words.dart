@@ -59,9 +59,18 @@ extension NotificationWords on AppNotification {
     NotificationKind.newNameRequired => const ProfileDestination(),
     NotificationKind.warningReceived ||
     NotificationKind.contentRemoved => const NoticeDestination(),
+    NotificationKind.activityRequested => _planPart(PlanPart.requests),
+    NotificationKind.eventCoverApproved ||
+    NotificationKind.eventCoverRefused => _planPart(PlanPart.cover),
+    NotificationKind.eventUpdated => _planPart(PlanPart.updates),
     _ => switch (subject) {
       final subject? => RefDestination(subject.ref),
       null => null,
     },
+  };
+
+  HomeDestination? _planPart(PlanPart part) => switch (subject) {
+    final subject? => PlanPartDestination(subject.ref, part),
+    null => null,
   };
 }

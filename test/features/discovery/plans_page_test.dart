@@ -129,7 +129,7 @@ void main() {
     // Nothing shows twice.
     expect(find.textContaining('Plan invited'), findsOneWidget);
     expect(find.text('Asha invites you'), findsOneWidget);
-    expect(find.text('Going · With Asha · 5 of 6 going'), findsOneWidget);
+    expect(find.text('Going, with Asha. 5 of 6 going'), findsOneWidget);
     expect(find.text('Requested'), findsOneWidget);
     final order = [
       top(tester, 'Asha invites you'),
@@ -187,7 +187,7 @@ void main() {
     await show(tester);
     expect(find.text('3 people want to join'), findsOneWidget);
     await tap(tester, find.text('See requests'));
-    expect((opened.single as PlanDestination).plan.id, 'mine');
+    expect((opened.single as PlanPartDestination).plan.id, 'mine');
   });
 
   testWidgets('loads more answers when asked', (tester) async {

@@ -144,7 +144,7 @@ void main() {
         );
         // An overflow anywhere on the page fails the test.
         await tester.scrollUntilVisible(
-          find.text('Board games night'),
+          find.text('Music by the river'),
           300,
           scrollable: find.byType(Scrollable).first,
           maxScrolls: 80,
@@ -183,7 +183,7 @@ void main() {
     );
     expect(find.text('Today, 6:00 PM'), findsOneWidget);
     expect(find.text('Tomorrow at 5:30 AM'), findsOneWidget);
-    expect(find.text('Saturday at 5:00 PM'), findsOneWidget);
+    expect(find.text('Friday at 4:00 PM'), findsOneWidget);
     expect(find.text('Closes 10 January'), findsOneWidget);
     expect(find.text('Café · River Road'), findsOneWidget);
   });
@@ -487,7 +487,7 @@ void main() {
     );
     expect(
       OwnPlan.upcoming(await repository.ownPlans(), now: now, limit: 9),
-      hasLength(3),
+      hasLength(4),
     );
   });
 

@@ -11,8 +11,10 @@ import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/domain/plan_form.dart';
 import 'package:we_can/features/discovery/domain/plan_maker.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
+import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
 import 'package:we_can/features/discovery/presentation/make_plan/make_plan_page.dart';
 
+import 'fake_plan_host.dart';
 import 'fake_plan_maker.dart';
 import 'page_harness.dart';
 
@@ -20,6 +22,7 @@ void main() {
   late FakePlanMaker maker;
   late FakePlanFormStore store;
   late List<ItemRef> opened;
+  late List<HomeDestination> destinations;
   late int closed;
   late int profiles;
   late int sessionsEnded;
@@ -30,6 +33,7 @@ void main() {
     maker = FakePlanMaker();
     store = FakePlanFormStore();
     opened = [];
+    destinations = [];
     closed = 0;
     profiles = 0;
     sessionsEnded = 0;
@@ -49,6 +53,7 @@ void main() {
       Scaffold(
         body: MakePlanPage(
           draft: draft,
+          onOpen: destinations.add,
           onClose: () => closed++,
           onOpenPlan: opened.add,
           onFinishProfile: () => profiles++,
@@ -59,6 +64,7 @@ void main() {
         discoveryRepositoryProvider.overrideWithValue(demo),
         listRepositoryProvider.overrideWithValue(DemoListRepository(demo)),
         planMakerProvider.overrideWithValue(maker),
+        planHostProvider.overrideWithValue(FakePlanHost()),
         planFormStoreProvider.overrideWithValue(store),
       ],
       isDark: look?.isDark ?? false,
@@ -122,8 +128,8 @@ void main() {
     await tester.pumpAndSettle();
     await tap(tester, 'I say yes first');
     await tap(tester, 'See how it looks');
-    expect(find.text('Hosted by you. 6 seats left'), findsOneWidget);
-    expect(find.text('Riverside Café, Bharatpur'), findsOneWidget);
+    expect(find.text('6 of 7 left'), findsOneWidget);
+    expect(find.text('Riverside Café'), findsOneWidget);
     expect(maker.calls, isEmpty);
 
     await tap(tester, 'Publish');
@@ -444,7 +450,14 @@ void main() {
         await tap(tester, 'Next');
         await tap(tester, 'See how it looks');
         await tap(tester, 'Publish');
-        expect(find.text('Our team is checking your event'), findsOneWidget);
+        expect(
+          find.text(
+            kind == 'Event'
+                ? 'Our team is checking your event'
+                : 'Your plan is on',
+          ),
+          findsOneWidget,
+        );
         expect(tester.takeException(), isNull);
       });
     }

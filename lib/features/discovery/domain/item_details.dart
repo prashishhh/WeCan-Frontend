@@ -75,28 +75,45 @@ final class PersonDetails extends ItemDetails {
 final class ActivityDetails extends ItemDetails {
   const ActivityDetails({
     required this.item,
+    required this.hostId,
     required this.area,
     required this.description,
+    required this.endsAt,
     required this.joining,
     required this.status,
     required this.hasMeetingPlace,
+    this.canJoin = true,
+    this.isPlacePublic = false,
     this.role,
     this.meetingPlace,
     this.costNote,
+    this.conversationId,
+    this.waiting = 0,
   });
 
   @override
   final Activity item;
+
+  /// Whose plan it is. Tells the host apart among the members.
+  final String hostId;
   final Area area;
   final String description;
+  final DateTime endsAt;
   final JoiningRule joining;
 
   final PlanStatus status;
   final PlanRole? role;
 
+  /// Whether joining would work now. The backend never says why it would
+  /// not.
+  final bool canJoin;
+
   /// Whether the host named a place to meet, also while only members may
   /// see which one.
   final bool hasMeetingPlace;
+
+  /// Whether everyone sees the place, or only who is in.
+  final bool isPlacePublic;
 
   /// Null when there is none, or when the person may not see it yet.
   final String? meetingPlace;
@@ -104,8 +121,18 @@ final class ActivityDetails extends ItemDetails {
   /// Information only. The app takes no money.
   final String? costNote;
 
+  /// The group chat. Null while there is none for the person.
+  final String? conversationId;
+
+  /// How many people wait for the answer of the host. Only the host has
+  /// any.
+  final int waiting;
+
   @override
   bool get isOwn => role == PlanRole.host;
+
+  /// Whether the person sees who is going.
+  bool get showsPeople => role?.isIn ?? false;
 
   @override
   ItemOffer? offer(DateTime now) {
@@ -117,23 +144,33 @@ final class ActivityDetails extends ItemDetails {
     if (!item.startsAt.isAfter(now)) return ItemOffer.started;
     if (item.seatsLeft == 0) return ItemOffer.full;
     // Somebody who was invited is in at once.
-    return joining == JoiningRule.open || role == PlanRole.invited
-        ? ItemOffer.join
-        : ItemOffer.askToJoin;
+    if (role == PlanRole.invited) return ItemOffer.answerInvitation;
+    if (!canJoin) return ItemOffer.notOpen;
+    return joining == JoiningRule.open ? ItemOffer.join : ItemOffer.askToJoin;
   }
 }
+
+/// A cover that others do not see: the team is looking at it, or could not
+/// use it. In that case [refusal] says why.
+typedef NewCover = ({PhotoLinks links, bool isRefused, String? refusal});
 
 final class EventDetails extends ItemDetails {
   const EventDetails({
     required this.item,
+    required this.category,
     required this.area,
     required this.description,
+    required this.endsAt,
     required this.organizerName,
     required this.status,
-    required this.isFull,
+    required this.capacity,
+    required this.registered,
     required this.isOnline,
     required this.registrationEndsAt,
-    this.organizerPhoto,
+    this.canRegister = true,
+    this.newCover,
+    this.refusal,
+    this.hasWaitingChange = false,
     this.role,
     this.venue,
     this.onlineLink,
@@ -144,10 +181,29 @@ final class EventDetails extends ItemDetails {
   final Area area;
   final String description;
   final String organizerName;
-  final PhotoLinks? organizerPhoto;
+  final DateTime endsAt;
+  final Choice category;
 
   final PlanStatus status;
-  final bool isFull;
+
+  /// How many people fit, and how many registered. The organizer is not
+  /// counted.
+  final int capacity;
+  final int registered;
+
+  /// Whether registering would work now. The backend never says why it
+  /// would not.
+  final bool canRegister;
+
+  /// The next three are for the organizer only.
+  final NewCover? newCover;
+
+  /// Why the team did not publish the event, or its last change.
+  final String? refusal;
+
+  /// Whether the team is looking at a change, while others see the event as
+  /// it was.
+  final bool hasWaitingChange;
   final PlanRole? role;
   final String? venue;
 
@@ -161,14 +217,21 @@ final class EventDetails extends ItemDetails {
   @override
   bool get isOwn => role == PlanRole.organizer;
 
+  int get seatsLeft => registered >= capacity ? 0 : capacity - registered;
+
+  /// Whether the person may read what the organizer writes.
+  bool get showsUpdates => role?.isIn ?? false;
+
   @override
   ItemOffer? offer(DateTime now) {
     if (status == PlanStatus.cancelled) return ItemOffer.cancelled;
     if (status == PlanStatus.completed) return ItemOffer.over;
     if (isOwn) return status == PlanStatus.draft ? ItemOffer.publish : null;
     if (role == PlanRole.registered) return ItemOffer.registered;
+    if (!item.startsAt.isAfter(now)) return ItemOffer.started;
     if (!registrationEndsAt.isAfter(now)) return ItemOffer.registrationClosed;
-    return isFull ? ItemOffer.full : ItemOffer.register;
+    if (seatsLeft == 0) return ItemOffer.full;
+    return canRegister ? ItemOffer.register : ItemOffer.registrationClosed;
   }
 }
 

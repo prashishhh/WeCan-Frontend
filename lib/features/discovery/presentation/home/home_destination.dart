@@ -128,3 +128,34 @@ final class MakePlanDestination extends HomeDestination {
 final class PlansDestination extends HomeDestination {
   const PlansDestination();
 }
+
+/// The pages behind the page of a plan.
+enum PlanPart {
+  /// The questions, to change the answers.
+  edit,
+
+  /// The people of an activity: who asked, who is going, who is invited.
+  requests,
+  going,
+
+  /// Inviting connections to an activity.
+  invite,
+
+  /// Who registered for the person's own event.
+  guests,
+
+  /// What the organizer wrote, and writing the next one.
+  updates,
+  newUpdate,
+
+  /// The same, right after the event was cancelled.
+  sayWhy,
+  cover,
+}
+
+final class PlanPartDestination extends HomeDestination {
+  const PlanPartDestination(this.plan, this.part);
+
+  final ItemRef plan;
+  final PlanPart part;
+}

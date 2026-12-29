@@ -1,11 +1,12 @@
-import 'package:we_can/core/time/nepal_time.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
+import 'package:we_can/features/discovery/data/demo_groups.dart';
 import 'package:we_can/features/discovery/data/demo_item_repository.dart';
 import 'package:we_can/features/discovery/data/demo_participation.dart';
+import 'package:we_can/features/discovery/data/demo_plan.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
-import 'package:we_can/features/discovery/domain/plan_form.dart';
+import 'package:we_can/features/discovery/domain/plan_people.dart';
 import 'package:we_can/features/discovery/domain/plan_repository.dart';
 
 /// The sample plans of the person: what they joined in the demo, and a few
@@ -16,36 +17,24 @@ final class DemoOwnPlans {
   final DemoDiscoveryRepository _discovery;
 
   DemoParticipation get _state => _discovery.participation;
+  DemoGroups get _groups => DemoGroups(_discovery);
 
   /// The name on the person's own plans.
   static const ownName = 'Maya';
 
-  /// A draft from the day before, so that there is one to look at.
-  static ({PlanForm form, PlanStatus status}) sampleDraft(DateTime startsAt) =>
-      (
-        form: PlanForm(
-          type: PlanType.activity,
-          clientId: sampleDraftId,
-          title: 'Card games in the park',
-          description: 'Bring a deck if you have one. Beginners are welcome.',
-          category: 'board-games',
-          area: DemoDiscoveryRepository.homeArea,
-          startsAt: startsAt,
-          endsAt: startsAt.add(_length),
-          capacity: 6,
-        ),
-        status: PlanStatus.draft,
-      );
-
-  static const sampleDraftId = 'card-games';
-
   static const _length = Duration(hours: 3);
   static const _groupPrefix = 'group-';
 
-  /// How many people wait for an answer on the own activity.
-  static const _waiting = 3;
+  static const _registered = {'hike': (42, 60)};
+  static const _others = (12, 40);
 
-  static const _registered = {'hike': (42, 60), 'open-air-film': (0, 80)};
+  /// How many registered for the event [id], and how many fit.
+  (int, int) seatsOf(String id) {
+    if (_state.made[id] case final made?) {
+      return (made.guests.length, made.form.capacity);
+    }
+    return _registered[id] ?? _others;
+  }
 
   /// Everything of [type] in one period, in the backend's order.
   List<OwnPlan> of(PlanType type, PlanPeriod period) {
@@ -72,10 +61,10 @@ final class DemoOwnPlans {
 
   /// The activity whose group chat is [conversationId]. Null when it is no
   /// group chat, or the person is not in it.
-  OwnPlan? ofChat(String conversationId) => of(
-    PlanType.activity,
-    PlanPeriod.current,
-  ).where((plan) => plan.conversationId == conversationId).firstOrNull;
+  OwnPlan? ofChat(String conversationId) =>
+      [for (final period in PlanPeriod.values) ...of(PlanType.activity, period)]
+          .where((plan) => plan.conversationId == conversationId)
+          .firstOrNull;
 
   /// Sample things that only the person's own list leads to.
   List<DiscoveryItem> get hidden => [
@@ -84,7 +73,7 @@ final class DemoOwnPlans {
   ];
 
   List<(Activity, PlanRole, PlanStatus)> get _hiddenActivities => [
-    for (final MapEntry(key: id, value: (:form, :status))
+    for (final MapEntry(key: id, value: DemoPlan(:form, :status))
         in _state.made.entries)
       if (form.type == PlanType.activity)
         (
@@ -95,7 +84,7 @@ final class DemoOwnPlans {
             hostName: ownName,
             hostPhoto: _discovery.photo('me'),
             capacity: form.capacity,
-            going: 1,
+            going: _groups.count(id, MemberStatus.accepted) + 1,
           ),
           PlanRole.host,
           status,
@@ -104,7 +93,7 @@ final class DemoOwnPlans {
       Activity(
         id: 'tea-walk',
         title: 'Tea garden walk',
-        startsAt: _day(-3, 9),
+        startsAt: _discovery.day(-3, 9),
         hostName: 'Riya',
         hostPhoto: _discovery.photo('riya'),
         capacity: 6,
@@ -117,7 +106,7 @@ final class DemoOwnPlans {
       Activity(
         id: 'breakfast',
         title: 'Breakfast and books',
-        startsAt: _day(-9, 8),
+        startsAt: _discovery.day(-9, 8),
         hostName: ownName,
         hostPhoto: _discovery.photo('me'),
         capacity: 4,
@@ -130,7 +119,7 @@ final class DemoOwnPlans {
       Activity(
         id: 'kites',
         title: 'Kite afternoon',
-        startsAt: _day(-12, 15),
+        startsAt: _discovery.day(-12, 15),
         hostName: 'Suman',
         hostPhoto: _discovery.photo('suman'),
         capacity: 8,
@@ -142,20 +131,16 @@ final class DemoOwnPlans {
   ];
 
   List<(Event, PlanRole, PlanStatus)> get _hiddenEvents => [
-    (
-      Event(
-        id: 'open-air-film',
-        title: 'Open air film night',
-        startsAt: _day(13, 18),
-      ),
-      PlanRole.organizer,
-      PlanStatus.waitingForCheck,
-    ),
-    for (final MapEntry(key: id, value: (:form, :status))
+    for (final MapEntry(key: id, value: DemoPlan(:form, :status, :cover))
         in _state.made.entries)
       if (form.type == PlanType.event)
         (
-          Event(id: id, title: form.title.trim(), startsAt: form.startsAt),
+          Event(
+            id: id,
+            title: form.title.trim(),
+            startsAt: form.startsAt,
+            cover: cover,
+          ),
           PlanRole.organizer,
           status,
         ),
@@ -163,7 +148,7 @@ final class DemoOwnPlans {
       Event(
         id: 'poetry',
         title: 'Poetry evening',
-        startsAt: _day(-6, 18),
+        startsAt: _discovery.day(-6, 18),
         cover: _discovery.photo('cafe'),
       ),
       PlanRole.registered,
@@ -179,10 +164,7 @@ final class DemoOwnPlans {
       ];
     }
     return [
-      for (final item in <Activity>[
-        ..._discovery.all(ItemType.activity).cast(),
-        _discovery.ownActivity,
-      ])
+      for (final item in _discovery.all(ItemType.activity).cast<Activity>())
         if (_roleIn(ItemRef.of(item)) case final role?)
           _activity(item, role, PlanStatus.published),
       for (final (item, role, status) in _hiddenActivities)
@@ -201,7 +183,6 @@ final class DemoOwnPlans {
   ]..sort(period == PlanPeriod.past ? _latestFirst : _soonestFirst);
 
   PlanRole? _roleIn(ItemRef ref) {
-    if (ref.id == DemoDiscoveryRepository.ownActivityId) return PlanRole.host;
     if (_state.joined.contains(ref)) return PlanRole.accepted;
     if (_state.asked.contains(ref)) return PlanRole.pending;
     if (_state.invitations.contains(ref)) return PlanRole.invited;
@@ -213,30 +194,31 @@ final class DemoOwnPlans {
     type: PlanType.activity,
     title: item.title,
     startsAt: item.startsAt,
-    endsAt: _endOf(item.id, item.startsAt),
+    endsAt: endOf(item.id, item.startsAt),
     status: status,
     role: role,
     hostName: item.hostName,
     hostPhoto: item.hostPhoto,
-    waiting: item.id == DemoDiscoveryRepository.ownActivityId ? _waiting : 0,
+    waiting: _state.made.containsKey(item.id) && status == PlanStatus.published
+        ? _groups.count(item.id, MemberStatus.pending)
+        : 0,
     going: item.going,
     capacity: item.capacity,
-    conversationId: role.isIn && status == PlanStatus.published
+    conversationId:
+        role.isIn &&
+            (status == PlanStatus.published || status == PlanStatus.cancelled)
         ? '$_groupPrefix${item.id}'
         : null,
   );
 
   OwnPlan _event(Event item, PlanRole role, PlanStatus status) {
-    final (going, capacity) = switch (_state.made[item.id]) {
-      final made? => (0, made.form.capacity),
-      null => _registered[item.id] ?? (12, 40),
-    };
+    final (going, capacity) = seatsOf(item.id);
     return OwnPlan(
       id: item.id,
       type: PlanType.event,
       title: item.title,
       startsAt: item.startsAt,
-      endsAt: _endOf(item.id, item.startsAt),
+      endsAt: endOf(item.id, item.startsAt),
       status: status,
       role: role,
       cover: item.cover,
@@ -248,7 +230,8 @@ final class DemoOwnPlans {
     );
   }
 
-  DateTime _endOf(String id, DateTime startsAt) =>
+  /// When the plan [id] ends.
+  DateTime endOf(String id, DateTime startsAt) =>
       _state.made[id]?.form.endsAt ?? startsAt.add(_length);
 
   static bool _isOver(PlanStatus status) =>
@@ -259,9 +242,4 @@ final class DemoOwnPlans {
 
   static int _latestFirst(OwnPlan a, OwnPlan b) =>
       b.startsAt.compareTo(a.startsAt);
-
-  DateTime _day(int days, int hour) {
-    final today = NepalTime.dayOf(_discovery.clock());
-    return NepalTime.at(today.year, today.month, today.day + days, hour);
-  }
 }

@@ -29,6 +29,7 @@ import 'package:we_can/features/discovery/presentation/now/widgets/nobody_free.d
 import 'package:we_can/features/discovery/presentation/now/widgets/now_dock.dart';
 import 'package:we_can/features/discovery/presentation/now/widgets/now_problem.dart';
 import 'package:we_can/features/discovery/presentation/paged/paged_list_page.dart';
+import 'package:we_can/features/discovery/presentation/safety/person_safety.dart';
 import 'package:we_can/features/discovery/presentation/safety/safety_sheets.dart';
 
 /// WE CAN NOW: everybody who is free and wants this person to know, and the
@@ -69,7 +70,7 @@ class NowPage extends ConsumerStatefulWidget {
 }
 
 class _NowPageState extends ConsumerState<NowPage>
-    with ActionRunner, NowSafety {
+    with ActionRunner, PersonSafety, NowSafety {
   /// The server does not say when somebody becomes free.
   static const _refreshEvery = Duration(minutes: 1);
 

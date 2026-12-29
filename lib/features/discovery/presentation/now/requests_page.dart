@@ -19,6 +19,7 @@ import 'package:we_can/features/discovery/presentation/now/request_actions.dart'
 import 'package:we_can/features/discovery/presentation/now/requests_controller.dart';
 import 'package:we_can/features/discovery/presentation/now/widgets/now_problem.dart';
 import 'package:we_can/features/discovery/presentation/paged/paged_list_page.dart';
+import 'package:we_can/features/discovery/presentation/safety/person_safety.dart';
 
 /// Requests to meet that wait or were accepted: those to the person's own
 /// session, and those they sent. A "no" is never shown to anybody.
@@ -46,7 +47,7 @@ class RequestsPage extends ConsumerStatefulWidget {
 }
 
 class _RequestsPageState extends ConsumerState<RequestsPage>
-    with ActionRunner, NowSafety, RequestActions {
+    with ActionRunner, PersonSafety, NowSafety, RequestActions {
   var _direction = NowDirection.received;
 
   RequestsController get _requests =>

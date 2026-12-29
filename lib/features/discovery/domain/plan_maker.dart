@@ -33,11 +33,12 @@ abstract interface class PlanMaker {
   /// nothing.
   Future<String> create(PlanForm form);
 
-  /// Saves every answer of [form] in the draft [id].
-  Future<void> update(String id, PlanForm form);
+  /// Saves every answer of [form] in the plan [id]. Returns whether the team
+  /// looks at a part of it first, which only happens with a published event.
+  Future<bool> update(String id, PlanForm form);
 
   /// The answers of the person's own plan [id], so that they can change
-  /// them.
+  /// them. A change the team is still looking at is among them.
   Future<PlanForm> answers(PlanType type, String id);
 
   /// Lets others see it. Returns `waitingForCheck` when staff look at it

@@ -324,6 +324,8 @@ class _PlansPageState extends ConsumerState<PlansPage> with ActionRunner {
             onTap: () => widget.onOpen(PlanDestination(plan)),
             onAccept: isBusy ? null : () => _answer(plan, accept: true),
             onRefuse: isBusy ? null : () => _answer(plan, accept: false),
+            onSeeRequests: () =>
+                widget.onOpen(PlanPartDestination(plan.ref, PlanPart.requests)),
           ),
         if (toAnswer?.nextCursor != null)
           Padding(

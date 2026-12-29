@@ -86,7 +86,10 @@ class ItemProblem extends StatelessWidget {
 
 /// Shown in the place of the button while the page loads.
 class ItemLoading extends StatelessWidget {
-  const ItemLoading({super.key});
+  const ItemLoading({this.color, super.key});
+
+  /// White, for the midnight page, when null.
+  final Color? color;
 
   static const _spinner = 24.0;
 
@@ -98,7 +101,7 @@ class ItemLoading extends StatelessWidget {
         dimension: _spinner,
         child: CircularProgressIndicator(
           strokeWidth: 2,
-          color: AppPanelColors.of(context).onFeature,
+          color: color ?? AppPanelColors.of(context).onFeature,
           semanticsLabel: AppLocalizations.of(context).homeLoading,
         ),
       ),

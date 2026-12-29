@@ -30,6 +30,7 @@ Sizes are at the default text size, in points (iPhone) / dp (Android), which mat
 | Style | Font | Size / line height | Weight | Use | Flutter role |
 | --- | --- | --- | --- | --- | --- |
 | Display | Inter Tight | 38 / 41 | 700 | The one title on a large picture or navy panel | `AppTypography.display` |
+| Day | Inter Tight | 60 / 62 | 700 | The day and the time of a plan, and the seats left; grows to 1.1 times at most | `AppTypography.day` |
 | Dial | Inter Tight | 46 / 50 | 700 | The length of time in the middle of a dial | `AppTypography.dial` |
 | Poster | Inter Tight | 32 / 35 | 700 | The same, when panels share a row, and a question or a time on a midnight page | `AppTypography.poster` |
 | Large Title | Inter Tight | 34 / 41 | 700 | Screen titles | `headlineLarge`, `displayLarge`, `displayMedium` |
@@ -45,7 +46,7 @@ Sizes are at the default text size, in points (iPhone) / dp (Android), which mat
 | Caption 2 | Inter | 11 / 14 | 400 | Smallest allowed text | `AppTypography.caption2` |
 | Button | Inter | 17 / 22 | 600 | Button labels | `labelLarge` |
 
-Letter spacing: Inter uses its designers' size-based tracking (slightly tight at 17, neutral at 12). Inter Tight needs none, except Dial (-1.2), Display (-1) and Poster (-0.8).
+Letter spacing: Inter uses its designers' size-based tracking (slightly tight at 17, neutral at 12). Inter Tight needs none, except Day (-1.8), Dial (-1.2), Display (-1) and Poster (-0.8).
 
 Not used on phones: the brief's 40–80 hero sizes (billboard size on a phone) and 10 legal text (too small; 11 is the minimum).
 
@@ -100,7 +101,7 @@ A 4-point grid, mostly steps of 8: **4, 8, 12, 16, 20, 24, 32, 48** (`AppSpacing
 
 Use the design system's widgets, not raw Material ones, so the Apple-style behaviour comes with them.
 
-- **`WeCanButton`**, eight kinds, all pill-shaped and 52 tall:
+- **`WeCanButton`**, eleven kinds, all pill-shaped and 52 tall:
   - `primary`: navy fill, white Button text. One per screen, for the main action.
   - `dark`: ink fill (near-black), white text; light fill in dark mode. A main action where the design calls for black, such as Continue on Get Started.
   - `secondary`: border outline, text colour. An alternative action.
@@ -109,6 +110,9 @@ Use the design system's widgets, not raw Material ones, so the Apple-style behav
   - `onFeature`: white fill, navy text, the same in dark mode. The main action on the navy panel or a photo.
   - `onFeatureQuiet`: see-through white fill, white text. What is already done, on the same panels.
   - `text`: navy text, no fill. Links such as "Forgot password?".
+  - `onFeatureText`: white text, no fill. A lesser step on the navy panel, such as Leave.
+  - `danger`: error-colour fill. Only in the question before something is taken away for good.
+  - `dangerText`: error-colour text, no fill. Leads to that question.
   - Disabled: grey fill and grey text, same shape.
 - **`PillButton`:** a small button as wide as its word, at least 48 tall, 600 Subheadline, for rows, cards and bars. `primary` is navy, `quiet` the card colour, `onFeature` white and `onFeatureQuiet` see-through white on navy. At 50% opacity while it cannot be pressed.
 - **`PageBar`:** the top of a page whose content is large already: back, a small centred title, and at most one `PillButton`. No line and no fill.
@@ -117,15 +121,17 @@ Use the design system's widgets, not raw Material ones, so the Apple-style behav
 - **`NotificationRow`** (in the discovery feature)**:** a round face of 56, or a navy circle with a white W where nobody is named; a Callout sentence with one 600 name in it; the time in a secondary Subheadline; and a primary dot of 10 while unread.
 - **Brand** (`lib/design_system/brand`): `WeCanLogo` paints the mark and its launch animation in code; `WeCanWordmark` draws the "we can" lettering whose faces follow a finger and wink when tapped; `DancingWordmark` is the small lettering at the top of the home page, whose letters hop with the keyframes of the designer's Blender file "WeCan - Header Loop", twice on arrival and once for a tap or fresh data; `BrandIntro` plays the launch animation and lands the logo in a slot on the next screen. `WeCanLogo` and `BrandIntro` are drawn for light backgrounds, so the launch flow always uses the light theme on pale grey `#F5F5F7`, the same colour as the phone's splash screen on iOS and Android.
 - **`PhotoPanel`:** a 28-corner panel with white words at its lower edge, over a photo or a drawing with a plain dark shade as tall as the words, so every line keeps 4.5 to 1 on a white photo, or over navy without one. It grows with its words.
-- **`showAppSheet`, `SheetBody`, `SheetRow`:** the app's bottom sheet: a title, a sentence, and choices. `showConfirmSheet` asks before a step that others notice or that is hard to undo.
+- **`showAppSheet`, `SheetBody`, `SheetRow`:** the app's bottom sheet: a title, a sentence, and choices. `showConfirmSheet` asks before a step that others notice or that is hard to undo; what cannot be undone has a red button.
 - **`PhotoOr`:** builds a card with its picture, and again without one when the picture is missing or does not load.
 - **`AppIcon`:** Phosphor icons. Outlines for controls, filled ones for the chosen tab and in place of a picture.
 - **`ChoiceChips`, `WordChip`:** a sideways row of words for choosing one, and a single such word for choices that wrap or go together: 40 high on the page inside a 48 tap area, 48 on navy. The chosen one is black on white, or white on black in the dark.
 - **`PhotoEntry`, `PictureEntry`, `TitleEntry`** (in the discovery feature)**:** the items of a whole list, told apart by white space of 24, never by lines, arrows or icon boxes. A photo across the page with 28 corners and a Title 1; a picture of 88 by 104 with 18 corners beside a Title 2; or the words alone, with the name in the same Title 2. The line above the name is a 600 Subheadline, in the primary colour on the page.
 - **Titles of a whole list** end with the area, "Places in Bharatpur", the second line in the secondary colour. They grow to 1.2 times at most and names in a list to 1.4, so long words stay whole.
 - **`TitleTabs`:** a page title that switches between lists: their names side by side in the Large title, the chosen one in the text colour and the others in the secondary colour. A single name is a plain title. It grows to 1.2 times at most.
-- **Plans** (in the discovery feature)**:** what waits for an answer leads in the "words first" row, with a face of 88 and no ring. The next plan is a `PhotoPanel`, 320 high on a cover and 220 on navy, with the host's face of 84 at the top right. Others are a `PictureEntry` whose 600 line under the name says how the person stands with it; the picture of a cancelled plan is at 45% opacity, and an event without a cover shows its day on navy.
-- **Making a plan** (in the discovery feature)**:** which kind is two halves of the page, white and navy, with the name in a Display. The questions stand on midnight like "I'm free": the title is written in a Display and the words in a Title 3, without boxes; times are in the dial size and open the wheels in a sheet. The preview is centred, under a white pill that says what it is.
+- **Plans** (in the discovery feature)**:** what waits for an answer leads in the "words first" row, with a face of 88 and no ring. The next plan has its day and time in the Day size, on navy with the host's face or under the cover. Others are a `PictureEntry` whose 600 line under the name says how the person stands with it; the picture of a cancelled plan is at 45% opacity, and an event without a cover shows its day on navy.
+- **The page of a plan, `PlanLook`** (in the discovery feature)**:** the day and the time in the Day size, the day quieter. An activity is all navy, with the host's face of 104 at the top right and the words at the lower edge. An event is its cover over 39% of the height, and a sheet in the page's own colour with 28 corners below; without a cover the top is navy with the name of the category. How the person stands with it is a small pill in the page, never on the photo. Facts are pairs of a quiet word and a 600 one, without icons or lines; with large text one stands above the other. The buttons stay at the lower edge.
+- **People of a plan, `PeopleLayout`** (in the discovery feature)**:** the seats left in the Day size on navy, the overlapping faces of 46, and a sheet with 28 corners that holds the chips and the rows. A request has a face of 88 with Accept and Decline below the name; others a face of 60 with one quiet pill at the end.
+- **Making a plan** (in the discovery feature)**:** which kind is two halves of the page, white and navy, with the name in a Display. The questions stand on midnight like "I'm free": the title is written in a Display and the words in a Title 3, without boxes; times are in the dial size and open the wheels in a sheet. The preview is the page of the plan itself, with a pill that says it is a preview.
 - **`DayRow`, `NumberStepper`:** on midnight. Days are tiles of 64 by 84 with 18 corners, the chosen one white. The stepper has a number in the dial size, which can be typed, between two round buttons of 60.
 - **`showTimeSheet`:** the wheels known from iPhone in a sheet, in steps of 5 minutes, the same on Android.
 - **`CardRail`, `SectionHeader`:** a sideways row whose cards share one height and stop at the screen's edge, and the title above it.

@@ -2,13 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
+import 'package:we_can/design_system/widgets/layout/page_inset.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
 import 'package:we_can/features/discovery/domain/plan_form.dart';
 import 'package:we_can/features/discovery/presentation/make_plan/make_plan_words.dart';
 import 'package:we_can/features/discovery/presentation/make_plan/widgets/plan_choices.dart';
 import 'package:we_can/features/discovery/presentation/make_plan/widgets/plan_notice.dart';
 import 'package:we_can/features/discovery/presentation/questions/note_field.dart';
-import 'package:we_can/features/discovery/presentation/questions/question_layout.dart';
 
 /// The first question of a plan: its title and words, as large as others
 /// will read them, and its kind.
@@ -46,7 +46,7 @@ class WhatStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        QuestionInset(
+        PageInset(
           child: NoteField(
             controller: title,
             enabled: true,
@@ -60,7 +60,7 @@ class WhatStep extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.large),
-        QuestionInset(
+        PageInset(
           child: NoteField(
             controller: description,
             enabled: true,
@@ -76,7 +76,7 @@ class WhatStep extends StatelessWidget {
         if (onRetryCategories case final onRetry?) ...[
           PlanNotice(strings.homeFailedTitle),
           const SizedBox(height: AppSpacing.small),
-          QuestionInset(
+          PageInset(
             child: WeCanButton(
               label: strings.tryAgain,
               kind: WeCanButtonKind.onFeatureQuiet,

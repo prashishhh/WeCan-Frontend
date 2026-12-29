@@ -6,6 +6,7 @@ import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/design_system/widgets/feedback/pressable.dart';
 import 'package:we_can/design_system/widgets/inputs/time_dial.dart';
 import 'package:we_can/design_system/widgets/inputs/word_chip.dart';
+import 'package:we_can/design_system/widgets/layout/page_inset.dart';
 import 'package:we_can/design_system/widgets/media/app_icon.dart';
 import 'package:we_can/features/discovery/domain/now_choices.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
@@ -95,7 +96,7 @@ class StartTimeStep extends StatelessWidget {
           ),
         ),
         QuestionTitle(strings.nowAudienceTitle),
-        QuestionInset(
+        PageInset(
           child: Wrap(
             spacing: AppSpacing.small,
             runSpacing: AppSpacing.small,
@@ -114,9 +115,9 @@ class StartTimeStep extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.small),
-        QuestionInset(child: Text(strings.nowAudienceHelp(area), style: quiet)),
+        PageInset(child: Text(strings.nowAudienceHelp(area), style: quiet)),
         const SizedBox(height: AppSpacing.medium),
-        QuestionInset(
+        PageInset(
           child: Pressable(
             onTap: onArea,
             radius: AppRadius.medium,

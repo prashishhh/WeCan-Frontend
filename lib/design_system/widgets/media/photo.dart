@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/theme/app_panel_colors.dart';
 import 'package:we_can/design_system/tokens/app_motion.dart';
@@ -16,7 +18,8 @@ class Photo extends StatelessWidget {
     super.key,
   });
 
-  /// An HTTPS link, or an asset path in the demo.
+  /// An HTTPS link, a `file:` link of a picture that was just chosen on the
+  /// phone, or an asset path in the demo.
   final String source;
 
   /// A smaller copy of the same picture that a card has shown already. It
@@ -96,7 +99,11 @@ class Photo extends StatelessWidget {
   );
 
   static ImageProvider _sized(String source, int pixels) => ResizeImage(
-    source.startsWith('https://') ? NetworkImage(source) : AssetImage(source),
+    switch (Uri.tryParse(source)) {
+      Uri(scheme: 'https') => NetworkImage(source),
+      final link? when link.isScheme('file') => FileImage(File.fromUri(link)),
+      _ => AssetImage(source),
+    },
     width: pixels,
     height: pixels,
     policy: ResizeImagePolicy.fit,

@@ -2,13 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/theme/app_panel_colors.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
-import 'package:we_can/design_system/widgets/media/avatar.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 import 'package:we_can/features/discovery/presentation/item/item_facts.dart';
 import 'package:we_can/features/discovery/presentation/item/item_header.dart';
-import 'package:we_can/features/discovery/presentation/widgets/panel_tag.dart';
 import 'package:we_can/features/discovery/presentation/widgets/small_link.dart';
 
 /// The words of the page. While [details] load, what the card already said
@@ -20,7 +18,6 @@ class ItemContent extends StatelessWidget {
     required this.hasPhoto,
     required this.text,
     required this.onOpenLink,
-    this.standing,
     super.key,
   });
 
@@ -29,8 +26,6 @@ class ItemContent extends StatelessWidget {
   final bool hasPhoto;
   final DiscoveryText text;
 
-  /// How the person's own plan stands, above its name.
-  final String? standing;
   final ValueChanged<Uri> onOpenLink;
 
   /// A longer text is easier to read from a straight edge.
@@ -50,13 +45,8 @@ class ItemContent extends StatelessWidget {
     final credit = details is PlaceDetails && hasPhoto
         ? details.coverCredit
         : null;
-    final standing = this.standing;
     return Column(
       children: [
-        if (standing != null) ...[
-          PanelTag(standing),
-          const SizedBox(height: AppSpacing.medium),
-        ],
         if (credit != null)
           SmallLink(label: credit.text, onTap: () => onOpenLink(credit.url)),
         if (!hasPhoto && item is! Opportunity && item is! Place) ...[
@@ -96,7 +86,11 @@ class ItemContent extends StatelessWidget {
         ],
         if (byLine != null) ...[
           const SizedBox(height: AppSpacing.mediumLarge),
-          _ByLine(face: _face(details), hasFace: _hasFace, text: byLine),
+          Text(
+            byLine,
+            textAlign: TextAlign.center,
+            style: AppTypography.subheadline.style(colors.onFeature),
+          ),
         ],
         if (details != null)
           for (final fact in factsOf(details, text))
@@ -116,47 +110,6 @@ class ItemContent extends StatelessWidget {
       ],
     );
   }
-
-  /// Plans show the face of whoever runs them.
-  bool get _hasFace => item is Activity || item is Event;
-
-  static String? _face(ItemDetails? details) => switch (details) {
-    ActivityDetails(:final item) => item.hostPhoto?.small,
-    EventDetails(:final organizerPhoto) => organizerPhoto?.small,
-    _ => null,
-  };
-}
-
-class _ByLine extends StatelessWidget {
-  const _ByLine({
-    required this.face,
-    required this.hasFace,
-    required this.text,
-  });
-
-  final String? face;
-  final bool hasFace;
-  final String text;
-
-  static const _size = 32.0;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    spacing: AppSpacing.small,
-    children: [
-      if (hasFace) Avatar(photo: face, size: _size),
-      Flexible(
-        child: Text(
-          text,
-          textAlign: hasFace ? TextAlign.start : TextAlign.center,
-          style: AppTypography.subheadline.style(
-            AppPanelColors.of(context).onFeature,
-          ),
-        ),
-      ),
-    ],
-  );
 }
 
 class _Fact extends StatelessWidget {

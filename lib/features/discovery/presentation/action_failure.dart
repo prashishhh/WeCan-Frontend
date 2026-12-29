@@ -34,6 +34,7 @@ enum ActionRefusal {
     'now_not_longer' ||
     'read_only' ||
     'registration_closed' ||
+    'request_closed' ||
     'request_already_waiting' => changed,
     _ => other,
   };
@@ -46,6 +47,11 @@ bool isAboutText(AppException error) => const {
   'invalid_note',
   'text_not_allowed',
 }.contains(error.code);
+
+/// Whether [error] only means that the phone has no connection.
+bool isAboutConnection(AppException error) =>
+    error.failure == AppFailure.networkUnavailable ||
+    error.failure == AppFailure.timeout;
 
 /// Explains [error] in a short sentence.
 String actionFailureText(AppException error, AppLocalizations strings) {
@@ -61,7 +67,6 @@ String actionFailureText(AppException error, AppLocalizations strings) {
     'invalid_note' || 'text_not_allowed' => strings.applyTextNotAllowed,
     'already_applied' ||
     'now_unavailable' ||
-    'request_closed' ||
     'request_too_soon' ||
     'waiting_for_check' => strings.actionNotNow,
     _ => switch (error.failure) {

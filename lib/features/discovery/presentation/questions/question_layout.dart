@@ -6,6 +6,7 @@ import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/design_system/widgets/buttons/round_icon_button.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
+import 'package:we_can/design_system/widgets/layout/page_inset.dart';
 import 'package:we_can/design_system/widgets/media/app_icon.dart';
 
 /// One step of a few questions, such as "I'm free" or making a plan:
@@ -24,7 +25,7 @@ class QuestionLayout extends StatelessWidget {
     super.key,
   });
 
-  /// Each one sets its own side margins with [QuestionInset], so a row can
+  /// Each one sets its own side margins with [PageInset], so a row can
   /// reach the edges.
   final List<Widget> children;
 
@@ -108,7 +109,7 @@ class QuestionLayout extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(
                   vertical: AppSpacing.medium,
                 ),
-                child: QuestionInset(
+                child: PageInset(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: AppSpacing.small,
@@ -136,23 +137,4 @@ class QuestionLayout extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The side margins of [QuestionLayout], with a readable width on a tablet.
-class QuestionInset extends StatelessWidget {
-  const QuestionInset({required this.child, super.key});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    heightFactor: 1,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: AppSpacing.contentMaxWidth),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenEdge),
-        child: SizedBox(width: double.infinity, child: child),
-      ),
-    ),
-  );
 }

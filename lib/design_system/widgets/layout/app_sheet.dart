@@ -86,11 +86,15 @@ class SheetRow extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.icon,
+    this.isDanger = false,
     super.key,
   });
 
   final String label;
   final AppIcons? icon;
+
+  /// Red, for what cannot be undone.
+  final bool isDanger;
   final VoidCallback onTap;
 
   static const _minHeight = 56.0;
@@ -111,7 +115,9 @@ class SheetRow extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: AppTypography.headline.style(scheme.onSurface),
+                style: AppTypography.headline.style(
+                  isDanger ? scheme.error : scheme.onSurface,
+                ),
               ),
             ),
           ],
