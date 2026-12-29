@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/theme/app_panel_colors.dart';
 import 'package:we_can/design_system/tokens/app_radius.dart';
@@ -47,8 +49,10 @@ class SheetBody extends StatelessWidget {
         AppSpacing.screenEdge,
         0,
         AppSpacing.screenEdge,
-        AppSpacing.medium +
-            MediaQuery.paddingOf(context).bottom +
+        max(
+              AppSpacing.medium,
+              AppSpacing.small + MediaQuery.paddingOf(context).bottom,
+            ) +
             MediaQuery.viewInsetsOf(context).bottom,
       ),
       child: Column(
