@@ -18,8 +18,8 @@ import 'package:we_can/features/discovery/domain/safety_repository.dart';
 /// Sample pages for the cards of [DemoDiscoveryRepository]. Everything
 /// invented, and nothing leaves the phone.
 ///
-/// The host of the badminton game answers each person, and Kiran already
-/// asked to connect, so every way of joining can be tried.
+/// The host of the badminton game answers each person, so every way of
+/// joining can be tried.
 final class DemoItemRepository implements ItemRepository, SafetyRepository {
   DemoItemRepository(this._discovery);
 
@@ -33,19 +33,10 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
     district: 'Chitwan',
   );
 
-  /// Kiran is the one person who asked first.
-  static const asksFirst = 'kiran';
-
   /// Activities whose host answers each person.
   static const _byApproval = {'badminton', 'football'};
 
   static const _about = {
-    'asha': 'Runs the craft morning on Wednesdays.',
-    'suman': 'New in town and looking for a team.',
-    'bikash': 'Always up for a game after work.',
-    'riya': 'Knows every café in town.',
-    'kiran': 'Up early for a walk most days.',
-    'priya': 'Plays at the open mic and studies languages.',
     'spice': 'A slow hour through the old market, tasting as we go.',
     'badminton': 'Friendly games, any level. Bring your own racket.',
     'water': 'Bring snacks. We stay until the light goes.',
@@ -96,15 +87,12 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
   Future<ItemPageData> page(ItemRef ref) async {
     await _wait();
     final item = _discovery.find(ref);
-    if (item == null || _state.blocked.contains(ref.id)) {
-      throw const AppException(
+    final details = switch (item) {
+      Person() || null => throw const AppException(
         AppFailure.notFound,
         statusCode: 404,
         code: 'not_found',
-      );
-    }
-    final details = switch (item) {
-      Person() => _person(item, ref),
+      ),
       Activity() => _activity(item, ref),
       Event() => _event(item, ref),
       Community() => _community(item, ref),
@@ -114,18 +102,6 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
     return ItemPageData(
       details: details,
       isSaved: ref.canBeSaved ? _state.saved.contains(ref) : null,
-    );
-  }
-
-  PersonDetails _person(Person person, ItemRef ref) {
-    final contact = _state.contactWith(person.id, asksFirst: asksFirst);
-    return PersonDetails(
-      item: person,
-      bio: _about[person.id] ?? '',
-      interests: [...person.sharedInterests, 'Cooking', 'Films'],
-      languages: const ['Nepali', 'English'],
-      contact: contact.state,
-      requestId: contact.requestId,
     );
   }
 
@@ -294,22 +270,6 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
   });
 
   @override
-  Future<void> sendConnectionRequest(String userId) =>
-      _change(() => _state.asked.add(ItemRef(ItemType.person, userId)));
-
-  @override
-  Future<void> cancelConnectionRequest(String requestId) =>
-      _change(() => _state.asked.remove(ItemRef(ItemType.person, requestId)));
-
-  @override
-  Future<void> answerConnectionRequest(
-    String requestId, {
-    required bool accept,
-  }) => _change(() {
-    (accept ? _state.connected : _state.declined).add(requestId);
-  });
-
-  @override
   Future<void> apply(String opportunityId, {required String introduction}) =>
       _change(
         () => _state.asked.add(ItemRef(ItemType.opportunity, opportunityId)),
@@ -334,10 +294,14 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
   Future<void> reportMessage(String messageId, ReportReason reason) => _wait();
 
   @override
+  Future<void> reportPhoto(String photoId, ReportReason reason) => _wait();
+
+  @override
+  Future<void> reportRequest(String requestId, ReportReason reason) => _wait();
+
+  @override
   Future<void> block(String userId) async {
     await _wait();
-    _state.blocked.add(userId);
-    _state.connected.remove(userId);
-    _state.asked.remove(ItemRef(ItemType.person, userId));
+    _state.block(userId);
   }
 }

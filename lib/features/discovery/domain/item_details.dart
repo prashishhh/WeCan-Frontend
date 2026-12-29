@@ -35,43 +35,6 @@ final class ItemPageData {
 /// Whether anybody can join, or the host or an admin answers each person.
 enum JoiningRule { open, approval }
 
-/// How the person who is looking stands with someone else.
-enum ContactState { none, requestSent, requestReceived, connected }
-
-final class PersonDetails extends ItemDetails {
-  const PersonDetails({
-    required this.item,
-    required this.bio,
-    required this.interests,
-    required this.languages,
-    required this.contact,
-    this.requestId,
-  });
-
-  @override
-  final Person item;
-  final String bio;
-
-  /// Names of all their interests.
-  final List<String> interests;
-  final List<String> languages;
-  final ContactState contact;
-
-  /// The waiting request, whoever sent it.
-  final String? requestId;
-
-  @override
-  bool get isOwn => false;
-
-  @override
-  ItemOffer offer(DateTime now) => switch (contact) {
-    ContactState.none => ItemOffer.connect,
-    ContactState.requestSent => ItemOffer.requestSent,
-    ContactState.requestReceived => ItemOffer.answerRequest,
-    ContactState.connected => ItemOffer.connected,
-  };
-}
-
 final class ActivityDetails extends ItemDetails {
   const ActivityDetails({
     required this.item,

@@ -11,7 +11,7 @@ import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/feedback/page_message.dart';
 import 'package:we_can/design_system/widgets/layout/app_sheet.dart';
 import 'package:we_can/features/discovery/domain/chat_message.dart';
-import 'package:we_can/features/discovery/domain/item_details.dart';
+import 'package:we_can/features/discovery/domain/contact.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/now_people.dart';
 import 'package:we_can/features/discovery/presentation/action_runner.dart';
@@ -24,9 +24,9 @@ import 'package:we_can/features/discovery/presentation/chat/widgets/chat_skeleto
 import 'package:we_can/features/discovery/presentation/chat/widgets/chat_status.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
-import 'package:we_can/features/discovery/presentation/item/answer_sheet.dart';
 import 'package:we_can/features/discovery/presentation/now/now_safety.dart';
 import 'package:we_can/features/discovery/presentation/paged/load_problem.dart';
+import 'package:we_can/features/discovery/presentation/people/answer_sheet.dart';
 import 'package:we_can/features/discovery/presentation/safety/person_safety.dart';
 import 'package:we_can/features/discovery/presentation/safety/safety_sheets.dart';
 
@@ -184,9 +184,7 @@ class _ChatPageState extends ConsumerState<ChatPage>
     );
     if (accept == null || !mounted) return;
     final answered = await run(
-      () => ref
-          .read(itemRepositoryProvider)
-          .answerConnectionRequest(requestId, accept: accept),
+      () => answerRequest(ref, requestId, accept: accept),
     );
     if (!mounted) return;
     setState(() => _asked = null);

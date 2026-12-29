@@ -121,7 +121,7 @@ final class DemoPlanHost implements PlanHost {
   Future<ListPage<PlanPerson>> connections({String? cursor}) async {
     await _wait();
     return _page([
-      for (final id in _state.connected)
+      for (final id in _state.connected.keys)
         if (!_state.blocked.contains(id)) _groups.person(id),
     ], cursor);
   }

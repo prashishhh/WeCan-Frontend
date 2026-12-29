@@ -4,14 +4,13 @@ import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/features/discovery/data/demo_chat.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
-import 'package:we_can/features/discovery/data/demo_item_repository.dart';
 import 'package:we_can/features/discovery/data/demo_now_repository.dart';
 import 'package:we_can/features/discovery/data/demo_own_plans.dart';
 import 'package:we_can/features/discovery/data/demo_participation.dart';
 import 'package:we_can/features/discovery/domain/chat_message.dart';
 import 'package:we_can/features/discovery/domain/chat_repository.dart';
+import 'package:we_can/features/discovery/domain/contact.dart';
 import 'package:we_can/features/discovery/domain/conversation.dart';
-import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/now_people.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
 
@@ -96,13 +95,18 @@ final class DemoChatRepository implements ChatRepository {
     return message;
   }
 
-  /// The chat after the usual wait. A new one begins with a greeting.
+  /// The chat after the usual wait. The chat of a meeting
+  /// begins with a greeting; that of a connection is empty.
   Future<DemoChat> _chat(String userId) async {
     await Future<void>.delayed(_discovery.delay);
     if (_groupOf(userId) case final plan?) return _groupChat(plan);
-    final chat = _state.chats[userId];
+    final chat = _state.connected.containsKey(userId)
+        ? _state.chats[userId] ??= DemoChat()
+        : _state.chats[userId];
     if (chat == null || _state.blocked.contains(userId)) throw _gone;
-    if (chat.messages.isEmpty) _add(userId, chat, _greeting, isMine: false);
+    if (chat.messages.isEmpty && chat.meetingEndsAt != null) {
+      _add(userId, chat, _greeting, isMine: false);
+    }
     return chat;
   }
 
@@ -134,7 +138,7 @@ final class DemoChatRepository implements ChatRepository {
       chat.meetingEndsAt?.add(_openAfterMeeting);
 
   bool _canSend(String userId, DemoChat chat) =>
-      _state.connected.contains(userId) ||
+      _state.connected.containsKey(userId) ||
       _groupOf(userId) != null ||
       (_closesAt(chat)?.isAfter(_discovery.clock()) ?? false);
 
@@ -157,13 +161,13 @@ final class DemoChatRepository implements ChatRepository {
         unread: unread,
       );
     }
-    final isConnected = _state.connected.contains(conversationId);
+    final isConnected = _state.connected.containsKey(conversationId);
     final canSend = _canSend(conversationId, chat);
     return Conversation(
       id: conversationId,
       person: DemoNowRepository.person(_discovery, conversationId),
       reasons: [
-        ChatReason.nowInvitation,
+        if (chat.meetingEndsAt != null) ChatReason.nowInvitation,
         if (isConnected) ChatReason.connection,
       ],
       canSend: canSend,
@@ -243,14 +247,9 @@ final class DemoChatRepository implements ChatRepository {
   Future<NowContact> connect(String userId) async {
     await Future<void>.delayed(_discovery.delay);
     if (_state.blocked.contains(userId)) throw _gone;
-    final contact = _state.contactWith(
-      userId,
-      asksFirst: DemoItemRepository.asksFirst,
-    );
-    if (contact.requestId != null || _state.connected.contains(userId)) {
-      return contact;
+    if (_state.contactWith(userId).state == ContactState.none) {
+      _state.ask(userId, _discovery.clock());
     }
-    _state.asked.add(ItemRef(ItemType.person, userId));
-    return _state.contactWith(userId, asksFirst: DemoItemRepository.asksFirst);
+    return DemoNowRepository.contact(_state, userId);
   }
 }

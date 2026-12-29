@@ -1,5 +1,7 @@
 import 'package:we_can/features/discovery/domain/area.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
+import 'package:we_can/features/discovery/domain/contact.dart';
+import 'package:we_can/features/discovery/domain/now_intent.dart';
 import 'package:we_can/features/discovery/domain/photo_links.dart';
 
 /// One card of the first screen, a list or a search result, with the fields
@@ -29,10 +31,21 @@ final class Person extends DiscoveryItem {
     required this.area,
     required this.sameArea,
     required this.sharedInterests,
+    this.username = '',
+    this.age,
+    this.intents = const [],
+    this.contact = ContactState.none,
+    this.contactId,
     this.photo,
   });
 
   final String displayName;
+
+  /// Without the "@".
+  final String username;
+
+  /// In whole years. Null when they do not show it.
+  final int? age;
   final Area area;
 
   /// Whether they chose the same area as the person who is looking.
@@ -40,7 +53,32 @@ final class Person extends DiscoveryItem {
 
   /// Names of the interests both have.
   final List<String> sharedInterests;
+
+  /// What they are looking for.
+  final List<NowIntent> intents;
+
+  /// How the person who is looking stands with them.
+  final ContactState contact;
+
+  /// The request that waits, whoever sent it, or the connection. Null while
+  /// there is neither.
+  final String? contactId;
   final PhotoLinks? photo;
+
+  /// The same card after something changed between the two.
+  Person withContact(ContactState contact, [String? contactId]) => Person(
+    id: id,
+    displayName: displayName,
+    username: username,
+    age: age,
+    area: area,
+    sameArea: sameArea,
+    sharedInterests: sharedInterests,
+    intents: intents,
+    contact: contact,
+    contactId: contactId,
+    photo: photo,
+  );
 }
 
 /// A small plan that one person hosts. It never has a picture of its own.

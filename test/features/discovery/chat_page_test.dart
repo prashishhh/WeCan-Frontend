@@ -5,10 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/features/discovery/domain/chat_message.dart';
+import 'package:we_can/features/discovery/domain/contact.dart';
 import 'package:we_can/features/discovery/domain/conversation.dart';
 import 'package:we_can/features/discovery/domain/discovery_home.dart';
-import 'package:we_can/features/discovery/domain/discovery_item.dart';
-import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/now_people.dart';
 import 'package:we_can/features/discovery/domain/now_repository.dart';
 import 'package:we_can/features/discovery/domain/now_session.dart';
@@ -19,6 +18,7 @@ import 'fake_chat_repository.dart';
 import 'fake_discovery_repository.dart';
 import 'fake_item_repository.dart';
 import 'fake_now_repository.dart';
+import 'fake_people_repository.dart';
 import 'now_samples.dart';
 import 'page_harness.dart';
 
@@ -40,27 +40,13 @@ Conversation _chat({
   unread: unread,
 );
 
-/// The item page's part of the fake is not used here.
-const _unused = PersonDetails(
-  item: Person(
-    id: 'nobody',
-    displayName: '',
-    area: nowArea,
-    sameArea: true,
-    sharedInterests: [],
-  ),
-  bio: '',
-  interests: [],
-  languages: [],
-  contact: ContactState.none,
-);
-
 const _offline = AppException(AppFailure.networkUnavailable);
 
 void main() {
   late FakeChatRepository chats;
   late FakeNowRepository now;
   late FakeItemRepository items;
+  late FakeConnectionRepository connections;
   late List<String> events;
   late DateTime clock;
 
@@ -74,7 +60,8 @@ void main() {
       now: _now,
     );
     now = FakeNowRepository(const OwnNow(area: nowArea));
-    items = FakeItemRepository(_unused);
+    items = FakeItemRepository(unusedDetails);
+    connections = FakeConnectionRepository();
   });
 
   Future<void> show(
@@ -103,6 +90,7 @@ void main() {
       nowRepositoryProvider.overrideWithValue(now),
       itemRepositoryProvider.overrideWithValue(items),
       safetyRepositoryProvider.overrideWithValue(items),
+      connectionRepositoryProvider.overrideWithValue(connections),
     ],
   );
 
@@ -457,7 +445,7 @@ void main() {
       );
       await tester.tap(find.text('Accept'));
       await tester.pumpAndSettle();
-      expect(items.changes, ['accept r9']);
+      expect(connections.log, ['accept r9']);
       expect(find.textContaining('until'), findsNothing);
       expect(find.text('Met through We Can Now'), findsOneWidget);
       expect(find.byType(TextField), findsOneWidget);

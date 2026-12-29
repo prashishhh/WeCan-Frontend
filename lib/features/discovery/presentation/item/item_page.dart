@@ -20,7 +20,6 @@ import 'package:we_can/features/discovery/domain/photo_links.dart';
 import 'package:we_can/features/discovery/presentation/action_runner.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
-import 'package:we_can/features/discovery/presentation/item/answer_sheet.dart';
 import 'package:we_can/features/discovery/presentation/item/apply_sheet.dart';
 import 'package:we_can/features/discovery/presentation/item/item_actions.dart';
 import 'package:we_can/features/discovery/presentation/item/item_controller.dart';
@@ -93,12 +92,6 @@ class _ItemPageState extends ConsumerState<ItemPage>
     switch (offer) {
       case ItemOffer.join || ItemOffer.askToJoin:
         await _change((repository) => repository.join(_item));
-      case ItemOffer.connect:
-        await _change(
-          (repository) => repository.sendConnectionRequest(_item.id),
-        );
-      case ItemOffer.answerRequest:
-        await _answer(details);
       case ItemOffer.apply:
         final refusal = await showApplySheet(
           context,
@@ -121,7 +114,6 @@ class _ItemPageState extends ConsumerState<ItemPage>
           ItemOffer.joinedActivity ||
           ItemOffer.registered ||
           ItemOffer.notOpen ||
-          ItemOffer.connected ||
           ItemOffer.applicationAccepted ||
           ItemOffer.applicationDeclined ||
           ItemOffer.full ||
@@ -132,21 +124,6 @@ class _ItemPageState extends ConsumerState<ItemPage>
           ItemOffer.cancelled:
         break;
     }
-  }
-
-  Future<void> _answer(ItemDetails details) async {
-    if (details is! PersonDetails) return;
-    final requestId = details.requestId;
-    if (requestId == null) return;
-    final accept = await showAnswerSheet(
-      context,
-      name: details.item.displayName,
-    );
-    if (accept == null || !mounted) return;
-    await _change(
-      (repository) =>
-          repository.answerConnectionRequest(requestId, accept: accept),
-    );
   }
 
   Future<void> _takeBack(ItemDetails details, ItemOffer offer) async {
@@ -178,9 +155,6 @@ class _ItemPageState extends ConsumerState<ItemPage>
     if (!sure || !mounted) return;
     await _change(
       (repository) => switch (details) {
-        PersonDetails(:final requestId?) => repository.cancelConnectionRequest(
-          requestId,
-        ),
         OpportunityDetails(:final applicationId?) =>
           repository.withdrawApplication(
             _item.id,

@@ -29,6 +29,7 @@ class PagedListPage<T> extends StatelessWidget {
     this.title,
     this.header,
     this.bottomBar,
+    this.loading,
     this.problem,
     this.arrange,
     this.subtitle,
@@ -52,6 +53,9 @@ class PagedListPage<T> extends StatelessWidget {
 
   /// Floats over the lower edge. The list ends above it.
   final Widget? bottomBar;
+
+  /// Stands in for the first rows. Null for a spinner.
+  final Widget? loading;
 
   /// Says why the list did not load. Null for the usual [LoadProblem].
   final Widget Function(Object? error)? problem;
@@ -128,6 +132,7 @@ class PagedListPage<T> extends StatelessWidget {
                 list: list,
                 itemBuilder: itemBuilder,
                 arrange: arrange,
+                loading: loading,
                 problem: problem,
                 empty: emptyText == null
                     ? null

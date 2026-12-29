@@ -1,18 +1,24 @@
 import 'package:we_can/features/discovery/data/demo_chat.dart';
 import 'package:we_can/features/discovery/data/demo_plan.dart';
-import 'package:we_can/features/discovery/domain/item_details.dart';
+import 'package:we_can/features/discovery/domain/connection.dart';
+import 'package:we_can/features/discovery/domain/contact.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/now_choices.dart';
-import 'package:we_can/features/discovery/domain/now_people.dart';
 import 'package:we_can/features/discovery/domain/now_session.dart';
+import 'package:we_can/features/discovery/domain/people_repository.dart';
 import 'package:we_can/features/discovery/domain/plan_people.dart';
 
 /// What the person did in the demo. The home page and the pages of single
 /// things share it, so joining on one shows on the other. It is forgotten
 /// when the app closes.
 final class DemoParticipation {
-  DemoParticipation({bool isNewcomer = false}) {
+  DemoParticipation({
+    bool isNewcomer = false,
+    DateTime Function() clock = DateTime.now,
+  }) {
     if (isNewcomer) return;
+    final now = clock();
+    DateTime ago(int days) => now.subtract(Duration(days: days));
     joined.addAll(const [
       ItemRef(ItemType.event, 'hike'),
       ItemRef(ItemType.community, 'cyclists'),
@@ -20,7 +26,20 @@ final class DemoParticipation {
     ]);
     asked.add(const ItemRef(ItemType.activity, 'football'));
     invitations.add(const ItemRef(ItemType.activity, 'water'));
-    connected.addAll(const ['riya', 'suman', 'priya', 'sunita', 'anil']);
+    connected.addAll({
+      'suman': ago(2),
+      'riya': ago(4),
+      'sunita': ago(31),
+      'anil': ago(60),
+    });
+    received.addAll({
+      'nima': (introduction: null, sentAt: ago(1)),
+      'kiran': (
+        introduction: 'Do you know a good trail for a first trek?',
+        // A little less than two days are left.
+        sentAt: now.subtract(const Duration(days: 12, hours: 3)),
+      ),
+    });
     saved.addAll(const [
       // Nothing has this name: it stands for something that was cancelled.
       ItemRef(ItemType.activity, 'cancelled'),
@@ -43,15 +62,25 @@ final class DemoParticipation {
   /// Activities, events and communities the person is in.
   final joined = <ItemRef>{};
 
-  /// Requests and applications that wait for an answer.
+  /// Requests to join and applications that wait for an answer.
   final asked = <ItemRef>{};
 
   /// Activities whose host invited the person, until they answer.
   final invitations = <ItemRef>{};
-  final connected = <String>{};
 
-  /// People whose request the person declined.
-  final declined = <String>{};
+  /// Whom the person is connected with, and since when.
+  final connected = <String, DateTime>{};
+
+  /// Connection requests that wait, by the other person.
+  final received = <String, DemoRequest>{};
+  final requested = <String, DemoRequest>{};
+
+  /// People after a "no" to them or the end of a connection. They have no
+  /// card for a while, but can still be asked.
+  final parted = <String>{};
+
+  /// What the person said about each card.
+  final choices = <String, PersonChoice>{};
 
   /// Plans the person made, by their id.
   final made = <String, DemoPlan>{};
@@ -112,17 +141,47 @@ final class DemoParticipation {
     );
   }
 
-  /// How the person stands with somebody. [asksFirst] says who asked to
-  /// connect before the demo began.
-  NowContact contactWith(String userId, {required String asksFirst}) {
-    if (connected.contains(userId)) {
-      return (state: ContactState.connected, requestId: null);
-    }
-    if (asked.contains(ItemRef(ItemType.person, userId))) {
-      return (state: ContactState.requestSent, requestId: userId);
-    }
-    return userId == asksFirst && !declined.contains(userId)
-        ? (state: ContactState.requestReceived, requestId: userId)
-        : (state: ContactState.none, requestId: null);
+  /// Connects the two and opens their chat.
+  void connect(String userId, DateTime since) {
+    received.remove(userId);
+    requested.remove(userId);
+    choices.remove(userId);
+    connected[userId] = since;
+    chats[userId] ??= DemoChat();
   }
+
+  void ask(String userId, DateTime at, {String? introduction}) =>
+      requested[userId] = (introduction: introduction, sentAt: at);
+
+  /// Forgets everything between the two.
+  void block(String userId) {
+    blocked.add(userId);
+    connected.remove(userId);
+    received.remove(userId);
+    requested.remove(userId);
+    choices.remove(userId);
+  }
+
+  /// How the person stands with somebody. Requests and connections have the
+  /// id of the other person here.
+  ({ContactState state, String? contactId}) contactWith(String userId) {
+    final state = connected.containsKey(userId)
+        ? ContactState.connected
+        : requested.containsKey(userId)
+        ? ContactState.requestSent
+        : received.containsKey(userId)
+        ? ContactState.requestReceived
+        : ContactState.none;
+    return (
+      state: state,
+      contactId: state == ContactState.none ? null : userId,
+    );
+  }
+}
+
+/// A connection request of the demo that waits for its answer.
+typedef DemoRequest = ({String? introduction, DateTime sentAt});
+
+extension DemoRequestEnd on DemoRequest {
+  DateTime get expiresAt => sentAt.add(ConnectionRequest.waits);
 }

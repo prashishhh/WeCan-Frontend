@@ -1,6 +1,6 @@
 # Discovery — item pages
 
-The page of one person, community, place or opportunity, and the one thing to do with it. Activities and events share its rules, its contract and its address; their page is described in [PLANS.md](PLANS.md). The backend contracts are [PEOPLE](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/PEOPLE.md), [ACTIVITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/ACTIVITIES.md), [EVENTS](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/EVENTS.md), [COMMUNITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/COMMUNITIES.md), [PLACES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/PLACES.md), [OPPORTUNITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/OPPORTUNITIES.md), [CONNECTIONS](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/CONNECTIONS.md) and [SAFETY](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/SAFETY.md).
+The page of one community, place or opportunity, and the one thing to do with it. Activities, events and people share its address; their pages are described in [PLANS.md](PLANS.md) and [PEOPLE.md](PEOPLE.md). The backend contracts are [ACTIVITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/ACTIVITIES.md), [EVENTS](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/EVENTS.md), [COMMUNITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/COMMUNITIES.md), [PLACES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/PLACES.md), [OPPORTUNITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/OPPORTUNITIES.md) and [SAFETY](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/SAFETY.md).
 
 **Status:** built with sample data. Connecting it means one class in `data/` for `ItemRepository` and one for `SafetyRepository`.
 
@@ -13,7 +13,6 @@ Each `ItemDetails` decides in `offer` what its button says. The backend checks e
 | Activity | Join, or Ask to join | Going, Requested | `POST /activities/{id}/join`, `/leave` |
 | Event | Register | Going | `PUT`, `DELETE /events/{id}/registration` |
 | Community | Join, or Ask to join | Joined, Request sent | `POST /communities/{id}/join`, `/leave` |
-| Person | Connect, or Answer request | Request sent, You're connected | `POST /connections/requests`, `/cancel`, `/accept`, `/decline` |
 | Opportunity | Apply, with 1 to 200 characters | Application sent | `POST /opportunities/{id}/applications`, `/withdraw` |
 | Place | Directions | — | The phone's map app |
 
@@ -33,10 +32,10 @@ Each `ItemDetails` decides in `offer` what its button says. The backend checks e
 
 ## Report and block
 
-- Everything can be reported except the person's own things. A person can be blocked as well.
+- Everything can be reported except the person's own things. People can be blocked as well, see [PEOPLE.md](PEOPLE.md).
 - The reasons are the backend's nine, or four for a place (`ReportReason.of`).
 - Before a report about self-harm, child abuse or a threat, the app says whom to call: 100, and 1166 or 1098. **These numbers have to be called and checked before launch**, as the backend's review asks.
-- The other person is never told, and the app says so. After a block the page closes and the person is gone from the home page.
+- Nobody is told who reported something, and the app says so.
 
 ## When something is refused
 

@@ -1,8 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/layout/app_sheet.dart';
+import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 
 /// Asks for the answer to a connection request. True accepts, false
 /// declines, and null leaves it for later. [message] replaces the usual
@@ -39,3 +41,13 @@ Future<bool?> showAnswerSheet(
     );
   },
 );
+
+/// Sends the answer that [showAnswerSheet] gave.
+Future<void> answerRequest(
+  WidgetRef ref,
+  String requestId, {
+  required bool accept,
+}) {
+  final requests = ref.read(connectionRepositoryProvider);
+  return accept ? requests.accept(requestId) : requests.decline(requestId);
+}

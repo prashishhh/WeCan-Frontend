@@ -1126,14 +1126,6 @@
     }
   },
   "communityEverywhere": "Everywhere in Nepal",
-  "personLivesIn": "Lives in {area}",
-  "@personLivesIn": {
-    "placeholders": {
-      "area": {
-        "type": "String"
-      }
-    }
-  },
   "workRemote": "From anywhere",
   "workBoth": "{area} or from anywhere",
   "@workBoth": {
@@ -1181,7 +1173,6 @@
   "offerAskToJoin": "Ask to join",
   "offerRegister": "Register",
   "offerConnect": "Connect",
-  "offerAnswerRequest": "Answer request",
   "offerApply": "Apply",
   "offerDirections": "Directions",
   "offerJoinedActivity": "You're in",
@@ -1189,7 +1180,6 @@
   "offerRegistered": "You're registered",
   "offerRequestSent": "Request sent",
   "offerApplicationSent": "Application sent",
-  "offerConnected": "You're connected",
   "offerApplicationAccepted": "Application accepted",
   "offerApplicationDeclined": "Not chosen this time",
   "offerFull": "Full",
@@ -2325,5 +2315,696 @@
         "type": "String"
       }
     }
+  },
+  "meetBothLike": "What you both like",
+  "@meetBothLike": {
+    "description": "Above the list of people whose headline is what both like."
+  },
+  "meetYouBothLike": "You both like",
+  "@meetYouBothLike": {
+    "description": "Above the interests two people share."
+  },
+  "meetViews": "Ways to see people",
+  "@meetViews": {
+    "description": "Read by screen readers for the choice between List, Cards and Yours."
+  },
+  "meetList": "List",
+  "@meetList": {
+    "description": "People in a list."
+  },
+  "meetCards": "Cards",
+  "@meetCards": {
+    "description": "People one card at a time."
+  },
+  "meetYours": "Yours",
+  "@meetYours": {
+    "description": "The people one is connected with."
+  },
+  "meetFilter": "Filter",
+  "@meetFilter": {
+    "description": "Opens whom to look for."
+  },
+  "meetFilters": "{count, plural, =1{1 filter} other{{count} filters}}",
+  "@meetFilters": {
+    "description": "The same button while the list is narrowed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "meetFind": "Find by username",
+  "@meetFind": {
+    "description": "Title and label of the page that finds one person."
+  },
+  "meetAnd": "{first} and {last}",
+  "@meetAnd": {
+    "description": "Joins the last word of a list.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "meetLookingFor": "Looking for {things}",
+  "@meetLookingFor": {
+    "description": "What somebody wants, such as friendship and activities.",
+    "placeholders": {
+      "things": {
+        "type": "String"
+      }
+    }
+  },
+  "meetAlsoLookingFor": "Also looking for {things}",
+  "@meetAlsoLookingFor": {
+    "description": "What else somebody wants.",
+    "placeholders": {
+      "things": {
+        "type": "String"
+      }
+    }
+  },
+  "meetNameAge": "{name}, {age}",
+  "@meetNameAge": {
+    "description": "Somebody's name and age.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "meetAgeYourCity": "{age}, in your city",
+  "@meetAgeYourCity": {
+    "description": "Somebody's age, when both live in the same city.",
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "meetAnswer": "Answer",
+  "@meetAnswer": {
+    "description": "Opens a request that waits."
+  },
+  "meetConnectWith": "Connect with {name}",
+  "@meetConnectWith": {
+    "description": "Read by screen readers for Connect.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meetAnswerName": "Answer {name}",
+  "@meetAnswerName": {
+    "description": "Read by screen readers for Answer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meetChatWith": "Chat with {name}",
+  "@meetChatWith": {
+    "description": "Read by screen readers for Open chat.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meetMore": "More about {name}",
+  "@meetMore": {
+    "description": "Opens the menu about somebody.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meetNobody": "Nobody here yet",
+  "@meetNobody": {
+    "description": "No people fit the filter."
+  },
+  "meetNobodyBody": "Try all of Nepal, or fewer interests.",
+  "@meetNobodyBody": {
+    "description": "Below, when the list is narrowed."
+  },
+  "meetNobodyPlain": "Look again another day.",
+  "@meetNobodyPlain": {
+    "description": "Below, when the list is not narrowed."
+  },
+  "meetAllNepal": "Look in all of Nepal",
+  "@meetAllNepal": {
+    "description": "Takes the city out of the filter."
+  },
+  "meetClear": "Clear the filter",
+  "@meetClear": {
+    "description": "Shows everybody again."
+  },
+  "meetFirst": "First, a little about you",
+  "@meetFirst": {
+    "description": "People need a finished profile."
+  },
+  "meetFirstBody": "Finish your profile, and you can see who shares your interests.",
+  "@meetFirstBody": {
+    "description": "Below."
+  },
+  "meetOffline": "You are offline",
+  "@meetOffline": {
+    "description": "No connection."
+  },
+  "meetOfflinePeople": "People appear here when you are connected again.",
+  "@meetOfflinePeople": {
+    "description": "Below, on the list of people."
+  },
+  "meetOfflineRequests": "Your requests appear when you are connected again.",
+  "@meetOfflineRequests": {
+    "description": "Below, on the requests."
+  },
+  "meetOfflineYours": "Your connections appear when you are connected again.",
+  "@meetOfflineYours": {
+    "description": "Below, on the connections."
+  },
+  "meetEnough": "That is all for now",
+  "@meetEnough": {
+    "description": "The backend gives no more pages for a while."
+  },
+  "meetEnoughMinutes": "You have looked at a lot of people. Come back in {minutes, plural, =1{1 minute} other{{minutes} minutes}}.",
+  "@meetEnoughMinutes": {
+    "description": "Below, when the wait is known.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "meetEnoughLater": "You have looked at a lot of people. Come back later.",
+  "@meetEnoughLater": {
+    "description": "Below, when the wait is not known."
+  },
+  "meetEnoughCards": "You have answered a lot of cards. You can go on later.",
+  "@meetEnoughCards": {
+    "description": "Below, after too many choices."
+  },
+  "meetSeeRequests": "See your requests",
+  "@meetSeeRequests": {
+    "description": "Opens the requests."
+  },
+  "meetNotTold": "{name} is not told about any of this.",
+  "@meetNotTold": {
+    "description": "Above Remove connection, Report and Block.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meetSeeProfile": "See profile",
+  "@meetSeeProfile": {
+    "description": "Opens somebody's page."
+  },
+  "meetRemove": "Remove connection",
+  "@meetRemove": {
+    "description": "Ends a connection."
+  },
+  "meetRemoveTitle": "Remove {name}?",
+  "@meetRemoveTitle": {
+    "description": "Asks before a connection ends.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meetRemoveBody": "You are no longer connected, and your chat closes. {name} is not told.",
+  "@meetRemoveBody": {
+    "description": "Below.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meetKeep": "Keep",
+  "@meetKeep": {
+    "description": "Does not end the connection."
+  },
+  "meetRemoved": "You removed {name}.",
+  "@meetRemoved": {
+    "description": "Said after a connection ended.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meetSendNote": "Send a note",
+  "@meetSendNote": {
+    "description": "Sends a request with a few words instead of the choice."
+  },
+  "meetSaved": "Saved",
+  "@meetSaved": {
+    "description": "The choice about a card is kept. Says nothing about the other person."
+  },
+  "meetUndo": "Undo",
+  "@meetUndo": {
+    "description": "Takes the last choice back."
+  },
+  "meetNobodyNew": "Nobody new",
+  "@meetNobodyNew": {
+    "description": "First line when there are no more cards."
+  },
+  "meetRightNow": "right now",
+  "@meetRightNow": {
+    "description": "Second line."
+  },
+  "meetNobodyNewBody": "Look again later, or look a little wider.",
+  "@meetNobodyNewBody": {
+    "description": "Below."
+  },
+  "meetChangeFilter": "Change the filter",
+  "@meetChangeFilter": {
+    "description": "Opens the filter."
+  },
+  "meetGoToList": "Go to the list",
+  "@meetGoToList": {
+    "description": "Leaves the cards."
+  },
+  "meetYouAnd": "You and {name}",
+  "@meetYouAnd": {
+    "description": "First line after both wanted to connect.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meetAreConnected": "are connected",
+  "@meetAreConnected": {
+    "description": "Second line."
+  },
+  "meetBothBody": "You both like {things}. A good place to start.",
+  "@meetBothBody": {
+    "description": "Below, when they share interests.",
+    "placeholders": {
+      "things": {
+        "type": "String"
+      }
+    }
+  },
+  "meetChatOpen": "Your chat is open. Say hello, or plan something together.",
+  "@meetChatOpen": {
+    "description": "Below, otherwise."
+  },
+  "meetSayHello": "Say hello",
+  "@meetSayHello": {
+    "description": "Opens the new chat."
+  },
+  "meetKeepLooking": "Keep looking",
+  "@meetKeepLooking": {
+    "description": "Back to the cards."
+  },
+  "meetLater": "Later",
+  "@meetLater": {
+    "description": "Back to the requests."
+  },
+  "meetNoteTitle": "Say something to {name}",
+  "@meetNoteTitle": {
+    "description": "Title above the note of a request.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meetNoteEmpty": "A few words, if you like",
+  "@meetNoteEmpty": {
+    "description": "Stands in the empty field."
+  },
+  "meetNoteHint": "Up to {limit} letters. No phone number, email or link.",
+  "@meetNoteHint": {
+    "description": "Below the empty field.",
+    "placeholders": {
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "meetNoteCount": "{used} of {limit}. No phone number, email or link.",
+  "@meetNoteCount": {
+    "description": "Below the field while writing.",
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "meetNoteContact": "Leave out phone numbers, emails and links. You can share them in the chat after you connect.",
+  "@meetNoteContact": {
+    "description": "The note held contact details."
+  },
+  "meetSendRequest": "Send request",
+  "@meetSendRequest": {
+    "description": "Sends the request."
+  },
+  "meetNoteDays": "{name} has {days} days to answer.",
+  "@meetNoteDays": {
+    "description": "Below the button.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "meetCannotAsk": "You can't ask right now",
+  "@meetCannotAsk": {
+    "description": "A new request is not possible yet. Never says why."
+  },
+  "meetCannotAskBody": "Try again another time. There are more people who share your interests.",
+  "@meetCannotAskBody": {
+    "description": "Below."
+  },
+  "meetBackToPeople": "Back to People",
+  "@meetBackToPeople": {
+    "description": "Leaves somebody's page."
+  },
+  "meetEnoughToday": "Enough for today",
+  "@meetEnoughToday": {
+    "description": "Too many requests."
+  },
+  "meetEnoughTodayBody": "You have sent a lot of requests. You can send more later.",
+  "@meetEnoughTodayBody": {
+    "description": "Below."
+  },
+  "meetWho": "Who would you like to meet?",
+  "@meetWho": {
+    "description": "Title of the filter."
+  },
+  "meetAllIntents": "All seven",
+  "@meetAllIntents": {
+    "description": "Shows every purpose."
+  },
+  "meetChooseMore": "Choose more",
+  "@meetChooseMore": {
+    "description": "Opens all interests."
+  },
+  "meetAllOfNepal": "All of Nepal",
+  "@meetAllOfNepal": {
+    "description": "No city in the filter."
+  },
+  "meetChooseCity": "Choose a city",
+  "@meetChooseCity": {
+    "description": "Opens the search for a city."
+  },
+  "meetAge": "Age",
+  "@meetAge": {
+    "description": "Part of the filter."
+  },
+  "meetAnyAge": "Any age",
+  "@meetAnyAge": {
+    "description": "No age in the filter."
+  },
+  "meetChoose": "Choose",
+  "@meetChoose": {
+    "description": "Opens the page behind a part of the filter."
+  },
+  "meetAnyLanguage": "Any",
+  "@meetAnyLanguage": {
+    "description": "No language in the filter."
+  },
+  "meetShow": "Show people",
+  "@meetShow": {
+    "description": "Uses the filter."
+  },
+  "meetClearAll": "Clear all",
+  "@meetClearAll": {
+    "description": "Empties the filter."
+  },
+  "meetAgeRange": "{from} to {to}",
+  "@meetAgeRange": {
+    "description": "The chosen ages.",
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "meetAgeHint": "This finds only people who show their age.",
+  "@meetAgeHint": {
+    "description": "Below the ages."
+  },
+  "meetUseAge": "Use this age",
+  "@meetUseAge": {
+    "description": "Takes the chosen ages."
+  },
+  "meetInterestsTitle": "What are they into?",
+  "@meetInterestsTitle": {
+    "description": "Title of the interests in the filter."
+  },
+  "meetLanguagesTitle": "What do they speak?",
+  "@meetLanguagesTitle": {
+    "description": "Title of the languages in the filter."
+  },
+  "meetCityTitle": "Where do they live?",
+  "@meetCityTitle": {
+    "description": "Title of the city in the filter."
+  },
+  "meetDone": "Done",
+  "@meetDone": {
+    "description": "Back to the filter."
+  },
+  "meetFindHint": "The whole username, exactly as they write it.",
+  "@meetFindHint": {
+    "description": "Below the field."
+  },
+  "meetFindAction": "Find",
+  "@meetFindAction": {
+    "description": "Looks for the username."
+  },
+  "meetNotFound": "Nobody found with this username.",
+  "@meetNotFound": {
+    "description": "No such person, or they are hidden."
+  },
+  "meetWouldLike": "{name} would like to connect",
+  "@meetWouldLike": {
+    "description": "Above the note somebody sent.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meetNoThanks": "No thanks",
+  "@meetNoThanks": {
+    "description": "Declines a request."
+  },
+  "meetNoTold": "If you say no, {name} is not told.",
+  "@meetNoTold": {
+    "description": "Below the two answers.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meetConnected": "Connected",
+  "@meetConnected": {
+    "description": "Above the name of a connection."
+  },
+  "meetAlsoInto": "Also into",
+  "@meetAlsoInto": {
+    "description": "The interests only they have."
+  },
+  "meetNotThere": "This profile is not available",
+  "@meetNotThere": {
+    "description": "Hidden, blocked or gone. Never says which."
+  },
+  "meetNotThereBody": "It may be hidden or no longer here.",
+  "@meetNotThereBody": {
+    "description": "Below."
+  },
+  "meetPhotos": "Photos of {name}",
+  "@meetPhotos": {
+    "description": "Read by screen readers.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meetPhotoCount": "{index} of {count}",
+  "@meetPhotoCount": {
+    "description": "Which photo this is.",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "meetReportPhoto": "Report this photo",
+  "@meetReportPhoto": {
+    "description": "Reports one photo."
+  },
+  "meetWouldConnect": "Would like to connect",
+  "@meetWouldConnect": {
+    "description": "Headline of a request without a note."
+  },
+  "meetNoNote": "No note",
+  "@meetNoNote": {
+    "description": "Headline of an own request without a note."
+  },
+  "meetDaysLeft": "{days} days left",
+  "@meetDaysLeft": {
+    "description": "How long a request waits.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "meetLastDay": "Last day",
+  "@meetLastDay": {
+    "description": "A request that ends within a day."
+  },
+  "meetSentToday": "Sent today",
+  "@meetSentToday": {
+    "description": "When an own request was sent."
+  },
+  "meetSentOn": "Sent on {day}",
+  "@meetSentOn": {
+    "description": "When an own request was sent, such as Sunday.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "meetTakeBack": "Take back",
+  "@meetTakeBack": {
+    "description": "Takes an own request back."
+  },
+  "meetSayNoTitle": "Say no to {name}?",
+  "@meetSayNoTitle": {
+    "description": "Asks before a request is declined.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meetSayNoBody": "The request goes away, and you can't bring it back. {name} is not told.",
+  "@meetSayNoBody": {
+    "description": "Below.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meetKeepRequest": "Keep the request",
+  "@meetKeepRequest": {
+    "description": "Does not decline."
+  },
+  "meetTakeBackTitle": "Take it back?",
+  "@meetTakeBackTitle": {
+    "description": "Asks before an own request is taken back."
+  },
+  "meetTakeBackBody": "{name} no longer sees your request. You can ask again another day.",
+  "@meetTakeBackBody": {
+    "description": "Below.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "meetLeaveIt": "Leave it",
+  "@meetLeaveIt": {
+    "description": "Keeps the own request."
+  },
+  "meetClosed": "This request is no longer open.",
+  "@meetClosed": {
+    "description": "It was answered, taken back or ran out meanwhile."
+  },
+  "meetReportNote": "Report this note",
+  "@meetReportNote": {
+    "description": "Reports what somebody wrote with a request."
+  },
+  "meetNoRequests": "No requests now",
+  "@meetNoRequests": {
+    "description": "Nobody asked."
+  },
+  "meetNoRequestsBody": "When somebody would like to connect with you, you see it here.",
+  "@meetNoRequestsBody": {
+    "description": "Below."
+  },
+  "meetLookAtPeople": "Look at people",
+  "@meetLookAtPeople": {
+    "description": "Opens the list of people."
+  },
+  "meetNothingWaiting": "Nothing waiting",
+  "@meetNothingWaiting": {
+    "description": "No own request waits."
+  },
+  "meetNothingWaitingBody": "The requests you send wait here until they are answered, for up to {days} days.",
+  "@meetNothingWaitingBody": {
+    "description": "Below.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "meetNew": "New this week",
+  "@meetNew": {
+    "description": "Connections of the last seven days."
+  },
+  "meetEveryone": "Everyone",
+  "@meetEveryone": {
+    "description": "All other connections."
+  },
+  "meetSinceToday": "Since today",
+  "@meetSinceToday": {
+    "description": "How long two people are connected."
+  },
+  "meetSince": "Since {day}",
+  "@meetSince": {
+    "description": "The same, such as Sunday, 12 Dec or November.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "meetChat": "Chat",
+  "@meetChat": {
+    "description": "Opens the chat with a connection."
+  },
+  "meetNobodyYet": "Nobody yet",
+  "@meetNobodyYet": {
+    "description": "No connections."
+  },
+  "meetNobodyYetBody": "When you and somebody else connect, you find them here.",
+  "@meetNobodyYetBody": {
+    "description": "Below."
   }
 }

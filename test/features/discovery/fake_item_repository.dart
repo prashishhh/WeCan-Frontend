@@ -49,20 +49,6 @@ final class FakeItemRepository implements ItemRepository, SafetyRepository {
   Future<void> leave(ItemRef ref) => _change('leave ${ref.id}');
 
   @override
-  Future<void> sendConnectionRequest(String userId) =>
-      _change('connect $userId');
-
-  @override
-  Future<void> cancelConnectionRequest(String requestId) =>
-      _change('cancel $requestId');
-
-  @override
-  Future<void> answerConnectionRequest(
-    String requestId, {
-    required bool accept,
-  }) => _change('${accept ? 'accept' : 'decline'} $requestId');
-
-  @override
   Future<void> apply(String opportunityId, {required String introduction}) =>
       _change('apply $opportunityId: $introduction');
 
@@ -83,6 +69,14 @@ final class FakeItemRepository implements ItemRepository, SafetyRepository {
   @override
   Future<void> reportMessage(String messageId, ReportReason reason) =>
       _change('report message $messageId: ${reason.code}');
+
+  @override
+  Future<void> reportPhoto(String photoId, ReportReason reason) =>
+      _change('report photo $photoId: ${reason.code}');
+
+  @override
+  Future<void> reportRequest(String requestId, ReportReason reason) =>
+      _change('report request $requestId: ${reason.code}');
 
   @override
   Future<void> block(String userId) => _change('block $userId');

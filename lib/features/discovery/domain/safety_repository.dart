@@ -16,6 +16,14 @@ abstract interface class SafetyRepository {
   /// message alone. The reasons are those for a person.
   Future<void> reportMessage(String messageId, ReportReason reason);
 
+  /// Reports one photo of somebody's profile. The reasons are those for a
+  /// person.
+  Future<void> reportPhoto(String photoId, ReportReason reason);
+
+  /// Reports what somebody wrote with their connection request. The reasons
+  /// are those for a person.
+  Future<void> reportRequest(String requestId, ReportReason reason);
+
   /// Works at once and in both directions. It also ends a connection and
   /// cancels requests between the two.
   Future<void> block(String userId);

@@ -15,6 +15,7 @@ class Photo extends StatelessWidget {
     this.preview,
     this.alignment = Alignment.center,
     this.onFailed,
+    this.isWhole = false,
     super.key,
   });
 
@@ -32,6 +33,10 @@ class Photo extends StatelessWidget {
   /// called while [preview] stands in for it.
   final VoidCallback? onFailed;
 
+  /// Shows all of the picture, with nothing behind it, instead of filling
+  /// the box.
+  final bool isWhole;
+
   static const _step = 200;
   static const _largest = 1600;
 
@@ -39,7 +44,7 @@ class Photo extends StatelessWidget {
   Widget build(BuildContext context) {
     final ratio = MediaQuery.devicePixelRatioOf(context);
     return ColoredBox(
-      color: AppPanelColors.of(context).tint,
+      color: isWhole ? Colors.transparent : AppPanelColors.of(context).tint,
       child: LayoutBuilder(
         builder: (context, box) {
           final longest = box.biggest.longestSide;
@@ -76,7 +81,7 @@ class Photo extends StatelessWidget {
   }) => Image(
     key: key,
     image: provider,
-    fit: BoxFit.cover,
+    fit: isWhole ? BoxFit.contain : BoxFit.cover,
     alignment: alignment,
     gaplessPlayback: true,
     excludeFromSemantics: true,

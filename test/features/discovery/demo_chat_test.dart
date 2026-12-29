@@ -6,7 +6,7 @@ import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
 import 'package:we_can/features/discovery/data/demo_now_repository.dart';
 import 'package:we_can/features/discovery/data/demo_participation.dart';
 import 'package:we_can/features/discovery/domain/chat_message.dart';
-import 'package:we_can/features/discovery/domain/item_details.dart';
+import 'package:we_can/features/discovery/domain/contact.dart';
 import 'package:we_can/features/discovery/domain/now_choices.dart';
 
 /// The sample chats follow the backend's rules, so that trying the demo
@@ -72,9 +72,9 @@ void main() {
   });
 
   test('connecting is asked once, and finds who asked first', () async {
-    final asked = await chats.connect('nima');
+    final asked = await chats.connect('asha');
     expect(asked.state, ContactState.requestSent);
-    expect(await chats.connect('nima'), asked);
+    expect(await chats.connect('asha'), asked);
     expect((await chats.connect('kiran')).state, ContactState.requestReceived);
   });
 

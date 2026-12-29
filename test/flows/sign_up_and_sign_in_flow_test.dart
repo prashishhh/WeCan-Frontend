@@ -11,11 +11,13 @@ import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/photos/photo_picker.dart';
 import 'package:we_can/core/time/clock.dart';
 import 'package:we_can/features/discovery/data/demo_chat_repository.dart';
+import 'package:we_can/features/discovery/data/demo_connection_repository.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
 import 'package:we_can/features/discovery/data/demo_item_repository.dart';
 import 'package:we_can/features/discovery/data/demo_list_repository.dart';
 import 'package:we_can/features/discovery/data/demo_notification_repository.dart';
 import 'package:we_can/features/discovery/data/demo_now_repository.dart';
+import 'package:we_can/features/discovery/data/demo_people_repository.dart';
 import 'package:we_can/features/discovery/data/demo_plan_host.dart';
 import 'package:we_can/features/discovery/data/demo_plan_maker.dart';
 import 'package:we_can/features/discovery/data/demo_plan_repository.dart';
@@ -31,6 +33,7 @@ import 'package:we_can/features/registration/presentation/registration_providers
 import 'package:we_can/features/users/data/demo_account_names_repository.dart';
 import 'package:we_can/features/users/presentation/users_providers.dart';
 
+import '../features/discovery/fake_people_repository.dart';
 import '../features/discovery/fake_plan_maker.dart';
 
 final class _Picker implements PhotoPicker {
@@ -96,6 +99,13 @@ void main() {
             listRepositoryProvider.overrideWithValue(
               DemoListRepository(discovery),
             ),
+            peopleRepositoryProvider.overrideWithValue(
+              DemoPeopleRepository(discovery),
+            ),
+            connectionRepositoryProvider.overrideWithValue(
+              DemoConnectionRepository(discovery),
+            ),
+            peopleViewStoreProvider.overrideWithValue(FakePeopleViewStore()),
             planMakerProvider.overrideWithValue(DemoPlanMaker(discovery)),
             planHostProvider.overrideWithValue(DemoPlanHost(discovery)),
             planFormStoreProvider.overrideWithValue(planForms),

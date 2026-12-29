@@ -1,5 +1,7 @@
 import 'package:we_can/features/discovery/domain/area.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
+import 'package:we_can/features/discovery/domain/contact.dart';
+import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/now_details.dart';
 import 'package:we_can/features/discovery/domain/now_intent.dart';
@@ -85,4 +87,19 @@ NowInvitation nowRequest(
   isAccepted: isAccepted,
   conversationId: isAccepted ? 'c1' : null,
   note: note,
+);
+
+/// Stands in for an item page that a test does not open.
+const unusedDetails = CommunityDetails(
+  item: Community(
+    id: 'nothing',
+    name: '',
+    category: Choice(code: 'food', name: 'Food'),
+    members: 0,
+  ),
+  description: '',
+  rules: '',
+  joining: JoiningRule.open,
+  isActive: true,
+  isOwn: false,
 );

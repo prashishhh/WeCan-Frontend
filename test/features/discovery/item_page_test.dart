@@ -107,24 +107,6 @@ void main() {
         isOwn: false,
       );
 
-  PersonDetails person({
-    ContactState contact = ContactState.none,
-    String? requestId,
-  }) => PersonDetails(
-    item: const Person(
-      id: 'riya',
-      displayName: 'Riya',
-      area: _area,
-      sameArea: true,
-      sharedInterests: ['Coffee'],
-    ),
-    bio: 'Knows every café.',
-    interests: const ['Coffee', 'Books'],
-    languages: const ['Nepali'],
-    contact: contact,
-    requestId: requestId,
-  );
-
   PlaceDetails place({PhotoLinks? cover, bool osm = true}) => PlaceDetails(
     item: Place(
       id: 'cafe',
@@ -230,54 +212,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  group('People', () {
-    testWidgets('a request can be sent and taken back', (tester) async {
-      final fake = await open(
-        tester,
-        person(),
-        prepare: (fake) => fake.next = person(
-          contact: ContactState.requestSent,
-          requestId: 'request-1',
-        ),
-      );
-      expect(find.bySemanticsLabel('Save'), findsNothing);
-      await tap(tester, 'Connect');
-      await tap(tester, 'Request sent');
-      await tap(tester, 'Take it back');
-      expect(fake.changes, ['connect riya', 'cancel request-1']);
-    });
-
-    testWidgets('a received request is answered here', (tester) async {
-      final fake = await open(
-        tester,
-        person(contact: ContactState.requestReceived, requestId: 'request-1'),
-        prepare: (fake) => fake.next = person(contact: ContactState.connected),
-      );
-      await tap(tester, 'Answer request');
-      await tap(tester, 'Accept');
-      expect(fake.changes, ['accept request-1']);
-      expect(find.text('You\'re connected'), findsOneWidget);
-    });
-
-    testWidgets('blocking asks first, then closes the page', (tester) async {
-      final fake = await open(tester, person());
-      await menu(tester, 'Report or block');
-      await tap(tester, 'Block');
-      expect(find.text('Block Riya?'), findsOneWidget);
-      expect(fake.changes, isEmpty);
-      await tap(tester, 'Block');
-      expect(fake.changes, ['block riya']);
-      expect(closed, 1);
-    });
-  });
-
   group('Reporting', () {
     testWidgets('sends the reason', (tester) async {
-      final fake = await open(tester, person());
-      await menu(tester, 'Report or block');
+      final fake = await open(tester, community());
+      await menu(tester, 'Report');
       await tap(tester, 'Report');
       await tap(tester, 'Harassment');
-      expect(fake.changes, ['report person riya: harassment']);
+      expect(fake.changes, ['report community bakers: harassment']);
       expect(find.text('Report sent. Thank you.'), findsOneWidget);
     });
 
@@ -428,7 +369,6 @@ void main() {
   testWidgets('every page fits a small phone with large text', (tester) async {
     for (final theme in [AppTheme.light, AppTheme.dark]) {
       for (final item in const [
-        ItemRef(ItemType.person, 'riya'),
         ItemRef(ItemType.community, 'bakers'),
         ItemRef(ItemType.place, 'riverside'),
         ItemRef(ItemType.opportunity, 'guitar'),

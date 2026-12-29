@@ -4,11 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:we_can/core/time/clock.dart';
 import 'package:we_can/core/time/nepal_time.dart';
 import 'package:we_can/features/discovery/domain/chat_repository.dart';
+import 'package:we_can/features/discovery/domain/connection_repository.dart';
 import 'package:we_can/features/discovery/domain/discovery_repository.dart';
 import 'package:we_can/features/discovery/domain/item_repository.dart';
 import 'package:we_can/features/discovery/domain/list_repository.dart';
 import 'package:we_can/features/discovery/domain/notification_repository.dart';
 import 'package:we_can/features/discovery/domain/now_repository.dart';
+import 'package:we_can/features/discovery/domain/people_repository.dart';
+import 'package:we_can/features/discovery/domain/people_view_store.dart';
 import 'package:we_can/features/discovery/domain/plan_form_store.dart';
 import 'package:we_can/features/discovery/domain/plan_host.dart';
 import 'package:we_can/features/discovery/domain/plan_maker.dart';
@@ -69,6 +72,22 @@ final nowRepositoryProvider = Provider<NowRepository>(
 final chatRepositoryProvider = Provider<ChatRepository>(
   (ref) => throw StateError('ChatRepository must be supplied by the app.'),
 );
+
+/// Finds people. Supplied together with [discoveryRepositoryProvider].
+final peopleRepositoryProvider = Provider<PeopleRepository>(
+  (ref) => throw StateError('PeopleRepository must be supplied by the app.'),
+);
+
+/// Supplies connection requests and connections. Supplied together with
+/// [discoveryRepositoryProvider].
+final connectionRepositoryProvider = Provider<ConnectionRepository>(
+  (ref) =>
+      throw StateError('ConnectionRepository must be supplied by the app.'),
+);
+
+/// Remembers whether people show as a list or as cards. Null remembers it
+/// only while the app is open.
+final peopleViewStoreProvider = Provider<PeopleViewStore?>((ref) => null);
 
 /// Supplies reporting and blocking. Supplied together with
 /// [discoveryRepositoryProvider].

@@ -7,7 +7,6 @@ typedef ItemFact = ({String label, String value, Uri? link});
 
 /// What the person or team wrote about it. Places have no description.
 String aboutOf(ItemDetails details) => switch (details) {
-  PersonDetails(:final bio) => bio,
   ActivityDetails(:final description) ||
   EventDetails(:final description) ||
   CommunityDetails(:final description) ||
@@ -24,10 +23,6 @@ List<ItemFact> factsOf(ItemDetails details, DiscoveryText text) {
       ? null
       : (label: label, value: value, link: link);
   return switch (details) {
-    PersonDetails() => [
-      ?fact(strings.factInterests, details.interests.join(', ')),
-      ?fact(strings.factLanguages, details.languages.join(', ')),
-    ],
     // Plans have a page of their own, see `planFactsOf`.
     ActivityDetails() || EventDetails() => const [],
     CommunityDetails() => [?fact(strings.factRules, details.rules)],
@@ -61,10 +56,6 @@ String _sentence(Iterable<String> parts) =>
 String? byLineOf(ItemDetails details, DiscoveryText text) {
   final strings = text.strings;
   switch (details) {
-    case PersonDetails(:final item):
-      return item.sameArea
-          ? strings.personInYourCity
-          : strings.personLivesIn(item.area.name);
     case CommunityDetails(:final area):
       return area == null
           ? strings.communityEverywhere

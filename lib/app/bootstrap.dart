@@ -9,17 +9,20 @@ import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/logging/app_logger.dart';
 import 'package:we_can/core/network/api_client.dart';
 import 'package:we_can/features/discovery/data/demo_chat_repository.dart';
+import 'package:we_can/features/discovery/data/demo_connection_repository.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
 import 'package:we_can/features/discovery/data/demo_item_repository.dart';
 import 'package:we_can/features/discovery/data/demo_list_repository.dart';
 import 'package:we_can/features/discovery/data/demo_notification_repository.dart';
 import 'package:we_can/features/discovery/data/demo_now_repository.dart';
+import 'package:we_can/features/discovery/data/demo_people_repository.dart';
 import 'package:we_can/features/discovery/data/demo_plan_host.dart';
 import 'package:we_can/features/discovery/data/demo_plan_maker.dart';
 import 'package:we_can/features/discovery/data/demo_plan_repository.dart';
 import 'package:we_can/features/discovery/data/demo_profile_repository.dart';
 import 'package:we_can/features/discovery/data/demo_saved_repository.dart';
 import 'package:we_can/features/discovery/data/demo_search_repository.dart';
+import 'package:we_can/features/discovery/data/preferences_people_view_store.dart';
 import 'package:we_can/features/discovery/data/secure_plan_form_store.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/login/data/demo_login_repository.dart';
@@ -114,6 +117,15 @@ void bootstrap(AppConfig config) {
           planFormStoreProvider.overrideWithValue(SecurePlanFormStore()),
           nowRepositoryProvider.overrideWithValue(DemoNowRepository(demo)),
           chatRepositoryProvider.overrideWithValue(DemoChatRepository(demo)),
+          peopleRepositoryProvider.overrideWithValue(
+            DemoPeopleRepository(demo),
+          ),
+          connectionRepositoryProvider.overrideWithValue(
+            DemoConnectionRepository(demo),
+          ),
+          peopleViewStoreProvider.overrideWithValue(
+            PreferencesPeopleViewStore(SharedPreferencesAsync()),
+          ),
           profileRepositoryProvider.overrideWithValue(
             DemoProfileRepository(demo),
           ),

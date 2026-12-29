@@ -1,7 +1,8 @@
 import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 
-/// Reads one thing and lets the person take part in it.
+/// Reads one thing and lets the person take part in it. People are not
+/// things: `PeopleRepository` supplies them.
 ///
 /// Failures are thrown as `AppException` with the backend's code. Every
 /// action can be repeated safely: the backend answers a second one like the
@@ -16,15 +17,6 @@ abstract interface class ItemRepository {
 
   /// Leaves it, or takes the request back.
   Future<void> leave(ItemRef ref);
-
-  Future<void> sendConnectionRequest(String userId);
-
-  Future<void> cancelConnectionRequest(String requestId);
-
-  Future<void> answerConnectionRequest(
-    String requestId, {
-    required bool accept,
-  });
 
   /// Sends [introduction], from 1 to [longestIntroduction] characters. Only
   /// the person who published the opportunity reads it.
