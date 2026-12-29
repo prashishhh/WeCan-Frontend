@@ -14,7 +14,7 @@ The Plans tab and making a plan: the activities and events the person hosts, joi
 | Accept | `POST /activities/{id}/join` |
 | No thanks | `POST /activities/{id}/leave` |
 
-`needsAnswer`, `waiting`, `going`, `capacity`, `conversationId`, `canJoin`, `canRegister` and `plan-allowance` come with the backend's pull request 84. They must be in its published contract before Plans is connected.
+`needsAnswer`, `waiting`, `going`, `capacity`, `conversationId`, `canJoin`, `canRegister` and `plan-allowance` are in the backend's published contract since its pull request 84.
 
 - **Order.** The backend sends the soonest first, and past plans the latest first. The app only moves drafts to the end, under "Not published yet", because nobody else counts on them.
 - **Nothing shows twice.** What waits for an answer leads and is left out below, and so is the next plan. If the answers fail to load, invitations stand in the list with the word "Invited".
