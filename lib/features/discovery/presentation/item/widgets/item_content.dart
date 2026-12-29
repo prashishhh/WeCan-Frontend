@@ -8,6 +8,7 @@ import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 import 'package:we_can/features/discovery/presentation/item/item_facts.dart';
 import 'package:we_can/features/discovery/presentation/item/item_header.dart';
+import 'package:we_can/features/discovery/presentation/widgets/panel_tag.dart';
 import 'package:we_can/features/discovery/presentation/widgets/small_link.dart';
 
 /// The words of the page. While [details] load, what the card already said
@@ -19,6 +20,7 @@ class ItemContent extends StatelessWidget {
     required this.hasPhoto,
     required this.text,
     required this.onOpenLink,
+    this.standing,
     super.key,
   });
 
@@ -26,6 +28,9 @@ class ItemContent extends StatelessWidget {
   final ItemDetails? details;
   final bool hasPhoto;
   final DiscoveryText text;
+
+  /// How the person's own plan stands, above its name.
+  final String? standing;
   final ValueChanged<Uri> onOpenLink;
 
   /// A longer text is easier to read from a straight edge.
@@ -45,8 +50,13 @@ class ItemContent extends StatelessWidget {
     final credit = details is PlaceDetails && hasPhoto
         ? details.coverCredit
         : null;
+    final standing = this.standing;
     return Column(
       children: [
+        if (standing != null) ...[
+          PanelTag(standing),
+          const SizedBox(height: AppSpacing.medium),
+        ],
         if (credit != null)
           SmallLink(label: credit.text, onTap: () => onOpenLink(credit.url)),
         if (!hasPhoto && item is! Opportunity && item is! Place) ...[

@@ -20,11 +20,11 @@ final class DemoPlanMaker implements PlanMaker {
 
   static final _contact = RegExp(r'\d{7,}|@|https?:|www\.');
 
-  int _made(PlanType type) =>
-      _state.made.values.where((plan) => plan.form.type == type).length;
+  /// How many were made. One that was given up still counts.
+  final _made = {for (final type in PlanType.values) type: 0};
 
   PlanAllowance _allowance(PlanType type, int aDay) {
-    final left = aDay - _made(type);
+    final left = aDay - _made[type]!;
     return PlanAllowance(
       left: left,
       nextAt: left > 0 ? null : _discovery.clock().add(const Duration(days: 1)),
@@ -76,6 +76,7 @@ final class DemoPlanMaker implements PlanMaker {
     if (_state.made.containsKey(id)) return id;
     _check(form);
     _state.made[id] = (form: form, status: PlanStatus.draft);
+    _made.update(form.type, (made) => made + 1);
     return id;
   }
 
@@ -83,17 +84,51 @@ final class DemoPlanMaker implements PlanMaker {
   Future<void> update(String id, PlanForm form) async {
     await Future<void>.delayed(_discovery.delay);
     _check(form);
-    _state.made[id] = (form: form, status: _state.made[id]!.status);
+    _state.made[id] = (form: form, status: _find(id).status);
+  }
+
+  /// The plan [id], or the backend's answer when there is none.
+  ({PlanForm form, PlanStatus status}) _find(String id) =>
+      _state.made[id] ??
+      (throw const AppException(
+        AppFailure.notFound,
+        statusCode: 404,
+        code: 'not_found',
+      ));
+
+  @override
+  Future<PlanForm> answers(PlanType type, String id) async {
+    await Future<void>.delayed(_discovery.delay);
+    return _find(id).form.saved(id);
+  }
+
+  @override
+  Future<void> cancel(PlanType type, String id) async {
+    await Future<void>.delayed(_discovery.delay);
+    final plan = _find(id);
+    if (plan.status == PlanStatus.draft) {
+      _state.made.remove(id);
+    } else {
+      _state.made[id] = (form: plan.form, status: PlanStatus.cancelled);
+    }
   }
 
   @override
   Future<PlanStatus> publish(PlanType type, String id) async {
     await Future<void>.delayed(_discovery.delay);
+    final plan = _find(id);
+    if (!plan.form.startsAt.isAfter(_discovery.clock())) {
+      throw const AppException(
+        AppFailure.validation,
+        statusCode: 409,
+        code: 'already_started',
+      );
+    }
     final status = switch (type) {
       PlanType.activity => PlanStatus.published,
       PlanType.event => PlanStatus.waitingForCheck,
     };
-    _state.made[id] = (form: _state.made[id]!.form, status: status);
+    _state.made[id] = (form: plan.form, status: status);
     return status;
   }
 }

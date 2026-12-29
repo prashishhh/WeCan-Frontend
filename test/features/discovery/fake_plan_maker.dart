@@ -14,6 +14,11 @@ final class FakePlanMaker implements PlanMaker {
   AppException? createFailure;
   AppException? publishFailure;
   PlanStatus published = PlanStatus.published;
+  AppException? cancelFailure;
+  AppException? answersFailure;
+
+  /// The answers of a plan that is there already.
+  PlanForm? existing;
   final calls = <String>[];
 
   /// What was sent last.
@@ -44,6 +49,18 @@ final class FakePlanMaker implements PlanMaker {
     calls.add('publish $id');
     if (publishFailure case final failure?) throw failure;
     return published;
+  }
+
+  @override
+  Future<PlanForm> answers(PlanType type, String id) async {
+    if (answersFailure case final failure?) throw failure;
+    return existing!.saved(id);
+  }
+
+  @override
+  Future<void> cancel(PlanType type, String id) async {
+    calls.add('cancel $id');
+    if (cancelFailure case final failure?) throw failure;
   }
 }
 

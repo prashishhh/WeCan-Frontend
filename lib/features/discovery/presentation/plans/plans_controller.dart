@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/list_page.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/domain/photo_links.dart';
@@ -26,6 +27,20 @@ class PlansController extends _PlanList {
   Future<ListPage<OwnPlan>> load(String? cursor) => ref
       .read(planRepositoryProvider)
       .plans(query.type, period: query.period, cursor: cursor);
+}
+
+/// The plan the list should bring into view: a draft that was just saved.
+final planToShowProvider = NotifierProvider<PlanToShow, ItemRef?>(
+  PlanToShow.new,
+);
+
+class PlanToShow extends Notifier<ItemRef?> {
+  @override
+  ItemRef? build() => null;
+
+  void show(ItemRef plan) => state = plan;
+
+  void done() => state = null;
 }
 
 /// Supplies the activities that wait for the person's answer. They lead the

@@ -37,6 +37,7 @@ void main() {
 
   Future<void> show(
     WidgetTester tester, {
+    ItemRef? draft,
     ({String name, bool isDark, double scale, Size size})? look,
   }) {
     final demo = DemoDiscoveryRepository(
@@ -47,6 +48,7 @@ void main() {
       tester,
       Scaffold(
         body: MakePlanPage(
+          draft: draft,
           onClose: () => closed++,
           onOpenPlan: opened.add,
           onFinishProfile: () => profiles++,
@@ -358,6 +360,76 @@ void main() {
     await tap(tester, 'Publish');
     expect(maker.sent!.visibility, PlanVisibility.community);
     expect(maker.sent!.community?.id, 'cyclists');
+  });
+
+  group('changing a draft', () {
+    const draft = ItemRef(ItemType.activity, 'plan');
+
+    setUp(() {
+      final startsAt = harnessNow.add(const Duration(days: 3));
+      maker.existing = PlanForm(
+        type: PlanType.activity,
+        clientId: 'client',
+        title: 'Card games',
+        description: 'Bring a deck.',
+        category: 'board-games',
+        area: DemoDiscoveryRepository.homeArea,
+        startsAt: startsAt,
+        endsAt: startsAt.add(const Duration(hours: 2)),
+        capacity: 6,
+      );
+    });
+
+    testWidgets('saves it under its own id', (tester) async {
+      // Another plan waits on the phone, and stays there.
+      store.kept = maker.existing;
+      await show(tester, draft: draft);
+      expect(find.text('Activity, 1 of 4'), findsOneWidget);
+      await write(tester, 0, 'Chess');
+      await tap(tester, 'Next');
+      await tap(tester, 'Next');
+      await tap(tester, 'Decide the place later');
+      await tap(tester, 'See how it looks');
+      await tap(tester, 'Save as draft');
+      expect(maker.calls, ['update plan Chess']);
+      expect(closed, 1);
+      expect(store.kept?.title, 'Card games');
+    });
+
+    testWidgets('asks before changes are lost', (tester) async {
+      await show(tester, draft: draft);
+      await write(tester, 0, 'Chess');
+      await tester.tap(find.bySemanticsLabel('Close'));
+      await tester.pumpAndSettle();
+      await tap(tester, 'Keep editing');
+      expect(closed, 0);
+      await tester.tap(find.bySemanticsLabel('Close'));
+      await tester.pumpAndSettle();
+      await tap(tester, 'Leave');
+      expect(closed, 1);
+      expect(store.kept, isNull);
+      expect(maker.calls, isEmpty);
+    });
+
+    testWidgets('leaves at once without changes', (tester) async {
+      await show(tester, draft: draft);
+      await tester.tap(find.bySemanticsLabel('Close'));
+      await tester.pumpAndSettle();
+      expect(closed, 1);
+    });
+
+    testWidgets('offers another try, and ends the session', (tester) async {
+      maker.answersFailure = const AppException(AppFailure.networkUnavailable);
+      await show(tester, draft: draft);
+      maker.answersFailure = null;
+      await tap(tester, 'Try again');
+      expect(find.text('Activity, 1 of 4'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      maker.answersFailure = const AppException(AppFailure.unauthorized);
+      await show(tester, draft: draft);
+      expect(sessionsEnded, 1);
+    });
   });
 
   for (final look in looks) {

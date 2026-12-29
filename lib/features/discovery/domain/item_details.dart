@@ -111,7 +111,7 @@ final class ActivityDetails extends ItemDetails {
   ItemOffer? offer(DateTime now) {
     if (status == PlanStatus.cancelled) return ItemOffer.cancelled;
     if (status == PlanStatus.completed) return ItemOffer.over;
-    if (isOwn) return null;
+    if (isOwn) return status == PlanStatus.draft ? ItemOffer.publish : null;
     if (role == PlanRole.accepted) return ItemOffer.joinedActivity;
     if (role == PlanRole.pending) return ItemOffer.requestSent;
     if (!item.startsAt.isAfter(now)) return ItemOffer.started;
@@ -165,7 +165,7 @@ final class EventDetails extends ItemDetails {
   ItemOffer? offer(DateTime now) {
     if (status == PlanStatus.cancelled) return ItemOffer.cancelled;
     if (status == PlanStatus.completed) return ItemOffer.over;
-    if (isOwn) return null;
+    if (isOwn) return status == PlanStatus.draft ? ItemOffer.publish : null;
     if (role == PlanRole.registered) return ItemOffer.registered;
     if (!registrationEndsAt.isAfter(now)) return ItemOffer.registrationClosed;
     return isFull ? ItemOffer.full : ItemOffer.register;

@@ -1,7 +1,19 @@
+import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/photo_links.dart';
 
 /// The two kinds of record that count as a plan.
-enum PlanType { activity, event }
+enum PlanType {
+  activity(ItemType.activity),
+  event(ItemType.event);
+
+  const PlanType(this.itemType);
+
+  final ItemType itemType;
+
+  /// Null for things that are no plans.
+  static PlanType? of(ItemType type) =>
+      values.where((plan) => plan.itemType == type).firstOrNull;
+}
 
 /// Where a plan stands. The names are the backend's codes in camel case.
 enum PlanStatus {
@@ -83,6 +95,9 @@ final class OwnPlan {
   /// The group chat of an activity. Null while there is none for the
   /// person.
   final String? conversationId;
+
+  /// Names its page.
+  ItemRef get ref => ItemRef(type.itemType, id);
 
   /// Whether somebody waits for the person: a host who invited them, or
   /// people who want to join.

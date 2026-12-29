@@ -382,6 +382,38 @@ void main() {
     await tap(find.bySemanticsLabel('Close').last);
     expect(planForms.kept?.title, 'Lantern walk');
 
+    // A draft shows in the list, and is changed and deleted from its page.
+    await tap(find.text('Make a plan'));
+    await tap(find.textContaining('Lantern walk'));
+    await tester.enterText(find.byType(TextField).last, 'Bring a light.');
+    await wait(tester, 10);
+    await tap(find.text('Music'));
+    await tap(find.text('Next'));
+    await tap(find.text('Next'));
+    await tester.enterText(find.byType(TextField).first, 'City Park');
+    await wait(tester, 10);
+    await tap(find.text('Next'));
+    await tap(find.text('See how it looks'));
+    await tap(find.text('Save as draft'));
+    expect(planForms.kept, isNull);
+    await tap(find.text('Lantern walk'));
+    await tap(find.text('Edit'));
+    await tester.enterText(find.byType(TextField).first, 'Candle walk');
+    await wait(tester, 10);
+    await tap(find.text('Next'));
+    await tap(find.text('Next'));
+    await tap(find.text('Next'));
+    await tap(find.text('See how it looks'));
+    await tap(find.text('Save as draft'));
+    expect(find.text('Candle walk'), findsOneWidget);
+    await tap(find.text('Delete draft'));
+    await tap(find.text('Delete draft').last);
+    expect(find.text('Candle walk'), findsNothing);
+
+    await tap(find.text('Make a plan'));
+    await tap(find.text('Event'));
+    await tester.enterText(find.byType(TextField).first, 'Lantern walk');
+    await tap(find.bySemanticsLabel('Close').last);
     // Whoever signs in next must not find it.
     unawaited(router.push('/profile'));
     await wait(tester, 20);

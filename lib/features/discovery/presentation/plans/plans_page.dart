@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,8 +51,61 @@ class _PlansPageState extends ConsumerState<PlansPage> with ActionRunner {
   var _type = PlanType.activity;
   var _period = PlanPeriod.current;
 
+  static const _soughtAlignment = 0.3;
+
+  final _scroll = ScrollController();
+
+  /// Stands on the plan that is being looked for.
+  final _soughtKey = GlobalKey();
+  String? _sought;
+
   /// Kinds whose list answered that they are switched off.
   final _switchedOff = <PlanType>{};
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Turns to the list of [plan], and then to the plan once it is there.
+  void _show(ItemRef plan) {
+    setState(() {
+      _type = PlanType.of(plan.type)!;
+      _period = PlanPeriod.current;
+      _sought = plan.id;
+    });
+    ref.read(planToShowProvider.notifier).done();
+  }
+
+  void _seekSoon({bool goesUp = false}) => WidgetsBinding.instance
+      .addPostFrameCallback((_) => _seek(goesUp: goesUp));
+
+  /// Rows are built only near the screen, and drafts come last. So the
+  /// search starts at the end and goes up one screen with each frame.
+  void _seek({required bool goesUp}) {
+    if (!mounted || _sought == null || !_scroll.hasClients) return;
+    final position = _scroll.position;
+    if (!position.hasContentDimensions) return;
+    if (_soughtKey.currentContext case final row?) {
+      _sought = null;
+      Scrollable.ensureVisible(row, alignment: _soughtAlignment);
+      return;
+    }
+    if (goesUp && position.pixels <= position.minScrollExtent) {
+      _sought = null;
+      return;
+    }
+    position.jumpTo(
+      goesUp
+          ? math.max(
+              position.minScrollExtent,
+              position.pixels - position.viewportDimension,
+            )
+          : position.maxScrollExtent,
+    );
+    _seekSoon(goesUp: true);
+  }
 
   @override
   void endSession() => widget.onSessionEnded();
@@ -103,6 +157,14 @@ class _PlansPageState extends ConsumerState<PlansPage> with ActionRunner {
     final query = (type: type, period: _period);
     _listen(query);
     final plans = ref.watch(plansProvider(query));
+    ref.listen(planToShowProvider, (_, plan) {
+      if (plan != null) _show(plan);
+    });
+    if (_sought != null &&
+        !plans.isLoading &&
+        (plans.value?.items.any((plan) => plan.id == _sought) ?? false)) {
+      _seekSoon();
+    }
     // Only activities are answered. A failure leaves this part out; what
     // it holds then stands in the list like every other plan.
     final answers = type == PlanType.activity && _period == PlanPeriod.current
@@ -127,6 +189,7 @@ class _PlansPageState extends ConsumerState<PlansPage> with ActionRunner {
         waiting.isEmpty;
     final isNew = hasNothing && _period == PlanPeriod.current;
     return PagedListPage<OwnPlan>(
+      scrollController: _scroll,
       header: Padding(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.screenEdge,
@@ -169,7 +232,7 @@ class _PlansPageState extends ConsumerState<PlansPage> with ActionRunner {
         ];
       },
       itemBuilder: (context, plan, before) => PlanEntry(
-        key: ValueKey(plan.id),
+        key: plan.id == _sought ? _soughtKey : ValueKey(plan.id),
         plan: plan,
         before: before,
         period: _period,

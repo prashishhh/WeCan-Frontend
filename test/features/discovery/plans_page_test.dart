@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/errors/app_exception.dart';
@@ -12,6 +13,7 @@ import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/domain/plan_repository.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
+import 'package:we_can/features/discovery/presentation/plans/plans_controller.dart';
 import 'package:we_can/features/discovery/presentation/plans/plans_page.dart';
 
 import 'fake_item_repository.dart';
@@ -349,6 +351,26 @@ void main() {
     expect(chat.groupTitle, 'Evening by the water');
     final messages = await chats.messages('group-water');
     expect(messages.messages.single.senderName, 'Nima');
+  });
+
+  testWidgets('brings a draft that was just saved into view', (tester) async {
+    plans.current[PlanType.event] = [
+      for (var day = 1; day <= 20; day++) plan('$day', type: PlanType.event),
+      for (var day = 21; day <= 40; day++)
+        plan(
+          'draft $day',
+          type: PlanType.event,
+          role: PlanRole.organizer,
+          status: PlanStatus.draft,
+          days: day,
+        ),
+    ];
+    await show(tester);
+    ProviderScope.containerOf(tester.element(find.byType(PlansPage)))
+        .read(planToShowProvider.notifier)
+        .show(const ItemRef(ItemType.event, 'draft 24'));
+    await tester.pumpAndSettle();
+    expect(find.text('Plan draft 24').hitTestable(), findsOneWidget);
   });
 
   for (final look in looks) {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/errors/app_exception.dart';
@@ -6,6 +8,7 @@ import 'package:we_can/core/links/external_link_opener.dart';
 import 'package:we_can/core/links/map_app_opener.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/core/time/clock.dart';
+import 'package:we_can/design_system/tokens/app_haptics.dart';
 import 'package:we_can/design_system/tokens/app_motion.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/layout/confirm_sheet.dart';
@@ -16,6 +19,7 @@ import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/item_offer.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/item_repository.dart';
+import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/domain/photo_links.dart';
 import 'package:we_can/features/discovery/presentation/action_runner.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
@@ -25,13 +29,17 @@ import 'package:we_can/features/discovery/presentation/item/answer_sheet.dart';
 import 'package:we_can/features/discovery/presentation/item/apply_sheet.dart';
 import 'package:we_can/features/discovery/presentation/item/item_controller.dart';
 import 'package:we_can/features/discovery/presentation/item/item_header.dart';
+import 'package:we_can/features/discovery/presentation/item/widgets/draft_actions.dart';
 import 'package:we_can/features/discovery/presentation/item/widgets/item_button.dart';
 import 'package:we_can/features/discovery/presentation/item/widgets/item_content.dart';
 import 'package:we_can/features/discovery/presentation/item/widgets/item_layout.dart';
 import 'package:we_can/features/discovery/presentation/item/widgets/item_problem.dart';
 import 'package:we_can/features/discovery/presentation/item/widgets/item_toolbar.dart';
 import 'package:we_can/features/discovery/presentation/lists/item_list_controller.dart';
+import 'package:we_can/features/discovery/presentation/make_plan/make_plan_providers.dart';
+import 'package:we_can/features/discovery/presentation/make_plan/make_plan_words.dart';
 import 'package:we_can/features/discovery/presentation/place_scene/place_picture.dart';
+import 'package:we_can/features/discovery/presentation/plans/plans_controller.dart';
 import 'package:we_can/features/discovery/presentation/safety/safety_sheets.dart';
 import 'package:we_can/features/discovery/presentation/widgets/small_link.dart';
 
@@ -41,6 +49,7 @@ class ItemPage extends ConsumerStatefulWidget {
   const ItemPage({
     required this.itemRef,
     required this.onClose,
+    required this.onEditPlan,
     required this.onFinishProfile,
     required this.onSessionEnded,
     this.preview,
@@ -52,6 +61,9 @@ class ItemPage extends ConsumerStatefulWidget {
   /// The card that was tapped. It is shown while the page loads.
   final DiscoveryItem? preview;
   final VoidCallback onClose;
+
+  /// Opens the questions of the person's own plan.
+  final VoidCallback onEditPlan;
 
   /// Called when taking part needs a finished profile first.
   final VoidCallback onFinishProfile;
@@ -86,6 +98,8 @@ class _ItemPageState extends ConsumerState<ItemPage> with ActionRunner {
 
   Future<void> _press(ItemDetails details, ItemOffer offer) async {
     switch (offer) {
+      case ItemOffer.publish:
+        await _publish();
       case ItemOffer.join || ItemOffer.askToJoin || ItemOffer.register:
         await _change((repository) => repository.join(_item));
       case ItemOffer.connect:
@@ -122,6 +136,56 @@ class _ItemPageState extends ConsumerState<ItemPage> with ActionRunner {
           ItemOffer.cancelled:
         break;
     }
+  }
+
+  /// Lets others see the person's draft.
+  Future<void> _publish() async {
+    final type = PlanType.of(_item.type)!;
+    PlanStatus? status;
+    PlanRefusal? refusal;
+    final worked = await run(() async {
+      try {
+        await _controller.change((_) async {
+          status = await ref.read(planMakerProvider).publish(type, _item.id);
+        });
+      } on AppException catch (error) {
+        refusal = mounted ? planRefusal(error, _strings) : null;
+        if (refusal == null) rethrow;
+      }
+    });
+    if (!worked) return;
+    // The questions say what to do about it, and "Edit" opens them.
+    if (refusal case (:final message, step: _, field: _)) return say(message);
+    unawaited(ref.read(keptPlanProvider).forget(_item.id));
+    unawaited(AppHaptics.success());
+    say(switch ((status, type)) {
+      (PlanStatus.waitingForCheck, _) => _strings.makePlanChecking,
+      (_, PlanType.activity) => _strings.makePlanOn,
+      (_, PlanType.event) => _strings.makePlanEventOn,
+    });
+  }
+
+  Future<void> _deleteDraft() async {
+    final sure = await showConfirmSheet(
+      context,
+      title: _strings.draftDeleteTitle,
+      message: _strings.draftDeleteBody,
+      confirmLabel: _strings.draftDelete,
+      cancelLabel: _strings.draftKeep,
+    );
+    if (!sure || !mounted) return;
+    final deleted = await run(
+      () => ref
+          .read(planMakerProvider)
+          .cancel(PlanType.of(_item.type)!, _item.id),
+    );
+    if (!deleted) return;
+    unawaited(ref.read(keptPlanProvider).forget(_item.id));
+    ref
+      ..invalidate(plansProvider)
+      ..invalidate(homeControllerProvider);
+    say(_strings.draftDeleted);
+    widget.onClose();
   }
 
   Future<void> _answer(ItemDetails details) async {
@@ -321,7 +385,8 @@ class _ItemPageState extends ConsumerState<ItemPage> with ActionRunner {
             : null,
         toolbar: ItemToolbar(
           type: _item.type,
-          isSaved: data?.isSaved,
+          // Nobody saves what is their own.
+          isSaved: details?.isOwn ?? false ? null : data?.isSaved,
           onSave: _toggleSaved,
           onMore: details == null || details.isOwn
               ? null
@@ -345,6 +410,9 @@ class _ItemPageState extends ConsumerState<ItemPage> with ActionRunner {
                     details: details,
                     hasPhoto: photo != null,
                     text: text,
+                    standing: offer == ItemOffer.publish
+                        ? _strings.plansStanding('draft')
+                        : null,
                     onOpenLink: _openLink,
                   ),
                 ),
@@ -355,6 +423,13 @@ class _ItemPageState extends ConsumerState<ItemPage> with ActionRunner {
             children: [
               if (details == null)
                 const ItemLoading()
+              else if (offer == ItemOffer.publish)
+                DraftActions(
+                  isBusy: isBusy,
+                  onPublish: _publish,
+                  onEdit: widget.onEditPlan,
+                  onDelete: _deleteDraft,
+                )
               else if (offer != null)
                 ItemButton(
                   offer: offer,

@@ -2,7 +2,6 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/time/nepal_time.dart';
 import 'package:we_can/design_system/theme/app_panel_colors.dart';
-import 'package:we_can/design_system/tokens/app_radius.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/design_system/widgets/buttons/round_icon_button.dart';
@@ -13,6 +12,7 @@ import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/domain/plan_form.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 import 'package:we_can/features/discovery/presentation/questions/question_layout.dart';
+import 'package:we_can/features/discovery/presentation/widgets/panel_tag.dart';
 
 /// The plan as others will see it, before anybody does.
 class PlanPreview extends StatelessWidget {
@@ -124,22 +124,7 @@ class PlanPreview extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.medium,
-            vertical: AppSpacing.small,
-          ),
-          decoration: BoxDecoration(
-            color: colors.onFeature,
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-          ),
-          child: Text(
-            strings.makePlanPreview,
-            style: AppTypography.subheadline
-                .withWeight(FontWeight.w600)
-                .style(colors.feature),
-          ),
-        ),
+        PanelTag(strings.makePlanPreview),
         const SizedBox(height: AppSpacing.medium),
         MediaQuery.withClampedTextScaling(
           maxScaleFactor: _maxDayScale,

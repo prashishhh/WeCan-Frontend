@@ -2,7 +2,7 @@
 
 The Plans tab and making a plan: the activities and events the person hosts, joined, asked for or was invited to.
 
-**Status:** the page is built with sample data. Connecting it means one class in `data/` that implements `PlanRepository`, and one line in `lib/app/bootstrap.dart`. Making a plan needs `PlanMaker` as well. Hosting is the next part: answering the people who want to join, inviting, editing, the cover of an event, and publishing a draft from its page. Until then "See requests" opens the activity.
+**Status:** the page is built with sample data. Connecting it means one class in `data/` that implements `PlanRepository`, and one line in `lib/app/bootstrap.dart`. Making a plan needs `PlanMaker` as well. Hosting is the next part: answering the people who want to join, inviting, editing and cancelling a published plan, and the cover of an event. Until then "See requests" opens the activity.
 
 ## Where the data comes from
 
@@ -50,6 +50,20 @@ The chat button shows only when the backend names a chat.
 - **Where.** A city or municipality and words. Listed places that fit the words are offered, and `placeId` is only sent for one of them. The phone's position is never asked.
 - **Times** are Nepal's. The form warns when an event that has to be checked starts within 24 hours, and lets the person go on.
 - **Half-finished.** The answers stay in the phone's secure storage (`PlanFormStore`), because they can say where the person will be. They are forgotten once the plan is saved, on signing out and when the session ends.
+
+## A draft
+
+Drafts stand at the end of the list, under "Not published yet". After "Save as draft" the list opens at the new one (`planToShowProvider`).
+
+| Button on its page | Backend route |
+| --- | --- |
+| Publish | `POST /activities/{id}/publish` or `POST /events/{id}/publish` |
+| Edit | The same questions with the draft's answers, then `PUT` |
+| Delete draft | `POST /activities/{id}/cancel` or `POST /events/{id}/cancel`, after a question. The backend leaves such a draft out of every list and deletes it after 30 days |
+
+- `/plans/:type/:id/edit` reads the answers with `PlanMaker.answers`, made from `GET /activities/{id}` or `GET /events/{id}`.
+- Changes to a draft are not kept on the phone. Closing the questions with changes asks first.
+- A half-finished form on the phone about the same draft is forgotten once the draft is published, changed or deleted. Going on from it would undo that.
 
 ## States
 

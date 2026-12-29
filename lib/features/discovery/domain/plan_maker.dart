@@ -36,9 +36,17 @@ abstract interface class PlanMaker {
   /// Saves every answer of [form] in the draft [id].
   Future<void> update(String id, PlanForm form);
 
+  /// The answers of the person's own plan [id], so that they can change
+  /// them.
+  Future<PlanForm> answers(PlanType type, String id);
+
   /// Lets others see it. Returns `waitingForCheck` when staff look at it
   /// first. Publishing again gives the same answer.
   Future<PlanStatus> publish(PlanType type, String id);
+
+  /// Cancels the plan [id], which cannot be undone. A draft is given up this
+  /// way: it leaves every list, and nobody is told.
+  Future<void> cancel(PlanType type, String id);
 }
 
 /// Saves [form], and makes a draft of it when there is none yet. Returns the

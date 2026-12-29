@@ -8,6 +8,7 @@ import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/core/time/nepal_time.dart';
 import 'package:we_can/design_system/tokens/app_haptics.dart';
 import 'package:we_can/design_system/tokens/app_motion.dart';
+import 'package:we_can/design_system/widgets/layout/confirm_sheet.dart';
 import 'package:we_can/design_system/widgets/layout/page_bar.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
@@ -19,6 +20,7 @@ import 'package:we_can/features/discovery/presentation/area/area_picker.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 import 'package:we_can/features/discovery/presentation/home/home_controller.dart';
+import 'package:we_can/features/discovery/presentation/item/item_controller.dart';
 import 'package:we_can/features/discovery/presentation/make_plan/make_plan_providers.dart';
 import 'package:we_can/features/discovery/presentation/make_plan/make_plan_words.dart';
 import 'package:we_can/features/discovery/presentation/make_plan/widgets/kind_step.dart';
@@ -37,17 +39,22 @@ import 'package:we_can/features/registration/domain/idempotency_key.dart';
 /// a look at what others will see.
 ///
 /// Nothing is sent before the last page. Until then the answers stay on the
-/// phone, also when the app closes.
+/// phone, also when the app closes. A [draft] that is being changed is kept
+/// by the backend already, so leaving asks first instead.
 class MakePlanPage extends ConsumerStatefulWidget {
   const MakePlanPage({
     required this.onClose,
     required this.onOpenPlan,
     required this.onFinishProfile,
     required this.onSessionEnded,
+    this.draft,
     super.key,
   });
 
   final VoidCallback onClose;
+
+  /// The person's own draft to change. Null makes a new plan.
+  final ItemRef? draft;
 
   /// Opens the page of the new plan in place of this one.
   final ValueChanged<ItemRef> onOpenPlan;
@@ -91,7 +98,14 @@ class _MakePlanPageState extends ConsumerState<MakePlanPage> with ActionRunner {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onHide: _keep);
-    unawaited(_readUnfinished());
+    if (widget.draft case final draft?) {
+      ref.listenManual(planAnswersProvider(draft), (_, next) {
+        if (next.value case final form? when _form == null) _take(form);
+        _endWhenAsked(next);
+      });
+    } else {
+      unawaited(_readUnfinished());
+    }
   }
 
   @override
@@ -101,6 +115,12 @@ class _MakePlanPageState extends ConsumerState<MakePlanPage> with ActionRunner {
       text.dispose();
     }
     super.dispose();
+  }
+
+  void _endWhenAsked(AsyncValue<Object?> state) {
+    if (state.error case AppException(failure: AppFailure.unauthorized)) {
+      widget.onSessionEnded();
+    }
   }
 
   @override
@@ -120,11 +140,15 @@ class _MakePlanPageState extends ConsumerState<MakePlanPage> with ActionRunner {
   /// Writes the answers to the phone.
   void _keep() {
     final form = _form;
-    if (form == null || form.isEmpty || _stage == _Stage.done) return;
+    if (widget.draft != null || form == null || form.isEmpty) return;
+    if (_stage == _Stage.done) return;
     unawaited(ref.read(planFormStoreProvider)?.save(form));
   }
 
-  void _forget() => unawaited(ref.read(planFormStoreProvider)?.clear());
+  void _forget() => unawaited(switch (widget.draft) {
+    final draft? => ref.read(keptPlanProvider).forget(draft.id),
+    null => ref.read(planFormStoreProvider)?.clear(),
+  });
 
   void _begin(PlanType type) {
     final tomorrow = ref.read(todayProvider).add(const Duration(days: 1));
@@ -176,7 +200,18 @@ class _MakePlanPageState extends ConsumerState<MakePlanPage> with ActionRunner {
     _keep();
   }
 
-  void _close() {
+  Future<void> _close() async {
+    if (widget.draft != null && _form!.isChanged) {
+      final strings = AppLocalizations.of(context);
+      final sure = await showConfirmSheet(
+        context,
+        title: strings.makePlanLeaveTitle,
+        message: strings.makePlanLeaveBody,
+        confirmLabel: strings.makePlanLeave,
+        cancelLabel: strings.makePlanStay,
+      );
+      if (!sure || !mounted) return;
+    }
     _keep();
     widget.onClose();
   }
@@ -189,7 +224,7 @@ class _MakePlanPageState extends ConsumerState<MakePlanPage> with ActionRunner {
       case _Stage.preview:
         _goTo(_Stage.questions);
       case _Stage.questions when _step == PlanStep.what:
-        _close();
+        unawaited(_close());
       case _Stage.questions:
         _goTo(_Stage.questions, PlanStep.values[_step.index - 1]);
     }
@@ -238,6 +273,14 @@ class _MakePlanPageState extends ConsumerState<MakePlanPage> with ActionRunner {
     ref
       ..invalidate(plansProvider)
       ..invalidate(homeControllerProvider);
+    if (widget.draft case final draft?) {
+      ref.invalidate(itemControllerProvider(draft));
+    } else if (!publish) {
+      final saved = _form!;
+      ref
+          .read(planToShowProvider.notifier)
+          .show(ItemRef(saved.type.itemType, saved.savedId!));
+    }
     if (!publish) {
       say(AppLocalizations.of(context).makePlanSaved);
       widget.onClose();
@@ -281,11 +324,7 @@ class _MakePlanPageState extends ConsumerState<MakePlanPage> with ActionRunner {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(planAllowancesProvider, (_, next) {
-      if (next.error case AppException(failure: AppFailure.unauthorized)) {
-        widget.onSessionEnded();
-      }
-    });
+    ref.listen(planAllowancesProvider, (_, next) => _endWhenAsked(next));
     final allowances = ref.watch(planAllowancesProvider);
     return PopScope(
       canPop: _stage == _Stage.kind || _stage == _Stage.done,
@@ -297,7 +336,13 @@ class _MakePlanPageState extends ConsumerState<MakePlanPage> with ActionRunner {
         child: KeyedSubtree(
           key: ValueKey((_stage, _step)),
           child: switch (_stage) {
-            _Stage.kind => _kind(allowances),
+            _Stage.kind => switch (widget.draft) {
+              final draft? => _waiting(
+                ref.watch(planAnswersProvider(draft)),
+                onRetry: () => ref.invalidate(planAnswersProvider(draft)),
+              ),
+              null => _kind(allowances),
+            },
             _Stage.questions => _question(_form!, allowances.value),
             _Stage.preview => _preview(_form!),
             _Stage.done => _done(_form!, _status!),
@@ -312,7 +357,12 @@ class _MakePlanPageState extends ConsumerState<MakePlanPage> with ActionRunner {
 
   Widget _kind(AsyncValue<PlanAllowances> allowances) {
     final known = allowances.value;
-    if (known == null) return _withoutAllowances(allowances);
+    if (known == null) {
+      return _waiting(
+        allowances,
+        onRetry: () => ref.invalidate(planAllowancesProvider),
+      );
+    }
     return KindStep(
       allowances: known,
       unfinished: switch (_unfinished) {
@@ -438,16 +488,12 @@ class _MakePlanPageState extends ConsumerState<MakePlanPage> with ActionRunner {
     status: status,
     isSoon:
         form.startsAt.difference(ref.watch(currentTimeProvider)) < _checkTakes,
-    onSee: () => widget.onOpenPlan(
-      ItemRef(switch (form.type) {
-        PlanType.activity => ItemType.activity,
-        PlanType.event => ItemType.event,
-      }, form.savedId!),
-    ),
+    onSee: () => widget.onOpenPlan(ItemRef(form.type.itemType, form.savedId!)),
     onClose: widget.onClose,
   );
 
-  Widget _withoutAllowances(AsyncValue<PlanAllowances> state) {
+  /// What stands here before the page knows enough to ask anything.
+  Widget _waiting(AsyncValue<Object?> state, {required VoidCallback onRetry}) {
     final strings = AppLocalizations.of(context);
     return Scaffold(
       body: SafeArea(
@@ -459,7 +505,7 @@ class _MakePlanPageState extends ConsumerState<MakePlanPage> with ActionRunner {
                   ? SingleChildScrollView(
                       child: LoadProblem(
                         error: state.error,
-                        onRetry: () => ref.invalidate(planAllowancesProvider),
+                        onRetry: onRetry,
                         onFinishProfile: widget.onFinishProfile,
                       ),
                     )

@@ -14,7 +14,9 @@ class SmallLink extends StatelessWidget {
   });
 
   final String label;
-  final VoidCallback onTap;
+
+  /// Null while it cannot be used.
+  final VoidCallback? onTap;
 
   /// Whether it stands on the navy panel, or else on the plain page.
   final bool onPanel;

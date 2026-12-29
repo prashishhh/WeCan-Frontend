@@ -319,6 +319,10 @@ GoRouter createAppRouter({
                 ? state.extra! as DiscoveryItem
                 : null,
             onClose: () => _back(context, RouteNames.home),
+            onEditPlan: () => context.pushNamed(
+              RouteNames.editPlan,
+              pathParameters: state.pathParameters,
+            ),
             onFinishProfile: () =>
                 _openFromHome(context, const FinishProfileDestination()),
             onSessionEnded: () => _endSession(context),
@@ -394,6 +398,26 @@ GoRouter createAppRouter({
           ),
         ),
       ),
+      GoRoute(
+        path: RoutePaths.editPlan,
+        name: RouteNames.editPlan,
+        redirect: (context, state) =>
+            PlanType.of(_itemRef(state)?.type ?? ItemType.person) == null
+            ? RoutePaths.home
+            : null,
+        pageBuilder: (context, state) => MaterialPage(
+          key: state.pageKey,
+          fullscreenDialog: true,
+          child: MakePlanPage(
+            draft: _itemRef(state),
+            onClose: () => _back(context, RouteNames.home),
+            // The page of the plan lies under this one.
+            onOpenPlan: (_) => _back(context, RouteNames.home),
+            onFinishProfile: () => _finishProfile(context),
+            onSessionEnded: () => _endSession(context),
+          ),
+        ),
+      ),
       ..._nowRoutes,
       if (kDebugMode)
         GoRoute(
@@ -460,13 +484,7 @@ void _openFromHome(BuildContext context, HomeDestination destination) {
     case ItemDestination(:final item):
       _openItem(context, ItemRef.of(item), preview: item);
     case PlanDestination(:final plan):
-      _openItem(
-        context,
-        ItemRef(switch (plan.type) {
-          PlanType.activity => ItemType.activity,
-          PlanType.event => ItemType.event,
-        }, plan.id),
-      );
+      _openItem(context, plan.ref);
     case OwnEntryDestination(:final entry):
       _openItem(context, entry.ref);
     case RefDestination(:final ref):

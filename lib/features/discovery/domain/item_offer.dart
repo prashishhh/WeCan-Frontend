@@ -1,5 +1,7 @@
 /// What the button on the page of one thing offers or says.
 enum ItemOffer {
+  /// Letting others see the person's own draft.
+  publish,
   join,
   askToJoin,
   register,
