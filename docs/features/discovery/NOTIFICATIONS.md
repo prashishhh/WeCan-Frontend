@@ -27,14 +27,14 @@ What happened while the person was away, the newest first, in the groups Today, 
 | Photo | The [profile](PROFILE.md); after a yes it asks whether others may see it |
 | New name | [Name and username](../users/NAMES.md) |
 | Message | The [chat](CHAT.md), by its `subjectId` |
-| Warning, removed content | Pages still to come |
+| Warning, removed content | [From our team](../settings/SETTINGS.md), by its `subjectId` |
 | `report_reviewed` | None |
 
 `subject` is null when the person may not open the page now. The sentence then names no title ("An activity was cancelled."), also when one was shown before, and a tap only marks it as read.
 
 For `community_replied`, `subjectId` is the post and `subject` its community. A tap opens the [post](COMMUNITIES.md). `community_requested` opens the requests of that community.
 
-Settings and quiet hours exist in the backend (`/notifications/settings`, `/notifications/quiet-hours`). Their page comes with the settings, and alerts on the phone come later.
+Which alerts reach the phone, and when none should, is chosen in the [settings](../settings/SETTINGS.md). Alerts on the phone themselves come later.
 
 ## Where things are
 

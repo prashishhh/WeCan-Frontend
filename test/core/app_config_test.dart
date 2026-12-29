@@ -26,6 +26,7 @@ void main() {
       apiBaseUrl: 'https://api.we-can.test/v1',
       privacyPolicyUrl: _legal.privacy,
       termsOfServiceUrl: _legal.terms,
+      supportEmail: 'help@we-can.test',
     );
     expect(config.apiBaseUrl.toString(), 'https://api.we-can.test/v1/');
   });
@@ -94,6 +95,30 @@ void main() {
     );
   });
 
+  test('the support address must be real outside development', () {
+    expect(AppConfig.fromValues().supportEmail, endsWith('.invalid'));
+    for (final address in [
+      '',
+      'help',
+      'help@example.com',
+      'support@wecan.example.invalid',
+      'help@we-can.test?subject=hi',
+      'help@we-can.test,other@we-can.test',
+    ]) {
+      expect(
+        () => AppConfig.fromValues(
+          environment: 'production',
+          apiBaseUrl: 'https://api.we-can.test',
+          privacyPolicyUrl: _legal.privacy,
+          termsOfServiceUrl: _legal.terms,
+          supportEmail: address,
+        ),
+        throwsFormatException,
+        reason: address,
+      );
+    }
+  });
+
   test('legal pages must be HTTPS without credentials', () {
     for (final url in [
       'http://we-can.test/privacy',
@@ -108,6 +133,7 @@ void main() {
           apiBaseUrl: 'https://api.we-can.test',
           privacyPolicyUrl: url,
           termsOfServiceUrl: _legal.terms,
+          supportEmail: 'help@we-can.test',
         ),
         throwsFormatException,
         reason: url,

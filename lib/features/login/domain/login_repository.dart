@@ -1,4 +1,5 @@
 import 'package:we_can/features/login/domain/account.dart';
+import 'package:we_can/features/login/domain/identity_check.dart';
 import 'package:we_can/features/registration/domain/identity_provider.dart';
 
 /// Signs the person in and out and keeps their session.
@@ -18,6 +19,14 @@ abstract interface class LoginRepository {
   /// [provider] is the Apple or Google button that led here, if any. The
   /// page then opens that provider straight away, without a second tap.
   Future<void> signIn({String? loginHint, IdentityProvider? provider});
+
+  /// Asks the signed-in person to sign in once more, before a step that
+  /// needs a fresh sign-in. The new session takes the place of the old one,
+  /// so the phone does not count twice.
+  ///
+  /// Signing in to another account changes nothing: the step was meant for
+  /// this one.
+  Future<IdentityCheck> confirmIdentity();
 
   /// Whether a session is stored on this device. It may still have ended
   /// on the server; [currentAccount] finds out.

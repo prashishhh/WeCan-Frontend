@@ -11,6 +11,7 @@ import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/layout/feature_words.dart';
 import 'package:we_can/design_system/widgets/layout/page_inset.dart';
 import 'package:we_can/design_system/widgets/layout/sheet_page.dart';
+import 'package:we_can/design_system/widgets/layout/titled_text.dart';
 import 'package:we_can/design_system/widgets/media/app_icon.dart';
 import 'package:we_can/features/discovery/domain/profile_step.dart';
 import 'package:we_can/features/discovery/presentation/action_runner.dart';
@@ -241,8 +242,7 @@ class _FinishProfilePageState extends ConsumerState<FinishProfilePage>
     child: Column(
       spacing: AppSpacing.mediumLarge,
       children: [
-        for (final (title, body) in all)
-          ProfileParagraph(title: title, body: body),
+        for (final (title, body) in all) TitledText(title: title, body: body),
       ],
     ),
   );

@@ -3698,5 +3698,391 @@
   "communitiesAllYours": "You are in every community here.",
   "communitiesOffline": "Your communities appear when you are connected again.",
   "communityPlansOffline": "The plans appear when you are connected again.",
-  "communityPlanEvent": "Event"
+  "communityPlanEvent": "Event",
+  "identityTitle": "Is it you?",
+  "identityBody": "Sign in once more, so nobody else can do this with your phone.",
+  "identityOther": "That was another account. Sign in with this one.",
+  "identityFailed": "Signing in did not work. Try again.",
+  "settingsNotSaved": "That was not saved. Try again.",
+  "settingsTitle": "Settings",
+  "settingsAlerts": "Alerts",
+  "settingsAlertsHint": "What reaches your phone",
+  "settingsOn": "On",
+  "settingsOff": "Off",
+  "settingsOnSilent": "On, silent from {time}",
+  "@settingsOnSilent": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPrivacy": "Privacy",
+  "settingsPrivacyHint": "Who can find you",
+  "settingsVisible": "People can find you",
+  "settingsHidden": "You are hidden",
+  "settingsSignIn": "Sign-in",
+  "settingsSignInHint": "Your password and devices",
+  "settingsHelp": "Help",
+  "settingsHelpHint": "Emergency numbers, contact us",
+  "settingsLeave": "Leave",
+  "settingsLeaveHint": "Sign out, take a break, delete account",
+  "alertsHint": "What should reach your phone?",
+  "alertGroup": "{group, select, messages{Messages} requests{Requests} invitations{Invitations} answers{Answers to you} changes{Changes to plans} other{Reminders}}",
+  "@alertGroup": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "quietTitle": "Quiet hours",
+  "quietFromUntil": "{from} to {until}",
+  "@quietFromUntil": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "quietSwitch": "Keep my phone silent",
+  "quietOffBody": "Alerts wait until the morning. In the app you see everything as always.",
+  "quietFrom": "From",
+  "quietUntil": "Until",
+  "quietThrough": "News about a plan in the next 12 hours, or about someone you are meeting now, still comes through.",
+  "quietFromTitle": "Silent from",
+  "quietUntilTitle": "Silent until",
+  "quietSame": "Choose two different times.",
+  "privacyVisibleBody": "They see your profile, never your number, email or where you are.",
+  "privacyHiddenBody": "Your connections and chats stay.",
+  "privacyHide": "Hide",
+  "privacyShow": "Show",
+  "blockedTitle": "Blocked people",
+  "blockedNobody": "Nobody",
+  "blockedAndMore": "{name} and {count} more",
+  "@blockedAndMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "blockedLine": "You do not see or contact each other. They are not told.",
+  "blockedUnblock": "Unblock",
+  "blockedUnblockTitle": "Unblock {name}?",
+  "@blockedUnblockTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blockedUnblockBody": "You can find each other again. Your old connection and chat do not come back.",
+  "blockedKeep": "Keep blocked",
+  "blockedDone": "{name} is unblocked",
+  "@blockedDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blockedEmpty": "Nobody blocked",
+  "blockedEmptyBody": "To block someone, open their profile and press the three dots.",
+  "blockedShow": "See the list",
+  "wayPassword": "Password",
+  "wayNotSet": "Not set",
+  "wayChange": "Change",
+  "wayAdd": "Add",
+  "wayRemove": "Remove",
+  "wayProvider": "{provider, select, apple{Apple} other{Google}}",
+  "@wayProvider": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "waysTwo": "{first} and {second}",
+  "@waysTwo": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "waysThree": "{first}, {second} and {third}",
+  "@waysThree": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "third": {
+        "type": "String"
+      }
+    }
+  },
+  "wayChangeTitle": "Change your password?",
+  "wayChangeBody": "We send you a code. Afterwards you sign in again on every device.",
+  "waySendCode": "Send the code",
+  "wayRemoveTitle": "Remove {provider}?",
+  "@wayRemoveTitle": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "wayRemovePassword": "From then on you sign in with your password.",
+  "wayRemoveOther": "From then on you sign in with {provider}.",
+  "@wayRemoveOther": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "wayRemoveAction": "Remove {provider}",
+  "@wayRemoveAction": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "wayKeep": "Keep it",
+  "wayRemoved": "{provider} is removed",
+  "@wayRemoved": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "wayOnlyTitle": "Add a password first",
+  "wayOnlyBody": "{provider} is your only way to sign in.",
+  "@wayOnlyBody": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "wayAddPassword": "Add a password",
+  "passwordAddRule": "15 characters or more. A few words are easy to remember.",
+  "passwordTooLong": "That is too long. Use up to 128 characters.",
+  "passwordAdded": "You can now sign in with your password",
+  "passwordAlreadySet": "Your account has a password already.",
+  "passwordNeedsContact": "Your account has no email address or number to sign in with, so it cannot have a password.",
+  "wordShow": "Show",
+  "wordHide": "Hide",
+  "devicesTitle": "Your devices",
+  "deviceThis": "This {device}",
+  "@deviceThis": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceThisOther": "This device",
+  "devicesMore": "{device} and {count} more",
+  "@devicesMore": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deviceSignedIn": "Signed in {date}",
+  "@deviceSignedIn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceUsedToday": "Last used today",
+  "deviceUsedYesterday": "Last used yesterday",
+  "deviceUsedOn": "Last used {date}",
+  "@deviceUsedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesSignOutOthers": "Sign out everywhere else",
+  "devicesSignOutOthersTitle": "Sign out everywhere else?",
+  "devicesSignOutOthersBody": "Only this device stays signed in.",
+  "deviceSignOutTitle": "Sign out the {device}?",
+  "@deviceSignOutTitle": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceSignOutBody": "Do you not know it? Change your password too.",
+  "deviceSignedOut": "The {device} is signed out",
+  "@deviceSignedOut": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesSignedOut": "Every other device is signed out",
+  "devicesAlone": "You are signed in nowhere else.",
+  "helpDanger": "In danger?",
+  "helpCall": "Call {number}",
+  "@helpCall": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "helpDangerBody": "That is the police. WeCan is not an emergency service.",
+  "helpCallPolice": "Call the police",
+  "helpCallAction": "Call",
+  "helpOther": "Other helplines",
+  "helplinesTitle": "Helplines",
+  "helplinesBody": "They are not part of WeCan.",
+  "helpline": "{line, select, police{Police} child{Child helpline} other{Suicide prevention}}",
+  "@helpline": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "helpDial": "Dial {number} in your phone app.",
+  "@helpDial": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "helpWrite": "Write to us",
+  "helpWriteTo": "Write to {address}.",
+  "@helpWriteTo": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "helpMeeting": "Meeting someone new",
+  "helpMeet1": "Meet where people are",
+  "helpMeet1Body": "A café, a park, a busy street.",
+  "helpMeet2": "Tell a friend",
+  "helpMeet2Body": "Say who, where and until when.",
+  "helpMeet3": "Keep your own way home",
+  "helpMeet3Body": "You can leave at any time.",
+  "helpMeet4": "Never send money",
+  "helpMeet4Body": "Report anyone who asks for it.",
+  "helpReport": "How to report",
+  "helpReport1": "Press the three dots",
+  "helpReport1Body": "On a profile, a plan, a community or a place.",
+  "helpReport2": "Press and hold a message",
+  "helpReport2Body": "Only that message is sent to us.",
+  "helpReport3": "Our team reads it",
+  "helpReport3Body": "The other person never learns it was you.",
+  "noticeWarning": "A warning",
+  "noticeForYou": "for you",
+  "noticeRemoved": "We removed",
+  "noticeRemovedWhat": "{what, select, profile{your text} connectionRequest{your note} message{your message} photo{your photo} nowSession{your words} nowInvitation{your note} activity{your activity} event{your event} community{your community} communityPost{your post} communityReply{your reply} opportunity{your offer} opportunityApplication{your note} other{something}}",
+  "@noticeRemovedWhat": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeDecided": "Our team decided this on {date}.",
+  "@noticeDecided": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeWarningBody": "Something you did broke this rule. Your account works as before.",
+  "noticeRemovedBody": "It broke this rule, so nobody can see it any more.",
+  "noticeOurRules": "Our rules",
+  "noticeReadRules": "Read the rules",
+  "noticeTitle": "From our team",
+  "leaveSignOutBody": "Come back any time.",
+  "leaveBreak": "Take a break",
+  "leaveBreakBody": "Nobody sees you until you return.",
+  "leaveDelete": "Delete account",
+  "leaveDeleteBody": "Gone for good after 30 days.",
+  "breakHidden": "Nobody sees you",
+  "breakHiddenBody": "You are signed out everywhere.",
+  "breakPlans": "Your plans are cancelled",
+  "breakPlansBody": "The people in them are told. A community you own goes to an admin, or closes.",
+  "breakKeeps": "Nothing is deleted",
+  "breakKeepsBody": "Sign in again to return. Then show your profile when you are ready.",
+  "breakFailed": "Your break did not start. Try again.",
+  "breakSeeYou": "See you",
+  "breakSoon": "soon",
+  "breakNow": "Nobody sees you now.",
+  "breakReturn": "Sign in whenever you want to come back.",
+  "deleteToday": "Today",
+  "deleteTodayBody": "You disappear for others, and your plans are cancelled. A community you own goes to an admin, or closes.",
+  "deleteOn": "On {date}",
+  "@deleteOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteOnBody": "Your profile, photos, messages and posts are deleted for good.",
+  "deleteUntil": "Until then",
+  "deleteUntilBody": "Sign in to keep your account.",
+  "deleteKeep": "What we have to keep",
+  "deleteKeepBody": "Reports to our safety team: the text for 12 months, and that there was one for two years after it is closed.\n\nYour username stays locked for 90 days, so nobody can pretend to be you.",
+  "deleteAction": "Delete my account",
+  "deleteBreakInstead": "Take a break instead",
+  "deleteSure": "Delete your account?",
+  "deleteSureBody": "You are signed out now. On {date} everything is gone for good.",
+  "@deleteSureBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteNo": "Keep it",
+  "deleteFailed": "Your account was not deleted. Try again.",
+  "deletedGoodbye": "Goodbye,",
+  "deletedForNow": "for now",
+  "deletedOn": "Your account is deleted on {date}.",
+  "@deletedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deletedKeep": "Changed your mind? Sign in before then and choose “Keep my account”.",
+  "deletedApple": "If not, one step is left. In your iPhone settings press your name, Sign-In & Security, Sign in with Apple, WeCan, and stop using it."
 }

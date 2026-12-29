@@ -55,6 +55,7 @@ class AskPage extends StatelessWidget {
     this.step,
     this.later,
     this.buttonLabel,
+    this.isDanger = false,
     this.isBusy = false,
     this.onDone,
     this.note,
@@ -85,6 +86,9 @@ class AskPage extends StatelessWidget {
 
   /// Null leaves the button out.
   final String? buttonLabel;
+
+  /// Whether the button takes something away for good.
+  final bool isDanger;
   final bool isBusy;
 
   /// Null while the answer cannot be taken.
@@ -198,6 +202,9 @@ class AskPage extends StatelessWidget {
                       if (buttonLabel != null)
                         WeCanButton(
                           label: buttonLabel,
+                          kind: isDanger
+                              ? WeCanButtonKind.danger
+                              : WeCanButtonKind.primary,
                           loading: isBusy,
                           onPressed: onDone,
                         ),

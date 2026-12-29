@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:we_can/core/time/clock.dart';
 import 'package:we_can/core/time/nepal_time.dart';
+import 'package:we_can/features/discovery/domain/alert_repository.dart';
+import 'package:we_can/features/discovery/domain/block_list_repository.dart';
 import 'package:we_can/features/discovery/domain/chat_repository.dart';
 import 'package:we_can/features/discovery/domain/community_maker.dart';
 import 'package:we_can/features/discovery/domain/community_people.dart';
@@ -11,6 +13,7 @@ import 'package:we_can/features/discovery/domain/connection_repository.dart';
 import 'package:we_can/features/discovery/domain/discovery_repository.dart';
 import 'package:we_can/features/discovery/domain/item_repository.dart';
 import 'package:we_can/features/discovery/domain/list_repository.dart';
+import 'package:we_can/features/discovery/domain/notice_repository.dart';
 import 'package:we_can/features/discovery/domain/notification_repository.dart';
 import 'package:we_can/features/discovery/domain/now_repository.dart';
 import 'package:we_can/features/discovery/domain/people_repository.dart';
@@ -125,6 +128,22 @@ final savedRepositoryProvider = Provider<SavedRepository>(
 final notificationRepositoryProvider = Provider<NotificationRepository>(
   (ref) =>
       throw StateError('NotificationRepository must be supplied by the app.'),
+);
+
+/// Supplies which alerts reach the phone. Supplied together with
+/// [discoveryRepositoryProvider], like the two after it.
+final alertRepositoryProvider = Provider<AlertRepository>(
+  (ref) => throw StateError('AlertRepository must be supplied by the app.'),
+);
+
+/// Supplies the people the person blocked.
+final blockListRepositoryProvider = Provider<BlockListRepository>(
+  (ref) => throw StateError('BlockListRepository must be supplied by the app.'),
+);
+
+/// Supplies what the team decided about the person.
+final noticeRepositoryProvider = Provider<NoticeRepository>(
+  (ref) => throw StateError('NoticeRepository must be supplied by the app.'),
 );
 
 /// Supplies the search. Supplied together with

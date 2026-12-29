@@ -37,6 +37,11 @@ final class ShowPart extends ProfilePart {
   const ShowPart();
 }
 
+/// Everything about the account and the app.
+final class SettingsPart extends ProfilePart {
+  const SettingsPart();
+}
+
 /// A picture the person chose on their phone, before it is sent.
 final class ChosenPhoto {
   const ChosenPhoto(this.path, {this.replaces});

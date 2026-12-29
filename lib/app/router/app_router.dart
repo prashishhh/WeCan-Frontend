@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/app/router/route_names.dart';
+import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/preview/style_guide_screen.dart';
 import 'package:we_can/design_system/tokens/app_motion.dart';
@@ -18,6 +19,8 @@ import 'package:we_can/features/discovery/domain/now_people.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/domain/plan_form.dart';
 import 'package:we_can/features/discovery/domain/plan_people.dart';
+import 'package:we_can/features/discovery/presentation/alerts/alerts_page.dart';
+import 'package:we_can/features/discovery/presentation/alerts/quiet_hours_page.dart';
 import 'package:we_can/features/discovery/presentation/chat/chat_page.dart';
 import 'package:we_can/features/discovery/presentation/community/about_page.dart';
 import 'package:we_can/features/discovery/presentation/community/community_page.dart';
@@ -39,6 +42,7 @@ import 'package:we_can/features/discovery/presentation/make_community/community_
 import 'package:we_can/features/discovery/presentation/make_community/edit_community_page.dart';
 import 'package:we_can/features/discovery/presentation/make_community/make_community_page.dart';
 import 'package:we_can/features/discovery/presentation/make_plan/make_plan_page.dart';
+import 'package:we_can/features/discovery/presentation/notices/notice_page.dart';
 import 'package:we_can/features/discovery/presentation/notifications/notifications_page.dart';
 import 'package:we_can/features/discovery/presentation/now/free_person_page.dart';
 import 'package:we_can/features/discovery/presentation/now/now_page.dart';
@@ -53,6 +57,8 @@ import 'package:we_can/features/discovery/presentation/people/requests/connectio
 import 'package:we_can/features/discovery/presentation/plan/plan_page.dart';
 import 'package:we_can/features/discovery/presentation/plan_people/invite_page.dart';
 import 'package:we_can/features/discovery/presentation/plan_people/plan_people_page.dart';
+import 'package:we_can/features/discovery/presentation/privacy/blocked_page.dart';
+import 'package:we_can/features/discovery/presentation/privacy/privacy_page.dart';
 import 'package:we_can/features/discovery/presentation/profile/edit_profile_page.dart';
 import 'package:we_can/features/discovery/presentation/profile/finish_profile_page.dart';
 import 'package:we_can/features/discovery/presentation/profile/photos_page.dart';
@@ -65,7 +71,11 @@ import 'package:we_can/features/discovery/presentation/saved/saved_page.dart';
 import 'package:we_can/features/discovery/presentation/search/search_list_page.dart';
 import 'package:we_can/features/discovery/presentation/search/search_page.dart';
 import 'package:we_can/features/discovery/presentation/shell/home_shell.dart';
+import 'package:we_can/features/login/domain/identity_check.dart';
+import 'package:we_can/features/login/presentation/devices/devices_page.dart';
 import 'package:we_can/features/login/presentation/login_providers.dart';
+import 'package:we_can/features/login/presentation/methods/add_password_page.dart';
+import 'package:we_can/features/login/presentation/methods/sign_in_methods_page.dart';
 import 'package:we_can/features/login/presentation/reset/new_password_screen.dart';
 import 'package:we_can/features/login/presentation/reset/reset_code_screen.dart';
 import 'package:we_can/features/login/presentation/reset/reset_start_screen.dart';
@@ -84,7 +94,17 @@ import 'package:we_can/features/registration/presentation/start/start_registrati
 import 'package:we_can/features/registration/presentation/username/choose_username_screen.dart';
 import 'package:we_can/features/registration/presentation/verify/verify_code_args.dart';
 import 'package:we_can/features/registration/presentation/verify/verify_code_screen.dart';
+import 'package:we_can/features/settings/presentation/help/help_page.dart';
+import 'package:we_can/features/settings/presentation/help/helplines_page.dart';
+import 'package:we_can/features/settings/presentation/help/meeting_page.dart';
+import 'package:we_can/features/settings/presentation/help/reporting_page.dart';
+import 'package:we_can/features/settings/presentation/leave/leave_page.dart';
+import 'package:we_can/features/settings/presentation/settings_page.dart';
+import 'package:we_can/features/users/domain/account_deletion.dart';
 import 'package:we_can/features/users/domain/account_names.dart';
+import 'package:we_can/features/users/presentation/leaving/delete_account_page.dart';
+import 'package:we_can/features/users/presentation/leaving/farewell_page.dart';
+import 'package:we_can/features/users/presentation/leaving/take_break_page.dart';
 import 'package:we_can/features/users/presentation/names/change_name_page.dart';
 import 'package:we_can/features/users/presentation/names/change_username_page.dart';
 import 'package:we_can/features/users/presentation/names/name_kind.dart';
@@ -349,16 +369,13 @@ GoRouter createAppRouter({
                   photoWasApproved: state.extra == _photoApproved,
                   onOpen: (part) => _openProfilePart(context, part),
                   onUsePhoto: (photo) => _usePhoto(context, photo),
-                  onSignOut: () async {
-                    await ref.read(loginRepositoryProvider).signOut();
-                    if (context.mounted) _leaveSignedOut(context);
-                  },
                   onBack: () => _back(context, RouteNames.home),
                   onSessionEnded: () => _endSession(context),
                 ),
         ),
       ),
       ..._profileRoutes,
+      ..._settingsRoutes,
       GoRoute(
         path: RoutePaths.item,
         name: RouteNames.item,
@@ -588,8 +605,8 @@ void _openFromHome(BuildContext context, HomeDestination destination) {
       context.pushNamed(RouteNames.connected, extra: destination);
     case ChatDestination(:final conversationId):
       _openChat(context, conversationId);
-    case NoticeDestination():
-      _showMessage(context, AppLocalizations.of(context).comingSoonBody);
+    case NoticeDestination(:final noticeId):
+      context.pushNamed(RouteNames.notice, pathParameters: {'id': noticeId});
   }
 }
 
@@ -1018,6 +1035,8 @@ void _openProfilePart(BuildContext context, ProfilePart part) {
       context.pushNamed(RouteNames.finishProfile);
     case ShowPart():
       context.pushNamed(RouteNames.showProfile);
+    case SettingsPart():
+      context.pushNamed(RouteNames.settings);
   }
 }
 
@@ -1139,6 +1158,239 @@ final _profileRoutes = [
     },
   ),
 ];
+
+/// The settings and everything behind them.
+final _settingsRoutes = [
+  _settingsPage(
+    RoutePaths.settings,
+    RouteNames.settings,
+    (context, state) => SettingsPage(
+      onOpen: (group) => context.pushNamed(switch (group) {
+        SettingsGroup.alerts => RouteNames.alerts,
+        SettingsGroup.privacy => RouteNames.privacy,
+        SettingsGroup.signIn => RouteNames.signInMethods,
+        SettingsGroup.help => RouteNames.help,
+        SettingsGroup.leave => RouteNames.leave,
+      }),
+      onBack: () => _back(context, RouteNames.profile),
+    ),
+  ),
+  _settingsPage(
+    RoutePaths.alerts,
+    RouteNames.alerts,
+    (context, state) => AlertsPage(
+      onQuietHours: () => context.pushNamed(RouteNames.quietHours),
+      onBack: () => _back(context, RouteNames.settings),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _settingsPage(
+    RoutePaths.quietHours,
+    RouteNames.quietHours,
+    (context, state) => QuietHoursPage(
+      onBack: () => _back(context, RouteNames.alerts),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _settingsPage(
+    RoutePaths.privacy,
+    RouteNames.privacy,
+    (context, state) => PrivacyPage(
+      onOpen: (part) => _openProfilePart(context, part),
+      onBlocked: () => context.pushNamed(RouteNames.blockedPeople),
+      onBack: () => _back(context, RouteNames.settings),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _settingsPage(
+    RoutePaths.blockedPeople,
+    RouteNames.blockedPeople,
+    (context, state) => BlockedPage(
+      onBack: () => _back(context, RouteNames.privacy),
+      onFinishProfile: () => _finishProfile(context),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _settingsPage(
+    RoutePaths.signInMethods,
+    RouteNames.signInMethods,
+    (context, state) => SignInMethodsPage(
+      onAddPassword: () => context.pushNamed(RouteNames.addPassword),
+      onChangePassword: () => context.pushNamed(RouteNames.resetPassword),
+      onDevices: () => context.pushNamed(RouteNames.devices),
+      onConfirmIdentity: () => _confirmIdentity(context),
+      onBack: () => _back(context, RouteNames.settings),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _profileTask(
+    RoutePaths.addPassword,
+    RouteNames.addPassword,
+    (context, state) => AddPasswordPage(
+      onConfirmIdentity: () => _confirmIdentity(context),
+      onClose: () => _back(context, RouteNames.signInMethods),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _settingsPage(
+    RoutePaths.devices,
+    RouteNames.devices,
+    (context, state) => DevicesPage(
+      onConfirmIdentity: () => _confirmIdentity(context),
+      onBack: () => _back(context, RouteNames.signInMethods),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _settingsPage(
+    RoutePaths.help,
+    RouteNames.help,
+    (context, state) => HelpPage(
+      onOpen: (part) => context.pushNamed(switch (part) {
+        HelpPart.helplines => RouteNames.helplines,
+        HelpPart.meeting => RouteNames.meeting,
+        HelpPart.reporting => RouteNames.reporting,
+      }),
+      onBack: () => _back(context, RouteNames.settings),
+    ),
+  ),
+  _settingsPage(
+    RoutePaths.helplines,
+    RouteNames.helplines,
+    (context, state) =>
+        HelplinesPage(onBack: () => _back(context, RouteNames.help)),
+  ),
+  _settingsPage(
+    RoutePaths.meeting,
+    RouteNames.meeting,
+    (context, state) =>
+        MeetingPage(onBack: () => _back(context, RouteNames.help)),
+  ),
+  _settingsPage(
+    RoutePaths.reporting,
+    RouteNames.reporting,
+    (context, state) =>
+        ReportingPage(onBack: () => _back(context, RouteNames.help)),
+  ),
+  _settingsPage(
+    RoutePaths.leave,
+    RouteNames.leave,
+    (context, state) => LeavePage(
+      onSignOut: () async {
+        await _signOut(context);
+        if (context.mounted) _leaveSignedOut(context);
+      },
+      onBreak: () => context.pushNamed(RouteNames.takeBreak),
+      onDelete: () => context.pushNamed(RouteNames.deleteAccount),
+      onBack: () => _back(context, RouteNames.settings),
+    ),
+  ),
+  _settingsPage(
+    RoutePaths.takeBreak,
+    RouteNames.takeBreak,
+    (context, state) => TakeBreakPage(
+      onStarted: () => _sayFarewell(context, const _Farewell()),
+      onConfirmIdentity: () => _confirmIdentity(context),
+      onBack: () => _back(context, RouteNames.leave),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _settingsPage(
+    RoutePaths.deleteAccount,
+    RouteNames.deleteAccount,
+    (context, state) => DeleteAccountPage(
+      onDeleted: (deletion, name) =>
+          _sayFarewell(context, _Farewell(deletion: deletion, name: name)),
+      onBreak: () => context.pushReplacementNamed(RouteNames.takeBreak),
+      onConfirmIdentity: () => _confirmIdentity(context),
+      onBack: () => _back(context, RouteNames.leave),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  GoRoute(
+    path: RoutePaths.farewell,
+    name: RouteNames.farewell,
+    // What it says travels in memory only.
+    redirect: (context, state) =>
+        state.extra is _Farewell ? null : RoutePaths.startRegistration,
+    builder: (context, state) {
+      final farewell = state.extra! as _Farewell;
+      void done() => _leaveSignedOut(context);
+      return switch (farewell.deletion) {
+        null => FarewellPage.forBreak(onDone: done),
+        final deletion => FarewellPage.forDeletion(
+          deletion: deletion,
+          name: farewell.name,
+          onDone: done,
+        ),
+      };
+    },
+  ),
+  _settingsPage(
+    RoutePaths.notice,
+    RouteNames.notice,
+    (context, state) => NoticePage(
+      noticeId: _id(state),
+      onBack: () => _back(context, RouteNames.home),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+];
+
+GoRoute _settingsPage(
+  String path,
+  String name,
+  Widget Function(BuildContext context, GoRouterState state) page,
+) => GoRoute(
+  path: path,
+  name: name,
+  redirect: _onlyWithDiscovery,
+  builder: page,
+);
+
+/// What the last page after leaving says. Without a [deletion] it was a
+/// break.
+final class _Farewell {
+  const _Farewell({this.deletion, this.name});
+
+  final AccountDeletion? deletion;
+  final String? name;
+}
+
+/// Forgets the ended session on this phone, then says goodbye.
+Future<void> _sayFarewell(BuildContext context, _Farewell farewell) async {
+  await _signOut(context);
+  if (context.mounted) context.goNamed(RouteNames.farewell, extra: farewell);
+}
+
+Future<void> _signOut(BuildContext context) => ProviderScope.containerOf(
+  context,
+  listen: false,
+).read(loginRepositoryProvider).signOut();
+
+/// Asks the person to sign in once more. Returns whether it was the owner
+/// of the account, and explains anything else but a closed page.
+Future<bool> _confirmIdentity(BuildContext context) async {
+  final strings = AppLocalizations.of(context);
+  String? problem;
+  try {
+    final check = await ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(loginRepositoryProvider).confirmIdentity();
+    switch (check) {
+      case IdentityCheck.confirmed:
+        return true;
+      case IdentityCheck.cancelled:
+        return false;
+      case IdentityCheck.otherAccount:
+        problem = strings.identityOther;
+    }
+  } on AppException {
+    problem = strings.identityFailed;
+  }
+  if (context.mounted) _showMessage(context, problem);
+  return false;
+}
 
 /// Something to do about the profile, which comes up from below. Without
 /// what it needs the page at [fallback] opens instead.

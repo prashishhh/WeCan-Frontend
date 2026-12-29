@@ -3,5 +3,6 @@
   "API_BASE_URL": "",
   "ENABLE_LOGGING": "false",
   "PRIVACY_POLICY_URL": "https://wecan.example.invalid/privacy",
-  "TERMS_OF_SERVICE_URL": "https://wecan.example.invalid/terms"
+  "TERMS_OF_SERVICE_URL": "https://wecan.example.invalid/terms",
+  "SUPPORT_EMAIL": "support@wecan.example.invalid"
 }

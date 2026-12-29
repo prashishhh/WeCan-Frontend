@@ -89,7 +89,6 @@ void main() {
   Widget own({bool photoWasApproved = false}) => ProfilePage(
     onOpen: events.add,
     onUsePhoto: usePhoto,
-    onSignOut: () async => events.add('sign out'),
     onBack: note('back'),
     onSessionEnded: note('ended'),
     photoWasApproved: photoWasApproved,
@@ -266,7 +265,9 @@ void main() {
   }
 
   group('the profile', () {
-    testWidgets('hides after a question, and signs out', (tester) async {
+    testWidgets('hides after a question, and leads to the settings', (
+      tester,
+    ) async {
       await show(tester, own());
       await tap(tester, find.bySemanticsLabel('More about your profile'));
       await tap(tester, find.text('Hide my profile'));
@@ -280,10 +281,8 @@ void main() {
 
       await tap(tester, find.bySemanticsLabel('More about your profile'));
       expect(find.text('Hide my profile'), findsNothing);
-      await tap(tester, find.text('Sign out'));
-      expect(events, isEmpty);
-      await tap(tester, find.text('Sign out').last);
-      expect(events, ['sign out']);
+      await tap(tester, find.text('Settings'));
+      expect(events.single, isA<SettingsPart>());
     });
 
     testWidgets('says when it does not load, and tries again', (tester) async {

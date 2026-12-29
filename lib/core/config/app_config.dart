@@ -19,6 +19,7 @@ final class AppConfig {
     required this.loggingEnabled,
     required this.privacyPolicyUrl,
     required this.termsOfServiceUrl,
+    required this.supportEmail,
   });
 
   /// Builds a configuration from raw define values and throws a
@@ -33,6 +34,7 @@ final class AppConfig {
     String loggingEnabled = 'false',
     String privacyPolicyUrl = '',
     String termsOfServiceUrl = '',
+    String supportEmail = '',
     bool android = false,
   }) {
     final selected = AppEnvironment.values.where((e) => e.name == environment);
@@ -91,7 +93,27 @@ final class AppConfig {
         env,
         developmentDefault: 'https://wecan.example.invalid/terms',
       ),
+      supportEmail: _supportEmail(supportEmail, env),
     );
+  }
+
+  /// Validates the address people write to for help. Outside development it
+  /// must be a real one, because the app stores ask for a way to reach us.
+  static String _supportEmail(String value, AppEnvironment env) {
+    final isDevelopment = env == AppEnvironment.development;
+    final address = value.isEmpty && isDevelopment
+        ? 'support@wecan.example.invalid'
+        : value;
+    final host = address.split('@').last;
+    if (!RegExp(r'^[A-Za-z0-9._-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$')
+            .hasMatch(address) ||
+        (!isDevelopment &&
+            (host == 'example.com' ||
+                host.endsWith('.invalid') ||
+                host.endsWith('.example')))) {
+      throw const FormatException('SUPPORT_EMAIL must be a real address.');
+    }
+    return address;
   }
 
   /// Validates a public legal document address. Only HTTPS without
@@ -141,6 +163,7 @@ final class AppConfig {
     ),
     privacyPolicyUrl: const String.fromEnvironment('PRIVACY_POLICY_URL'),
     termsOfServiceUrl: const String.fromEnvironment('TERMS_OF_SERVICE_URL'),
+    supportEmail: const String.fromEnvironment('SUPPORT_EMAIL'),
     android: !kIsWeb && defaultTargetPlatform == TargetPlatform.android,
   );
 
@@ -153,4 +176,7 @@ final class AppConfig {
 
   /// Public page with the terms of service, opened from the legal notice.
   final Uri termsOfServiceUrl;
+
+  /// Where people write to when they need help.
+  final String supportEmail;
 }

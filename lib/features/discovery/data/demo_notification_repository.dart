@@ -1,5 +1,6 @@
 import 'package:we_can/features/discovery/data/demo_chat.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
+import 'package:we_can/features/discovery/data/demo_notice_repository.dart';
 import 'package:we_can/features/discovery/data/demo_participation.dart';
 import 'package:we_can/features/discovery/domain/app_notification.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
@@ -122,6 +123,16 @@ final class DemoNotificationRepository implements NotificationRepository {
       NotificationKind.reportReviewed,
       now.subtract(const Duration(days: 6)),
     ),
+    for (final (kind, notice) in const [
+      (NotificationKind.contentRemoved, DemoNoticeRepository.removal),
+      (NotificationKind.warningReceived, DemoNoticeRepository.warning),
+    ])
+      _one(
+        discovery,
+        kind,
+        now.subtract(DemoNoticeRepository.age[notice]!),
+        subjectId: notice,
+      ),
   ];
 
   static AppNotification _one(

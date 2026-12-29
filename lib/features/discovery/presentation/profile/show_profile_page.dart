@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/links/external_link_opener.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
-import 'package:we_can/design_system/theme/app_panel_colors.dart';
 import 'package:we_can/design_system/tokens/app_haptics.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
@@ -13,6 +12,7 @@ import 'package:we_can/design_system/widgets/feedback/pressable.dart';
 import 'package:we_can/design_system/widgets/layout/ask_page.dart';
 import 'package:we_can/design_system/widgets/layout/confirm_sheet.dart';
 import 'package:we_can/design_system/widgets/layout/page_inset.dart';
+import 'package:we_can/design_system/widgets/layout/titled_text.dart';
 import 'package:we_can/features/discovery/domain/profile_step.dart';
 import 'package:we_can/features/discovery/presentation/action_runner.dart';
 import 'package:we_can/features/discovery/presentation/profile/profile_controller.dart';
@@ -139,13 +139,13 @@ class _ShowProfilePageState extends ConsumerState<ShowProfilePage>
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AppSpacing.mediumLarge,
             children: [
-              ProfileParagraph(
+              TitledText(
                 title: strings.profileOthersSee,
                 body: data.answers.showsAge
                     ? strings.profileOthersSeeAge(data.profile.age)
                     : strings.profileOthersSeeNoAge,
               ),
-              ProfileParagraph(
+              TitledText(
                 title: strings.profileNobodySees,
                 body: strings.profileNobodySeesBody,
               ),
@@ -174,35 +174,4 @@ class _ShowProfilePageState extends ConsumerState<ShowProfilePage>
       ],
     );
   }
-}
-
-/// A short title with a sentence that explains it.
-class ProfileParagraph extends StatelessWidget {
-  const ProfileParagraph({required this.title, required this.body, super.key});
-
-  final String title;
-  final String body;
-
-  static const _maxTitleScale = 1.6;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: AppSpacing.extraSmall,
-    children: [
-      MediaQuery.withClampedTextScaling(
-        maxScaleFactor: _maxTitleScale,
-        child: Text(
-          title,
-          style: AppTypography.title2.style(
-            Theme.of(context).colorScheme.onSurface,
-          ),
-        ),
-      ),
-      Text(
-        body,
-        style: AppTypography.body.style(AppPanelColors.of(context).secondary),
-      ),
-    ],
-  );
 }
