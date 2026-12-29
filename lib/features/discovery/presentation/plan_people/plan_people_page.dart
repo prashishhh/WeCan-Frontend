@@ -6,8 +6,6 @@ import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/tokens/app_haptics.dart';
-import 'package:we_can/design_system/tokens/app_spacing.dart';
-import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/design_system/widgets/buttons/pill_button.dart';
 import 'package:we_can/design_system/widgets/inputs/choice_chips.dart';
 import 'package:we_can/design_system/widgets/layout/confirm_sheet.dart';
@@ -197,7 +195,7 @@ class _PlanPeoplePageState extends ConsumerState<PlanPeoplePage>
       faces: GoingFaces(activityId: _id),
       chips: canChange ? _chips(details) : null,
       list: list,
-      lead: hasRequests && isFull ? const _FullNote() : null,
+      lead: hasRequests && isFull ? PeopleNote(_strings.peopleFull) : null,
       empty: switch (status) {
         MemberStatus.pending => PeopleMessage(
           title: _strings.peopleNoRequests,
@@ -330,20 +328,4 @@ class _PlanPeoplePageState extends ConsumerState<PlanPeoplePage>
       : () => widget.onOpen(
           RefDestination(ItemRef(ItemType.person, person.userId)),
         );
-}
-
-/// Why nobody can be accepted right now.
-class _FullNote extends StatelessWidget {
-  const _FullNote();
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: AppSpacing.large),
-    child: Text(
-      AppLocalizations.of(context).peopleFull,
-      style: AppTypography.callout.style(
-        Theme.of(context).colorScheme.onSurface,
-      ),
-    ),
-  );
 }

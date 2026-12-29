@@ -92,17 +92,6 @@ void main() {
     category: Choice(code: 'food', name: 'Food'),
     members: 64,
   );
-  const cyclists = Community(
-    id: 'cyclists',
-    name: 'Weekend Cyclists',
-    category: Choice(code: 'cycling', name: 'Cycling'),
-    members: 128,
-  );
-  const ownCyclists = OwnEntry(
-    ref: ItemRef(ItemType.community, 'cyclists'),
-    title: 'Weekend Cyclists',
-    standing: OwnStanding.member,
-  );
 
   Future<void> show(
     WidgetTester tester,
@@ -211,41 +200,58 @@ void main() {
   });
 
   group("the person's own", () {
-    testWidgets('communities come first and only once', (tester) async {
+    const kitchen = Opportunity(
+      id: 'kitchen',
+      title: 'Kitchen helper',
+      category: Choice(code: 'volunteering', name: 'Volunteering'),
+      publisherName: 'Warm Meals',
+    );
+    const guide = Opportunity(
+      id: 'guide',
+      title: 'Museum guide',
+      category: Choice(code: 'volunteering', name: 'Volunteering'),
+      publisherName: 'City Museum',
+    );
+    const applied = OwnEntry(
+      ref: ItemRef(ItemType.opportunity, 'guide'),
+      title: 'Museum guide',
+      standing: OwnStanding.applied,
+    );
+
+    testWidgets('applications come first and only once', (tester) async {
       lists
-        ..items = [bakers, cyclists]
-        ..entries = [ownCyclists];
-      await show(tester, HomeSection.communities);
-      expect(find.text('Weekend Cyclists'), findsOneWidget);
-      expect(find.text('You are a member'), findsOneWidget);
+        ..items = [kitchen, guide]
+        ..entries = [applied];
+      await show(tester, HomeSection.opportunities);
+      expect(find.text('Museum guide'), findsOneWidget);
+      expect(find.text('Application sent'), findsOneWidget);
       expect(
-        tester.getTopLeft(find.text('Weekend Cyclists')).dy,
-        lessThan(tester.getTopLeft(find.text('Home Bakers')).dy),
+        tester.getTopLeft(find.text('Museum guide')).dy,
+        lessThan(tester.getTopLeft(find.text('Kitchen helper')).dy),
       );
-      await tester.tap(find.text('Weekend Cyclists'));
-      expect((opened.single as OwnEntryDestination).entry, ownCyclists);
+      await tester.tap(find.text('Museum guide'));
+      expect((opened.single as OwnEntryDestination).entry, applied);
     });
 
     testWidgets('can be shown alone, wherever they are', (tester) async {
       lists
-        ..items = [bakers]
-        ..entries = [ownCyclists];
-      await show(tester, HomeSection.communities);
-      await tester.tap(find.text('Yours'));
+        ..items = [kitchen]
+        ..entries = [applied];
+      await show(tester, HomeSection.opportunities);
+      await tester.tap(find.text('You applied'));
       await tester.pumpAndSettle();
-      expect(find.text('Weekend Cyclists'), findsOneWidget);
-      expect(find.text('Home Bakers'), findsNothing);
-      expect(find.text('No communities here yet.'), findsNothing);
+      expect(find.text('Museum guide'), findsOneWidget);
+      expect(find.text('Kitchen helper'), findsNothing);
       expect(lists.asked, hasLength(1));
     });
 
     testWidgets('that cannot be read leave the list as it is', (tester) async {
       lists
-        ..items = [bakers]
+        ..items = [kitchen]
         ..ownFailure = const AppException(AppFailure.server);
-      await show(tester, HomeSection.communities);
-      expect(find.text('Home Bakers'), findsOneWidget);
-      expect(find.text('Yours'), findsNothing);
+      await show(tester, HomeSection.opportunities);
+      expect(find.text('Kitchen helper'), findsOneWidget);
+      expect(find.text('You applied'), findsNothing);
     });
   });
 

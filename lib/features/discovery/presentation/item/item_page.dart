@@ -32,8 +32,8 @@ import 'package:we_can/features/discovery/presentation/item/widgets/item_toolbar
 import 'package:we_can/features/discovery/presentation/place_scene/place_picture.dart';
 import 'package:we_can/features/discovery/presentation/widgets/small_link.dart';
 
-/// The page of one person, community, place or opportunity: what it is, and
-/// the one thing to do with it. Activities and events have `PlanPage`.
+/// The page of one place or opportunity: what it is, and the one thing to
+/// do with it. Plans, people and communities have pages of their own.
 class ItemPage extends ConsumerStatefulWidget {
   const ItemPage({
     required this.itemRef,
@@ -90,8 +90,6 @@ class _ItemPageState extends ConsumerState<ItemPage>
 
   Future<void> _press(ItemDetails details, ItemOffer offer) async {
     switch (offer) {
-      case ItemOffer.join || ItemOffer.askToJoin:
-        await _change((repository) => repository.join(_item));
       case ItemOffer.apply:
         final refusal = await showApplySheet(
           context,
@@ -103,12 +101,14 @@ class _ItemPageState extends ConsumerState<ItemPage>
         if (refusal != null && mounted) await explain(refusal);
       case ItemOffer.directions:
         await _openMap(details);
-      case ItemOffer.joinedCommunity ||
+      case ItemOffer.applicationSent:
+        await _takeBack(details);
+      // Plans and communities have pages of their own.
+      case ItemOffer.join ||
+          ItemOffer.askToJoin ||
+          ItemOffer.joinedCommunity ||
           ItemOffer.requestSent ||
-          ItemOffer.applicationSent:
-        await _takeBack(details, offer);
-      // Plans have a page of their own.
-      case ItemOffer.publish ||
+          ItemOffer.publish ||
           ItemOffer.register ||
           ItemOffer.answerInvitation ||
           ItemOffer.joinedActivity ||
@@ -126,43 +126,24 @@ class _ItemPageState extends ConsumerState<ItemPage>
     }
   }
 
-  Future<void> _takeBack(ItemDetails details, ItemOffer offer) async {
+  Future<void> _takeBack(ItemDetails details) async {
     final strings = _strings;
-    final (title, message, action) = switch (offer) {
-      ItemOffer.joinedCommunity => (
-        strings.leaveCommunityTitle,
-        strings.leaveCommunityBody,
-        strings.leaveAction,
-      ),
-      ItemOffer.applicationSent => (
-        strings.withdrawTitle,
-        strings.withdrawBody,
-        strings.takeBackAction,
-      ),
-      _ => (
-        strings.takeBackTitle,
-        strings.takeBackBody,
-        strings.takeBackAction,
-      ),
-    };
     final sure = await showConfirmSheet(
       context,
-      title: title,
-      message: message,
-      confirmLabel: action,
+      title: strings.withdrawTitle,
+      message: strings.withdrawBody,
+      confirmLabel: strings.takeBackAction,
       cancelLabel: strings.notNow,
     );
     if (!sure || !mounted) return;
-    await _change(
-      (repository) => switch (details) {
-        OpportunityDetails(:final applicationId?) =>
-          repository.withdrawApplication(
-            _item.id,
-            applicationId: applicationId,
-          ),
-        _ => repository.leave(_item),
-      },
-    );
+    if (details case OpportunityDetails(:final applicationId?)) {
+      await _change(
+        (repository) => repository.withdrawApplication(
+          _item.id,
+          applicationId: applicationId,
+        ),
+      );
+    }
   }
 
   Future<void> _openMap(ItemDetails details) async {

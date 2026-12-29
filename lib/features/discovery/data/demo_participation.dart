@@ -21,7 +21,6 @@ final class DemoParticipation {
     DateTime ago(int days) => now.subtract(Duration(days: days));
     joined.addAll(const [
       ItemRef(ItemType.event, 'hike'),
-      ItemRef(ItemType.community, 'cyclists'),
       ItemRef(ItemType.activity, joinedBefore),
     ]);
     asked.add(const ItemRef(ItemType.activity, 'football'));
@@ -59,7 +58,8 @@ final class DemoParticipation {
   /// The activity whose card counts the person already.
   static const joinedBefore = 'sketching';
 
-  /// Activities, events and communities the person is in.
+  /// Activities and events the person is in. Communities know their own
+  /// members.
   final joined = <ItemRef>{};
 
   /// Requests to join and applications that wait for an answer.

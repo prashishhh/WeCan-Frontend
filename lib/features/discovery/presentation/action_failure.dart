@@ -38,10 +38,13 @@ enum ActionRefusal {
     'now_already_active' ||
     'now_ended' ||
     'now_not_longer' ||
+    'owner_must_transfer' ||
+    'post_deleted' ||
     'read_only' ||
     'registration_closed' ||
     'request_closed' ||
-    'request_already_waiting' => changed,
+    'request_already_waiting' ||
+    'role_required' => changed,
     _ => other,
   };
 }

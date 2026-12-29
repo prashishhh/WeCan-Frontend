@@ -1103,7 +1103,6 @@
   "factWhere": "Where",
   "factCost": "Cost",
   "factOnline": "Online",
-  "factRules": "Rules",
   "factInterests": "Interests",
   "factLanguages": "Languages",
   "factSkills": "Skills",
@@ -1190,8 +1189,6 @@
   "offerCancelled": "Cancelled",
   "leaveActivityTitle": "Leave this activity?",
   "leaveActivityBody": "Someone else can take your seat.",
-  "leaveCommunityTitle": "Leave this community?",
-  "leaveCommunityBody": "You won't see its posts any more.",
   "leaveEventTitle": "Give your seat back?",
   "leaveEventBody": "You can register again while there is room.",
   "takeBackTitle": "Take your request back?",
@@ -1295,12 +1292,11 @@
   "listsInNepal": "in all of Nepal",
   "listsFilter": "Show only",
   "listsAll": "All",
-  "listsOwnCommunities": "Yours",
   "listsOwnApplications": "You applied",
   "listsAnyDay": "Any day",
   "listsThisWeek": "This week",
   "listsNothingFits": "Nothing fits this filter.",
-  "listsStanding": "{standing, select, runs{You help run it} member{You are a member} asked{Request sent} invited{You are invited} applied{Application sent} other{}}",
+  "listsStanding": "{standing, select, runs{You help run it} member{You are a member} asked{Request sent} invited{You are invited} applied{Application sent} draft{Draft} checked{Being checked} other{}}",
   "@listsStanding": {
     "placeholders": {
       "standing": {
@@ -3170,5 +3166,537 @@
   "meetNobodyYetBody": "When you and somebody else connect, you find them here.",
   "@meetNobodyYetBody": {
     "description": "Below."
-  }
+  },
+  "communityWhere": "{place}, {members}",
+  "@communityWhere": {
+    "description": "Under the name of a community, such as \"Bharatpur, 48 members\".",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "members": {
+        "type": "String"
+      }
+    }
+  },
+  "communityAllPlans": "All plans",
+  "communityMenu": "More about {name}",
+  "@communityMenu": {
+    "description": "Read by screen readers for the three dots.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityWrite": "Write to everyone",
+  "communityMembersOnly": "Only members read what is written here.",
+  "communityBeforeTitle": "Before you join",
+  "communityBeforeNote": "Members see your name, and your photo while you appear in People.",
+  "communityAsked": "You asked to join. An admin will answer.",
+  "communityInvited": "You are invited.",
+  "communityNoThanks": "No thanks",
+  "communityFirstTitle": "Say the first word",
+  "communityFirstBody": "Tell everybody what you would like to do together.",
+  "communityNothingYet": "Nothing written yet",
+  "communityOwnerless": "Nobody looks after this community right now. You can read it until {date}.",
+  "@communityOwnerless": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "communityOwnerlessSoon": "Nobody looks after this community right now. You can still read it.",
+  "communityClosedNote": "This community is closed. You can still read it.",
+  "communityLeave": "Leave community",
+  "communityLeaveTitle": "Leave {name}?",
+  "@communityLeaveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityLeaveBody": "What you wrote stays, and you can still delete it. Seats you have in plans stay yours.",
+  "communityStay": "Stay",
+  "communityLeft": "You left {name}.",
+  "@communityLeft": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityJoined": "Welcome to {name}!",
+  "@communityJoined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityMenuPeople": "Who is in it",
+  "communityMenuInvite": "Invite",
+  "communityMenuEdit": "Edit community",
+  "communityMenuAbout": "About and rules",
+  "communityMenuUnsave": "Remove from saved",
+  "communityMenuClose": "Close community",
+  "communityOfflineBody": "This community appears when you are connected again.",
+  "communityGoneTitle": "Not available",
+  "communityGoneBody": "This community is no longer here.",
+  "communityAbout": "About",
+  "communityRules": "The rules",
+  "communityOwner": "Who looks after it",
+  "communityNoOwner": "Nobody right now.",
+  "communityGood": "Good to know",
+  "communityTerms": "{visibility, select, publicOpen{Everyone can read it and join} publicApproval{Everyone can read it. An admin answers who wants to join} privateOpen{Everyone can join. Only members read it} privateApproval{Only members read it. An admin answers who wants to join} inviteOnlyOpen{Only invited people find it} inviteOnlyApproval{Only invited people find it} other{}}",
+  "@communityTerms": {
+    "description": "Who can read and join a community, in one sentence without a full stop.",
+    "placeholders": {
+      "visibility": {
+        "type": "String"
+      }
+    }
+  },
+  "communityWholeRegion": "The whole region",
+  "communityWaitingLine": "Only you see it for now",
+  "communityWaitingTitle": "Our team is looking at it",
+  "communityWaitingBody": "This usually takes less than a day.",
+  "communityDraftLine": "Draft, only you see it",
+  "communityRefusedTitle": "Please change something",
+  "communityEditAgain": "Edit and send again",
+  "communitySend": "Send",
+  "communityDelete": "Delete",
+  "communityDeleteTitle": "Delete {name}?",
+  "@communityDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityDeleteBody": "Nobody has seen it yet. You cannot get it back.",
+  "communityDeleted": "{name} is deleted.",
+  "@communityDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityCloseTitle": "Close {name}?",
+  "@communityCloseTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityCloseBody": "Nobody can write or join any more. Members can still read it. This cannot be undone.",
+  "communityKeepOpen": "Keep it open",
+  "communityClosed": "{name} is closed.",
+  "@communityClosed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityHandOverTitle": "Hand it over first",
+  "communityHandOverBody": "You own this community. Choose who looks after it next, then you can leave.",
+  "communityChoosePerson": "Choose a person",
+  "communityPlans": "Plans",
+  "communityPlansNone": "Nothing planned yet",
+  "communityPlansNoneBody": "Make the first one. Everyone in the community sees it.",
+  "communityPlansNoneVisitor": "Members can make plans here.",
+  "postReplies": "{count, plural, =0{Reply} =1{1 reply} other{{count} replies}}",
+  "@postReplies": {
+    "description": "Below a post. Zero invites to write the first one.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postRepliesTitle": "{count, plural, =1{1 reply} other{{count} replies}}",
+  "@postRepliesTitle": {
+    "description": "Above the replies.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postNoReplies": "No replies yet",
+  "postNoRepliesBody": "Yours can be the first.",
+  "postReplyHint": "Write a reply",
+  "postReply": "Reply",
+  "postNotSent": "Not sent",
+  "postMembersReply": "Members can reply.",
+  "postDeleted": "This post was deleted",
+  "postReplyDeleted": "Deleted",
+  "postNoMoreReplies": "You can read the replies, but not add one.",
+  "postGoneBody": "This post is no longer here.",
+  "postOfflineBody": "This post appears when you are connected again.",
+  "postOwn": "Your post",
+  "postOwnReply": "Your reply",
+  "postCopy": "Copy text",
+  "postCopied": "Text copied.",
+  "postBlock": "Block {name}",
+  "@postBlock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "postDelete": "Delete",
+  "postDeleteOther": "Delete post",
+  "postDeleteOtherReply": "Delete reply",
+  "postDeleteTitle": "{whose, select, own{Delete your post?} other{Delete this post?}}",
+  "@postDeleteTitle": {
+    "placeholders": {
+      "whose": {
+        "type": "String"
+      }
+    }
+  },
+  "postDeleteBody": "The replies stay, but nobody can add more. This cannot be undone.",
+  "postDeleteBodyAlone": "This cannot be undone.",
+  "postDeleteReplyTitle": "{whose, select, own{Delete your reply?} other{Delete this reply?}}",
+  "@postDeleteReplyTitle": {
+    "placeholders": {
+      "whose": {
+        "type": "String"
+      }
+    }
+  },
+  "postDeleteDone": "Deleted.",
+  "postMore": "More about what {name} wrote",
+  "@postMore": {
+    "description": "Read by screen readers for the three dots, and for a long press on a reply.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "postTo": "To everyone in {name}",
+  "@postTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "postHint": "What would you like to tell everyone?",
+  "postSend": "Post",
+  "postLettersLeft": "{count, plural, =1{1 letter left} other{{count} letters left}}",
+  "@postLettersLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postTooLong": "{count, plural, =1{1 letter too many} other{{count} letters too many}}",
+  "@postTooLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postWordsRefused": "Some of these words are not allowed here. Please change them. Your text is kept.",
+  "postLimit": "You wrote a lot today. You can write again tomorrow. Your text is kept.",
+  "postLimitUntil": "You wrote a lot today. You can write again {when}. Your text is kept.",
+  "@postLimitUntil": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "postOffline": "You are offline. Your text is kept.",
+  "postDiscardTitle": "Leave without posting?",
+  "postDiscardBody": "Your text will be lost.",
+  "postKeepWriting": "Keep writing",
+  "communityMembersTab": "Members",
+  "communityBannedTab": "Banned",
+  "communityRole": "{role, select, member{Member} moderator{Moderator} admin{Admin} owner{Owner} other{}}",
+  "@communityRole": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "communityRoleBody": "{role, select, member{Reads, writes and makes plans} moderator{Also deletes posts and replies} admin{Also edits, invites, answers requests and removes people} other{}}",
+  "@communityRoleBody": {
+    "description": "What somebody with this role can do. Each one adds to the one before.",
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "communityRoleTitle": "What can {name} do?",
+  "@communityRoleTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityRoleChanged": "{name} is {role, select, member{a member} moderator{a moderator} admin{an admin} other{}} now.",
+  "@communityRoleChanged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "communityDeclineTitle": "Say no to {name}?",
+  "@communityDeclineTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityDeclineBody": "They can ask again after 30 days. They get no message about it.",
+  "communityRemoveBody": "They are not told. They can ask to join again, and an admin decides.",
+  "communityBan": "Remove and ban",
+  "communityBanTitle": "Remove and ban {name}?",
+  "@communityBanTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityBanBody": "They will not find this community any more. Only an invitation brings them back.",
+  "communityBannedNote": "They do not find this community. An invitation brings them back.",
+  "communityNobodyBanned": "Nobody is banned",
+  "communityHandOver": "Hand over the community",
+  "communityHandOverTo": "Hand over to {name}?",
+  "@communityHandOverTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityHandOverToBody": "{name} becomes the owner and you stay as an admin. You cannot take it back yourself.",
+  "@communityHandOverToBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityHandOverConfirm": "Hand over",
+  "communityHandedOver": "{name} is the owner now.",
+  "@communityHandedOver": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityChangeRole": "Change role",
+  "communityInviteTitle": "Who should come?",
+  "communityInviteBody": "People you are connected with. They are in as soon as they join.",
+  "communityInviteNobodyBody": "You can invite people you are connected with.",
+  "communityMeetPeople": "Meet people",
+  "communityInviteWaits": "You cannot invite {name} right now.",
+  "@communityInviteWaits": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "makeCommunityStep": "Community, {step} of {count}",
+  "@makeCommunityStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "makeCommunityName": "What is it called?",
+  "makeCommunityNameHelp": "The name",
+  "makeCommunityKind": "What is it about?",
+  "makeCommunityWords": "What do you do together?",
+  "makeCommunityWordsHint": "Tell people what happens here",
+  "makeCommunityWordsHelp": "No phone number, email or link",
+  "makeCommunityRules": "The rules",
+  "makeCommunityRulesHint": "How people treat each other here",
+  "makeCommunityRulesHelp": "People read them before they join",
+  "makeCommunityPlace": "Where is it?",
+  "makeCommunityScope": "{scope, select, local{One city} regional{The whole region} global{Everywhere} other{}}",
+  "@makeCommunityScope": {
+    "description": "How far a community reaches.",
+    "placeholders": {
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "makeCommunityCity": "People there find it first. Tap to change it.",
+  "makeCommunityChooseCity": "Choose a city",
+  "makeCommunityChangeCity": "{city}. Change the city",
+  "@makeCommunityChangeCity": {
+    "description": "Read by screen readers.",
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "makeCommunityGlobal": "People find it all over Nepal.",
+  "makeCommunitySee": "Who can see it?",
+  "makeCommunityVisibility": "{visibility, select, public{Everyone} private{Found by everyone, read by members} inviteOnly{Only invited people} other{}}",
+  "@makeCommunityVisibility": {
+    "placeholders": {
+      "visibility": {
+        "type": "String"
+      }
+    }
+  },
+  "makeCommunityVisibilityBody": "{visibility, select, public{Anybody can find it and read the posts} private{Only members read the posts} inviteOnly{Nobody else finds it} other{}}",
+  "@makeCommunityVisibilityBody": {
+    "placeholders": {
+      "visibility": {
+        "type": "String"
+      }
+    }
+  },
+  "makeCommunityJoin": "How do people join?",
+  "makeCommunityJoining": "{joining, select, open{They join at once} approval{I say yes first} other{}}",
+  "@makeCommunityJoining": {
+    "placeholders": {
+      "joining": {
+        "type": "String"
+      }
+    }
+  },
+  "makeCommunityPreview": "See how it looks",
+  "makeCommunityTeam": "Our team looks at it before others see it.",
+  "makeCommunityAddPhoto": "Add photo",
+  "makeCommunityChangePhoto": "Change photo",
+  "makeCommunityDraft": "Save draft",
+  "makeCommunityDraftSaved": "Saved as a draft. Only you see it.",
+  "makeCommunitySent": "This usually takes less than a day. You get a notification when {name} is open.",
+  "@makeCommunitySent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "makeCommunityOpen": "{name} is open",
+  "@makeCommunityOpen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "makeCommunityOpenBody": "People can find it now.",
+  "makeCommunitySeeIt": "See your community",
+  "makeCommunityLimitTitle": "One new community a day",
+  "makeCommunityLimitBody": "You can start the next one {when}. Your answers stay here until you close this page.",
+  "@makeCommunityLimitBody": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "makeCommunityLimitBodyLater": "You can start the next one tomorrow. Your answers stay here until you close this page.",
+  "makeCommunityOkay": "Okay",
+  "makeCommunityLeaveTitle": "Leave without saving?",
+  "makeCommunityLeaveBody": "Your answers will be lost.",
+  "editCommunityTitle": "Edit",
+  "editCommunityName": "Name",
+  "editCommunityAbout": "About",
+  "editCommunityRules": "Rules",
+  "editCommunityKind": "Kind",
+  "editCommunityPlace": "Where",
+  "editCommunityVisibility": "Who can see it",
+  "editCommunityJoining": "Joining",
+  "editCommunityWaits": "Our team is looking at the new text",
+  "editCommunityWaitsChoice": "Our team is looking at this change",
+  "editCommunityTextNote": "Our team looks at a new text first. Until then others see the old one.",
+  "editCommunityChoiceNote": "Our team looks at this change first.",
+  "editCommunityAtOnce": "This changes at once.",
+  "editCommunityNarrower": "This changes at once. Opening it to more people later waits for our team.",
+  "editCommunitySaved": "Saved.",
+  "editCommunitySent": "Sent to our team.",
+  "communityCoverTip": "Show what you do together. No text or logos needed.",
+  "communityCoverRemoveBody": "The page is navy at the top without a photo. You can add another one later.",
+  "communitiesIn": "In {area}",
+  "@communitiesIn": {
+    "description": "The title of the communities around a city.",
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "communitiesInNepal": "In all of Nepal",
+  "communitiesMakeOne": "Make one",
+  "communitiesMake": "Make a community",
+  "communitiesOtherCity": "Another city",
+  "communitiesInvited": "You are invited",
+  "communitiesSeeIt": "See it",
+  "communitiesWaiting": "{count, plural, =1{1 person wants to join} other{{count} people want to join}}",
+  "@communitiesWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "communitiesAnswer": "Answer",
+  "communitiesNewPosts": "{count, plural, =1{1 new post} other{{count} new posts}}",
+  "@communitiesNewPosts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "communitiesOwnStanding": "{standing, select, draft{Draft} checked{Being checked} asked{Asked} other{}}",
+  "@communitiesOwnStanding": {
+    "description": "Under one of the own communities that is not open to the person yet.",
+    "placeholders": {
+      "standing": {
+        "type": "String"
+      }
+    }
+  },
+  "communitiesNone": "None here yet",
+  "communitiesNoneBody": "Start the first community in {area}, or look in another city.",
+  "@communitiesNoneBody": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "communitiesNoneNepal": "Start the first community.",
+  "communitiesAllYours": "You are in every community here.",
+  "communitiesOffline": "Your communities appear when you are connected again.",
+  "communityPlansOffline": "The plans appear when you are connected again.",
+  "communityPlanEvent": "Event"
 }

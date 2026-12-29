@@ -8,15 +8,28 @@ import 'package:we_can/design_system/widgets/media/app_icon.dart';
 import 'package:we_can/design_system/widgets/navigation/app_tab_bar.dart';
 import 'package:we_can/features/discovery/presentation/chats/chat_list_controller.dart';
 import 'package:we_can/features/discovery/presentation/chats/chats_page.dart';
+import 'package:we_can/features/discovery/presentation/communities/communities_page.dart';
 import 'package:we_can/features/discovery/presentation/home/home_controller.dart';
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
 import 'package:we_can/features/discovery/presentation/home/home_page.dart';
-import 'package:we_can/features/discovery/presentation/lists/item_list_page.dart';
 import 'package:we_can/features/discovery/presentation/people/people_page.dart';
 import 'package:we_can/features/discovery/presentation/plans/plans_page.dart';
 
 /// The tabs of the signed-in app, in their order.
 enum HomeTab { home, people, plans, communities, chats }
+
+/// The tab that a page above the tabs leads to. It is forgotten once it
+/// shows.
+final tabToShowProvider = NotifierProvider<TabToShow, HomeTab?>(TabToShow.new);
+
+class TabToShow extends Notifier<HomeTab?> {
+  @override
+  HomeTab? build() => null;
+
+  void show(HomeTab tab) => state = tab;
+
+  void done() => state = null;
+}
 
 /// The signed-in app: a page for each tab over one bottom bar. A tab whose
 /// feature is switched off is left out.
@@ -90,6 +103,11 @@ class _HomeShellState extends ConsumerState<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(tabToShowProvider, (_, tab) {
+      if (tab == null) return;
+      _select(tab);
+      ref.read(tabToShowProvider.notifier).done();
+    });
     // Until the page has loaded, nothing says that a feature is off.
     final (hidePeople, hidePlans, hideCommunities) = ref.watch(
       homeControllerProvider.select((state) {
@@ -147,8 +165,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
             if (_seen.contains(HomeTab.communities) && !hideCommunities)
               _kept(
                 isCurrent: current == HomeTab.communities,
-                child: ItemListPage(
-                  section: HomeSection.communities,
+                child: CommunitiesPage(
                   onOpen: widget.onOpen,
                   onSessionEnded: widget.onSessionEnded,
                 ),

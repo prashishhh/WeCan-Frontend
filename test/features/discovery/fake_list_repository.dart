@@ -53,6 +53,12 @@ final class FakeListRepository implements ListRepository {
   }
 
   @override
+  Future<List<DiscoveryItem>> plansOf(String communityId) async {
+    if (failure case final failure?) throw failure;
+    return items;
+  }
+
+  @override
   Future<List<Choice>> categories(ItemType type) async => choices;
 
   @override

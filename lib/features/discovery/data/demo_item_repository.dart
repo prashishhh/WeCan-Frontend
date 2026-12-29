@@ -1,11 +1,14 @@
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
+import 'package:we_can/features/discovery/data/demo_community_repository.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
 import 'package:we_can/features/discovery/data/demo_groups.dart';
 import 'package:we_can/features/discovery/data/demo_own_plans.dart';
 import 'package:we_can/features/discovery/data/demo_participation.dart';
 import 'package:we_can/features/discovery/domain/area.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
+import 'package:we_can/features/discovery/domain/community_form.dart';
+import 'package:we_can/features/discovery/domain/community_people.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
@@ -21,9 +24,17 @@ import 'package:we_can/features/discovery/domain/safety_repository.dart';
 /// The host of the badminton game answers each person, so every way of
 /// joining can be tried.
 final class DemoItemRepository implements ItemRepository, SafetyRepository {
-  DemoItemRepository(this._discovery);
+  DemoItemRepository(this._discovery)
+    : _communities = DemoCommunityRepository(_discovery);
 
   final DemoDiscoveryRepository _discovery;
+  final DemoCommunityRepository _communities;
+
+  static const _gone = AppException(
+    AppFailure.notFound,
+    statusCode: 404,
+    code: 'not_found',
+  );
 
   DemoParticipation get _state => _discovery.participation;
 
@@ -43,17 +54,12 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
     'mic': 'Songs, poems and jokes. Ten minutes each.',
     'hike': 'Up in the dark, tea at the top, home by noon.',
     'craft': 'Learn to dye and spin silk with people who do it daily.',
-    'cyclists': 'Easy rides every Saturday morning.',
-    'bakers': 'Recipes, swaps and the occasional disaster.',
     'reading': 'Read with children for two hours every Saturday morning.',
     'guitar': 'I teach guitar and would love to practise English with you.',
     'sketching': 'Bring a pencil. No talent needed.',
     'football': 'One place left. Boots or trainers, both are fine.',
     'book-swap': 'Bring one book, take another home.',
     'ride': 'Twenty flat kilometres along the river, with a tea stop.',
-    'trail-walkers': 'A day walk on the first Saturday of every month.',
-    'board-gamers': 'Old favourites and new games, every Tuesday.',
-    'film-circle': 'One film a month, and a long talk after it.',
     'mural': 'A blank wall, a permit and paint. Looking for two more hands.',
     'study-group': 'Quiet work together, three evenings a week.',
     'river-clean-up': 'Gloves and bags are provided. Just bring yourself.',
@@ -88,11 +94,7 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
     await _wait();
     final item = _discovery.find(ref);
     final details = switch (item) {
-      Person() || null => throw const AppException(
-        AppFailure.notFound,
-        statusCode: 404,
-        code: 'not_found',
-      ),
+      Person() || null => throw _gone,
       Activity() => _activity(item, ref),
       Event() => _event(item, ref),
       Community() => _community(item, ref),
@@ -187,19 +189,53 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
     );
   }
 
-  CommunityDetails _community(Community community, ItemRef ref) =>
-      CommunityDetails(
-        item: community,
-        description: _about[community.id] ?? '',
-        rules: 'Be kind. No selling.',
-        area: community.id == 'cyclists' ? _area : null,
-        joining: JoiningRule.open,
-        isActive: true,
-        isOwn: false,
-        membership: _state.joined.contains(ref)
-            ? MembershipStatus.accepted
-            : null,
-      );
+  CommunityDetails _community(Community community, ItemRef ref) {
+    final own = _discovery.communities[community.id]!;
+    final CommunityForm(:description, :rules, :scope, :visibility) = own.form;
+    final me = own.people[DemoGroups.own];
+    if (me?.list == CommunityPeopleList.banned) throw _gone;
+    final isIn = me?.list == CommunityPeopleList.accepted;
+    final canManage = isIn && me!.role.canManage;
+    final owner = own.owner;
+    final change = own.change;
+    return CommunityDetails(
+      item: community,
+      description: description,
+      rules: rules,
+      scope: scope,
+      visibility: visibility,
+      area: own.form.sentArea,
+      joining: own.form.joining,
+      status: own.status,
+      membership: switch (me?.list) {
+        CommunityPeopleList.accepted => MembershipStatus.accepted,
+        CommunityPeopleList.pending => MembershipStatus.pending,
+        CommunityPeopleList.invited => MembershipStatus.invited,
+        CommunityPeopleList.banned || null => null,
+      },
+      role: isIn ? me!.role : null,
+      owner: owner == null ? null : DemoGroups(_discovery).person(owner),
+      waitingRequests: canManage
+          ? own.people.values
+                .where((one) => one.list == CommunityPeopleList.pending)
+                .length
+          : 0,
+      closesAt: own.closesAt,
+      refusal: own.refusal,
+      change: !canManage || change == null
+          ? null
+          : CommunityChange(
+              name: change.name,
+              description: change.description,
+              rules: change.rules,
+              category: change.category ?? 'other',
+              scope: change.scope,
+              visibility: change.visibility,
+              area: change.sentArea,
+            ),
+      newCover: canManage ? own.newCover : null,
+    );
+  }
 
   PlaceDetails _place(Place place) => PlaceDetails(
     item: place,
@@ -257,17 +293,23 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
   }
 
   @override
-  Future<void> join(ItemRef ref) => _change(() {
-    _state.invitations.remove(ref);
-    (_byApproval.contains(ref.id) ? _state.asked : _state.joined).add(ref);
-  });
+  Future<void> join(ItemRef ref) => ref.type == ItemType.community
+      ? _communities.join(ref.id)
+      : _change(() {
+          _state.invitations.remove(ref);
+          (_byApproval.contains(ref.id) ? _state.asked : _state.joined).add(
+            ref,
+          );
+        });
 
   @override
-  Future<void> leave(ItemRef ref) => _change(() {
-    _state.joined.remove(ref);
-    _state.asked.remove(ref);
-    _state.invitations.remove(ref);
-  });
+  Future<void> leave(ItemRef ref) => ref.type == ItemType.community
+      ? _communities.leave(ref.id)
+      : _change(() {
+          _state.joined.remove(ref);
+          _state.asked.remove(ref);
+          _state.invitations.remove(ref);
+        });
 
   @override
   Future<void> apply(String opportunityId, {required String introduction}) =>
@@ -295,6 +337,12 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
 
   @override
   Future<void> reportPhoto(String photoId, ReportReason reason) => _wait();
+
+  @override
+  Future<void> reportPost(String postId, ReportReason reason) => _wait();
+
+  @override
+  Future<void> reportReply(String replyId, ReportReason reason) => _wait();
 
   @override
   Future<void> reportRequest(String requestId, ReportReason reason) => _wait();

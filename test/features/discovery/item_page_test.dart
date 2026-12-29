@@ -103,8 +103,6 @@ void main() {
         description: description,
         rules: '',
         joining: JoiningRule.open,
-        isActive: true,
-        isOwn: false,
       );
 
   PlaceDetails place({PhotoLinks? cover, bool osm = true}) => PlaceDetails(

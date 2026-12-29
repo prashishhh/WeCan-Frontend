@@ -57,6 +57,8 @@ class AskPage extends StatelessWidget {
     this.buttonLabel,
     this.isBusy = false,
     this.onDone,
+    this.note,
+    this.subtitle,
     this.second,
     super.key,
   });
@@ -88,17 +90,37 @@ class AskPage extends StatelessWidget {
   /// Null while the answer cannot be taken.
   final VoidCallback? onDone;
 
+  /// Goes on where the title ends, in the quiet colour.
+  final String? subtitle;
+
+  /// What the button leads to, right above it.
+  final String? note;
+
   /// Another way on, below the button.
   final ({String label, VoidCallback onTap})? second;
 
   static const _maxBarScale = 1.3;
+  static const _largeText = 1.5;
   static const _maxTitleScale = 1.3;
 
   @override
   Widget build(BuildContext context) {
     final title = this.title;
+    final subtitle = this.subtitle;
     final hint = this.hint;
     final buttonLabel = this.buttonLabel;
+    final note = switch (this.note) {
+      final text? => Text(
+        text,
+        textAlign: TextAlign.center,
+        style: AppTypography.subheadline.style(
+          AppPanelColors.of(context).secondary,
+        ),
+      ),
+      null => null,
+    };
+    // Large words leave no room for it above the button.
+    final noteScrolls = MediaQuery.textScalerOf(context).scale(1) >= _largeText;
     final second = this.second;
     return Scaffold(
       body: SafeArea(
@@ -126,8 +148,19 @@ class AskPage extends StatelessWidget {
                           header: true,
                           child: MediaQuery.withClampedTextScaling(
                             maxScaleFactor: _maxTitleScale,
-                            child: Text(
-                              title,
+                            child: Text.rich(
+                              TextSpan(
+                                text: title,
+                                children: [
+                                  if (subtitle != null)
+                                    TextSpan(
+                                      text: '\n$subtitle',
+                                      style: AppTypography.largeTitle.style(
+                                        AppPanelColors.of(context).secondary,
+                                      ),
+                                    ),
+                                ],
+                              ),
                               style: AppTypography.largeTitle.style(
                                 Theme.of(context).colorScheme.onSurface,
                               ),
@@ -142,6 +175,11 @@ class AskPage extends StatelessWidget {
                     if (title != null || hint != null)
                       const SizedBox(height: AppSpacing.large),
                     ...children,
+                    if (noteScrolls && note != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.large),
+                        child: PageInset(child: note),
+                      ),
                   ],
                 ),
               ),
@@ -156,6 +194,7 @@ class AskPage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: AppSpacing.small,
                     children: [
+                      if (!noteScrolls) ?note,
                       if (buttonLabel != null)
                         WeCanButton(
                           label: buttonLabel,

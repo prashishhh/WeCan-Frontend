@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:we_can/features/discovery/domain/area.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
+import 'package:we_can/features/discovery/domain/community_terms.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/item_offer.dart';
@@ -109,8 +110,7 @@ void main() {
       description: '',
       rules: '',
       joining: joining,
-      isActive: isActive,
-      isOwn: false,
+      status: isActive ? CommunityStatus.active : CommunityStatus.readOnly,
       membership: membership,
     ).offer(now);
 

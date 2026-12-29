@@ -28,8 +28,8 @@ import 'package:we_can/features/discovery/presentation/widgets/entries.dart';
 
 /// The whole list behind one row of the home page, in the same area.
 ///
-/// Plans stand under their day. Communities the person belongs to and
-/// opportunities they applied for come first, and are not repeated below.
+/// Plans stand under their day. Opportunities the person applied for come
+/// first, and are not repeated below. Communities have a page of their own.
 class ItemListPage extends ConsumerWidget {
   const ItemListPage({
     required this.section,
@@ -140,8 +140,7 @@ class ItemListPage extends ConsumerWidget {
     );
   }
 
-  static bool _hasOwn(ItemType type) =>
-      type == ItemType.community || type == ItemType.opportunity;
+  static bool _hasOwn(ItemType type) => type == ItemType.opportunity;
 
   /// Plans are narrowed by day, everything else by category.
   Widget? _filters(
@@ -161,13 +160,7 @@ class ItemListPage extends ConsumerWidget {
           ]
         : [
             (ListFilter.none, strings.listsAll),
-            if (hasOwn)
-              (
-                const ListFilter.own(),
-                type == ItemType.community
-                    ? strings.listsOwnCommunities
-                    : strings.listsOwnApplications,
-              ),
+            if (hasOwn) (const ListFilter.own(), strings.listsOwnApplications),
             for (final category
                 in ref.watch(listCategoriesProvider(type)).value ??
                     const <Choice>[])

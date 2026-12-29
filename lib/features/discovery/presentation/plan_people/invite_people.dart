@@ -5,9 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
-import 'package:we_can/design_system/theme/app_panel_colors.dart';
 import 'package:we_can/design_system/tokens/app_haptics.dart';
-import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/design_system/widgets/buttons/pill_button.dart';
 import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
@@ -189,28 +187,10 @@ class _InvitePeopleState extends ConsumerState<InvitePeople> with ActionRunner {
             strings.plansAccept,
             isFull ? null : () => _accept(person),
           ),
-          MemberStatus.invited => _Standing(strings.inviteDone),
-          MemberStatus.accepted => _Standing(strings.peopleGoingTab),
+          MemberStatus.invited => PersonStanding(strings.inviteDone),
+          MemberStatus.accepted => PersonStanding(strings.peopleGoingTab),
         },
       ],
     );
   }
-}
-
-/// How somebody stands, in the place of a button.
-class _Standing extends StatelessWidget {
-  const _Standing(this.word);
-
-  final String word;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    liveRegion: true,
-    child: Text(
-      word,
-      style: AppTypography.subheadline
-          .withWeight(FontWeight.w600)
-          .style(AppPanelColors.of(context).secondary),
-    ),
-  );
 }

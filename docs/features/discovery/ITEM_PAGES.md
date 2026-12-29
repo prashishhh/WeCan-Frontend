@@ -1,6 +1,6 @@
 # Discovery — item pages
 
-The page of one community, place or opportunity, and the one thing to do with it. Activities, events and people share its address; their pages are described in [PLANS.md](PLANS.md) and [PEOPLE.md](PEOPLE.md). The backend contracts are [ACTIVITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/ACTIVITIES.md), [EVENTS](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/EVENTS.md), [COMMUNITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/COMMUNITIES.md), [PLACES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/PLACES.md), [OPPORTUNITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/OPPORTUNITIES.md) and [SAFETY](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/SAFETY.md).
+The page of one place or opportunity, and the one thing to do with it. Activities, events, people and communities share its address; their pages are described in [PLANS.md](PLANS.md), [PEOPLE.md](PEOPLE.md) and [COMMUNITIES.md](COMMUNITIES.md). The backend contracts are [ACTIVITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/ACTIVITIES.md), [EVENTS](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/EVENTS.md), [COMMUNITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/COMMUNITIES.md), [PLACES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/PLACES.md), [OPPORTUNITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/OPPORTUNITIES.md) and [SAFETY](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/SAFETY.md).
 
 **Status:** built with sample data. Connecting it means one class in `data/` for `ItemRepository` and one for `SafetyRepository`.
 
@@ -19,7 +19,7 @@ Each `ItemDetails` decides in `offer` what its button says. The backend checks e
 - What is done can be taken back with the same button, after a question.
 - What is full, started, closed or cancelled says so and cannot be pressed.
 - After a change the page loads again, because a meeting place or a link is told only to people who are in. The home page behind it loads too.
-- The person's own communities and opportunities have no button until editing them is built.
+- The person's own opportunities have no button until editing them is built.
 
 ## What it shows
 

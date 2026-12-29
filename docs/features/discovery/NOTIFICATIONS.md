@@ -32,7 +32,7 @@ What happened while the person was away, the newest first, in the groups Today, 
 
 `subject` is null when the person may not open the page now. The sentence then names no title ("An activity was cancelled."), also when one was shown before, and a tap only marks it as read.
 
-For `community_replied`, `subjectId` is the post and `subject` its community. Until there is a page for posts, a tap opens the community.
+For `community_replied`, `subjectId` is the post and `subject` its community. A tap opens the [post](COMMUNITIES.md). `community_requested` opens the requests of that community.
 
 Settings and quiet hours exist in the backend (`/notifications/settings`, `/notifications/quiet-hours`). Their page comes with the settings, and alerts on the phone come later.
 

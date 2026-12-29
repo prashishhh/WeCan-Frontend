@@ -18,6 +18,7 @@ import 'package:we_can/features/discovery/domain/plan_form.dart';
 import 'package:we_can/features/discovery/domain/plan_maker.dart';
 import 'package:we_can/features/discovery/presentation/action_runner.dart';
 import 'package:we_can/features/discovery/presentation/area/area_picker.dart';
+import 'package:we_can/features/discovery/presentation/community/community_controllers.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 import 'package:we_can/features/discovery/presentation/home/home_controller.dart';
@@ -52,6 +53,7 @@ class MakePlanPage extends ConsumerStatefulWidget {
     required this.onFinishProfile,
     required this.onSessionEnded,
     this.draft,
+    this.community,
     super.key,
   });
 
@@ -61,6 +63,10 @@ class MakePlanPage extends ConsumerStatefulWidget {
 
   /// The person's own plan to change. Null makes a new plan.
   final ItemRef? draft;
+
+  /// The community a new plan is for. Its members see the plan, unless the
+  /// person chooses otherwise.
+  final PlanLink? community;
 
   /// Opens the page of the new plan in place of this one.
   final ValueChanged<ItemRef> onOpenPlan;
@@ -174,6 +180,10 @@ class _MakePlanPageState extends ConsumerState<MakePlanPage> with ActionRunner {
           PlanType.activity => _activityPeople,
           PlanType.event => _eventSeats,
         },
+        community: widget.community,
+        visibility: widget.community == null
+            ? PlanVisibility.everyone
+            : PlanVisibility.community,
       ),
     );
   }
@@ -329,6 +339,7 @@ class _MakePlanPageState extends ConsumerState<MakePlanPage> with ActionRunner {
   void _refreshPlans() {
     ref
       ..invalidate(plansProvider)
+      ..invalidate(communityPlansProvider)
       ..invalidate(homeControllerProvider);
     if (_savedRef case final plan?) {
       ref.invalidate(itemControllerProvider(plan));
