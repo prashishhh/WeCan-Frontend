@@ -2,6 +2,7 @@ import 'package:we_can/features/discovery/domain/area.dart';
 import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/domain/plan_form.dart';
+import 'package:we_can/features/discovery/domain/plan_link.dart';
 
 /// Turns a half-finished plan into plain values, and back. Reading throws a
 /// [FormatException] or [TypeError] on values that an app of another

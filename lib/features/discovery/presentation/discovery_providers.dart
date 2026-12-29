@@ -10,6 +10,9 @@ import 'package:we_can/features/discovery/domain/item_repository.dart';
 import 'package:we_can/features/discovery/domain/list_repository.dart';
 import 'package:we_can/features/discovery/domain/notification_repository.dart';
 import 'package:we_can/features/discovery/domain/now_repository.dart';
+import 'package:we_can/features/discovery/domain/opportunity_form_store.dart';
+import 'package:we_can/features/discovery/domain/opportunity_publisher.dart';
+import 'package:we_can/features/discovery/domain/opportunity_repository.dart';
 import 'package:we_can/features/discovery/domain/people_repository.dart';
 import 'package:we_can/features/discovery/domain/people_view_store.dart';
 import 'package:we_can/features/discovery/domain/plan_form_store.dart';
@@ -60,6 +63,26 @@ final planHostProvider = Provider<PlanHost>(
 
 /// Keeps a half-finished plan. Null keeps it only while its page is open.
 final planFormStoreProvider = Provider<PlanFormStore?>((ref) => null);
+
+/// Supplies opportunities and what the person applied for. Supplied together
+/// with [discoveryRepositoryProvider].
+final opportunityRepositoryProvider = Provider<OpportunityRepository>(
+  (ref) =>
+      throw StateError('OpportunityRepository must be supplied by the app.'),
+);
+
+/// Makes the person's own opportunities and answers who applied. Supplied
+/// together with [discoveryRepositoryProvider].
+final opportunityPublisherProvider = Provider<OpportunityPublisher>(
+  (ref) =>
+      throw StateError('OpportunityPublisher must be supplied by the app.'),
+);
+
+/// Keeps a half-finished opportunity. Null keeps it only while its page is
+/// open.
+final opportunityFormStoreProvider = Provider<OpportunityFormStore?>(
+  (ref) => null,
+);
 
 /// Supplies WE CAN NOW. Supplied together with
 /// [discoveryRepositoryProvider].

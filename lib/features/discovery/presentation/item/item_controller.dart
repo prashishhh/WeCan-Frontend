@@ -8,6 +8,7 @@ import 'package:we_can/features/discovery/presentation/discovery_providers.dart'
 import 'package:we_can/features/discovery/presentation/home/home_controller.dart';
 import 'package:we_can/features/discovery/presentation/item/item_header.dart';
 import 'package:we_can/features/discovery/presentation/lists/item_list_controller.dart';
+import 'package:we_can/features/discovery/presentation/opportunities/opportunities_controllers.dart';
 import 'package:we_can/features/discovery/presentation/photo_expiry.dart';
 import 'package:we_can/features/discovery/presentation/plans/plans_controller.dart';
 import 'package:we_can/features/discovery/presentation/saved/saved_controller.dart';
@@ -74,6 +75,7 @@ class ItemController extends AsyncNotifier<ItemPageData> {
     ref
       ..invalidate(homeControllerProvider)
       ..invalidate(ownEntriesProvider)
+      ..invalidate(ownOpportunitiesProvider)
       ..invalidate(plansProvider)
       ..invalidate(plansToAnswerProvider)
       ..invalidateSelf();

@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/theme/app_panel_colors.dart';
 import 'package:we_can/design_system/tokens/app_haptics.dart';
 import 'package:we_can/design_system/tokens/app_radius.dart';
@@ -8,7 +7,6 @@ import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/design_system/widgets/feedback/pressable.dart';
 import 'package:we_can/design_system/widgets/layout/page_inset.dart';
-import 'package:we_can/design_system/widgets/media/app_icon.dart';
 import 'package:we_can/design_system/widgets/media/photo.dart';
 import 'package:we_can/design_system/widgets/media/photo_or.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
@@ -21,6 +19,7 @@ import 'package:we_can/features/discovery/presentation/make_plan/widgets/plan_ch
 import 'package:we_can/features/discovery/presentation/make_plan/widgets/plan_notice.dart';
 import 'package:we_can/features/discovery/presentation/place_scene/place_picture.dart';
 import 'package:we_can/features/discovery/presentation/questions/note_field.dart';
+import 'package:we_can/features/discovery/presentation/questions/question_row.dart';
 import 'package:we_can/features/discovery/presentation/questions/question_title.dart';
 
 /// The third question of a plan: the city or municipality, and where to
@@ -46,8 +45,6 @@ class WhereStep extends ConsumerWidget {
   final ValueChanged<PlanForm> onChanged;
   final VoidCallback onArea;
 
-  static const _chevron = 20.0;
-
   void _choose(Place chosen) {
     AppHaptics.selection();
     FocusManager.instance.primaryFocus?.unfocus();
@@ -63,7 +60,6 @@ class WhereStep extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = text.strings;
-    final colors = AppPanelColors.of(context);
     final refusal = this.refusal;
     final isEvent = form.type == PlanType.event;
     final area = form.area;
@@ -114,7 +110,11 @@ class WhereStep extends ConsumerWidget {
                 onChanged(form.copyWith(isPlacePublic: isPublic)),
           ),
         const SizedBox(height: AppSpacing.medium),
-        PageInset(child: _areaRow(strings, colors)),
+        QuestionRow(
+          label: strings.nowArea,
+          value: form.area?.name ?? strings.areaTitle,
+          onTap: onArea,
+        ),
         if (refusal != null &&
             aboutPlace == null &&
             refusal.field != 'onlineLink')
@@ -146,35 +146,6 @@ class WhereStep extends ConsumerWidget {
   /// Nothing is wrong yet while the first letters are typed.
   static bool _isStartOfLink(String link) =>
       'https://'.startsWith(link.trim().toLowerCase());
-
-  Widget _areaRow(AppLocalizations strings, AppPanelColors colors) => Pressable(
-    onTap: onArea,
-    radius: AppRadius.medium,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: AppSpacing.minTapTarget),
-      child: Row(
-        spacing: AppSpacing.small,
-        children: [
-          Text(
-            strings.nowArea,
-            style: AppTypography.title3.style(colors.onFeature),
-          ),
-          Expanded(
-            child: Text(
-              form.area?.name ?? strings.areaTitle,
-              textAlign: TextAlign.end,
-              style: AppTypography.headline.style(colors.onFeature),
-            ),
-          ),
-          AppIcon(
-            AppIcons.chevronDown,
-            size: _chevron,
-            color: colors.onFeatureSecondary,
-          ),
-        ],
-      ),
-    ),
-  );
 }
 
 class _PlaceRow extends StatelessWidget {

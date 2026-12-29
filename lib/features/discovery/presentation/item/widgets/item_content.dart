@@ -38,10 +38,6 @@ class ItemContent extends StatelessWidget {
     final subtitle = subtitleOf(item, text);
     final about = details == null ? '' : aboutOf(details).trim();
     final byLine = details == null ? null : byLineOf(details, text);
-    final closesAt = switch (item) {
-      Opportunity(:final closesAt) => closesAt,
-      _ => null,
-    };
     final credit = details is PlaceDetails && hasPhoto
         ? details.coverCredit
         : null;
@@ -49,7 +45,7 @@ class ItemContent extends StatelessWidget {
       children: [
         if (credit != null)
           SmallLink(label: credit.text, onTap: () => onOpenLink(credit.url)),
-        if (!hasPhoto && item is! Opportunity && item is! Place) ...[
+        if (!hasPhoto && item is! Place) ...[
           ItemMark(item: item, text: text),
           const SizedBox(height: AppSpacing.smallMedium),
         ],
@@ -98,15 +94,6 @@ class ItemContent extends StatelessWidget {
               padding: const EdgeInsets.only(top: AppSpacing.medium),
               child: _Fact(fact: fact, onOpenLink: onOpenLink),
             ),
-        if (closesAt != null) ...[
-          const SizedBox(height: AppSpacing.medium),
-          Text(
-            text.strings.opportunityCloses(text.date(closesAt)),
-            style: AppTypography.subheadline
-                .withWeight(FontWeight.w600)
-                .style(colors.onFeature),
-          ),
-        ],
       ],
     );
   }

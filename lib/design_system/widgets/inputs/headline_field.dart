@@ -18,6 +18,8 @@ class HeadlineField extends StatelessWidget {
     this.autofocus = false,
     this.prefix,
     this.isName = false,
+    this.hint,
+    this.type = AppTypography.title1,
     this.capitalization = TextCapitalization.sentences,
     this.inputFormatters = const [],
     this.keyboardType,
@@ -42,6 +44,12 @@ class HeadlineField extends StatelessWidget {
   /// One line in the dial size, which gets smaller to show all of a long
   /// name. Otherwise it is a text of a few lines.
   final bool isName;
+
+  /// Stands here until something is written.
+  final String? hint;
+
+  /// The size of a text. A name has its own sizes.
+  final AppTextStyle type;
   final TextCapitalization capitalization;
   final List<TextInputFormatter> inputFormatters;
   final TextInputType? keyboardType;
@@ -62,7 +70,7 @@ class HeadlineField extends StatelessWidget {
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
     maxScaleFactor: _maxScale,
     child: !isName
-        ? _field(context, AppTypography.title1.withWeight(FontWeight.w700))
+        ? _field(context, type.withWeight(FontWeight.w700))
         : LayoutBuilder(
             builder: (context, box) => ListenableBuilder(
               listenable: controller,
@@ -118,6 +126,9 @@ class HeadlineField extends StatelessWidget {
         onChanged: (_) => onChanged(),
         style: type.style(scheme.onSurface),
         decoration: InputDecoration(
+          hintText: hint,
+          hintMaxLines: 3,
+          hintStyle: type.style(AppPanelColors.of(context).secondary),
           filled: false,
           isCollapsed: true,
           contentPadding: EdgeInsets.symmetric(vertical: room),

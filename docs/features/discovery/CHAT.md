@@ -1,6 +1,6 @@
 # Discovery: chat
 
-The Chats tab with everybody the person writes with, and one chat: its messages, until when it takes new ones, and the field to write in. Two people have a chat, and so do the people of an activity.
+The Chats tab with everybody the person writes with, and one chat: its messages, until when it takes new ones, and the field to write in. Two people have a chat, also when one accepted the other for an [opportunity](OPPORTUNITIES.md), and so do the people of an activity.
 
 **Status:** built with sample data. Connecting it means one class in `data/` that implements `ChatRepository`, with the live connection, and one line in `lib/app/bootstrap.dart`. The backend asks for the scope `chat:use`.
 

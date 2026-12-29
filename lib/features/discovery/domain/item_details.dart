@@ -2,6 +2,8 @@ import 'package:we_can/features/discovery/domain/area.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/item_offer.dart';
+import 'package:we_can/features/discovery/domain/opportunity_form.dart';
+import 'package:we_can/features/discovery/domain/opportunity_parts.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/domain/photo_links.dart';
 
@@ -283,47 +285,61 @@ final class PlaceDetails extends ItemDetails {
   ItemOffer offer(DateTime now) => ItemOffer.directions;
 }
 
-enum WorkArrangement { inPerson, remote, both }
+/// The person's own application for an opportunity.
+typedef OwnApplication = ({
+  String id,
+  ApplicationStatus status,
 
-/// Where the person's application stands.
-enum ApplicationStatus { pending, accepted, declined }
+  /// The chat with the publisher, once they said yes.
+  String? conversationId,
+});
 
 final class OpportunityDetails extends ItemDetails {
   const OpportunityDetails({
     required this.item,
     required this.description,
-    required this.skills,
-    required this.workArrangement,
-    required this.isOpen,
+    required this.status,
     required this.isOwn,
-    this.area,
-    this.applicationId,
+    this.deadline,
+    this.refusal,
+    this.hasWaitingChange = false,
     this.application,
   });
 
   @override
   final Opportunity item;
   final String description;
-  final List<Choice> skills;
-  final WorkArrangement workArrangement;
-  final Area? area;
-
-  /// False once it closed.
-  final bool isOpen;
-  final String? applicationId;
-  final ApplicationStatus? application;
+  final OpportunityStatus status;
 
   @override
   final bool isOwn;
 
+  /// The next three are for the publisher only.
+
+  /// The last day they chose. Null for the usual time.
+  final DateTime? deadline;
+
+  /// Why the team did not publish it, or its last change.
+  final String? refusal;
+
+  /// Whether the team is looking at a change, while others see it as it was.
+  final bool hasWaitingChange;
+
+  /// Null while the person did not apply.
+  final OwnApplication? application;
+
+  /// Whether others can apply at [now]. The backend checks it again.
+  bool isOpen(DateTime now) =>
+      status == OpportunityStatus.published &&
+      (item.closesAt?.isAfter(now) ?? true);
+
+  /// Until when the publisher can answer people who applied. Null while it
+  /// is open.
+  DateTime? get answersUntil => status.isOver
+      ? item.closesAt?.add(const Duration(days: OpportunityLimits.answerDays))
+      : null;
+
+  /// Its page has steps of its own, see `OpportunityPage`.
   @override
-  ItemOffer? offer(DateTime now) {
-    if (isOwn) return null;
-    return switch (application) {
-      ApplicationStatus.pending => ItemOffer.applicationSent,
-      ApplicationStatus.accepted => ItemOffer.applicationAccepted,
-      ApplicationStatus.declined => ItemOffer.applicationDeclined,
-      null => isOpen ? ItemOffer.apply : ItemOffer.closed,
-    };
-  }
+  ItemOffer? offer(DateTime now) => null;
 }

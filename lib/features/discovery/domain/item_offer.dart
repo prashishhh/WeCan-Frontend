@@ -8,17 +8,13 @@ enum ItemOffer {
 
   /// The host invited the person; the answer is still open.
   answerInvitation,
-  apply,
   directions,
 
   joinedActivity,
   joinedCommunity,
   registered,
   requestSent,
-  applicationSent,
-  applicationAccepted,
 
-  applicationDeclined,
   full,
   started,
   registrationClosed,
@@ -33,21 +29,12 @@ enum ItemOffer {
 
   /// Whether the person already did it.
   bool get isDone => switch (this) {
-    joinedActivity ||
-    joinedCommunity ||
-    registered ||
-    requestSent ||
-    applicationSent ||
-    applicationAccepted => true,
+    joinedActivity || joinedCommunity || registered || requestSent => true,
     _ => false,
   };
 
-  /// Whether what the person did can be undone from the page.
-  bool get canBeTakenBack => isDone && this != applicationAccepted;
-
   /// Whether there is nothing to do any more.
   bool get isOver => switch (this) {
-    applicationDeclined ||
     full ||
     started ||
     registrationClosed ||

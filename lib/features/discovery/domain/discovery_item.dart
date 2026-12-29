@@ -2,7 +2,10 @@ import 'package:we_can/features/discovery/domain/area.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
 import 'package:we_can/features/discovery/domain/contact.dart';
 import 'package:we_can/features/discovery/domain/now_intent.dart';
+import 'package:we_can/features/discovery/domain/opportunity_parts.dart';
 import 'package:we_can/features/discovery/domain/photo_links.dart';
+import 'package:we_can/features/discovery/domain/plan_link.dart';
+import 'package:we_can/features/discovery/domain/plan_people.dart';
 
 /// One card of the first screen, a list or a search result, with the fields
 /// of the backend's card that the app shows.
@@ -11,15 +14,15 @@ sealed class DiscoveryItem {
 
   final String id;
 
-  /// What a card or row shows of it. An activity has no picture of its own,
-  /// so it shows its host.
+  /// What a card or row shows of it. An activity and an
+  /// opportunity have no picture of their own, so they show whose they are.
   PhotoLinks? get picture => switch (this) {
     Person(:final photo) => photo,
     Activity(:final hostPhoto) => hostPhoto,
     Event(:final cover) ||
     Community(:final cover) ||
     Place(:final cover) => cover,
-    Opportunity() => null,
+    Opportunity(:final publisher) => publisher.photo,
   };
 }
 
@@ -165,14 +168,29 @@ final class Opportunity extends DiscoveryItem {
     required super.id,
     required this.title,
     required this.category,
-    required this.publisherName,
+    required this.publisher,
+    this.arrangement = WorkArrangement.inPerson,
+    this.area,
+    this.skills = const [],
+    this.community,
     this.closesAt,
   });
 
   final String title;
   final Choice category;
 
-  /// The community it belongs to, or else the person who published it.
-  final String publisherName;
+  /// Always a person. Their photo and username are null while they do not
+  /// appear in People for whoever is looking.
+  final PlanPerson publisher;
+  final WorkArrangement arrangement;
+
+  /// Null only for something that is online.
+  final Area? area;
+  final List<Choice> skills;
+
+  /// The community it is shared with, if the person may see that one.
+  final PlanLink? community;
+
+  /// Null until others have seen it, unless its publisher chose a last day.
   final DateTime? closesAt;
 }

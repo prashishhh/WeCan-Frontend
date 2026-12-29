@@ -21,6 +21,7 @@ What happened while the person was away, the newest first, in the groups Today, 
 | Kind | Page |
 | --- | --- |
 | Activity, event, community, opportunity, application | The page of `subject` |
+| Somebody applied | [Who applied](OPPORTUNITIES.md) for `subject` |
 | Connection | The person in `actor` |
 | A request to meet, or a yes to one | That request, by its `subjectId` |
 | A cancelled plan, or time that runs out | We Can Now. A cancelled request can no longer be opened |

@@ -1,6 +1,7 @@
 import 'package:we_can/features/discovery/domain/area.dart';
 import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
+import 'package:we_can/features/discovery/domain/plan_link.dart';
 
 /// Who finds a plan. The codes are the backend's.
 enum PlanVisibility {
@@ -19,10 +20,6 @@ enum PlanVisibility {
 
 /// What is wrong with the time of a plan.
 enum PlanTimeProblem { past, tooFar, endsTooEarly, tooLong, registrationEnds }
-
-/// Something with a name that a plan refers to: a listed place or one of the
-/// person's communities.
-typedef PlanLink = ({String id, String name});
 
 /// What the backend accepts for each kind of plan.
 final class PlanLimits {

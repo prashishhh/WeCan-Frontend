@@ -123,24 +123,6 @@ void main() {
     creditsOpenStreetMap: osm,
   );
 
-  OpportunityDetails opportunity({ApplicationStatus? application}) =>
-      OpportunityDetails(
-        item: const Opportunity(
-          id: 'reading',
-          title: 'Reading club',
-          category: Choice(code: 'volunteering', name: 'Volunteering'),
-          publisherName: 'Priya',
-        ),
-        description: 'Read with children.',
-        skills: const [],
-        workArrangement: WorkArrangement.inPerson,
-        area: _area,
-        isOpen: true,
-        isOwn: false,
-        application: application,
-        applicationId: application == null ? null : 'application-1',
-      );
-
   Future<void> show(
     WidgetTester tester, {
     required ItemRef item,
@@ -263,42 +245,6 @@ void main() {
       maps.works = false;
       await tap(tester, 'Directions');
       expect(find.textContaining('Couldn\'t open a map app'), findsOneWidget);
-    });
-  });
-
-  group('Applying', () {
-    testWidgets('needs an introduction', (tester) async {
-      final fake = await open(
-        tester,
-        opportunity(),
-        prepare: (fake) =>
-            fake.next = opportunity(application: ApplicationStatus.pending),
-      );
-      await tap(tester, 'Apply');
-      await tap(tester, 'Apply');
-      expect(fake.changes, isEmpty);
-      await tester.enterText(find.byType(TextField), '  I love reading ');
-      await tester.pump();
-      await tap(tester, 'Apply');
-      expect(fake.changes, ['apply reading: I love reading']);
-      expect(find.text('Application sent'), findsOneWidget);
-    });
-
-    testWidgets('keeps the words when they are refused', (tester) async {
-      await open(
-        tester,
-        opportunity(),
-        prepare: (fake) => fake.changeFailure = const AppException(
-          AppFailure.validation,
-          code: 'text_not_allowed',
-        ),
-      );
-      await tap(tester, 'Apply');
-      await tester.enterText(find.byType(TextField), 'Hello');
-      await tester.pump();
-      await tap(tester, 'Apply');
-      expect(find.text('Hello'), findsOneWidget);
-      expect(find.textContaining('Some words can\'t be used'), findsOneWidget);
     });
   });
 

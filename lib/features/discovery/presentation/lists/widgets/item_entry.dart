@@ -6,6 +6,7 @@ import 'package:we_can/design_system/widgets/media/photo.dart';
 import 'package:we_can/design_system/widgets/media/photo_or.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
+import 'package:we_can/features/discovery/presentation/opportunities/widgets/opportunity_entry.dart';
 import 'package:we_can/features/discovery/presentation/place_scene/place_picture.dart';
 import 'package:we_can/features/discovery/presentation/widgets/entries.dart';
 import 'package:we_can/features/discovery/presentation/widgets/face_picture.dart';
@@ -53,7 +54,13 @@ class ItemEntry extends StatelessWidget {
               onTap: onTap,
             ),
     ),
-    Event() || Community() || Opportunity() => PhotoOr(
+    final Opportunity item => OpportunityEntry.of(
+      item,
+      text: text,
+      standing: standing,
+      onTap: onTap,
+    ),
+    Event() || Community() => PhotoOr(
       source: item.picture?.small,
       builder: (context, photo, onFailed) => photo != null
           ? _photo(photo, onFailed)
@@ -115,21 +122,8 @@ class ItemEntry extends StatelessWidget {
         name: name,
         below: address ?? area.name,
       ),
-      Opportunity(
-        :final title,
-        :final category,
-        :final publisherName,
-        :final closesAt,
-      ) =>
-        (
-          above: category.name,
-          name: title,
-          below: [
-            strings.opportunityFrom(publisherName),
-            if (closesAt != null)
-              strings.opportunityCloses(text.date(closesAt)),
-          ].join(' · '),
-        ),
+      // It has an entry of its own.
+      Opportunity(:final title) => (above: null, name: title, below: null),
     };
     return (above: standing ?? above, name: name, below: below);
   }

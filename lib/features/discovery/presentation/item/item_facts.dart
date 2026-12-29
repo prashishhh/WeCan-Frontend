@@ -23,8 +23,8 @@ List<ItemFact> factsOf(ItemDetails details, DiscoveryText text) {
       ? null
       : (label: label, value: value, link: link);
   return switch (details) {
-    // Plans have a page of their own, see `planFactsOf`.
-    ActivityDetails() || EventDetails() => const [],
+    // Plans and opportunities have pages of their own.
+    ActivityDetails() || EventDetails() || OpportunityDetails() => const [],
     CommunityDetails() => [?fact(strings.factRules, details.rules)],
     PlaceDetails(:final openingHours, :final facilities) => [
       ?fact(
@@ -35,15 +35,6 @@ List<ItemFact> factsOf(ItemDetails details, DiscoveryText text) {
         strings.factFacilities,
         _sentence(facilities.map((one) => strings.facility(one.name))),
       ),
-    ],
-    OpportunityDetails(:final area, :final skills) => [
-      ?fact(strings.factWhere, switch (details.workArrangement) {
-        WorkArrangement.remote => strings.workRemote,
-        WorkArrangement.both when area != null => strings.workBoth(area.name),
-        WorkArrangement.both => strings.workRemote,
-        WorkArrangement.inPerson => area?.name,
-      }),
-      ?fact(strings.factSkills, skills.map((one) => one.name).join(', ')),
     ],
   };
 }
@@ -60,9 +51,10 @@ String? byLineOf(ItemDetails details, DiscoveryText text) {
       return area == null
           ? strings.communityEverywhere
           : strings.communityIn(area.name);
-    case PlaceDetails() || ActivityDetails() || EventDetails():
+    case PlaceDetails() ||
+        ActivityDetails() ||
+        EventDetails() ||
+        OpportunityDetails():
       return null;
-    case OpportunityDetails(:final item):
-      return strings.opportunityFrom(item.publisherName);
   }
 }

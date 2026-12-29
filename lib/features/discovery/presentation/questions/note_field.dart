@@ -146,12 +146,19 @@ class NoteField extends StatelessWidget {
         filled: isBoxed,
         fillColor: colors.featureTrack,
         isCollapsed: !isBoxed,
-        contentPadding: !isBoxed
-            ? EdgeInsets.zero
-            : const EdgeInsets.symmetric(
-                horizontal: AppSpacing.mediumLarge,
-                vertical: AppSpacing.medium,
-              ),
+        contentPadding: switch (look) {
+          NoteLook.boxed => const EdgeInsets.symmetric(
+            horizontal: AppSpacing.mediumLarge,
+            vertical: AppSpacing.medium,
+          ),
+          NoteLook.headline => const EdgeInsets.symmetric(
+            vertical: AppSpacing.extraSmall,
+          ),
+          // Makes a single line easy to tap.
+          NoteLook.words => const EdgeInsets.symmetric(
+            vertical: AppSpacing.smallMedium,
+          ),
+        },
         border: border,
         enabledBorder: border,
         disabledBorder: border,

@@ -1,10 +1,12 @@
 import 'package:we_can/features/discovery/data/demo_chat.dart';
+import 'package:we_can/features/discovery/data/demo_opportunity.dart';
 import 'package:we_can/features/discovery/data/demo_plan.dart';
 import 'package:we_can/features/discovery/domain/connection.dart';
 import 'package:we_can/features/discovery/domain/contact.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/now_choices.dart';
 import 'package:we_can/features/discovery/domain/now_session.dart';
+import 'package:we_can/features/discovery/domain/opportunity_parts.dart';
 import 'package:we_can/features/discovery/domain/people_repository.dart';
 import 'package:we_can/features/discovery/domain/plan_people.dart';
 
@@ -40,6 +42,11 @@ final class DemoParticipation {
         sentAt: now.subtract(const Duration(days: 12, hours: 3)),
       ),
     });
+    applications.addAll({
+      'study-group': DemoApplication(),
+      'mural': DemoApplication(status: ApplicationStatus.accepted),
+    });
+    openApplicationChat('asha', ago(3));
     saved.addAll(const [
       // Nothing has this name: it stands for something that was cancelled.
       ItemRef(ItemType.activity, 'cancelled'),
@@ -62,7 +69,7 @@ final class DemoParticipation {
   /// Activities, events and communities the person is in.
   final joined = <ItemRef>{};
 
-  /// Requests to join and applications that wait for an answer.
+  /// Requests to join that wait for an answer.
   final asked = <ItemRef>{};
 
   /// Activities whose host invited the person, until they answer.
@@ -84,6 +91,12 @@ final class DemoParticipation {
 
   /// Plans the person made, by their id.
   final made = <String, DemoPlan>{};
+
+  /// What the person applied for, by the id of the opportunity.
+  final applications = <String, DemoApplication>{};
+
+  /// The opportunities the person made, the newest first.
+  final opportunities = <String, DemoOpportunity>{};
 
   /// The people of the person's own activities, see `DemoGroups`.
   final members = <String, Map<String, DemoMember>>{};
@@ -124,6 +137,13 @@ final class DemoParticipation {
   /// Opens the chat of a meeting that ends at [endsAt], or moves its end.
   void openChat(String userId, {required DateTime endsAt}) =>
       (chats[userId] ??= DemoChat()).meetingEndsAt = endsAt;
+
+  /// Opens the chat of two people after an application was accepted, or goes
+  /// on with the one they have.
+  void openApplicationChat(String userId, DateTime at) =>
+      (chats[userId] ??= DemoChat(openedAt: at))
+        ..isFromApplication = true
+        ..wasLeft = false;
 
   /// The own session with the people who still wait. Blocking whom one is
   /// meeting hides the session, as on the backend.

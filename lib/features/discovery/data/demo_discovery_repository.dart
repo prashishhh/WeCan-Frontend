@@ -1,6 +1,7 @@
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/core/time/nepal_time.dart';
+import 'package:we_can/features/discovery/data/demo_opportunities.dart';
 import 'package:we_can/features/discovery/data/demo_own_plans.dart';
 import 'package:we_can/features/discovery/data/demo_participation.dart';
 import 'package:we_can/features/discovery/data/demo_people.dart';
@@ -35,6 +36,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
     if (isNewcomer) return;
     this.participation
       ..made.addAll(demoPlansOf(this))
+      ..opportunities.addAll(demoOwnOpportunities(this))
       ..updates.addAll(demoUpdatesAt(clock()));
   }
 
@@ -204,18 +206,14 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
 
   /// The backend's categories of opportunities.
   static const opportunityCategories = [
-    _volunteering,
-    Choice(code: 'skill-exchange', name: 'Skill exchange'),
-    Choice(code: 'creative-partnership', name: 'Creative partnership'),
     Choice(code: 'project-collaboration', name: 'Project collaboration'),
+    Choice(code: 'creative-partnership', name: 'Creative partnership'),
     Choice(code: 'study', name: 'Study'),
+    Choice(code: 'skill-exchange', name: 'Skill exchange'),
+    Choice(code: 'volunteering', name: 'Volunteering'),
     Choice(code: 'networking', name: 'Networking'),
   ];
 
-  static const _volunteering = Choice(
-    code: 'volunteering',
-    name: 'Volunteering',
-  );
   static const _cafe = Choice(code: 'cafe', name: 'Cafés');
   static const _park = Choice(code: 'park', name: 'Parks and gardens');
 
@@ -236,7 +234,9 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
       events: here ? _events() : const [],
       communities: here ? _communities() : const [],
       places: _places()[chosen.code] ?? const [],
-      opportunities: here ? _opportunities() : const [],
+      opportunities: here
+          ? DemoOpportunities(this).published.take(_mostOnHome).toList()
+          : const [],
     );
   }
 
@@ -274,7 +274,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
         if (here) ..._morePlaces(),
       ]..sort((a, b) => a.name.compareTo(b.name)),
       ItemType.opportunity =>
-        here ? [..._opportunities(), ..._moreOpportunities()] : const [],
+        here ? DemoOpportunities(this).published : const [],
     };
   }
 
@@ -300,6 +300,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
   DiscoveryItem? find(ItemRef ref) => [
     ...all(ref.type),
     ...DemoOwnPlans(this).hidden,
+    ...DemoOpportunities(this).hidden,
   ].where((item) => ItemRef.of(item) == ref).firstOrNull;
 
   /// The activity the person hosted before the demo began.
@@ -457,29 +458,6 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
     ],
   };
 
-  List<Opportunity> _opportunities() => [
-    Opportunity(
-      id: 'reading',
-      title: 'Saturday reading club',
-      category: _volunteering,
-      publisherName: 'Book Friends',
-      closesAt: day(14, 18),
-    ),
-    Opportunity(
-      id: 'guitar',
-      title: 'Guitar for English lessons',
-      category: const Choice(code: 'skill-exchange', name: 'Skill exchange'),
-      publisherName: 'Priya',
-      closesAt: day(19, 18),
-    ),
-    const Opportunity(
-      id: 'river-clean-up',
-      title: 'River clean-up crew',
-      category: _volunteering,
-      publisherName: 'Weekend Cyclists',
-    ),
-  ];
-
   List<Activity> _moreActivities() => [
     Activity(
       id: 'sketching',
@@ -533,25 +511,6 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
       name: 'Film Circle',
       category: Choice(code: 'movies', name: 'Movies'),
       members: 47,
-    ),
-  ];
-
-  List<Opportunity> _moreOpportunities() => [
-    Opportunity(
-      id: 'mural',
-      title: 'Paint a mural together',
-      category: const Choice(
-        code: 'creative-partnership',
-        name: 'Creative partnership',
-      ),
-      publisherName: 'Asha',
-      closesAt: day(25, 18),
-    ),
-    const Opportunity(
-      id: 'study-group',
-      title: 'Evening study group',
-      category: Choice(code: 'study', name: 'Study'),
-      publisherName: 'Book Friends',
     ),
   ];
 

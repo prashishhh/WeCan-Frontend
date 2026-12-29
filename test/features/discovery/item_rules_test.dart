@@ -123,36 +123,6 @@ void main() {
     );
   });
 
-  test('an opportunity can be applied to once', () {
-    ItemOffer? offer({ApplicationStatus? application, bool isOpen = true}) =>
-        OpportunityDetails(
-          item: const Opportunity(
-            id: 'o',
-            title: 'Reading club',
-            category: Choice(code: 'volunteering', name: 'Volunteering'),
-            publisherName: 'Priya',
-          ),
-          description: '',
-          skills: const [],
-          workArrangement: WorkArrangement.remote,
-          isOpen: isOpen,
-          isOwn: false,
-          application: application,
-        ).offer(now);
-
-    expect(offer(), ItemOffer.apply);
-    expect(offer(isOpen: false), ItemOffer.closed);
-    expect(
-      offer(application: ApplicationStatus.pending),
-      ItemOffer.applicationSent,
-    );
-    expect(
-      offer(application: ApplicationStatus.accepted)?.canBeTakenBack,
-      isFalse,
-    );
-    expect(offer(application: ApplicationStatus.declined)?.isOver, isTrue);
-  });
-
   test('people cannot be saved, everything else can', () {
     for (final type in ItemType.values) {
       expect(ItemRef(type, 'x').canBeSaved, type != ItemType.person);

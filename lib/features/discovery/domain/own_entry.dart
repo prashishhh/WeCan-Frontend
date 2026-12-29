@@ -9,14 +9,10 @@ enum OwnStanding {
   /// They asked to join and wait for an answer.
   asked,
   invited,
-
-  /// They applied and wait for an answer.
-  applied,
 }
 
-/// A community the person belongs to, or an opportunity they applied for.
-/// The backend's own lists hold less than a card: no picture and no
-/// category.
+/// A community the person belongs to. The backend's own list holds less than
+/// a card: no picture and no category.
 final class OwnEntry {
   const OwnEntry({
     required this.ref,
@@ -24,7 +20,7 @@ final class OwnEntry {
     required this.standing,
   });
 
-  /// The page it opens. For an application this is the opportunity.
+  /// The page it opens.
   final ItemRef ref;
   final String title;
   final OwnStanding standing;

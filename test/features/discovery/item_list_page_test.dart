@@ -424,6 +424,8 @@ void main() {
           DemoDiscoveryRepository(clock: () => now, delay: Duration.zero),
         );
         for (final section in HomeSection.values) {
+          // They have a page of their own.
+          if (section == HomeSection.opportunities) continue;
           await show(
             tester,
             section,

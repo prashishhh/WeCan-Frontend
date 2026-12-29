@@ -1,0 +1,50 @@
+import 'package:we_can/features/discovery/domain/choice.dart';
+
+/// The backend's list of what somebody can be good at.
+const demoSkills = [
+  Choice(code: 'accounting', name: 'Accounting'),
+  Choice(code: 'animation', name: 'Animation'),
+  Choice(code: 'carpentry', name: 'Carpentry'),
+  Choice(code: 'child-care', name: 'Child care'),
+  Choice(code: 'community-work', name: 'Community work'),
+  Choice(code: 'cooking', name: 'Cooking'),
+  Choice(code: 'dance', name: 'Dance'),
+  Choice(code: 'data-analysis', name: 'Data analysis'),
+  Choice(code: 'drawing-and-painting', name: 'Drawing and painting'),
+  Choice(code: 'driving', name: 'Driving'),
+  Choice(code: 'electrical-work', name: 'Electrical work'),
+  Choice(code: 'event-planning', name: 'Event planning'),
+  Choice(code: 'farming-and-gardening', name: 'Farming and gardening'),
+  Choice(code: 'first-aid', name: 'First aid'),
+  Choice(code: 'graphic-design', name: 'Graphic design'),
+  Choice(code: 'guiding-and-trekking', name: 'Guiding and trekking'),
+  Choice(code: 'handicrafts', name: 'Handicrafts'),
+  Choice(code: 'interviewing', name: 'Interviewing'),
+  Choice(code: 'marketing', name: 'Marketing'),
+  Choice(code: 'mobile-apps', name: 'Mobile apps'),
+  Choice(code: 'music', name: 'Music'),
+  Choice(code: 'photography', name: 'Photography'),
+  Choice(code: 'programming', name: 'Programming'),
+  Choice(code: 'project-management', name: 'Project management'),
+  Choice(code: 'proofreading', name: 'Proofreading'),
+  Choice(code: 'public-speaking', name: 'Public speaking'),
+  Choice(code: 'repair-work', name: 'Repair work'),
+  Choice(code: 'research', name: 'Research'),
+  Choice(code: 'sewing-and-tailoring', name: 'Sewing and tailoring'),
+  Choice(code: 'sign-language', name: 'Sign language'),
+  Choice(code: 'social-media', name: 'Social media'),
+  Choice(code: 'sound-recording', name: 'Sound recording'),
+  Choice(code: 'sports-coaching', name: 'Sports coaching'),
+  Choice(code: 'teaching', name: 'Teaching'),
+  Choice(code: 'theatre-and-acting', name: 'Theatre and acting'),
+  Choice(code: 'translation', name: 'Translation'),
+  Choice(code: 'video-editing', name: 'Video editing'),
+  Choice(code: 'video-making', name: 'Video making'),
+  Choice(code: 'web-design', name: 'Web design'),
+  Choice(code: 'writing', name: 'Writing'),
+];
+
+/// Those of [demoSkills] with one of [codes], in the order of [codes].
+List<Choice> demoSkillsOf(List<String> codes) => [
+  for (final code in codes) demoSkills.firstWhere((one) => one.code == code),
+];
