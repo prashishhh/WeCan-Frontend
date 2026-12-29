@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
+import 'package:we_can/design_system/tokens/app_motion.dart';
 import 'package:we_can/design_system/tokens/app_radius.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
@@ -26,6 +27,7 @@ class PagedList<T> extends StatefulWidget {
     this.empty,
     this.lead,
     this.footer,
+    this.shows,
     super.key,
   });
 
@@ -54,6 +56,10 @@ class PagedList<T> extends StatefulWidget {
   /// Comes after the last item, such as where the list is from. It shows as
   /// soon as there are items, not only at the end of all pages.
   final Widget? footer;
+
+  /// Names the list when a page switches between several. The rows of
+  /// another one fade in. Null for a page with a single list.
+  final Object? shows;
   final AsyncValue<PagedItems<T>> list;
 
   /// Leaves out loaded items that do not belong here any more, or puts them
@@ -124,7 +130,10 @@ class _PagedListState<T> extends State<PagedList<T>> {
   Widget build(BuildContext context) {
     final loaded = _loaded;
     final sheetTop = widget.sheetTop;
-    final rows = loaded != null ? _items(loaded) : [_nothingYet()];
+    final rows = _faded(
+      loaded != null ? _items(loaded) : [_nothingYet()],
+      isLoaded: loaded != null,
+    );
     return RefreshIndicator(
       onRefresh: widget.onRefresh,
       child: NotificationListener<ScrollNotification>(
@@ -158,6 +167,23 @@ class _PagedListState<T> extends State<PagedList<T>> {
         ),
       ),
     );
+  }
+
+  List<Widget> _faded(List<Widget> slivers, {required bool isLoaded}) {
+    final shows = widget.shows;
+    if (shows == null) return slivers;
+    return [
+      for (final (index, sliver) in slivers.indexed)
+        TweenAnimationBuilder<double>(
+          key: ValueKey((shows, isLoaded, index)),
+          tween: Tween(begin: 0, end: 1),
+          duration: AppMotion.normal,
+          curve: AppMotion.standard,
+          builder: (context, opacity, sliver) =>
+              SliverOpacity(opacity: opacity, sliver: sliver),
+          child: sliver,
+        ),
+    ];
   }
 
   /// What stands here while there are no rows, or why they did not come.

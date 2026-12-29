@@ -35,6 +35,7 @@ class PagedListPage<T> extends StatelessWidget {
     this.filters,
     this.lead,
     this.footer,
+    this.shows,
     super.key,
   }) : assert(
          title != null || header != null,
@@ -72,6 +73,9 @@ class PagedListPage<T> extends StatelessWidget {
   /// Comes after the last item, such as where the list is from. It shows as
   /// soon as there are items, not only at the end of all pages.
   final Widget? footer;
+
+  /// Names the list when the page switches between several, see [PagedList].
+  final Object? shows;
   final AsyncValue<PagedItems<T>> list;
 
   /// Leaves out loaded items that do not belong here any more, or puts them
@@ -135,6 +139,7 @@ class PagedListPage<T> extends StatelessWidget {
                       ),
                 lead: lead,
                 footer: footer,
+                shows: shows,
                 onRefresh: onRefresh,
                 onLoadMore: onLoadMore,
                 onFinishProfile: onFinishProfile,
