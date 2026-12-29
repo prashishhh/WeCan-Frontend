@@ -15,6 +15,7 @@ import 'package:we_can/features/discovery/data/demo_item_repository.dart';
 import 'package:we_can/features/discovery/data/demo_list_repository.dart';
 import 'package:we_can/features/discovery/data/demo_notification_repository.dart';
 import 'package:we_can/features/discovery/data/demo_now_repository.dart';
+import 'package:we_can/features/discovery/data/demo_opportunity_repository.dart';
 import 'package:we_can/features/discovery/data/demo_people_repository.dart';
 import 'package:we_can/features/discovery/data/demo_plan_host.dart';
 import 'package:we_can/features/discovery/data/demo_plan_maker.dart';
@@ -23,6 +24,7 @@ import 'package:we_can/features/discovery/data/demo_profile_repository.dart';
 import 'package:we_can/features/discovery/data/demo_saved_repository.dart';
 import 'package:we_can/features/discovery/data/demo_search_repository.dart';
 import 'package:we_can/features/discovery/data/preferences_people_view_store.dart';
+import 'package:we_can/features/discovery/data/secure_opportunity_form_store.dart';
 import 'package:we_can/features/discovery/data/secure_plan_form_store.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/login/data/demo_login_repository.dart';
@@ -66,6 +68,9 @@ void bootstrap(AppConfig config) {
         )
       : null;
   final demoItems = demo == null ? null : DemoItemRepository(demo);
+  final demoOpportunities = demo == null
+      ? null
+      : DemoOpportunityRepository(demo);
   runApp(
     ProviderScope(
       overrides: [
@@ -115,6 +120,11 @@ void bootstrap(AppConfig config) {
           planMakerProvider.overrideWithValue(DemoPlanMaker(demo)),
           planHostProvider.overrideWithValue(DemoPlanHost(demo)),
           planFormStoreProvider.overrideWithValue(SecurePlanFormStore()),
+          opportunityRepositoryProvider.overrideWithValue(demoOpportunities!),
+          opportunityPublisherProvider.overrideWithValue(demoOpportunities),
+          opportunityFormStoreProvider.overrideWithValue(
+            SecureOpportunityFormStore(),
+          ),
           nowRepositoryProvider.overrideWithValue(DemoNowRepository(demo)),
           chatRepositoryProvider.overrideWithValue(DemoChatRepository(demo)),
           peopleRepositoryProvider.overrideWithValue(

@@ -17,15 +17,4 @@ abstract interface class ItemRepository {
 
   /// Leaves it, or takes the request back.
   Future<void> leave(ItemRef ref);
-
-  /// Sends [introduction], from 1 to [longestIntroduction] characters. Only
-  /// the person who published the opportunity reads it.
-  Future<void> apply(String opportunityId, {required String introduction});
-
-  Future<void> withdrawApplication(
-    String opportunityId, {
-    required String applicationId,
-  });
-
-  static const longestIntroduction = 200;
 }

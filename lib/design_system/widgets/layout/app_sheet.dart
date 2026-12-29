@@ -28,7 +28,7 @@ Future<T?> showAppSheet<T>(
 );
 
 /// The usual content of a sheet: a title, a sentence, and what can be
-/// chosen. It stays above the keyboard, and scrolls when it is too tall.
+/// chosen.
 class SheetBody extends StatelessWidget {
   const SheetBody({
     required this.title,
@@ -44,44 +44,54 @@ class SheetBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final message = this.message;
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.screenEdge,
-        0,
-        AppSpacing.screenEdge,
-        max(
-              AppSpacing.medium,
-              AppSpacing.small + MediaQuery.paddingOf(context).bottom,
-            ) +
-            MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            header: true,
+    return SheetScroll(
+      children: [
+        Semantics(
+          header: true,
+          child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
+        ),
+        if (message != null)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.extraSmall),
             child: Text(
-              title,
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-          ),
-          if (message != null)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.extraSmall),
-              child: Text(
-                message,
-                style: AppTypography.subheadline.style(
-                  AppPanelColors.of(context).secondary,
-                ),
+              message,
+              style: AppTypography.subheadline.style(
+                AppPanelColors.of(context).secondary,
               ),
             ),
-          const SizedBox(height: AppSpacing.smallMedium),
-          ...children,
-        ],
-      ),
+          ),
+        const SizedBox(height: AppSpacing.smallMedium),
+        ...children,
+      ],
     );
   }
+}
+
+/// The margins of a sheet, around content with a head of its own. It stays
+/// above the keyboard, and scrolls when it is too tall.
+class SheetScroll extends StatelessWidget {
+  const SheetScroll({required this.children, super.key});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    padding: EdgeInsets.fromLTRB(
+      AppSpacing.screenEdge,
+      0,
+      AppSpacing.screenEdge,
+      max(
+            AppSpacing.medium,
+            AppSpacing.small + MediaQuery.paddingOf(context).bottom,
+          ) +
+          MediaQuery.viewInsetsOf(context).bottom,
+    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    ),
+  );
 }
 
 /// One choice in a sheet.

@@ -28,8 +28,9 @@ import 'package:we_can/features/discovery/presentation/widgets/entries.dart';
 
 /// The whole list behind one row of the home page, in the same area.
 ///
-/// Plans stand under their day. Communities the person belongs to and
-/// opportunities they applied for come first, and are not repeated below.
+/// Plans stand under their day. Communities the person belongs to
+/// come first, and are not repeated below. Opportunities have a page of their
+/// own.
 class ItemListPage extends ConsumerWidget {
   const ItemListPage({
     required this.section,
@@ -51,7 +52,9 @@ class ItemListPage extends ConsumerWidget {
     final type = section.type;
     final strings = AppLocalizations.of(context);
     final text = DiscoveryText(context, today: ref.watch(todayProvider));
-    final own = _hasOwn(type) ? ref.watch(ownEntriesProvider(type)) : null;
+    final own = type == ItemType.community
+        ? ref.watch(ownEntriesProvider(type))
+        : null;
     // A failure only leaves these out; the list is useful without them.
     final allOwn = own?.value ?? const <OwnEntry>[];
     final chosen = ref.watch(listFilterProvider(type));
@@ -140,9 +143,6 @@ class ItemListPage extends ConsumerWidget {
     );
   }
 
-  static bool _hasOwn(ItemType type) =>
-      type == ItemType.community || type == ItemType.opportunity;
-
   /// Plans are narrowed by day, everything else by category.
   Widget? _filters(
     WidgetRef ref,
@@ -161,13 +161,7 @@ class ItemListPage extends ConsumerWidget {
           ]
         : [
             (ListFilter.none, strings.listsAll),
-            if (hasOwn)
-              (
-                const ListFilter.own(),
-                type == ItemType.community
-                    ? strings.listsOwnCommunities
-                    : strings.listsOwnApplications,
-              ),
+            if (hasOwn) (const ListFilter.own(), strings.listsOwnCommunities),
             for (final category
                 in ref.watch(listCategoriesProvider(type)).value ??
                     const <Choice>[])

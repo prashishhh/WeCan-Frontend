@@ -20,6 +20,9 @@ Future<void> loadFonts() async {
   }
 }
 
+/// One way a phone can show a page.
+typedef Look = ({String name, bool isDark, double scale, Size size});
+
 /// Every look a page has to work in: light, dark, a small phone and very
 /// large text.
 const looks = [

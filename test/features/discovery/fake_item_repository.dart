@@ -49,22 +49,16 @@ final class FakeItemRepository implements ItemRepository, SafetyRepository {
   Future<void> leave(ItemRef ref) => _change('leave ${ref.id}');
 
   @override
-  Future<void> apply(String opportunityId, {required String introduction}) =>
-      _change('apply $opportunityId: $introduction');
-
-  @override
-  Future<void> withdrawApplication(
-    String opportunityId, {
-    required String applicationId,
-  }) => _change('withdraw $applicationId');
-
-  @override
   Future<void> report(ItemRef ref, ReportReason reason) =>
       _change('report ${ref.type.name} ${ref.id}: ${reason.code}');
 
   @override
   Future<void> reportNow(NowReportTarget target, ReportReason reason) =>
       _change('report ${target.kind.name} ${target.id}: ${reason.code}');
+
+  @override
+  Future<void> reportApplication(String applicationId, ReportReason reason) =>
+      _change('report application $applicationId: ${reason.code}');
 
   @override
   Future<void> reportMessage(String messageId, ReportReason reason) =>

@@ -16,6 +16,9 @@ abstract final class RouteNames {
   static const makePlan = 'makePlan';
   static const editPlan = 'editPlan';
   static const planRequests = 'planRequests';
+  static const makeOpportunity = 'makeOpportunity';
+  static const editOpportunity = 'editOpportunity';
+  static const applicants = 'applicants';
   static const planPeople = 'planPeople';
   static const planInvite = 'planInvite';
   static const planGuests = 'planGuests';
@@ -68,6 +71,9 @@ abstract final class RoutePaths {
   static const home = '/home';
   static const makePlan = '/plans/new';
   static const editPlan = '/plans/:type/:id/edit';
+  static const makeOpportunity = '/opportunities/new';
+  static const editOpportunity = '/opportunities/:id/edit';
+  static const applicants = '/opportunities/:id/applicants';
   static const planRequests = '/plans/:type/:id/requests';
   static const planPeople = '/plans/:type/:id/people';
   static const planInvite = '/plans/:type/:id/invite';

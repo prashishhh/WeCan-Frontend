@@ -31,9 +31,7 @@ abstract interface class ListRepository {
   /// Empty for activities and events, which are narrowed by day.
   Future<List<Choice>> categories(ItemType type);
 
-  /// The communities the person belongs to, or the opportunities whose
-  /// answer they wait for, wherever these are. The newest first and at most
-  /// one page; an application whose listing cannot be opened any more is
-  /// left out. Empty for every other [type].
+  /// The communities the person belongs to, wherever these are. The newest
+  /// first and at most one page. Empty for every other [type].
   Future<List<OwnEntry>> own(ItemType type);
 }

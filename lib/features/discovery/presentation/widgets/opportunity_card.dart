@@ -59,7 +59,7 @@ class OpportunityCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                text.strings.opportunityFrom(opportunity.publisherName),
+                text.strings.opportunityFrom(opportunity.publisher.name),
                 style: detail,
               ),
               if (closesAt != null)

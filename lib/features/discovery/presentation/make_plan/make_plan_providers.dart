@@ -7,6 +7,7 @@ import 'package:we_can/features/discovery/domain/own_entry.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/domain/plan_form.dart';
 import 'package:we_can/features/discovery/domain/plan_form_store.dart';
+import 'package:we_can/features/discovery/domain/plan_link.dart';
 import 'package:we_can/features/discovery/domain/plan_maker.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 

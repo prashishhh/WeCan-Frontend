@@ -13,6 +13,9 @@ final class DemoChat {
   /// When the meeting it was opened for ends.
   DateTime? meetingEndsAt;
 
+  /// Whether an accepted application opened it. It then stays open.
+  bool isFromApplication = false;
+
   final messages = <ChatMessage>[];
 
   /// The answer to each message that was sent, by the app's own id for it.

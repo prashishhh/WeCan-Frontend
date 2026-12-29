@@ -7,13 +7,15 @@ import 'package:we_can/features/discovery/domain/photo_links.dart';
 import 'package:we_can/features/discovery/presentation/category_icons.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 
-/// The picture of [item], if it has one of its own. Activities never do.
+/// The picture its page shows for [item]: its own, or the face of whoever
+/// published an opportunity.
 PhotoLinks? photoOf(DiscoveryItem item) => switch (item) {
   Person(:final photo) => photo,
   Event(:final cover) ||
   Community(:final cover) ||
   Place(:final cover) => cover,
-  Activity() || Opportunity() => null,
+  Opportunity(:final publisher) => publisher.photo,
+  Activity() => null,
 };
 
 /// The name of [item], as its page and the sheets over it say it.

@@ -17,6 +17,7 @@ import 'package:we_can/features/discovery/data/demo_item_repository.dart';
 import 'package:we_can/features/discovery/data/demo_list_repository.dart';
 import 'package:we_can/features/discovery/data/demo_notification_repository.dart';
 import 'package:we_can/features/discovery/data/demo_now_repository.dart';
+import 'package:we_can/features/discovery/data/demo_opportunity_repository.dart';
 import 'package:we_can/features/discovery/data/demo_people_repository.dart';
 import 'package:we_can/features/discovery/data/demo_plan_host.dart';
 import 'package:we_can/features/discovery/data/demo_plan_maker.dart';
@@ -35,6 +36,7 @@ import 'package:we_can/features/users/presentation/users_providers.dart';
 
 import '../features/discovery/fake_people_repository.dart';
 import '../features/discovery/fake_plan_maker.dart';
+import '../features/discovery/opportunity_world.dart';
 
 final class _Picker implements PhotoPicker {
   const _Picker();
@@ -49,6 +51,7 @@ final class _Picker implements PhotoPicker {
 void main() {
   late DemoLoginRepository login;
   late FakePlanFormStore planForms;
+  late FakeOpportunityFormStore opportunityForms;
 
   Future<void> wait(WidgetTester tester, [int steps = 12]) async {
     // The wordmark's eyes never stop moving, so settle in fixed steps.
@@ -74,6 +77,8 @@ void main() {
     addTearDown(tester.view.reset);
     login = DemoLoginRepository();
     planForms = FakePlanFormStore();
+    opportunityForms = FakeOpportunityFormStore();
+    final opportunities = DemoOpportunityRepository(discovery);
     final router = createAppRouter(
       initialLocation: RoutePaths.startRegistration,
       hasSession: login.hasSession,
@@ -109,6 +114,9 @@ void main() {
             planMakerProvider.overrideWithValue(DemoPlanMaker(discovery)),
             planHostProvider.overrideWithValue(DemoPlanHost(discovery)),
             planFormStoreProvider.overrideWithValue(planForms),
+            opportunityRepositoryProvider.overrideWithValue(opportunities),
+            opportunityPublisherProvider.overrideWithValue(opportunities),
+            opportunityFormStoreProvider.overrideWithValue(opportunityForms),
             planRepositoryProvider.overrideWithValue(
               DemoPlanRepository(discovery),
             ),
@@ -775,5 +783,76 @@ void main() {
     unawaited(router.push('/plans/activity/games/registered'));
     await wait(tester, 20);
     expect(find.text('Free right now?'), findsOneWidget);
+  });
+
+  testWidgets('someone applies, answers who applied, and makes a new one', (
+    tester,
+  ) async {
+    await start(tester, withHome: true);
+    unawaited(login.signIn());
+    await wait(tester);
+    final router = GoRouter.of(tester.element(find.byType(TextField).first))
+      ..goNamed(RouteNames.home);
+    await wait(tester, 20);
+
+    Future<void> tap(Finder what) async {
+      await tester.ensureVisible(what);
+      await wait(tester, 3);
+      await tester.tap(what);
+      await wait(tester, 20);
+    }
+
+    unawaited(router.push('/lists/opportunities'));
+    await wait(tester, 20);
+    await tap(find.text('Guitar for English lessons').last);
+    await tap(find.text('Apply'));
+    await tester.enterText(find.byType(TextField).last, 'I know three chords.');
+    await wait(tester, 5);
+    await tap(find.text('Send'));
+    expect(find.text('You applied'), findsOneWidget);
+    await tap(find.bySemanticsLabel('Back').last);
+
+    // Saying yes to somebody opens the chat with them.
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, 900));
+    await wait(tester, 10);
+    await tap(find.text('Yours').last);
+    await tap(find.text('See who applied').last);
+    await tap(find.textContaining('very shy goat'));
+    await tap(find.text('Accept'));
+    await tap(find.text('Accepted'));
+    await tap(find.text('Open chat').first);
+    expect(find.text('Nima'), findsWidgets);
+    await tap(find.bySemanticsLabel('Back').last);
+    await tap(find.bySemanticsLabel('Back').last);
+
+    // A new one goes to the team, and stands under Yours.
+    await tap(find.text('Make one').last);
+    await tap(find.text('Study').last);
+    await tap(find.text('Next'));
+    await tester.enterText(find.byType(TextField).first, 'Learn chess');
+    await tester.enterText(find.byType(TextField).last, 'Once a week.');
+    await wait(tester, 5);
+    await tap(find.text('Next'));
+    await tap(find.text('Next'));
+    await tap(find.text('See how it looks'));
+    await tap(find.text('Send to our team'));
+    await tap(find.text('See your opportunity'));
+    expect(find.text('Our team is checking it'), findsOneWidget);
+    await tap(find.bySemanticsLabel('Back').last);
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, 900));
+    await wait(tester, 10);
+    expect(find.text('Learn chess'), findsOneWidget);
+
+    // Leaving the app's account forgets what was not finished.
+    await tap(find.text('Make one').last);
+    await tap(find.text('Study').last);
+    await tap(find.bySemanticsLabel('Close').last);
+    await tap(find.text('Keep it and leave'));
+    expect(opportunityForms.kept, isNotNull);
+    router.goNamed(RouteNames.home);
+    await wait(tester, 20);
+    await tap(find.bySemanticsLabel('Your profile'));
+    await signOut(tester);
+    expect(opportunityForms.kept, isNull);
   });
 }

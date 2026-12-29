@@ -25,6 +25,8 @@ import 'package:we_can/features/discovery/presentation/event_host/write_update_p
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
 import 'package:we_can/features/discovery/presentation/item/item_page.dart';
 import 'package:we_can/features/discovery/presentation/lists/item_list_page.dart';
+import 'package:we_can/features/discovery/presentation/make_opportunity/edit_opportunity_page.dart';
+import 'package:we_can/features/discovery/presentation/make_opportunity/make_opportunity_page.dart';
 import 'package:we_can/features/discovery/presentation/make_plan/make_plan_page.dart';
 import 'package:we_can/features/discovery/presentation/notifications/notifications_page.dart';
 import 'package:we_can/features/discovery/presentation/now/free_person_page.dart';
@@ -32,6 +34,9 @@ import 'package:we_can/features/discovery/presentation/now/now_page.dart';
 import 'package:we_can/features/discovery/presentation/now/now_start_page.dart';
 import 'package:we_can/features/discovery/presentation/now/request_page.dart';
 import 'package:we_can/features/discovery/presentation/now/requests_page.dart';
+import 'package:we_can/features/discovery/presentation/opportunities/opportunities_page.dart';
+import 'package:we_can/features/discovery/presentation/opportunity/applicants/applicants_page.dart';
+import 'package:we_can/features/discovery/presentation/opportunity/opportunity_page.dart';
 import 'package:we_can/features/discovery/presentation/people/cards/connected_page.dart';
 import 'package:we_can/features/discovery/presentation/people/filter/people_filter_page.dart';
 import 'package:we_can/features/discovery/presentation/people/find_person_page.dart';
@@ -363,12 +368,20 @@ GoRouter createAppRouter({
         name: RouteNames.list,
         redirect: (context, state) =>
             _section(state) == null ? RoutePaths.home : null,
-        builder: (context, state) => ItemListPage(
-          section: _section(state)!,
-          onOpen: (destination) => _openFromHome(context, destination),
-          onBack: () => _back(context, RouteNames.home),
-          onSessionEnded: () => _endSession(context),
-        ),
+        builder: (context, state) => switch (_section(state)!) {
+          HomeSection.opportunities => OpportunitiesPage(
+            startsWithYours: state.uri.queryParameters.containsKey(_yours),
+            onOpen: (destination) => _openFromHome(context, destination),
+            onBack: () => _back(context, RouteNames.home),
+            onSessionEnded: () => _endSession(context),
+          ),
+          final section => ItemListPage(
+            section: section,
+            onOpen: (destination) => _openFromHome(context, destination),
+            onBack: () => _back(context, RouteNames.home),
+            onSessionEnded: () => _endSession(context),
+          ),
+        },
       ),
       GoRoute(
         path: RoutePaths.saved,
@@ -429,6 +442,7 @@ GoRouter createAppRouter({
         ),
       ),
       ..._planRoutes,
+      ..._opportunityRoutes,
       ..._nowRoutes,
       if (kDebugMode)
         GoRoute(
@@ -471,22 +485,22 @@ Widget _signedInScreen(BuildContext context, {VoidCallback? onBack}) =>
     );
 
 void _leaveSignedOut(BuildContext context) {
-  _forgetUnfinishedPlan(context);
+  _forgetUnfinished(context);
   context.goNamed(RouteNames.startRegistration);
 }
 
 void _endSession(BuildContext context) {
-  _forgetUnfinishedPlan(context);
+  _forgetUnfinished(context);
   _restart(context, AppLocalizations.of(context).sessionEnded);
 }
 
-/// The next person who signs in on this phone must not find it.
-void _forgetUnfinishedPlan(BuildContext context) => unawaited(
-  ProviderScope.containerOf(
-    context,
-    listen: false,
-  ).read(planFormStoreProvider)?.clear(),
-);
+/// The next person who signs in on this phone must not find what this one
+/// did not finish.
+void _forgetUnfinished(BuildContext context) {
+  final container = ProviderScope.containerOf(context, listen: false);
+  unawaited(container.read(planFormStoreProvider)?.clear());
+  unawaited(container.read(opportunityFormStoreProvider)?.clear());
+}
 
 /// Opens what was tapped on the home page. Each new screen gets its case
 /// here; until then a short message says that it is not there yet.
@@ -528,6 +542,16 @@ void _openFromHome(BuildContext context, HomeDestination destination) {
       context.pushNamed(
         part.route,
         pathParameters: {'type': plan.type.name, 'id': plan.id},
+      );
+    case MakeOpportunityDestination():
+      context.pushNamed(RouteNames.makeOpportunity);
+    case OpportunityPartDestination(:final id, :final part):
+      context.pushNamed(
+        switch (part) {
+          OpportunityPart.edit => RouteNames.editOpportunity,
+          OpportunityPart.applicants => RouteNames.applicants,
+        },
+        pathParameters: {'id': id},
       );
     case NowDestination():
       context.pushNamed(RouteNames.now);
@@ -588,6 +612,16 @@ Widget _itemPage(BuildContext context, GoRouterState state) {
       onSessionEnded: () => _endSession(context),
     );
   }
+  if (ref.type == ItemType.opportunity) {
+    return OpportunityPage(
+      id: ref.id,
+      preview: preview is Opportunity ? preview : null,
+      onOpen: (destination) => _openFromHome(context, destination),
+      onSeeOthers: () => _seeOpportunities(context),
+      onClose: () => _back(context, RouteNames.home),
+      onSessionEnded: () => _endSession(context),
+    );
+  }
   if (PlanType.of(ref.type) != null) {
     return PlanPage(
       plan: ref,
@@ -605,6 +639,64 @@ Widget _itemPage(BuildContext context, GoRouterState state) {
     onSessionEnded: () => _endSession(context),
   );
 }
+
+/// Opens the list with what the person made and applied for.
+const _yours = 'yours';
+
+/// Opens all opportunities over the home page, in the place of whatever led
+/// here.
+void _seeOpportunities(BuildContext context, {bool yours = false}) => context
+  ..goNamed(RouteNames.home)
+  ..pushNamed(
+    RouteNames.list,
+    pathParameters: {'section': HomeSection.opportunities.name},
+    queryParameters: {if (yours) _yours: 'true'},
+  );
+
+/// Making an opportunity and looking after it. The backend decides who may
+/// read them, also when one is opened by its address.
+final _opportunityRoutes = [
+  _profileTask(
+    RoutePaths.makeOpportunity,
+    RouteNames.makeOpportunity,
+    fallback: RoutePaths.home,
+    (context, state) => MakeOpportunityPage(
+      onClose: () => _back(context, RouteNames.home),
+      onSee: (id) => context.pushReplacementNamed(
+        RouteNames.item,
+        pathParameters: {'type': ItemType.opportunity.name, 'id': id},
+      ),
+      onSeeYours: () => _seeOpportunities(context, yours: true),
+      onFinishProfile: () => _finishProfile(context),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _profileTask(
+    RoutePaths.editOpportunity,
+    RouteNames.editOpportunity,
+    fallback: RoutePaths.home,
+    (context, state) => EditOpportunityPage(
+      id: state.pathParameters['id']!,
+      onClose: () => _closeItemPart(context, _opportunity(state)),
+      onFinishProfile: () => _finishProfile(context),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  GoRoute(
+    path: RoutePaths.applicants,
+    name: RouteNames.applicants,
+    redirect: _onlyWithDiscovery,
+    builder: (context, state) => ApplicantsPage(
+      opportunityId: state.pathParameters['id']!,
+      onOpen: (destination) => _openFromHome(context, destination),
+      onBack: () => _closeItemPart(context, _opportunity(state)),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+];
+
+ItemRef _opportunity(GoRouterState state) =>
+    ItemRef(ItemType.opportunity, state.pathParameters['id']!);
 
 extension on PlanPart {
   String get route => switch (this) {
@@ -631,9 +723,9 @@ final _planRoutes = [
     (context, plan) => MakePlanPage(
       draft: plan,
       onOpen: (destination) => _openFromHome(context, destination),
-      onClose: () => _closePlanPart(context, plan),
+      onClose: () => _closeItemPart(context, plan),
       // The page of the plan lies under this one.
-      onOpenPlan: (_) => _closePlanPart(context, plan),
+      onOpenPlan: (_) => _closeItemPart(context, plan),
       onFinishProfile: () => _finishProfile(context),
       onSessionEnded: () => _endSession(context),
     ),
@@ -646,7 +738,7 @@ final _planRoutes = [
       plan: plan,
       first: MemberStatus.pending,
       onOpen: (destination) => _openFromHome(context, destination),
-      onBack: () => _closePlanPart(context, plan),
+      onBack: () => _closeItemPart(context, plan),
       onSessionEnded: () => _endSession(context),
     ),
   ),
@@ -657,7 +749,7 @@ final _planRoutes = [
     (context, plan) => PlanPeoplePage(
       plan: plan,
       onOpen: (destination) => _openFromHome(context, destination),
-      onBack: () => _closePlanPart(context, plan),
+      onBack: () => _closeItemPart(context, plan),
       onSessionEnded: () => _endSession(context),
     ),
   ),
@@ -668,7 +760,7 @@ final _planRoutes = [
     (context, plan) => InvitePage(
       plan: plan,
       onOpen: (destination) => _openFromHome(context, destination),
-      onBack: () => _closePlanPart(context, plan),
+      onBack: () => _closeItemPart(context, plan),
       onSessionEnded: () => _endSession(context),
     ),
   ),
@@ -678,7 +770,7 @@ final _planRoutes = [
     types: const [PlanType.event],
     (context, plan) => GuestsPage(
       plan: plan,
-      onBack: () => _closePlanPart(context, plan),
+      onBack: () => _closeItemPart(context, plan),
       onFinishProfile: () => _finishProfile(context),
       onSessionEnded: () => _endSession(context),
     ),
@@ -689,7 +781,7 @@ final _planRoutes = [
     types: const [PlanType.event],
     (context, plan) => UpdatesPage(
       plan: plan,
-      onBack: () => _closePlanPart(context, plan),
+      onBack: () => _closeItemPart(context, plan),
       onFinishProfile: () => _finishProfile(context),
       onSessionEnded: () => _endSession(context),
     ),
@@ -706,7 +798,7 @@ final _planRoutes = [
       (context, plan) => WriteUpdatePage(
         plan: plan,
         saysWhy: saysWhy,
-        onClose: () => _closePlanPart(context, plan),
+        onClose: () => _closeItemPart(context, plan),
         onFinishProfile: () => _finishProfile(context),
         onSessionEnded: () => _endSession(context),
       ),
@@ -717,7 +809,7 @@ final _planRoutes = [
     types: const [PlanType.event],
     (context, plan) => CoverPage(
       plan: plan,
-      onBack: () => _closePlanPart(context, plan),
+      onBack: () => _closeItemPart(context, plan),
       onFinishProfile: () => _finishProfile(context),
       onSessionEnded: () => _endSession(context),
     ),
@@ -746,8 +838,9 @@ GoRoute _planRoute(
   ),
 );
 
-/// Goes back to the page of [plan], also when only its address was opened.
-void _closePlanPart(BuildContext context, ItemRef plan) => context.canPop()
+/// Goes back to the page of [plan] or opportunity, also when only the address
+/// of a page behind it was opened.
+void _closeItemPart(BuildContext context, ItemRef plan) => context.canPop()
     ? context.pop()
     : context.goNamed(
         RouteNames.item,

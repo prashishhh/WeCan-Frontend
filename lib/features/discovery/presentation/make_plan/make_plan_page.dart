@@ -15,6 +15,7 @@ import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/domain/plan_form.dart';
+import 'package:we_can/features/discovery/domain/plan_link.dart';
 import 'package:we_can/features/discovery/domain/plan_maker.dart';
 import 'package:we_can/features/discovery/presentation/action_runner.dart';
 import 'package:we_can/features/discovery/presentation/area/area_picker.dart';

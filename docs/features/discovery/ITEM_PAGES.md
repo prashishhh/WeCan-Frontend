@@ -1,6 +1,6 @@
 # Discovery — item pages
 
-The page of one community, place or opportunity, and the one thing to do with it. Activities, events and people share its address; their pages are described in [PLANS.md](PLANS.md) and [PEOPLE.md](PEOPLE.md). The backend contracts are [ACTIVITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/ACTIVITIES.md), [EVENTS](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/EVENTS.md), [COMMUNITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/COMMUNITIES.md), [PLACES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/PLACES.md), [OPPORTUNITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/OPPORTUNITIES.md) and [SAFETY](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/SAFETY.md).
+The page of one community or place, and the one thing to do with it. Activities, events, opportunities and people share its address; their pages are described in [PLANS.md](PLANS.md), [OPPORTUNITIES.md](OPPORTUNITIES.md) and [PEOPLE.md](PEOPLE.md). The backend contracts are [ACTIVITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/ACTIVITIES.md), [EVENTS](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/EVENTS.md), [COMMUNITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/COMMUNITIES.md), [PLACES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/PLACES.md), [OPPORTUNITIES](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/OPPORTUNITIES.md) and [SAFETY](https://github.com/prashishhh/WeCan-Backend/blob/main/docs/features/discovery/SAFETY.md).
 
 **Status:** built with sample data. Connecting it means one class in `data/` for `ItemRepository` and one for `SafetyRepository`.
 
@@ -13,13 +13,12 @@ Each `ItemDetails` decides in `offer` what its button says. The backend checks e
 | Activity | Join, or Ask to join | Going, Requested | `POST /activities/{id}/join`, `/leave` |
 | Event | Register | Going | `PUT`, `DELETE /events/{id}/registration` |
 | Community | Join, or Ask to join | Joined, Request sent | `POST /communities/{id}/join`, `/leave` |
-| Opportunity | Apply, with 1 to 200 characters | Application sent | `POST /opportunities/{id}/applications`, `/withdraw` |
 | Place | Directions | — | The phone's map app |
 
 - What is done can be taken back with the same button, after a question.
 - What is full, started, closed or cancelled says so and cannot be pressed.
 - After a change the page loads again, because a meeting place or a link is told only to people who are in. The home page behind it loads too.
-- The person's own communities and opportunities have no button until editing them is built.
+- The person's own communities have no button until editing them is built.
 
 ## What it shows
 
@@ -45,7 +44,6 @@ Each `ItemDetails` decides in `offer` what its button says. The backend checks e
 | 409 because it filled up, started, closed or was answered | Says that something changed and loads the page again |
 | 409 `profile_hidden` | Offers to show the [profile](PROFILE.md) |
 | 409 `saved_list_full`, 429, no connection | Says so in one sentence |
-| 400 `text_not_allowed` on an application | Says so in the sheet and keeps the words |
 | 404 when opening | "Not available", without a reason, as the backend gives none |
 | 401 | Back to Get started, "session ended" |
 
@@ -56,7 +54,7 @@ lib/features/discovery/
   domain/        ItemRef, ItemDetails, ItemOffer, ReportReason, OpeningRule and two contracts
   data/          sample data; DemoParticipation is shared with the home page
   presentation/
-    item/        page, state, words, the apply and answer sheets
+    item/        page, state, words and the answer sheet
     safety/      the menu, the reasons and the question before a block
 ```
 
@@ -64,7 +62,7 @@ The address is `/items/<type>/<id>`. The tapped card travels with it and is show
 
 ## Data and logs
 
-Nothing is written to the phone or to a log. An introduction lives in the sheet until it is sent.
+Nothing is written to the phone or to a log.
 
 ## Trying it
 

@@ -7,6 +7,7 @@ import 'package:we_can/design_system/widgets/layout/page_inset.dart';
 import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/domain/plan_form.dart';
+import 'package:we_can/features/discovery/domain/plan_link.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 import 'package:we_can/features/discovery/presentation/make_plan/make_plan_words.dart';
 import 'package:we_can/features/discovery/presentation/make_plan/widgets/plan_choices.dart';

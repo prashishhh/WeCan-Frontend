@@ -2,10 +2,10 @@ import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
 import 'package:we_can/features/discovery/data/demo_groups.dart';
+import 'package:we_can/features/discovery/data/demo_opportunities.dart';
 import 'package:we_can/features/discovery/data/demo_own_plans.dart';
 import 'package:we_can/features/discovery/data/demo_participation.dart';
 import 'package:we_can/features/discovery/domain/area.dart';
-import 'package:we_can/features/discovery/domain/choice.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
@@ -45,8 +45,6 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
     'craft': 'Learn to dye and spin silk with people who do it daily.',
     'cyclists': 'Easy rides every Saturday morning.',
     'bakers': 'Recipes, swaps and the occasional disaster.',
-    'reading': 'Read with children for two hours every Saturday morning.',
-    'guitar': 'I teach guitar and would love to practise English with you.',
     'sketching': 'Bring a pencil. No talent needed.',
     'football': 'One place left. Boots or trainers, both are fine.',
     'book-swap': 'Bring one book, take another home.',
@@ -54,9 +52,6 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
     'trail-walkers': 'A day walk on the first Saturday of every month.',
     'board-gamers': 'Old favourites and new games, every Tuesday.',
     'film-circle': 'One film a month, and a long talk after it.',
-    'mural': 'A blank wall, a permit and paint. Looking for two more hands.',
-    'study-group': 'Quiet work together, three evenings a week.',
-    'river-clean-up': 'Gloves and bags are provided. Just bring yourself.',
   };
 
   static const _meetingPlaces = {
@@ -97,7 +92,7 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
       Event() => _event(item, ref),
       Community() => _community(item, ref),
       Place() => _place(item),
-      Opportunity() => _opportunity(item, ref),
+      Opportunity() => DemoOpportunities(_discovery).detailsOf(item),
     };
     return ItemPageData(
       details: details,
@@ -234,23 +229,6 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
     creditsOpenStreetMap: true,
   );
 
-  OpportunityDetails _opportunity(Opportunity opportunity, ItemRef ref) =>
-      OpportunityDetails(
-        item: opportunity,
-        description: _about[opportunity.id] ?? '',
-        skills: opportunity.id == 'guitar'
-            ? const [Choice(code: 'english', name: 'English')]
-            : const [],
-        workArrangement: WorkArrangement.inPerson,
-        area: _area,
-        isOpen: true,
-        isOwn: false,
-        application: _state.asked.contains(ref)
-            ? ApplicationStatus.pending
-            : null,
-        applicationId: _state.asked.contains(ref) ? opportunity.id : null,
-      );
-
   @override
   Future<void> setSaved(ItemRef ref, {required bool saved}) async {
     saved ? _state.saved.add(ref) : _state.saved.remove(ref);
@@ -270,20 +248,6 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
   });
 
   @override
-  Future<void> apply(String opportunityId, {required String introduction}) =>
-      _change(
-        () => _state.asked.add(ItemRef(ItemType.opportunity, opportunityId)),
-      );
-
-  @override
-  Future<void> withdrawApplication(
-    String opportunityId, {
-    required String applicationId,
-  }) => _change(
-    () => _state.asked.remove(ItemRef(ItemType.opportunity, opportunityId)),
-  );
-
-  @override
   Future<void> report(ItemRef ref, ReportReason reason) => _wait();
 
   @override
@@ -298,6 +262,10 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
 
   @override
   Future<void> reportRequest(String requestId, ReportReason reason) => _wait();
+
+  @override
+  Future<void> reportApplication(String applicationId, ReportReason reason) =>
+      _wait();
 
   @override
   Future<void> block(String userId) async {

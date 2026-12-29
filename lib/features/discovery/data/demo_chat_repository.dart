@@ -243,14 +243,15 @@ final class DemoChatRepository implements ChatRepository {
     if (_groupOf(id) case final plan?) {
       return plan.endsAt.add(_openAfterActivity);
     }
-    return _state.connected.containsKey(id)
+    return _state.connected.containsKey(id) || chat.isFromApplication
         ? null
         : chat.meetingEndsAt?.add(_openAfterMeeting);
   }
 
   bool _canSend(String id, DemoChat chat) =>
-      _closesAt(id, chat)?.isAfter(_discovery.clock()) ??
-      _state.connected.containsKey(id);
+      chat.isFromApplication ||
+      (_closesAt(id, chat)?.isAfter(_discovery.clock()) ??
+          _state.connected.containsKey(id));
 
   Conversation _show(String id, DemoChat chat) {
     final plan = _groupOf(id);
@@ -265,6 +266,7 @@ final class DemoChatRepository implements ChatRepository {
       person: plan != null ? null : _person(id),
       reasons: [
         if (chat.meetingEndsAt != null) ChatReason.nowInvitation,
+        if (chat.isFromApplication) ChatReason.application,
         if (_state.connected.containsKey(id)) ChatReason.connection,
       ],
       canSend: canSend,

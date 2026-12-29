@@ -1,3 +1,4 @@
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
@@ -138,7 +139,12 @@ class _PagedListState<T> extends State<PagedList<T>> {
       onRefresh: widget.onRefresh,
       child: NotificationListener<ScrollNotification>(
         onNotification: (scroll) {
-          _loadAhead(scroll.metrics);
+          // A list that gets shorter scrolls while it is laid out, and
+          // nothing may change before that is done.
+          SchedulerBinding.instance.schedulerPhase ==
+                  SchedulerPhase.persistentCallbacks
+              ? _checkSoon()
+              : _loadAhead(scroll.metrics);
           return false;
         },
         child: CustomScrollView(

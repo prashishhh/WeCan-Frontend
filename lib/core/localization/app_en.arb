@@ -1106,7 +1106,6 @@
   "factRules": "Rules",
   "factInterests": "Interests",
   "factLanguages": "Languages",
-  "factSkills": "Skills",
   "factHours": "Opening hours",
   "factFacilities": "Facilities",
   "activityPlaceHidden": "{area}. You'll see the exact place once you're in.",
@@ -1126,15 +1125,6 @@
     }
   },
   "communityEverywhere": "Everywhere in Nepal",
-  "workRemote": "From anywhere",
-  "workBoth": "{area} or from anywhere",
-  "@workBoth": {
-    "placeholders": {
-      "area": {
-        "type": "String"
-      }
-    }
-  },
   "hoursLine": "{days}, {times}",
   "@hoursLine": {
     "placeholders": {
@@ -1173,15 +1163,11 @@
   "offerAskToJoin": "Ask to join",
   "offerRegister": "Register",
   "offerConnect": "Connect",
-  "offerApply": "Apply",
   "offerDirections": "Directions",
   "offerJoinedActivity": "You're in",
   "offerJoinedCommunity": "Joined",
   "offerRegistered": "You're registered",
   "offerRequestSent": "Request sent",
-  "offerApplicationSent": "Application sent",
-  "offerApplicationAccepted": "Application accepted",
-  "offerApplicationDeclined": "Not chosen this time",
   "offerFull": "Full",
   "offerStarted": "Already started",
   "offerRegistrationClosed": "Registration closed",
@@ -1196,8 +1182,6 @@
   "leaveEventBody": "You can register again while there is room.",
   "takeBackTitle": "Take your request back?",
   "takeBackBody": "You can ask again later.",
-  "withdrawTitle": "Take your application back?",
-  "withdrawBody": "It disappears for the person who posted this.",
   "leaveAction": "Leave",
   "giveBackAction": "Give it back",
   "takeBackAction": "Take it back",
@@ -1212,21 +1196,6 @@
   "answerBody": "You can chat once you accept. If you decline, they won't be told.",
   "answerAccept": "Accept",
   "answerDecline": "Decline",
-  "applyTitle": "Apply",
-  "applyBody": "Introduce yourself. Only the person who posted this reads it.",
-  "applyLabel": "Your introduction",
-  "applyHint": "Hi! I'd like to help because…",
-  "applyCount": "{used} / {limit}",
-  "@applyCount": {
-    "placeholders": {
-      "used": {
-        "type": "int"
-      },
-      "limit": {
-        "type": "int"
-      }
-    }
-  },
   "applyCountLabel": "{left, plural, =1{1 character left} other{{left} characters left}}",
   "@applyCountLabel": {
     "description": "Read by screen readers instead of applyCount.",
@@ -1296,11 +1265,10 @@
   "listsFilter": "Show only",
   "listsAll": "All",
   "listsOwnCommunities": "Yours",
-  "listsOwnApplications": "You applied",
   "listsAnyDay": "Any day",
   "listsThisWeek": "This week",
   "listsNothingFits": "Nothing fits this filter.",
-  "listsStanding": "{standing, select, runs{You help run it} member{You are a member} asked{Request sent} invited{You are invited} applied{Application sent} other{}}",
+  "listsStanding": "{standing, select, runs{You help run it} member{You are a member} asked{Request sent} invited{You are invited} other{}}",
   "@listsStanding": {
     "placeholders": {
       "standing": {
@@ -3170,5 +3138,557 @@
   "meetNobodyYetBody": "When you and somebody else connect, you find them here.",
   "@meetNobodyYetBody": {
     "description": "Below."
-  }
+  },
+  "opportunityYou": "You",
+  "@opportunityYou": {
+    "description": "In the place of the name on the page of the own opportunity."
+  },
+  "opportunityWhereBoth": "{area} or online",
+  "@opportunityWhereBoth": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityOnline": "Online",
+  "opportunityWhere": "Where",
+  "opportunitySkills": "Skills",
+  "opportunityCommunity": "Community",
+  "opportunityClosesLabel": "Closes",
+  "@opportunityClosesLabel": {
+    "description": "Beside the last day."
+  },
+  "opportunityClosedLabel": "Closed",
+  "@opportunityClosedLabel": {
+    "description": "Beside the day it closed."
+  },
+  "opportunityClosesLater": "60 days after it is on",
+  "@opportunityClosesLater": {
+    "description": "While others do not see it yet."
+  },
+  "opportunityWrite": "Write to {name}",
+  "@opportunityWrite": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityApply": "Apply",
+  "opportunityWriteBody": "Say who you are and why this is for you.",
+  "opportunityWriteLabel": "Your introduction",
+  "opportunityWriteHint": "Hello {name}...",
+  "@opportunityWriteHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityWriteOnly": "Only {name} reads it.",
+  "@opportunityWriteOnly": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityWriteWords": "Please choose other words.",
+  "opportunityCount": "{used} of {limit}",
+  "@opportunityCount": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "opportunitySend": "Send",
+  "opportunityApplied": "You applied",
+  "opportunityAppliedNote": "{name} reads it and answers you here.",
+  "@opportunityAppliedNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityTakeBack": "Take back",
+  "opportunityTakeBackTitle": "Take it back?",
+  "opportunityTakeBackBody": "{name} is not told. You can apply to this one three times in all.",
+  "@opportunityTakeBackBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityTakeBackYes": "Take it back",
+  "opportunityKeep": "Keep it",
+  "opportunityAccepted": "Accepted",
+  "opportunityAcceptedNote": "{name} said yes. You can write to each other now.",
+  "@opportunityAcceptedNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityOpenChat": "Open chat",
+  "opportunityNotThisTime": "Not this time",
+  "opportunityNotThisTimeBody": "{name} did not accept your application.",
+  "@opportunityNotThisTimeBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunitySeeOthers": "See other opportunities",
+  "opportunityClosedTitle": "Closed",
+  "opportunityClosedBody": "{name} does not take more applications.",
+  "@opportunityClosedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityMenu": "More about this",
+  "opportunitySeeProfileOf": "See {name}'s profile",
+  "@opportunitySeeProfileOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityProfileTitle": "{count, plural, =0{Finish your profile first} =1{One thing first} =2{Two things first} other{A few things first}}",
+  "@opportunityProfileTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "opportunityProfileApply": "{name} wants to know who is writing. Your words stay here.",
+  "@opportunityProfileApply": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityProfilePublish": "People want to know who is asking. It stays saved as a draft.",
+  "opportunityProfileStep": "{step, select, photo{Add a photo of you} interests{Choose your interests} intents{Say what you are looking for} area{Choose your area} bio{Write a little about yourself} other{Finish your profile}}",
+  "@opportunityProfileStep": {
+    "description": "One thing the profile still needs.",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityProfileFinish": "Finish my profile",
+  "opportunityHiddenTitle": "Show your profile first",
+  "opportunityHiddenApply": "{name} has to see who is writing. Your words stay here.",
+  "@opportunityHiddenApply": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityHiddenPublish": "People have to see who is asking. It stays saved as a draft.",
+  "opportunityHiddenShow": "Show my profile",
+  "opportunityJustClosedTitle": "This just closed",
+  "opportunityJustClosedBody": "{name} does not take more applications. Nothing was sent.",
+  "@opportunityJustClosedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityEnoughTitle": "That is enough for today",
+  "opportunityEnoughBody": "You can send 20 applications a day. The next one is possible {when}.",
+  "@opportunityEnoughBody": {
+    "description": "\"tomorrow, 9:20 AM\" stands in for when.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityEnoughLater": "You can send 20 applications a day. Try again a little later.",
+  "opportunitySaveForLater": "Save this one for later",
+  "opportunitySaved": "Saved",
+  "opportunityNotAgainTitle": "You cannot apply again",
+  "opportunityNotAgainBody": "This one was answered already, or you applied three times.",
+  "opportunityOffline": "This opportunity appears when you are connected again.",
+  "opportunityGoneTitle": "Not available",
+  "opportunityGoneBody": "This opportunity is no longer here.",
+  "opportunityDraft": "Draft, only you see it",
+  "opportunityChecking": "Our team is checking it",
+  "opportunityCheckingBody": "You are told when it is on. Until then nothing can change.",
+  "opportunityRefused": "Our team could not publish this",
+  "opportunityChangeRefused": "Our team could not use your change",
+  "opportunityChangeWaits": "Your change is being checked",
+  "opportunityChangeWaitsBody": "Others see the old version until then, and can still apply.",
+  "opportunityYoursClosedBody": "You can still answer the people who wrote, until {date}.",
+  "@opportunityYoursClosedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityYoursOver": "Nobody can apply to this one any more.",
+  "opportunitySeeApplied": "See who applied",
+  "opportunitySendTeam": "Send to our team",
+  "opportunitySendAgain": "Change and send again",
+  "opportunityEdit": "Edit",
+  "opportunityLonger": "Keep it open longer",
+  "opportunityClose": "Close it",
+  "opportunityCloseTitle": "Close it now?",
+  "opportunityCloseBody": "Nobody new can apply, and it cannot be opened again. You can still answer the people who wrote, for 30 days.",
+  "opportunityCloseWaitingBody": "Our team stops checking it, and it cannot be opened again.",
+  "opportunityKeepOpen": "Keep it open",
+  "opportunityDelete": "Delete draft",
+  "opportunityDeleteTitle": "Delete this draft?",
+  "opportunityDeleteBody": "What you wrote cannot be brought back.",
+  "opportunityDeleted": "Draft deleted",
+  "opportunityIsClosed": "It is closed now.",
+  "opportunityLongerDone": "It stays open until {date}.",
+  "@opportunityLongerDone": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityDayPassed": "The last day has passed. Choose a later one.",
+  "opportunityWrote": "{count, plural, =1{1 person wrote} other{{count} people wrote}}",
+  "@opportunityWrote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "opportunityWroteMore": "{count}+ people wrote",
+  "@opportunityWroteMore": {
+    "description": "When there are more than are loaded.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "opportunityIn": "{count, plural, =1{1 person is in} other{{count} people are in}}",
+  "@opportunityIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "opportunityInMore": "{count}+ people are in",
+  "@opportunityInMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "opportunityDeclined": "{count, plural, =1{1 person declined} other{{count} people declined}}",
+  "@opportunityDeclined": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "opportunityDeclinedMore": "{count}+ people declined",
+  "@opportunityDeclinedMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "opportunityNobodyYet": "Nobody yet",
+  "opportunityNobodyYetTitle": "It takes a little time",
+  "opportunityNobodyYetBody": "You get a notification when somebody writes to you.",
+  "opportunityNobodyWaits": "Nobody is waiting",
+  "opportunityNobodyWaitsTitle": "You answered everybody",
+  "opportunityNobodyIn": "Nobody is in yet",
+  "opportunityNobodyInBody": "People you accept stand here, with your chat.",
+  "opportunityNobodyDeclined": "Nobody declined",
+  "opportunityNobodyDeclinedBody": "People you decline stand here.",
+  "opportunityOpenUntil": "Open until {date}",
+  "@opportunityOpenUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityAnswerUntil": "Closed. You can answer until {date}",
+  "@opportunityAnswerUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityWhich": "Which people",
+  "opportunityWaitingTab": "Waiting",
+  "opportunityAcceptedTab": "Accepted",
+  "opportunityDeclinedTab": "Declined",
+  "opportunityWordsGone": "These words were taken away by our team.",
+  "opportunitySeeProfile": "See profile",
+  "opportunityAccept": "Accept",
+  "opportunityDecline": "Decline",
+  "opportunityAcceptNote": "Accept opens a chat with {name}. You can accept several people.",
+  "@opportunityAcceptNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityDeclineTitle": "Decline {name}?",
+  "@opportunityDeclineTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityDeclineBody": "{name} is told, without a reason, and cannot apply to this one again.",
+  "@opportunityDeclineBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityGoBack": "Go back",
+  "opportunityReportWords": "Report what {name} wrote",
+  "@opportunityReportWords": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityBlock": "Block {name}",
+  "@opportunityBlock": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityMoreAbout": "Report or block {name}",
+  "@opportunityMoreAbout": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityChatWith": "Open the chat with {name}",
+  "@opportunityChatWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityGoneApplicant": "This one is gone",
+  "opportunityGoneApplicantBody": "{name} does not wait for an answer any more.",
+  "@opportunityGoneApplicantBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityOk": "OK",
+  "opportunityMake": "Make one",
+  "opportunityMakeTitle": "Make an opportunity",
+  "opportunityStep": "Opportunity, {step} of 4",
+  "@opportunityStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "opportunityKind": "What kind?",
+  "opportunityTitleHint": "What are you looking for?",
+  "opportunityTitleHelp": "What are you looking for? Up to 80 letters",
+  "opportunityTitleLimit": "Up to 80 letters",
+  "opportunityWordsHint": "Tell people more",
+  "opportunityWordsHelp": "Tell people more. No phone number, email or link.",
+  "opportunityWordsLimit": "No phone number, email or link.",
+  "opportunityNoContacts": "Leave out phone numbers, emails and links",
+  "opportunityMeet": "Where do you meet?",
+  "opportunityArrangement": "{kind, select, inPerson{In person} remote{Online} both{Both} other{}}",
+  "@opportunityArrangement": {
+    "description": "Where people meet.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityAnywhere": "Anywhere",
+  "opportunityGoodAt": "What should they be good at?",
+  "opportunityAddSkill": "Add a skill",
+  "opportunityGoodAtHelp": "Up to 10. People find you by them.",
+  "opportunitySkillSearch": "Search",
+  "opportunitySkillsNone": "No skill with that name.",
+  "opportunitySkillsDone": "{count, plural, =0{Done} other{Done, {count} chosen}}",
+  "@opportunitySkillsDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "opportunityUntil": "Open until",
+  "opportunitySixtyDays": "60 days",
+  "opportunityChooseDay": "Choose a day",
+  "opportunitySixtyDaysFrom": "from the day it is on",
+  "opportunitySixtyDaysHelp": "Then it closes by itself. You can close it earlier.",
+  "opportunityDayHelp": "Tap the day to change it. Up to {date}.",
+  "@opportunityDayHelp": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityLastDay": "The last day",
+  "opportunityLastDayDone": "Choose this day",
+  "opportunityInCommunity": "Show it in a community",
+  "opportunityNoCommunity": "None",
+  "opportunityCommunityHelp": "Everyone still finds it in Opportunities.",
+  "opportunityCommunityGone": "You are not in this community any more. Please choose again.",
+  "opportunityWrongValue": "Please check this answer.",
+  "opportunitySeeHow": "See how it looks",
+  "opportunityWhatOthersSee": "What others see",
+  "opportunitySaveDraft": "Save as draft",
+  "opportunityTeamLooks": "We look at every opportunity before others see it.",
+  "opportunitySentBody": "We look at every opportunity before others see it. You are told as soon as it is on.",
+  "opportunitySeeYours": "See your opportunity",
+  "opportunitySavedTitle": "Saved for later",
+  "opportunitySavedBody": "Only you see it. You find it under Yours in Opportunities.",
+  "opportunitySeeDraft": "See your draft",
+  "opportunityThreeTitle": "Three is enough for today",
+  "opportunityThreeBody": "You can write the next one {when}. Your words stay on this phone until then.",
+  "@opportunityThreeBody": {
+    "description": "\"tomorrow, 9:20 AM\" stands in for when.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunityThreeLater": "You can write the next one a little later. Your words stay on this phone until then.",
+  "opportunitySeeAllYours": "See yours",
+  "opportunityLeaveTitle": "Leave this for now?",
+  "opportunityLeaveBody": "What you wrote stays on this phone.",
+  "opportunityLeaveKeep": "Keep it and leave",
+  "opportunityLeaveStay": "Go on writing",
+  "opportunityLeaveThrow": "Throw it away",
+  "opportunityLeaveEditTitle": "Leave without saving?",
+  "opportunityLeaveEditBody": "Your changes are not kept.",
+  "opportunityLeaveEdit": "Leave",
+  "opportunityEditKind": "Kind",
+  "opportunitySave": "Save",
+  "opportunitySaveSend": "Send again",
+  "opportunityEditNote": "Our team checks new words. Others see the old ones until then.",
+  "opportunityEditedTitle": "Our team is checking your change",
+  "opportunityEditedBody": "Others see the old version until then, and can still apply. A new last day is already on.",
+  "opportunityChanged": "Saved",
+  "opportunityWaits": "Our team is looking at it. It can change after that.",
+  "opportunityOver": "It is closed, so it cannot change any more.",
+  "opportunityOfflineTitle": "That did not go through",
+  "opportunityOfflineBody": "You seem to be offline. Nothing is lost.",
+  "opportunitiesYours": "Yours",
+  "opportunitiesFilter": "Filter",
+  "opportunitiesFilters": "{count, plural, =1{1 filter} other{{count} filters}}",
+  "@opportunitiesFilters": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "opportunitiesFilterWhere": "Where?",
+  "opportunitiesGoodAt": "Good at",
+  "opportunitiesAllSkills": "All {count} skills",
+  "@opportunitiesAllSkills": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "opportunitiesShow": "Show them",
+  "opportunitiesClear": "Clear",
+  "opportunitiesLine": "{name}, closes {date}",
+  "@opportunitiesLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunitiesLineOnline": "{name}, online",
+  "@opportunitiesLineOnline": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunitiesDraft": "Draft",
+  "opportunitiesOnlyYou": "Only you see it",
+  "opportunitiesOn": "It is on",
+  "opportunitiesYouApplied": "You applied",
+  "opportunitiesWaiting": "Waiting for an answer",
+  "opportunitiesWaitingBody": "You are told when there is one",
+  "opportunitiesEarlier": "Earlier",
+  "opportunitiesTookBack": "You took it back",
+  "opportunitiesNoneTitle": "Is there something you would like to do with others?",
+  "opportunitiesNoneBody": "Learn a skill, start a project, or help out. What you make and what you apply for stands here.",
+  "opportunitiesEmptyTitle": "Nothing in {area} yet",
+  "@opportunitiesEmptyTitle": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunitiesEmptyBody": "Be the first, or look in all of Nepal.",
+  "opportunitiesEmptyNepal": "Nothing here yet",
+  "opportunitiesEmptyNepalBody": "Be the first to make one.",
+  "opportunitiesAllNepal": "See all of Nepal",
+  "opportunitiesNoFit": "Nothing fits right now",
+  "opportunitiesNoFitBody": "Try fewer filters.",
+  "opportunitiesClearFilters": "Clear the filters",
+  "opportunitiesOffline": "Opportunities appear when you are connected again.",
+  "opportunityProfileKept": "People want to know who is asking. Your words stay on this phone.",
+  "opportunityHiddenKept": "People have to see who is asking. Your words stay on this phone."
 }

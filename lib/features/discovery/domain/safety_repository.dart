@@ -24,6 +24,10 @@ abstract interface class SafetyRepository {
   /// are those for a person.
   Future<void> reportRequest(String requestId, ReportReason reason);
 
+  /// Reports what somebody wrote to apply for the person's own opportunity.
+  /// The reasons are those for a person.
+  Future<void> reportApplication(String applicationId, ReportReason reason);
+
   /// Works at once and in both directions. It also ends a connection and
   /// cancels requests between the two.
   Future<void> block(String userId);

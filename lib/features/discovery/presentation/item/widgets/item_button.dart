@@ -30,9 +30,7 @@ class ItemButton extends StatelessWidget {
           : WeCanButtonKind.onFeature,
       icon: offer.isDone ? const AppIcon(AppIcons.check, size: _tick) : null,
       loading: isBusy,
-      onPressed: offer.isOver || (offer.isDone && !offer.canBeTakenBack)
-          ? null
-          : onPressed,
+      onPressed: offer.isOver ? null : onPressed,
     ),
   );
 }
@@ -42,15 +40,11 @@ String offerLabel(ItemOffer offer, AppLocalizations strings) => switch (offer) {
   ItemOffer.join => strings.offerJoin,
   ItemOffer.askToJoin => strings.offerAskToJoin,
   ItemOffer.register => strings.offerRegister,
-  ItemOffer.apply => strings.offerApply,
   ItemOffer.directions => strings.offerDirections,
   ItemOffer.joinedActivity => strings.offerJoinedActivity,
   ItemOffer.joinedCommunity => strings.offerJoinedCommunity,
   ItemOffer.registered => strings.offerRegistered,
   ItemOffer.requestSent => strings.offerRequestSent,
-  ItemOffer.applicationSent => strings.offerApplicationSent,
-  ItemOffer.applicationAccepted => strings.offerApplicationAccepted,
-  ItemOffer.applicationDeclined => strings.offerApplicationDeclined,
   ItemOffer.full => strings.offerFull,
   ItemOffer.started => strings.offerStarted,
   ItemOffer.registrationClosed => strings.offerRegistrationClosed,

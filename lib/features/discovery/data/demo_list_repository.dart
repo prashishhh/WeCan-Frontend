@@ -47,16 +47,11 @@ final class DemoListRepository implements ListRepository {
   Future<List<OwnEntry>> own(ItemType type) async {
     await Future<void>.delayed(_discovery.delay);
     final participation = _discovery.participation;
-    final (refs, standing) = switch (type) {
-      ItemType.community => (participation.joined, OwnStanding.member),
-      ItemType.opportunity => (participation.asked, OwnStanding.applied),
-      _ => (const <ItemRef>{}, OwnStanding.member),
-    };
     return [
-      for (final ref in refs)
-        if (ref.type == type)
-          if (_discovery.find(ref) case final item?)
-            OwnEntry(ref: ref, title: _title(item), standing: standing),
+      for (final ref in participation.joined)
+        if (type == ItemType.community && ref.type == type)
+          if (_discovery.find(ref) case Community(:final name))
+            OwnEntry(ref: ref, title: name, standing: OwnStanding.member),
     ];
   }
 
@@ -81,10 +76,4 @@ final class DemoListRepository implements ListRepository {
           !startsAt.isBefore(range.$1) && startsAt.isBefore(range.$2),
         _ => true,
       };
-
-  static String _title(DiscoveryItem item) => switch (item) {
-    Community(:final name) => name,
-    Opportunity(:final title) => title,
-    _ => '',
-  };
 }

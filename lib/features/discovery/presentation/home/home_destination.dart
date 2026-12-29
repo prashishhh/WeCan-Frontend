@@ -200,3 +200,24 @@ final class PlanPartDestination extends HomeDestination {
   final ItemRef plan;
   final PlanPart part;
 }
+
+/// The questions that make a new opportunity.
+final class MakeOpportunityDestination extends HomeDestination {
+  const MakeOpportunityDestination();
+}
+
+/// The pages behind the page of the person's own opportunity.
+enum OpportunityPart {
+  /// The answers, to change them.
+  edit,
+
+  /// Who applied, and the answers to them.
+  applicants,
+}
+
+final class OpportunityPartDestination extends HomeDestination {
+  const OpportunityPartDestination(this.id, this.part);
+
+  final String id;
+  final OpportunityPart part;
+}
