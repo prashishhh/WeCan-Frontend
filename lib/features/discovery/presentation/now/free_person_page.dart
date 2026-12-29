@@ -13,12 +13,12 @@ import 'package:we_can/features/discovery/presentation/action_failure.dart';
 import 'package:we_can/features/discovery/presentation/action_runner.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
-import 'package:we_can/features/discovery/presentation/item/answer_sheet.dart';
 import 'package:we_can/features/discovery/presentation/now/free_people_controller.dart';
 import 'package:we_can/features/discovery/presentation/now/now_controller.dart';
 import 'package:we_can/features/discovery/presentation/now/now_safety.dart';
 import 'package:we_can/features/discovery/presentation/now/widgets/free_person_view.dart';
 import 'package:we_can/features/discovery/presentation/now/widgets/now_problem.dart';
+import 'package:we_can/features/discovery/presentation/people/answer_sheet.dart';
 import 'package:we_can/features/discovery/presentation/safety/person_safety.dart';
 
 /// Somebody who is free right now, and a button to ask them to meet.
@@ -115,9 +115,7 @@ class _FreePersonPageState extends ConsumerState<FreePersonPage>
 
   Future<void> _connect(FreePerson free) async {
     final sent = await run(
-      () => ref
-          .read(itemRepositoryProvider)
-          .sendConnectionRequest(free.person.userId),
+      () => ref.read(connectionRepositoryProvider).send(free.person.userId),
     );
     if (sent && mounted) await reload();
   }
@@ -126,9 +124,7 @@ class _FreePersonPageState extends ConsumerState<FreePersonPage>
     final accept = await showAnswerSheet(context, name: free.person.name);
     if (accept == null || !mounted) return;
     final answered = await run(
-      () => ref
-          .read(itemRepositoryProvider)
-          .answerConnectionRequest(requestId, accept: accept),
+      () => answerRequest(ref, requestId, accept: accept),
     );
     if (answered && mounted) await reload();
   }

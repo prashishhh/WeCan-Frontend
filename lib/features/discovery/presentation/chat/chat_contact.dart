@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:we_can/features/discovery/domain/item_details.dart';
+import 'package:we_can/features/discovery/domain/contact.dart';
 import 'package:we_can/features/discovery/domain/now_people.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 

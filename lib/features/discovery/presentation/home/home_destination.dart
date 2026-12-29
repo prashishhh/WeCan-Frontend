@@ -92,6 +92,39 @@ final class RefDestination extends HomeDestination {
   final ItemRef ref;
 }
 
+/// Connection requests, received and sent.
+final class PeopleRequestsDestination extends HomeDestination {
+  const PeopleRequestsDestination();
+}
+
+/// Whom to look for in People.
+final class PeopleFilterDestination extends HomeDestination {
+  const PeopleFilterDestination();
+}
+
+/// Finding one person by their username.
+final class FindPersonDestination extends HomeDestination {
+  const FindPersonDestination();
+}
+
+/// Two people are connected now.
+final class ConnectedDestination extends HomeDestination {
+  const ConnectedDestination({
+    required this.name,
+    required this.conversationId,
+    this.photo,
+    this.shared,
+  });
+
+  final String name;
+  final String? photo;
+  final String conversationId;
+
+  /// What both like, in the middle of a sentence. Given after both chose
+  /// "Connect" on the cards; null after a request was accepted.
+  final String? shared;
+}
+
 /// A chat of the person.
 final class ChatDestination extends HomeDestination {
   const ChatDestination(this.conversationId);

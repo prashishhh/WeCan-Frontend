@@ -32,6 +32,11 @@ import 'package:we_can/features/discovery/presentation/now/now_page.dart';
 import 'package:we_can/features/discovery/presentation/now/now_start_page.dart';
 import 'package:we_can/features/discovery/presentation/now/request_page.dart';
 import 'package:we_can/features/discovery/presentation/now/requests_page.dart';
+import 'package:we_can/features/discovery/presentation/people/cards/connected_page.dart';
+import 'package:we_can/features/discovery/presentation/people/filter/people_filter_page.dart';
+import 'package:we_can/features/discovery/presentation/people/find_person_page.dart';
+import 'package:we_can/features/discovery/presentation/people/person/person_page.dart';
+import 'package:we_can/features/discovery/presentation/people/requests/connection_requests_page.dart';
 import 'package:we_can/features/discovery/presentation/plan/plan_page.dart';
 import 'package:we_can/features/discovery/presentation/plan_people/invite_page.dart';
 import 'package:we_can/features/discovery/presentation/plan_people/plan_people_page.dart';
@@ -538,6 +543,14 @@ void _openFromHome(BuildContext context, HomeDestination destination) {
       );
     case NowRequestsDestination():
       context.pushNamed(RouteNames.nowRequests);
+    case PeopleRequestsDestination():
+      context.pushNamed(RouteNames.peopleRequests);
+    case PeopleFilterDestination():
+      context.pushNamed(RouteNames.peopleFilter);
+    case FindPersonDestination():
+      context.pushNamed(RouteNames.findPerson);
+    case ConnectedDestination():
+      context.pushNamed(RouteNames.connected, extra: destination);
     case ChatDestination(:final conversationId):
       _openChat(context, conversationId);
     case NoticeDestination() || SectionDestination() || PlansDestination():
@@ -566,6 +579,15 @@ Widget _itemPage(BuildContext context, GoRouterState state) {
     final DiscoveryItem item => item,
     _ => null,
   };
+  if (ref.type == ItemType.person) {
+    return PersonPage(
+      userId: ref.id,
+      preview: preview is Person ? preview : null,
+      onOpen: (destination) => _openFromHome(context, destination),
+      onClose: () => _back(context, RouteNames.home),
+      onSessionEnded: () => _endSession(context),
+    );
+  }
   if (PlanType.of(ref.type) != null) {
     return PlanPage(
       plan: ref,
@@ -983,6 +1005,52 @@ final _nowRoutes = [
       onFinishProfile: () => _finishProfile(context),
       onSessionEnded: () => _endSession(context),
     ),
+  ),
+  GoRoute(
+    path: RoutePaths.peopleRequests,
+    name: RouteNames.peopleRequests,
+    redirect: _onlyWithDiscovery,
+    builder: (context, state) => ConnectionRequestsPage(
+      onOpen: (destination) => _openFromHome(context, destination),
+      // The People tab lies under this page.
+      onLookAtPeople: () => _back(context, RouteNames.home),
+      onBack: () => _back(context, RouteNames.home),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  GoRoute(
+    path: RoutePaths.findPerson,
+    name: RouteNames.findPerson,
+    redirect: _onlyWithDiscovery,
+    builder: (context, state) => FindPersonPage(
+      onOpen: (destination) => _openFromHome(context, destination),
+      onClose: () => _back(context, RouteNames.home),
+      onSessionEnded: () => _endSession(context),
+    ),
+  ),
+  _profileTask(
+    RoutePaths.peopleFilter,
+    RouteNames.peopleFilter,
+    (context, state) =>
+        PeopleFilterPage(onClose: () => _back(context, RouteNames.home)),
+  ),
+  _profileTask(
+    RoutePaths.connected,
+    RouteNames.connected,
+    // Who it is about travels in memory only, never in the address.
+    isKnown: (state) => state.extra is ConnectedDestination,
+    fallback: RoutePaths.home,
+    (context, state) {
+      final news = state.extra! as ConnectedDestination;
+      return ConnectedPage(
+        news: news,
+        onSayHello: () => context.pushReplacementNamed(
+          RouteNames.chat,
+          pathParameters: {'id': news.conversationId},
+        ),
+        onClose: () => _back(context, RouteNames.home),
+      );
+    },
   ),
   GoRoute(
     path: RoutePaths.chat,

@@ -20,7 +20,7 @@ The full lists behind "See all" and the shortcuts of the [home page](HOME.md): A
 - **Pages.** 20 at a time. The next page is asked for about one screen before the end. An item that moved between two pages shows once. Rows are built only when they come near the screen.
 - **The person's own.** Communities they belong to and opportunities they applied for come first and are not repeated below. The backend's own lists have no picture, so an entry borrows its card when that is loaded.
 - **Credit.** "© OpenStreetMap contributors" stands under the places and opens the licence, see [decision 0005](../../decisions/0005-openstreetmap-link.md).
-- **People** have a page of their own. `/lists/people` leads home.
+- **People** have a page of their own, see [PEOPLE.md](PEOPLE.md). `/lists/people` leads home.
 
 ## How an item looks
 

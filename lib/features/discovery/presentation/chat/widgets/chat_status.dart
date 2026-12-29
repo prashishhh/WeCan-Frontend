@@ -4,8 +4,8 @@ import 'package:we_can/design_system/theme/app_panel_colors.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/design_system/widgets/buttons/pill_button.dart';
+import 'package:we_can/features/discovery/domain/contact.dart';
 import 'package:we_can/features/discovery/domain/conversation.dart';
-import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/presentation/discovery_text.dart';
 
 /// Says until when a chat takes messages, or that it is closed, with the

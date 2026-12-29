@@ -1,4 +1,4 @@
-import 'package:we_can/features/discovery/domain/item_details.dart';
+import 'package:we_can/features/discovery/domain/contact.dart';
 import 'package:we_can/features/discovery/domain/now_details.dart';
 import 'package:we_can/features/discovery/domain/now_time.dart';
 import 'package:we_can/features/discovery/domain/photo_links.dart';

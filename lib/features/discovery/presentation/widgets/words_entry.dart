@@ -21,6 +21,10 @@ class WordsEntry extends StatelessWidget {
     this.note,
     this.onTap,
     this.onMore,
+    this.moreLabel,
+    this.isQuiet = false,
+    this.isWhole = false,
+    this.isMoreBeside = false,
     super.key,
   });
 
@@ -47,6 +51,23 @@ class WordsEntry extends StatelessWidget {
   /// Report and block. Null where [onTap] leads to them.
   final VoidCallback? onMore;
 
+  /// Read aloud for [onMore] when it leads to more than report and block.
+  final String? moreLabel;
+
+  /// Whether the headline only stands in for words that are missing.
+  final bool isQuiet;
+
+  /// Puts the three dots beside the [actions] instead of under the face,
+  /// for faces that are large.
+  final bool isMoreBeside;
+
+  /// Whether a long headline shows to its end, in smaller letters. Without
+  /// it, a page behind [onTap] has the rest. The [actions] then have the
+  /// whole width below, because the entry is all there is to answer.
+  final bool isWhole;
+
+  /// From here on a whole headline gets smaller letters.
+  static const _longHeadline = 60;
   static const _headlineLines = 4;
   static const _maxHeadlineScale = 1.4;
 
@@ -65,7 +86,7 @@ class WordsEntry extends StatelessWidget {
         ? null
         : Pressable(
             onTap: onMore,
-            label: AppLocalizations.of(context).nowMoreAbout(name),
+            label: moreLabel ?? AppLocalizations.of(context).nowMoreAbout(name),
             radius: AppRadius.pill,
             child: SizedBox.square(
               dimension: AppSpacing.minTapTarget,
@@ -80,8 +101,10 @@ class WordsEntry extends StatelessWidget {
     final buttons = Wrap(
       spacing: AppSpacing.small,
       runSpacing: AppSpacing.small,
-      children: actions,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [...actions, if (isMoreBeside) ?more],
     );
+    final besideFace = isMoreBeside ? null : more;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.extraLarge),
       child: isStacked
@@ -89,28 +112,35 @@ class WordsEntry extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: AppSpacing.smallMedium,
               children: [
-                if (picture != null || more != null)
+                if (picture != null || besideFace != null)
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [?picture, ?more],
+                    children: [?picture, ?besideFace],
                   ),
                 words,
                 buttons,
               ],
             )
-          : Row(
+          : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: AppSpacing.medium,
+              spacing: AppSpacing.smallMedium,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: AppSpacing.smallMedium,
-                    children: [words, buttons],
-                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: AppSpacing.medium,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: AppSpacing.smallMedium,
+                        children: [words, if (!isWhole) buttons],
+                      ),
+                    ),
+                    if (picture != null || besideFace != null)
+                      Column(children: [?picture, ?besideFace]),
+                  ],
                 ),
-                if (picture != null || more != null)
-                  Column(children: [?picture, ?more]),
+                if (isWhole) buttons,
               ],
             ),
     );
@@ -134,6 +164,7 @@ class WordsEntry extends StatelessWidget {
     final secondary = AppPanelColors.of(context).secondary;
     final above = this.above;
     final note = this.note;
+    final isLong = isWhole && headline.characters.length > _longHeadline;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -148,11 +179,13 @@ class WordsEntry extends StatelessWidget {
           maxScaleFactor: _maxHeadlineScale,
           child: Text(
             headline,
-            maxLines: _headlineLines,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.title1
-                .withWeight(FontWeight.w700)
-                .style(scheme.onSurface),
+            maxLines: isLong ? null : _headlineLines,
+            overflow: isLong ? null : TextOverflow.ellipsis,
+            style:
+                (isLong
+                        ? AppTypography.title3
+                        : AppTypography.title1.withWeight(FontWeight.w700))
+                    .style(isQuiet ? secondary : scheme.onSurface),
           ),
         ),
         const SizedBox(height: AppSpacing.extraSmall),

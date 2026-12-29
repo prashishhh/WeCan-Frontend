@@ -3,6 +3,7 @@ import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/core/time/nepal_time.dart';
 import 'package:we_can/features/discovery/data/demo_own_plans.dart';
 import 'package:we_can/features/discovery/data/demo_participation.dart';
+import 'package:we_can/features/discovery/data/demo_people.dart';
 import 'package:we_can/features/discovery/data/demo_plan_samples.dart';
 import 'package:we_can/features/discovery/data/demo_profile.dart';
 import 'package:we_can/features/discovery/domain/area.dart';
@@ -29,7 +30,8 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
     this.delay = const Duration(milliseconds: 200),
     DemoParticipation? participation,
   }) : participation =
-           participation ?? DemoParticipation(isNewcomer: isNewcomer) {
+           participation ??
+           DemoParticipation(isNewcomer: isNewcomer, clock: clock) {
     if (isNewcomer) return;
     this.participation
       ..made.addAll(demoPlansOf(this))
@@ -102,19 +104,22 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
   /// Where the person of the samples lives.
   static const homeArea = _bharatpur;
 
+  /// The backend sends no more in a row of the home page.
+  static const _mostOnHome = 6;
+
   static const _bharatpur = Area(
     code: 'bharatpur',
     name: 'Bharatpur',
     district: 'Chitwan',
     province: 'Bagmati',
   );
-  static const _kathmandu = Area(
+  static const kathmandu = Area(
     code: 'kathmandu',
     name: 'Kathmandu',
     district: 'Kathmandu',
     province: 'Bagmati',
   );
-  static const _pokhara = Area(
+  static const pokhara = Area(
     code: 'pokhara',
     name: 'Pokhara',
     district: 'Kaski',
@@ -122,8 +127,8 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
   );
   static const _areas = [
     _bharatpur,
-    _kathmandu,
-    _pokhara,
+    kathmandu,
+    pokhara,
     Area(
       code: 'dharan',
       name: 'Dharan',
@@ -226,10 +231,7 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
       nowSession: participation.nowSession,
       people: profile.missing.isNotEmpty
           ? null
-          : [
-              for (final person in _people())
-                if (!participation.blocked.contains(person.id)) person,
-            ],
+          : DemoPeople(this).all.take(_mostOnHome).toList(),
       activities: here ? _counted(_activities()) : const [],
       events: here ? _events() : const [],
       communities: here ? _communities() : const [],
@@ -252,11 +254,8 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
   List<DiscoveryItem> all(ItemType type, {Area? area}) {
     final here = area == null || area == _bharatpur;
     return switch (type) {
-      ItemType.person => [
-        if (profile.missing.isEmpty)
-          for (final person in _people())
-            if (!participation.blocked.contains(person.id)) person,
-      ],
+      ItemType.person =>
+        profile.missing.isEmpty ? DemoPeople(this).all : const [],
       ItemType.activity =>
         here
             ? (_counted([..._activities(), ..._moreActivities()])
@@ -339,57 +338,6 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
     large: 'assets/demo/$name.jpg',
     expiresAt: clock().add(const Duration(hours: 1)),
   );
-
-  List<Person> _people() => [
-    Person(
-      id: 'asha',
-      displayName: 'Asha',
-      area: _bharatpur,
-      sameArea: true,
-      sharedInterests: const ['Crafts', 'Tea'],
-      photo: photo('asha'),
-    ),
-    Person(
-      id: 'suman',
-      displayName: 'Suman',
-      area: _pokhara,
-      sameArea: false,
-      sharedInterests: const ['Cooking', 'Football'],
-      photo: photo('suman'),
-    ),
-    Person(
-      id: 'bikash',
-      displayName: 'Bikash',
-      area: _bharatpur,
-      sameArea: true,
-      sharedInterests: const ['Badminton', 'Coffee'],
-      photo: photo('bikash'),
-    ),
-    Person(
-      id: 'riya',
-      displayName: 'Riya',
-      area: _bharatpur,
-      sameArea: true,
-      sharedInterests: const ['Coffee', 'Books'],
-      photo: photo('riya'),
-    ),
-    Person(
-      id: 'kiran',
-      displayName: 'Kiran',
-      area: _bharatpur,
-      sameArea: true,
-      sharedInterests: const ['Hiking', 'Films'],
-      photo: photo('kiran'),
-    ),
-    Person(
-      id: 'priya',
-      displayName: 'Priya',
-      area: _kathmandu,
-      sameArea: false,
-      sharedInterests: const ['Music', 'Languages'],
-      photo: photo('priya'),
-    ),
-  ];
 
   List<Activity> _activities() => [
     Activity(
@@ -485,26 +433,26 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
         address: 'Library Lane',
       ),
     ],
-    _kathmandu.code: const [
+    kathmandu.code: const [
       Place(
         id: 'garden-of-dreams',
         name: 'Garden of Dreams',
         category: _park,
-        area: _kathmandu,
+        area: kathmandu,
       ),
       Place(
         id: 'ratna-park',
         name: 'Ratna Park',
         category: _park,
-        area: _kathmandu,
+        area: kathmandu,
       ),
     ],
-    _pokhara.code: const [
+    pokhara.code: const [
       Place(
         id: 'sarangkot',
         name: 'Sarangkot Viewpoint',
         category: Choice(code: 'viewpoint', name: 'Viewpoints'),
-        area: _pokhara,
+        area: pokhara,
       ),
     ],
   };

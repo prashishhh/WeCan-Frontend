@@ -1,9 +1,9 @@
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
-import 'package:we_can/features/discovery/data/demo_item_repository.dart';
 import 'package:we_can/features/discovery/data/demo_participation.dart';
 import 'package:we_can/features/discovery/domain/choice.dart';
+import 'package:we_can/features/discovery/domain/contact.dart';
 import 'package:we_can/features/discovery/domain/list_page.dart';
 import 'package:we_can/features/discovery/domain/now_choices.dart';
 import 'package:we_can/features/discovery/domain/now_details.dart';
@@ -91,8 +91,18 @@ final class DemoNowRepository implements NowRepository {
         photo: discovery.photo(id),
       );
 
-  NowContact _contact(String id) =>
-      _state.contactWith(id, asksFirst: DemoItemRepository.asksFirst);
+  NowContact _contact(String id) => contact(_state, id);
+
+  /// A session names only a request that waits, not a connection.
+  static NowContact contact(DemoParticipation state, String id) {
+    final contact = state.contactWith(id);
+    return (
+      state: contact.state,
+      requestId: contact.state == ContactState.connected
+          ? null
+          : contact.contactId,
+    );
+  }
 
   NowSession? get _open {
     final session = _state.nowSession;

@@ -7,9 +7,9 @@ import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/design_system/widgets/feedback/time_ring.dart';
 import 'package:we_can/design_system/widgets/inputs/time_dial.dart';
 import 'package:we_can/features/discovery/domain/area.dart';
+import 'package:we_can/features/discovery/domain/contact.dart';
 import 'package:we_can/features/discovery/domain/discovery_home.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
-import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/list_page.dart';
 import 'package:we_can/features/discovery/domain/now_choices.dart';
 import 'package:we_can/features/discovery/domain/now_intent.dart';
@@ -27,23 +27,9 @@ import 'fake_discovery_repository.dart';
 import 'fake_item_repository.dart';
 import 'fake_list_repository.dart';
 import 'fake_now_repository.dart';
+import 'fake_people_repository.dart';
 import 'now_samples.dart';
 import 'page_harness.dart';
-
-/// The item page's part of the fake is not used here.
-const _unused = PersonDetails(
-  item: Person(
-    id: 'nobody',
-    displayName: '',
-    area: nowArea,
-    sameArea: true,
-    sharedInterests: [],
-  ),
-  bio: '',
-  interests: [],
-  languages: [],
-  contact: ContactState.none,
-);
 
 AppException _refused(String code) =>
     AppException(AppFailure.validation, statusCode: 409, code: code);
@@ -55,6 +41,7 @@ void main() {
   late List<String> events;
   late FakeNowRepository repository;
   late FakeItemRepository items;
+  late FakeConnectionRepository connections;
   late FakeListRepository lists;
 
   setUpAll(loadFonts);
@@ -63,7 +50,8 @@ void main() {
     clock = now;
     events = [];
     repository = FakeNowRepository(const OwnNow(area: nowArea));
-    items = FakeItemRepository(_unused);
+    items = FakeItemRepository(unusedDetails);
+    connections = FakeConnectionRepository();
     lists = FakeListRepository();
   });
 
@@ -87,6 +75,7 @@ void main() {
       nowRepositoryProvider.overrideWithValue(repository),
       itemRepositoryProvider.overrideWithValue(items),
       safetyRepositoryProvider.overrideWithValue(items),
+      connectionRepositoryProvider.overrideWithValue(connections),
       listRepositoryProvider.overrideWithValue(lists),
     ],
   );
@@ -827,7 +816,7 @@ void main() {
       showPeople([person('Riya')]);
       await show(tester, personPage());
       await tap(tester, 'Connect');
-      expect(items.changes, ['connect u-Riya']);
+      expect(connections.log, ['send u-Riya']);
 
       showPeople([
         person(
@@ -839,7 +828,7 @@ void main() {
       await show(tester, personPage());
       await tap(tester, 'Answer');
       await tap(tester, 'Accept');
-      expect(items.changes.last, 'accept r1');
+      expect(connections.log.last, 'accept r1');
 
       for (final (state, word) in [
         (ContactState.requestSent, 'Requested'),

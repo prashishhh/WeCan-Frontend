@@ -9,6 +9,7 @@ import 'package:we_can/features/discovery/presentation/home/home_controller.dart
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
 import 'package:we_can/features/discovery/presentation/home/home_page.dart';
 import 'package:we_can/features/discovery/presentation/lists/item_list_page.dart';
+import 'package:we_can/features/discovery/presentation/people/people_page.dart';
 import 'package:we_can/features/discovery/presentation/plans/plans_page.dart';
 
 /// The tabs of the signed-in app, in their order.
@@ -120,6 +121,14 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                 onSessionEnded: widget.onSessionEnded,
               ),
             ),
+            if (_seen.contains(HomeTab.people) && !hidePeople)
+              _kept(
+                isCurrent: current == HomeTab.people,
+                child: PeoplePage(
+                  onOpen: widget.onOpen,
+                  onSessionEnded: widget.onSessionEnded,
+                ),
+              ),
             if (_seen.contains(HomeTab.plans) && !hidePlans)
               _kept(
                 isCurrent: current == HomeTab.plans,
@@ -137,7 +146,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                   onSessionEnded: widget.onSessionEnded,
                 ),
               ),
-            if (current == HomeTab.people || current == HomeTab.chats)
+            if (current == HomeTab.chats)
               SafeArea(
                 child: MessageView(
                   key: ValueKey(current),

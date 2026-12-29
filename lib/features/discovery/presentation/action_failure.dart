@@ -48,6 +48,7 @@ enum ActionRefusal {
 /// correct on the spot.
 bool isAboutText(AppException error) => const {
   'contact_details_not_allowed',
+  'invalid_introduction',
   'invalid_note',
   'text_not_allowed',
 }.contains(error.code);
@@ -67,7 +68,9 @@ String actionFailureText(AppException error, AppLocalizations strings) {
     'now_matched' => strings.nowMatchedFirst,
     'now_paused' => strings.nowPausedFirst,
     'saved_list_full' => strings.savedListFull,
-    'invalid_note' || 'text_not_allowed' => strings.applyTextNotAllowed,
+    'invalid_introduction' ||
+    'invalid_note' ||
+    'text_not_allowed' => strings.applyTextNotAllowed,
     'already_applied' ||
     'now_unavailable' ||
     'request_too_soon' ||

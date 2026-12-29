@@ -47,12 +47,20 @@ class PhotoWindow extends StatefulWidget {
     required this.height,
     required this.count,
     required this.controller,
+    this.label,
+    this.onTap,
     super.key,
   });
 
   final double height;
   final int count;
   final PageController controller;
+
+  /// Whose photos they are, for screen readers. Null for the person's own.
+  final String? label;
+
+  /// Opens them full size.
+  final VoidCallback? onTap;
 
   @override
   State<PhotoWindow> createState() => _PhotoWindowState();
@@ -90,15 +98,30 @@ class _PhotoWindowState extends State<PhotoWindow> {
   @override
   Widget build(BuildContext context) {
     final count = widget.count;
-    if (count < 2) return SizedBox(height: widget.height);
     final strings = AppLocalizations.of(context);
+    final onTap = widget.onTap;
+    if (count < 2) {
+      final window = SizedBox(height: widget.height, width: double.infinity);
+      return onTap == null
+          ? window
+          : Semantics(
+              label: widget.label ?? strings.photosTitle,
+              button: true,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onTap,
+                child: window,
+              ),
+            );
+    }
     final white = AppPanelColors.of(context).onFeature;
     return ListenableBuilder(
       listenable: widget.controller,
       builder: (context, _) {
         final shown = _shown;
         return Semantics(
-          label: strings.photosTitle,
+          label: widget.label ?? strings.photosTitle,
+          onTap: onTap,
           value: strings.profilePhotoOf(shown + 1, count),
           increasedValue: shown + 1 < count
               ? strings.profilePhotoOf(shown + 2, count)
@@ -111,6 +134,7 @@ class _PhotoWindowState extends State<PhotoWindow> {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             excludeFromSemantics: true,
+            onTap: onTap,
             onHorizontalDragStart: (start) => _drag = widget.controller.position
                 .drag(start, () => _drag = null),
             onHorizontalDragUpdate: (moved) => _drag?.update(moved),

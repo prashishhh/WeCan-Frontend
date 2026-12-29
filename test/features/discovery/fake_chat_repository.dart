@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/features/discovery/domain/chat_message.dart';
 import 'package:we_can/features/discovery/domain/chat_repository.dart';
+import 'package:we_can/features/discovery/domain/contact.dart';
 import 'package:we_can/features/discovery/domain/conversation.dart';
-import 'package:we_can/features/discovery/domain/item_details.dart';
 import 'package:we_can/features/discovery/domain/now_people.dart';
 
 /// Keeps one chat that a test fills, and writes down each change.

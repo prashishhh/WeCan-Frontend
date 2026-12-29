@@ -8,10 +8,6 @@ enum ItemOffer {
 
   /// The host invited the person; the answer is still open.
   answerInvitation,
-  connect,
-
-  /// The other person already asked; the answer is still open.
-  answerRequest,
   apply,
   directions,
 
@@ -20,7 +16,6 @@ enum ItemOffer {
   registered,
   requestSent,
   applicationSent,
-  connected,
   applicationAccepted,
 
   applicationDeclined,
@@ -43,14 +38,12 @@ enum ItemOffer {
     registered ||
     requestSent ||
     applicationSent ||
-    connected ||
     applicationAccepted => true,
     _ => false,
   };
 
   /// Whether what the person did can be undone from the page.
-  bool get canBeTakenBack =>
-      isDone && this != connected && this != applicationAccepted;
+  bool get canBeTakenBack => isDone && this != applicationAccepted;
 
   /// Whether there is nothing to do any more.
   bool get isOver => switch (this) {
