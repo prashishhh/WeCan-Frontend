@@ -7,15 +7,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:we_can/app/app.dart';
 import 'package:we_can/app/router/app_router.dart';
 import 'package:we_can/app/router/route_names.dart';
+import 'package:we_can/app/settings_summary_source.dart';
 import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/photos/photo_picker.dart';
 import 'package:we_can/core/time/clock.dart';
+import 'package:we_can/features/discovery/data/demo_alert_repository.dart';
+import 'package:we_can/features/discovery/data/demo_block_list_repository.dart';
 import 'package:we_can/features/discovery/data/demo_chat_repository.dart';
 import 'package:we_can/features/discovery/data/demo_community_repository.dart';
 import 'package:we_can/features/discovery/data/demo_connection_repository.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
 import 'package:we_can/features/discovery/data/demo_item_repository.dart';
 import 'package:we_can/features/discovery/data/demo_list_repository.dart';
+import 'package:we_can/features/discovery/data/demo_notice_repository.dart';
 import 'package:we_can/features/discovery/data/demo_notification_repository.dart';
 import 'package:we_can/features/discovery/data/demo_now_repository.dart';
 import 'package:we_can/features/discovery/data/demo_people_repository.dart';
@@ -26,11 +30,14 @@ import 'package:we_can/features/discovery/data/demo_profile_repository.dart';
 import 'package:we_can/features/discovery/data/demo_saved_repository.dart';
 import 'package:we_can/features/discovery/data/demo_search_repository.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
+import 'package:we_can/features/login/data/demo_account_access.dart';
 import 'package:we_can/features/login/data/demo_login_repository.dart';
 import 'package:we_can/features/login/data/demo_password_reset_repository.dart';
 import 'package:we_can/features/login/presentation/login_providers.dart';
 import 'package:we_can/features/registration/data/demo_registration_repository.dart';
 import 'package:we_can/features/registration/presentation/registration_providers.dart';
+import 'package:we_can/features/settings/presentation/settings_providers.dart';
+import 'package:we_can/features/users/data/demo_account_leaving_repository.dart';
 import 'package:we_can/features/users/data/demo_account_names_repository.dart';
 import 'package:we_can/features/users/presentation/users_providers.dart';
 
@@ -74,7 +81,12 @@ void main() {
     tester.view.physicalSize = const Size(393, 852);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    login = DemoLoginRepository();
+    login = DemoLoginRepository(clock: time);
+    final access = DemoAccountAccess(
+      clock: time,
+      isRecentlySignedIn: () => login.isRecentlySignedIn,
+      delay: Duration.zero,
+    );
     planForms = FakePlanFormStore();
     final router = createAppRouter(
       initialLocation: RoutePaths.startRegistration,
@@ -106,6 +118,24 @@ void main() {
             ),
             connectionRepositoryProvider.overrideWithValue(
               DemoConnectionRepository(discovery),
+            ),
+            sessionRepositoryProvider.overrideWithValue(access),
+            signInMethodsRepositoryProvider.overrideWithValue(access),
+            settingsSummaryProvider.overrideWith(summarizeSettings),
+            alertRepositoryProvider.overrideWithValue(
+              DemoAlertRepository(discovery),
+            ),
+            blockListRepositoryProvider.overrideWithValue(
+              DemoBlockListRepository(discovery),
+            ),
+            noticeRepositoryProvider.overrideWithValue(
+              DemoNoticeRepository(discovery),
+            ),
+            accountLeavingRepositoryProvider.overrideWithValue(
+              DemoAccountLeavingRepository(
+                clock: time,
+                isRecentlySignedIn: () => login.isRecentlySignedIn,
+              ),
             ),
             peopleViewStoreProvider.overrideWithValue(FakePeopleViewStore()),
             communityPostsProvider.overrideWithValue(communities),
@@ -153,9 +183,18 @@ void main() {
     await wait(tester);
   }
 
-  /// Signs out from the menu of the profile.
-  Future<void> signOut(WidgetTester tester) async {
+  /// Opens the settings from the menu of the profile.
+  Future<void> openSettings(WidgetTester tester) async {
     await tester.tap(find.bySemanticsLabel('More about your profile').last);
+    await wait(tester);
+    await tester.tap(find.text('Settings'));
+    await wait(tester);
+  }
+
+  /// Signs out from the settings behind the profile.
+  Future<void> signOut(WidgetTester tester) async {
+    await openSettings(tester);
+    await tester.tap(find.text('Leave'));
     await wait(tester);
     await tester.tap(find.text('Sign out'));
     await wait(tester);
@@ -254,6 +293,92 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Your profile'));
     await wait(tester);
     await signOut(tester);
+    expect(find.text('Get started with'), findsOneWidget);
+  });
+
+  testWidgets('the settings change what they say, down to leaving', (
+    tester,
+  ) async {
+    var now = DateTime(2026, 6);
+    await start(tester, withHome: true, clock: () => now);
+    unawaited(login.signIn());
+    await wait(tester);
+    final router = GoRouter.of(tester.element(find.byType(TextField).first))
+      ..goNamed(RouteNames.home);
+    await wait(tester, 20);
+    unawaited(router.push('/profile'));
+    await wait(tester, 20);
+    await openSettings(tester);
+
+    Future<void> tap(Finder what) async {
+      await tester.ensureVisible(what);
+      await wait(tester, 3);
+      await tester.tap(what);
+      await wait(tester, 20);
+    }
+
+    Future<void> back() => tap(find.bySemanticsLabel('Back').last);
+
+    expect(find.text('People can find you'), findsOneWidget);
+    await tap(find.text('Alerts'));
+    await tap(find.text('Quiet hours'));
+    await tap(find.byType(Switch));
+    await back();
+    expect(find.text('10 PM to 7 AM'), findsOneWidget);
+    await back();
+    expect(find.text('On, silent from 10 PM'), findsOneWidget);
+
+    await tap(find.text('Privacy'));
+    await tap(find.text('Blocked people'));
+    await tap(find.text('Unblock').first);
+    await tap(find.text('Unblock').last);
+    expect(find.text('Rohan'), findsNothing);
+    await back();
+    expect(find.text('Sarita'), findsOneWidget);
+    await back();
+
+    // The only other way in is asked for again after ten minutes.
+    now = now.add(const Duration(hours: 1));
+    await tap(find.text('Sign-in'));
+    await tap(find.text('Remove'));
+    await tap(find.text('Remove Google'));
+    expect(find.text('Is it you?'), findsOneWidget);
+    await tap(find.text('Sign in'));
+    expect(find.text('Google'), findsNothing);
+    await tap(find.text('Your devices'));
+    expect(find.text('This iPhone'), findsOneWidget);
+    await back();
+    await back();
+
+    await tap(find.text('Help'));
+    await tap(find.text('How to report'));
+    expect(find.text('Our team reads it'), findsOneWidget);
+    await back();
+    await back();
+
+    await tap(find.text('Leave'));
+    await tap(find.text('Delete account'));
+    await tap(find.text('Delete my account'));
+    await tap(find.text('Delete my account').last);
+    expect(find.bySemanticsLabel('Goodbye, Aayush'), findsOneWidget);
+    expect(await login.hasSession(), isFalse);
+    await tap(find.text('Done'));
+    expect(find.text('Get started with'), findsOneWidget);
+  });
+
+  testWidgets('news from the team opens its page', (tester) async {
+    await start(tester, withHome: true);
+    unawaited(login.signIn());
+    await wait(tester);
+    final router = GoRouter.of(tester.element(find.byType(TextField).first))
+      ..goNamed(RouteNames.home);
+    await wait(tester, 20);
+    unawaited(router.push('/notices/${DemoNoticeRepository.removal}'));
+    await wait(tester, 20);
+    expect(find.bySemanticsLabel('We removed your post'), findsOneWidget);
+    // Nobody lands on a goodbye by its address alone.
+    router.go('/farewell');
+    await wait(tester, 20);
     expect(find.text('Get started with'), findsOneWidget);
   });
 

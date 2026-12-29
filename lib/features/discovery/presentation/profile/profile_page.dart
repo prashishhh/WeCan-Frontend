@@ -8,13 +8,13 @@ import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/layout/app_sheet.dart';
-import 'package:we_can/design_system/widgets/layout/confirm_sheet.dart';
 import 'package:we_can/design_system/widgets/layout/feature_words.dart';
 import 'package:we_can/design_system/widgets/layout/page_inset.dart';
 import 'package:we_can/design_system/widgets/layout/sheet_page.dart';
 import 'package:we_can/features/discovery/presentation/action_runner.dart';
 import 'package:we_can/features/discovery/presentation/plan/widgets/plan_toolbar.dart';
 import 'package:we_can/features/discovery/presentation/profile/choose_photo.dart';
+import 'package:we_can/features/discovery/presentation/profile/confirm_hide.dart';
 import 'package:we_can/features/discovery/presentation/profile/profile_controller.dart';
 import 'package:we_can/features/discovery/presentation/profile/profile_part.dart';
 import 'package:we_can/features/discovery/presentation/profile/widgets/profile_frame.dart';
@@ -27,7 +27,6 @@ class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({
     required this.onOpen,
     required this.onUsePhoto,
-    required this.onSignOut,
     required this.onBack,
     required this.onSessionEnded,
     this.photoWasApproved = false,
@@ -37,8 +36,6 @@ class ProfilePage extends ConsumerStatefulWidget {
   final ValueChanged<ProfilePart> onOpen;
   final UsePhoto onUsePhoto;
 
-  /// Signs out and leaves the page.
-  final Future<void> Function() onSignOut;
   final VoidCallback onBack;
   final VoidCallback onSessionEnded;
 
@@ -50,7 +47,7 @@ class ProfilePage extends ConsumerStatefulWidget {
   ConsumerState<ProfilePage> createState() => _ProfilePageState();
 }
 
-enum _Choice { photos, names, hide, signOut }
+enum _Choice { photos, names, hide, settings }
 
 class _ProfilePageState extends ConsumerState<ProfilePage> with ActionRunner {
   final _photos = PageController();
@@ -104,7 +101,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> with ActionRunner {
             (_Choice.photos, strings.profilePhotos),
             (_Choice.names, strings.profileNames),
             if (data.profile.isVisible) (_Choice.hide, strings.profileHide),
-            (_Choice.signOut, strings.signOut),
+            (_Choice.settings, strings.settingsTitle),
           ])
             SheetRow(
               label: label,
@@ -121,8 +118,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> with ActionRunner {
         widget.onOpen(const NamesPart());
       case _Choice.hide:
         await _hide();
-      case _Choice.signOut:
-        await _signOut();
+      case _Choice.settings:
+        widget.onOpen(const SettingsPart());
       case null:
         break;
     }
@@ -130,29 +127,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> with ActionRunner {
 
   Future<void> _hide() async {
     final strings = _strings;
-    final sure = await showConfirmSheet(
-      context,
-      title: strings.profileHideTitle,
-      message: strings.profileHideBody,
-      confirmLabel: strings.profileHide,
-      cancelLabel: strings.profileKeepVisible,
-    );
-    if (!sure || !mounted) return;
+    if (!await confirmHide(context) || !mounted) return;
     if (await run(() => ref.read(profileControllerProvider.notifier).hide())) {
       say(strings.profileNowHidden);
     }
-  }
-
-  Future<void> _signOut() async {
-    final strings = _strings;
-    final sure = await showConfirmSheet(
-      context,
-      title: strings.profileSignOutTitle,
-      message: strings.profileSignOutBody,
-      confirmLabel: strings.signOut,
-      cancelLabel: strings.profileStaySignedIn,
-    );
-    if (sure && mounted) await run(widget.onSignOut);
   }
 
   Future<void> _choosePhoto() => choosePhoto(

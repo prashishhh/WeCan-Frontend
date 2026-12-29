@@ -8,7 +8,7 @@ What a person says about themselves, their photos, and whether others see any of
 
 | Page | Address | What it does | Backend |
 | --- | --- | --- | --- |
-| Profile | `/profile` | The page as others see it, and the one step that comes next. The menu holds photos, names, hiding and signing out | `GET /discovery/profile`, `GET /discovery/profile/photos`, `PUT /discovery/profile/visibility` |
+| Profile | `/profile` | The page as others see it, and the one step that comes next. The menu holds photos, names, hiding and the [settings](../settings/SETTINGS.md) | `GET /discovery/profile`, `GET /discovery/profile/photos`, `PUT /discovery/profile/visibility` |
 | Edit | `/profile/edit` | Every answer in one list, and the switch for the age | `PUT /discovery/profile` |
 | One question | `/profile/edit/<question>` | About you, looking for, interests, city or languages | `PUT /discovery/profile`, `GET /discovery/interests`, `/languages`, `/areas` |
 | Photos | `/profile/photos` | How the check of each photo stands; the order, changing, removing, adding | `PUT …/photos/order`, `DELETE …/photos/{id}` |

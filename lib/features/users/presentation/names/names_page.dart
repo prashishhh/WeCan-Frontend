@@ -9,7 +9,6 @@ import 'package:we_can/design_system/tokens/app_radius.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/design_system/widgets/buttons/pill_button.dart';
-import 'package:we_can/design_system/widgets/buttons/round_icon_button.dart';
 import 'package:we_can/design_system/widgets/buttons/we_can_button.dart';
 import 'package:we_can/design_system/widgets/feedback/page_message.dart';
 import 'package:we_can/design_system/widgets/feedback/skeleton.dart';
@@ -17,7 +16,7 @@ import 'package:we_can/design_system/widgets/layout/ask_page.dart';
 import 'package:we_can/design_system/widgets/layout/feature_words.dart';
 import 'package:we_can/design_system/widgets/layout/page_inset.dart';
 import 'package:we_can/design_system/widgets/layout/sheet_page.dart';
-import 'package:we_can/design_system/widgets/media/app_icon.dart';
+import 'package:we_can/design_system/widgets/layout/sheet_toolbar.dart';
 import 'package:we_can/features/users/domain/account_names.dart';
 import 'package:we_can/features/users/presentation/names/name_kind.dart';
 import 'package:we_can/features/users/presentation/names/names_text.dart';
@@ -203,22 +202,8 @@ class _TakenAway extends StatelessWidget {
         ? NameKind.displayName
         : NameKind.username;
     return SheetPage(
-      toolbar: Align(
-        alignment: AlignmentDirectional.topStart,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.medium,
-            vertical: AppSpacing.extraSmall,
-          ),
-          child: RoundIconButton(
-            icon: AppIcons.close,
-            label: strings.close,
-            onPhoto: true,
-            onTap: onClose,
-          ),
-        ),
-      ),
-      toolbarHeight: AppSpacing.minTapTarget + AppSpacing.extraSmall * 2,
+      toolbar: SheetToolbar(onBack: onClose),
+      toolbarHeight: SheetToolbar.height,
       top: FeatureWords(
         first: strings.namesChooseA,
         second: strings.namesNewName,

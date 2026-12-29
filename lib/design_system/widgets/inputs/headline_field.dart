@@ -18,6 +18,7 @@ class HeadlineField extends StatelessWidget {
     this.autofocus = false,
     this.prefix,
     this.isName = false,
+    this.isSecret = false,
     this.capitalization = TextCapitalization.sentences,
     this.inputFormatters = const [],
     this.keyboardType,
@@ -42,6 +43,9 @@ class HeadlineField extends StatelessWidget {
   /// One line in the dial size, which gets smaller to show all of a long
   /// name. Otherwise it is a text of a few lines.
   final bool isName;
+
+  /// Hides what is written, for a password.
+  final bool isSecret;
   final TextCapitalization capitalization;
   final List<TextInputFormatter> inputFormatters;
   final TextInputType? keyboardType;
@@ -72,11 +76,13 @@ class HeadlineField extends StatelessWidget {
           ),
   );
 
+  String _visible(String text) => isSecret ? '•' * text.length : text;
+
   AppTextStyle _fitting(BuildContext context, double width) =>
       _nameSizes.firstWhere((type) {
         final painter = TextPainter(
           text: TextSpan(
-            text: '${prefix ?? ''}${controller.text}',
+            text: '${prefix ?? ''}${_visible(controller.text)}',
             style: type.style(Colors.transparent),
           ),
           textDirection: Directionality.of(context),
@@ -100,6 +106,7 @@ class HeadlineField extends StatelessWidget {
         controller: controller,
         enabled: enabled,
         autofocus: autofocus,
+        obscureText: isSecret,
         minLines: 1,
         maxLines: isName ? 1 : null,
         textCapitalization: capitalization,

@@ -5,15 +5,19 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:we_can/app/app.dart';
+import 'package:we_can/app/settings_summary_source.dart';
 import 'package:we_can/core/config/app_config.dart';
 import 'package:we_can/core/logging/app_logger.dart';
 import 'package:we_can/core/network/api_client.dart';
+import 'package:we_can/features/discovery/data/demo_alert_repository.dart';
+import 'package:we_can/features/discovery/data/demo_block_list_repository.dart';
 import 'package:we_can/features/discovery/data/demo_chat_repository.dart';
 import 'package:we_can/features/discovery/data/demo_community_repository.dart';
 import 'package:we_can/features/discovery/data/demo_connection_repository.dart';
 import 'package:we_can/features/discovery/data/demo_discovery_repository.dart';
 import 'package:we_can/features/discovery/data/demo_item_repository.dart';
 import 'package:we_can/features/discovery/data/demo_list_repository.dart';
+import 'package:we_can/features/discovery/data/demo_notice_repository.dart';
 import 'package:we_can/features/discovery/data/demo_notification_repository.dart';
 import 'package:we_can/features/discovery/data/demo_now_repository.dart';
 import 'package:we_can/features/discovery/data/demo_people_repository.dart';
@@ -26,6 +30,7 @@ import 'package:we_can/features/discovery/data/demo_search_repository.dart';
 import 'package:we_can/features/discovery/data/preferences_people_view_store.dart';
 import 'package:we_can/features/discovery/data/secure_plan_form_store.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
+import 'package:we_can/features/login/data/demo_account_access.dart';
 import 'package:we_can/features/login/data/demo_login_repository.dart';
 import 'package:we_can/features/login/data/demo_password_reset_repository.dart';
 import 'package:we_can/features/login/data/login_api.dart';
@@ -40,6 +45,8 @@ import 'package:we_can/features/registration/data/registration_api.dart';
 import 'package:we_can/features/registration/data/registration_vault.dart';
 import 'package:we_can/features/registration/data/remote_registration_repository.dart';
 import 'package:we_can/features/registration/presentation/registration_providers.dart';
+import 'package:we_can/features/settings/presentation/settings_providers.dart';
+import 'package:we_can/features/users/data/demo_account_leaving_repository.dart';
 import 'package:we_can/features/users/data/demo_account_names_repository.dart';
 import 'package:we_can/features/users/presentation/users_providers.dart';
 import 'package:we_can/features/welcome/data/preferences_welcome_repository.dart';
@@ -67,6 +74,17 @@ void bootstrap(AppConfig config) {
         )
       : null;
   final demoCommunities = demo == null ? null : DemoCommunityRepository(demo);
+  final demoLogin = demo == null ? null : DemoLoginRepository();
+  bool isRecentlySignedIn() => demoLogin?.isRecentlySignedIn ?? false;
+  final demoAccess = demo == null
+      ? null
+      : DemoAccountAccess(
+          clock: DateTime.now,
+          isRecentlySignedIn: isRecentlySignedIn,
+          device: defaultTargetPlatform == TargetPlatform.android
+              ? 'Android device'
+              : 'iPhone',
+        );
   final demoItems = demo == null ? null : DemoItemRepository(demo);
   runApp(
     ProviderScope(
@@ -88,14 +106,14 @@ void bootstrap(AppConfig config) {
                 ),
         ),
         loginRepositoryProvider.overrideWith(
-          (ref) => useDemoRegistration()
-              ? DemoLoginRepository()
-              : RemoteLoginRepository(
-                  api: LoginApi(ref.watch(apiClientProvider)),
-                  vault: SessionVault(),
-                  browser: const SystemWebAuthenticator(),
-                  issuer: config.apiBaseUrl,
-                ),
+          (ref) =>
+              demoLogin ??
+              RemoteLoginRepository(
+                api: LoginApi(ref.watch(apiClientProvider)),
+                vault: SessionVault(),
+                browser: const SystemWebAuthenticator(),
+                issuer: config.apiBaseUrl,
+              ),
         ),
         passwordResetRepositoryProvider.overrideWith(
           (ref) => useDemoRegistration()
@@ -110,6 +128,11 @@ void bootstrap(AppConfig config) {
         if (demoItems != null) ...[
           itemRepositoryProvider.overrideWithValue(demoItems),
           safetyRepositoryProvider.overrideWithValue(demoItems),
+        ],
+        if (demoAccess != null) ...[
+          sessionRepositoryProvider.overrideWithValue(demoAccess),
+          signInMethodsRepositoryProvider.overrideWithValue(demoAccess),
+          settingsSummaryProvider.overrideWith(summarizeSettings),
         ],
         if (demoCommunities != null) ...[
           communityPostsProvider.overrideWithValue(demoCommunities),
@@ -141,6 +164,19 @@ void bootstrap(AppConfig config) {
           ),
           ownNamesProvider.overrideWith(
             (ref) => ref.watch(accountNamesProvider.future),
+          ),
+          accountLeavingRepositoryProvider.overrideWithValue(
+            DemoAccountLeavingRepository(
+              clock: DateTime.now,
+              isRecentlySignedIn: isRecentlySignedIn,
+            ),
+          ),
+          alertRepositoryProvider.overrideWithValue(DemoAlertRepository(demo)),
+          blockListRepositoryProvider.overrideWithValue(
+            DemoBlockListRepository(demo),
+          ),
+          noticeRepositoryProvider.overrideWithValue(
+            DemoNoticeRepository(demo),
           ),
           savedRepositoryProvider.overrideWithValue(DemoSavedRepository(demo)),
           notificationRepositoryProvider.overrideWithValue(

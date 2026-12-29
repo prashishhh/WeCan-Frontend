@@ -6,6 +6,7 @@ import 'package:we_can/core/errors/app_failure.dart';
 import 'package:we_can/core/localization/generated/app_localizations.dart';
 import 'package:we_can/design_system/theme/app_theme.dart';
 import 'package:we_can/features/login/domain/account.dart';
+import 'package:we_can/features/login/domain/identity_check.dart';
 import 'package:we_can/features/login/domain/login_repository.dart';
 import 'package:we_can/features/login/domain/password_reset_requested.dart';
 import 'package:we_can/features/login/domain/sign_in_cancelled.dart';
@@ -43,6 +44,9 @@ final class _FakeLogin implements LoginRepository {
     if (result is Account) return result;
     throw result!;
   }
+
+  @override
+  Future<IdentityCheck> confirmIdentity() async => IdentityCheck.confirmed;
 
   @override
   Future<void> signOut() async => signedOut = true;

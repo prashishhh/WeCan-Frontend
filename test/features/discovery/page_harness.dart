@@ -20,9 +20,11 @@ Future<void> loadFonts() async {
   }
 }
 
+typedef Look = ({String name, bool isDark, double scale, Size size});
+
 /// Every look a page has to work in: light, dark, a small phone and very
 /// large text.
-const looks = [
+const List<Look> looks = [
   (name: 'in the light', isDark: false, scale: 1.0, size: Size(390, 844)),
   (name: 'in the dark', isDark: true, scale: 1.0, size: Size(390, 844)),
   (name: 'on a small phone', isDark: false, scale: 1.0, size: Size(320, 568)),
@@ -63,4 +65,41 @@ Future<void> showPage(
     ),
   );
   if (settle) await tester.pumpAndSettle();
+}
+
+/// The name of a page that could not load, for [checkLooks].
+const noConnection = 'no connection';
+
+/// Shows each of [pages] in every look and checks that it fits and can be used.
+void checkLooks(
+  Map<String, Widget Function()> pages,
+  Future<void> Function(WidgetTester tester, Widget page, Look look) show,
+) {
+  for (final look in looks) {
+    group('fits ${look.name}', () {
+      for (final MapEntry(key: name, value: page) in pages.entries) {
+        testWidgets(name, (tester) async {
+          await show(tester, page(), look);
+          expect(tester.takeException(), isNull);
+          // Otherwise only the page about a failure was checked.
+          expect(
+            find.text('Try again'),
+            name == noConnection ? findsOneWidget : findsNothing,
+          );
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          // The keyboard and its cursor must not outlive the test.
+          await tester.pumpWidget(const SizedBox());
+        });
+      }
+    });
+  }
+}
+
+/// Brings [what] into view and presses it.
+Future<void> press(WidgetTester tester, Finder what) async {
+  await tester.ensureVisible(what);
+  await tester.pumpAndSettle();
+  await tester.tap(what);
+  await tester.pumpAndSettle();
 }

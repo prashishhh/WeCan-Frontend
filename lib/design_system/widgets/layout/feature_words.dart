@@ -5,18 +5,21 @@ import 'package:we_can/design_system/tokens/app_typography.dart';
 import 'package:we_can/design_system/widgets/layout/page_inset.dart';
 
 /// Two lines in the largest letters on navy, the first one quieter, with a
-/// sentence below. Each line gets smaller to stay on one line.
+/// sentence below. Each line gets smaller to stay on one line. A button can
+/// follow the sentence.
 class FeatureWords extends StatelessWidget {
   const FeatureWords({
     required this.first,
     required this.second,
     required this.message,
+    this.action,
     super.key,
   });
 
   final String first;
   final String second;
   final String message;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +60,11 @@ class FeatureWords extends StatelessWidget {
               message,
               style: AppTypography.callout.style(colors.onFeatureSecondary),
             ),
+            if (action case final action?)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.medium),
+                child: action,
+              ),
           ],
         ),
       ),

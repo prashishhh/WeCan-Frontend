@@ -7,6 +7,7 @@ import 'package:we_can/features/login/data/session_vault.dart';
 import 'package:we_can/features/login/data/token_set.dart';
 import 'package:we_can/features/login/data/web_authenticator.dart';
 import 'package:we_can/features/login/domain/account.dart';
+import 'package:we_can/features/login/domain/identity_check.dart';
 import 'package:we_can/features/login/domain/login_repository.dart';
 import 'package:we_can/features/login/domain/password_reset_requested.dart';
 import 'package:we_can/features/login/domain/sign_in_cancelled.dart';
@@ -38,7 +39,59 @@ final class RemoteLoginRepository implements LoginRepository {
   Future<String>? _refreshing;
 
   @override
-  Future<void> signIn({String? loginHint, IdentityProvider? provider}) async {
+  Future<void> signIn({String? loginHint, IdentityProvider? provider}) async =>
+      _keep(await _authorize(loginHint: loginHint, provider: provider));
+
+  @override
+  Future<IdentityCheck> confirmIdentity() async {
+    final owner = await currentAccount();
+    final TokenSet fresh;
+    try {
+      fresh = await _authorize();
+    } on SignInCancelled {
+      return IdentityCheck.cancelled;
+    } on PasswordResetRequested {
+      return IdentityCheck.cancelled;
+    } on SignUpNeeded {
+      return IdentityCheck.otherAccount;
+    }
+    final Account who;
+    try {
+      who = await _api.me(fresh.accessToken);
+    } on AppException {
+      await _end(fresh.accessToken);
+      rethrow;
+    }
+    if (who.id != owner.id) {
+      await _end(fresh.accessToken);
+      return IdentityCheck.otherAccount;
+    }
+    String? before;
+    try {
+      before = await _accessToken();
+    } on AppException {
+      // The old session is gone already.
+    }
+    await _keep(fresh);
+    if (before != null) await _end(before);
+    return IdentityCheck.confirmed;
+  }
+
+  /// Ends a session this phone no longer uses. Nothing depends on it: the
+  /// server ends an unused one by itself.
+  Future<void> _end(String accessToken) async {
+    try {
+      await _api.signOutCurrent(accessToken);
+    } on AppException {
+      // Offline or already ended.
+    }
+  }
+
+  /// Opens the sign-in page and redeems the code it returns.
+  Future<TokenSet> _authorize({
+    String? loginHint,
+    IdentityProvider? provider,
+  }) async {
     final pkce = Pkce.generate();
     final state = Pkce.randomToken();
     final hint = loginHint?.trim();
@@ -107,12 +160,7 @@ final class RemoteLoginRepository implements LoginRepository {
     if (code == null || code.isEmpty) {
       throw const AppException(AppFailure.unexpected);
     }
-    final tokens = await _api.exchangeCode(
-      code: code,
-      verifier: pkce.verifier,
-      now: _now(),
-    );
-    await _keep(tokens);
+    return _api.exchangeCode(code: code, verifier: pkce.verifier, now: _now());
   }
 
   @override

@@ -135,7 +135,9 @@ final class ChatDestination extends HomeDestination {
 
 /// What the team decided about the person's account or content.
 final class NoticeDestination extends HomeDestination {
-  const NoticeDestination();
+  const NoticeDestination(this.noticeId);
+
+  final String noticeId;
 }
 
 /// The whole list of what a search finds. Null for [area] means all of

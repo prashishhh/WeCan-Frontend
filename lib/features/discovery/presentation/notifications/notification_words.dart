@@ -60,7 +60,10 @@ extension NotificationWords on AppNotification {
     NotificationKind.photoRefused => const ProfileDestination(),
     NotificationKind.newNameRequired => const NamesDestination(),
     NotificationKind.warningReceived ||
-    NotificationKind.contentRemoved => const NoticeDestination(),
+    NotificationKind.contentRemoved => switch (subjectId) {
+      final notice? => NoticeDestination(notice),
+      null => null,
+    },
     NotificationKind.activityRequested => _planPart(PlanPart.requests),
     NotificationKind.eventCoverApproved ||
     NotificationKind.eventCoverRefused => _planPart(PlanPart.cover),

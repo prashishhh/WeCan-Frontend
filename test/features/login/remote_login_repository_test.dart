@@ -13,6 +13,7 @@ import 'package:we_can/features/login/data/pkce.dart';
 import 'package:we_can/features/login/data/remote_login_repository.dart';
 import 'package:we_can/features/login/data/session_vault.dart';
 import 'package:we_can/features/login/data/web_authenticator.dart';
+import 'package:we_can/features/login/domain/identity_check.dart';
 import 'package:we_can/features/login/domain/password_reset_requested.dart';
 import 'package:we_can/features/login/domain/sign_in_cancelled.dart';
 import 'package:we_can/features/login/domain/sign_up_needed.dart';
@@ -215,6 +216,69 @@ void main() {
       ),
     );
     expect(await login.hasSession(), isFalse);
+  });
+
+  group('confirming who it is', () {
+    final fresh = {
+      ..._tokens,
+      'access_token': 'access-2',
+      'refresh_token': 'refresh-2',
+    };
+
+    Future<RemoteLoginRepository> signedIn() async {
+      browser.reply = _code;
+      backend.answers.add((200, _tokens));
+      final login = repository();
+      await login.signIn();
+      return login;
+    }
+
+    test('keeps the new session of the same person', () async {
+      final login = await signedIn();
+      backend.answers.addAll([
+        (200, {'id': 'u1', 'displayName': 'Alex'}),
+        (200, fresh),
+        (200, {'id': 'u1', 'displayName': 'Alex'}),
+        (204, ''),
+      ]);
+      expect(await login.confirmIdentity(), IdentityCheck.confirmed);
+      expect(await SessionVault().readRefreshToken(), 'refresh-2');
+      // The session before it does not stay in the list of devices.
+      expect(backend.requests.last.method, 'DELETE');
+      expect(backend.requests.last.headers['Authorization'], 'Bearer access-1');
+    });
+
+    test('ends the session of anybody else and keeps the old one', () async {
+      final login = await signedIn();
+      backend.answers.addAll([
+        (200, {'id': 'u1', 'displayName': 'Alex'}),
+        (200, fresh),
+        (200, {'id': 'u2', 'displayName': 'Sam'}),
+        (204, ''),
+      ]);
+      expect(await login.confirmIdentity(), IdentityCheck.otherAccount);
+      expect(await SessionVault().readRefreshToken(), 'refresh-1');
+      expect(backend.requests.last.method, 'DELETE');
+      expect(backend.requests.last.headers['Authorization'], 'Bearer access-2');
+    });
+
+    test('changes nothing when the page is closed or fails', () async {
+      final login = await signedIn();
+      browser.reply = null;
+      backend.answers.add((200, {'id': 'u1', 'displayName': 'Alex'}));
+      expect(await login.confirmIdentity(), IdentityCheck.cancelled);
+
+      browser.reply = _code;
+      backend.answers.addAll([
+        (200, {'id': 'u1', 'displayName': 'Alex'}),
+        (200, fresh),
+        (503, ''),
+        (204, ''),
+      ]);
+      await expectLater(login.confirmIdentity(), throwsA(isA<AppException>()));
+      expect(await SessionVault().readRefreshToken(), 'refresh-1');
+      expect(backend.requests.last.headers['Authorization'], 'Bearer access-2');
+    });
   });
 
   test('signing out ends the server session and forgets it', () async {
