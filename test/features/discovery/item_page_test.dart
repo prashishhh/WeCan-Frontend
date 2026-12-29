@@ -19,12 +19,14 @@ import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/item_repository.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
 import 'package:we_can/features/discovery/domain/photo_links.dart';
+import 'package:we_can/features/discovery/domain/plan_form.dart';
 import 'package:we_can/features/discovery/domain/safety_repository.dart';
 import 'package:we_can/features/discovery/presentation/discovery_providers.dart';
 import 'package:we_can/features/discovery/presentation/item/item_page.dart';
 import 'package:we_can/features/discovery/presentation/place_scene/place_picture.dart';
 
 import 'fake_item_repository.dart';
+import 'fake_plan_maker.dart';
 
 const _area = Area(code: 'bharatpur', name: 'Bharatpur', district: 'Chitwan');
 
@@ -65,6 +67,9 @@ void main() {
   final now = DateTime.utc(2026, 12, 27, 4, 15);
   late _Links links;
   late _Maps maps;
+  late FakePlanMaker maker;
+  late FakePlanFormStore store;
+  late int edited;
   late int closed;
   late int profilesAsked;
   late int sessionsEnded;
@@ -82,6 +87,9 @@ void main() {
   setUp(() {
     links = _Links();
     maps = _Maps();
+    maker = FakePlanMaker();
+    store = FakePlanFormStore();
+    edited = 0;
     closed = 0;
     profilesAsked = 0;
     sessionsEnded = 0;
@@ -98,6 +106,7 @@ void main() {
     JoiningRule joining = JoiningRule.open,
     String? meetingPlace,
     String description = 'A slow hour.',
+    PlanStatus status = PlanStatus.published,
   }) => ActivityDetails(
     item: Activity(
       id: 'walk',
@@ -110,7 +119,7 @@ void main() {
     area: _area,
     description: description,
     joining: joining,
-    status: PlanStatus.published,
+    status: status,
     hasMeetingPlace: true,
     role: role,
     meetingPlace: meetingPlace,
@@ -190,6 +199,8 @@ void main() {
           mapAppOpenerProvider.overrideWithValue(maps),
           itemRepositoryProvider.overrideWithValue(items),
           safetyRepositoryProvider.overrideWithValue(safety),
+          planMakerProvider.overrideWithValue(maker),
+          planFormStoreProvider.overrideWithValue(store),
         ],
         child: MaterialApp(
           theme: theme ?? AppTheme.light,
@@ -204,6 +215,7 @@ void main() {
             itemRef: item,
             preview: preview,
             onClose: () => closed++,
+            onEditPlan: () => edited++,
             onFinishProfile: () => profilesAsked++,
             onSessionEnded: () => sessionsEnded++,
           ),
@@ -535,6 +547,76 @@ void main() {
     expect(find.text('Join'), findsOneWidget);
   });
 
+  group('An own draft', () {
+    ActivityDetails draft() =>
+        activity(role: PlanRole.host, status: PlanStatus.draft);
+
+    PlanForm kept(String id) => PlanForm(
+      type: PlanType.activity,
+      clientId: 'client',
+      startsAt: now,
+      endsAt: now,
+      capacity: 6,
+    ).saved(id);
+
+    testWidgets('is published from its page', (tester) async {
+      store.kept = kept('walk');
+      await open(tester, draft(), prepare: (fake) => fake.saved = true);
+      expect(find.text('Draft'), findsOneWidget);
+      expect(find.text('Only you see it until you publish it.'), findsOne);
+      expect(find.bySemanticsLabel('Save'), findsNothing);
+      await tap(tester, 'Edit');
+      expect(edited, 1);
+      await tap(tester, 'Publish');
+      expect(maker.calls, ['publish walk']);
+      expect(find.text('Your plan is on'), findsOneWidget);
+      expect(store.kept, isNull);
+    });
+
+    testWidgets('stays when publishing is refused, and says why', (
+      tester,
+    ) async {
+      store.kept = kept('another');
+      maker.publishFailure = const AppException(
+        AppFailure.validation,
+        code: 'place_not_listed',
+      );
+      await open(tester, draft());
+      await tap(tester, 'Publish');
+      expect(find.textContaining('not listed any more'), findsOneWidget);
+      expect(find.text('Draft'), findsOneWidget);
+
+      maker.publishFailure = const AppException(
+        AppFailure.validation,
+        code: 'profile_incomplete',
+      );
+      await tap(tester, 'Publish');
+      expect(find.text('Finish your profile first'), findsOneWidget);
+      expect(store.kept, isNotNull);
+    });
+
+    testWidgets('is deleted once the person is sure', (tester) async {
+      await open(tester, draft());
+      await tap(tester, 'Delete draft');
+      await tap(tester, 'Keep it');
+      expect(maker.calls, isEmpty);
+      await tap(tester, 'Delete draft');
+      await tap(tester, 'Delete draft');
+      expect(maker.calls, ['cancel walk']);
+      expect(find.text('Draft deleted'), findsOneWidget);
+      expect(closed, 1);
+    });
+
+    testWidgets('stays when deleting fails', (tester) async {
+      maker.cancelFailure = const AppException(AppFailure.networkUnavailable);
+      await open(tester, draft());
+      await tap(tester, 'Delete draft');
+      await tap(tester, 'Delete draft');
+      expect(closed, 0);
+      expect(find.text('Draft'), findsOneWidget);
+    });
+  });
+
   testWidgets('a long text scrolls and the button stays', (tester) async {
     await open(tester, activity(description: 'Bring water. ' * 150));
     expect(find.text('Join').hitTestable(), findsOneWidget);
@@ -545,6 +627,7 @@ void main() {
       for (final item in const [
         ItemRef(ItemType.person, 'riya'),
         ItemRef(ItemType.activity, 'badminton'),
+        ItemRef(ItemType.activity, 'card-games'),
         ItemRef(ItemType.event, 'mic'),
         ItemRef(ItemType.community, 'bakers'),
         ItemRef(ItemType.place, 'riverside'),

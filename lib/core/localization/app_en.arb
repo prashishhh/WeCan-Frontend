@@ -909,6 +909,229 @@
       }
     }
   },
+  "makePlanTitle": "Make a plan",
+  "makePlanActivity": "Small activity",
+  "makePlanActivitySize": "2 to 50 people, with you",
+  "makePlanActivityBody": "With a group chat",
+  "makePlanEvent": "Event",
+  "makePlanEventSize": "Up to 1,000 people",
+  "makePlanEventBody": "No chat. You send updates.",
+  "makePlanChecked": "Our team checks this event before others see it.",
+  "makePlanLeft": "{count} left today",
+  "@makePlanLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "makePlanNextAt": "Next one: {when}",
+  "@makePlanNextAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "makePlanCarryOn": "Carry on with “{title}”",
+  "@makePlanCarryOn": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "makePlanStep": "{kind, select, activity{Activity} other{Event}}, {step} of 4",
+  "@makePlanStep": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "makePlanTitleHint": "What is the plan?",
+  "makePlanTitleHelp": "A short title",
+  "makePlanWordsHint": "What will you do together?",
+  "makePlanWordsHelp": "No phone number, email or link",
+  "makePlanCategory": "What kind?",
+  "makePlanFrom": "From",
+  "makePlanUntil": "Until",
+  "makePlanSameDay": "The same day, {length}",
+  "@makePlanSameDay": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "makePlanOtherDay": "{day}, {length}",
+  "@makePlanOtherDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "makePlanTimeHelp": "Nepal time. Tap a time to change it. Up to {ahead} days ahead, and up to {long} days long.",
+  "@makePlanTimeHelp": {
+    "placeholders": {
+      "ahead": {
+        "type": "int"
+      },
+      "long": {
+        "type": "int"
+      }
+    }
+  },
+  "makePlanDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@makePlanDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "makePlanHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@makePlanHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "makePlanMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@makePlanMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "makePlanTimeProblem": "{problem, select, past{Choose a time that is still to come.} tooFar{Choose a day that is not so far ahead.} endsTooEarly{It has to end after it starts.} tooLong{It cannot last that long.} other{Registration has to close before the start.}}",
+  "@makePlanTimeProblem": {
+    "placeholders": {
+      "problem": {
+        "type": "String"
+      }
+    }
+  },
+  "makePlanSoon": "Our team checks this event before others see it. With less than 24 hours to the start, it may not be on in time.",
+  "makePlanDone": "Done",
+  "makePlanPlaceHint": "Where do you meet?",
+  "makePlanPlaceHelp": "Choose a public place, never a private home.",
+  "makePlanVenueHelp": "Everyone sees this. Choose a public place, never a private home.",
+  "makePlanPlaceShown": "Who sees the meeting place?",
+  "makePlanPlaceMembers": "Only members",
+  "makePlanPlaceEveryone": "Everyone",
+  "makePlanPlaceLater": "Decide the place later",
+  "makePlanLink": "Can people join online?",
+  "makePlanLinkHint": "https://",
+  "makePlanLinkHelp": "Only people who registered see the link.",
+  "makePlanLinkWrong": "Use a full address that starts with https://",
+  "makePlanPeople": "people, with you",
+  "makePlanSeats": "seats, without you",
+  "makePlanFewer": "Fewer",
+  "makePlanMore": "More",
+  "makePlanHowMany": "How many people",
+  "makePlanJoining": "How do people join?",
+  "makePlanJoinOpen": "Anyone joins",
+  "makePlanJoinApproval": "I say yes first",
+  "makePlanVisibility": "Who can see it?",
+  "makePlanSeeEveryone": "Everyone",
+  "makePlanSeeInvited": "Invited people",
+  "makePlanSeeCommunity": "My community",
+  "makePlanWhichCommunity": "Which community?",
+  "makePlanInCommunity": "Show it in a community",
+  "makePlanNoCommunity": "None",
+  "makePlanCost": "Does it cost anything?",
+  "makePlanCostHint": "Tea, about 100 rupees",
+  "makePlanCostHelp": "WeCan takes no money.",
+  "makePlanRegister": "Register until",
+  "makePlanRegisterStart": "The start",
+  "makePlanRegisterOther": "Another time",
+  "makePlanSee": "See how it looks",
+  "makePlanPreview": "What others see",
+  "makePlanTimes": "{from} to {until}",
+  "@makePlanTimes": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "makePlanHosted": "{count, plural, =1{Hosted by you. 1 seat left} other{Hosted by you. {count} seats left}}",
+  "@makePlanHosted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "makePlanOrganized": "{count, plural, =1{Organized by you. 1 seat left} other{Organized by you. {count} seats left}}",
+  "@makePlanOrganized": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "makePlanWhere": "Where",
+  "makePlanCostTitle": "Cost",
+  "makePlanPlaceLaterShown": "{area}. The place is not decided yet.",
+  "@makePlanPlaceLaterShown": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "makePlanPlaceHidden": "{area}. Members see the meeting place.",
+  "@makePlanPlaceHidden": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "makePlanOnline": "Online",
+  "makePlanPublish": "Publish",
+  "makePlanSave": "Save as draft",
+  "makePlanSaved": "Saved as a draft. Only you see it.",
+  "makePlanLeaveTitle": "Leave without saving?",
+  "makePlanLeaveBody": "The draft stays as it was before.",
+  "makePlanLeave": "Leave",
+  "makePlanStay": "Keep editing",
+  "draftNote": "Only you see it until you publish it.",
+  "draftEdit": "Edit",
+  "draftDelete": "Delete draft",
+  "draftDeleteTitle": "Delete this draft?",
+  "draftDeleteBody": "You cannot get it back.",
+  "draftKeep": "Keep it",
+  "draftDeleted": "Draft deleted",
+  "makePlanOn": "Your plan is on",
+  "makePlanOnBody": "Others can find it now, and the group chat is open.",
+  "makePlanOnInvited": "Only people you invite can see it. The group chat is open.",
+  "makePlanEventOn": "Your event is on",
+  "makePlanEventOnBody": "Others can find it and register now.",
+  "makePlanChecking": "Our team is checking your event",
+  "makePlanCheckingBody": "We look at a first event before others see it. You are told as soon as it is on.",
+  "makePlanCheckingSoon": "It starts in less than 24 hours. If the check takes longer than that, it goes back to your drafts.",
+  "makePlanSeePlan": "See your plan",
+  "makePlanSeeEvent": "See your event",
+  "makePlanWrongValue": "Please change this.",
+  "makePlanPlaceGone": "This place is not listed any more. Please choose another.",
+  "makePlanCommunityGone": "You are not in this community any more. Please choose again.",
+  "makePlanLimit": "You have made as many plans as you can for now. Your plan stays here, so you can try again later.",
+  "makePlanSwitchedOff": "Making plans is not possible right now.",
   "comingSoonBody": "This page is still being built.",
   "close": "Close",
   "cancel": "Cancel",

@@ -23,7 +23,11 @@ final class DemoDiscoveryRepository implements DiscoveryRepository {
     this.delay = const Duration(milliseconds: 200),
     DemoParticipation? participation,
   }) : participation =
-           participation ?? DemoParticipation(isNewcomer: isNewcomer);
+           participation ?? DemoParticipation(isNewcomer: isNewcomer) {
+    if (isNewcomer) return;
+    this.participation.made[DemoOwnPlans.sampleDraftId] =
+        DemoOwnPlans.sampleDraft(_day(10, 16));
+  }
 
   final DateTime Function() clock;
 

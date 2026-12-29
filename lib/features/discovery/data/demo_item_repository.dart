@@ -140,39 +140,63 @@ final class DemoItemRepository implements ItemRepository, SafetyRepository {
   ActivityDetails _activity(Activity activity, ItemRef ref) {
     final plan = DemoOwnPlans(_discovery).find(ref);
     final isMember = plan != null && plan.role.isIn;
+    final made = _state.made[activity.id]?.form;
+    final place = made == null
+        ? _meetingPlaces[activity.id]
+        : _orNull(made.placeText);
     return ActivityDetails(
       item: activity,
-      area: _area,
-      description: _about[activity.id] ?? '',
-      joining: _byApproval.contains(activity.id)
-          ? JoiningRule.approval
-          : JoiningRule.open,
+      area: made?.area ?? _area,
+      description: made?.description ?? _about[activity.id] ?? '',
+      joining:
+          made?.joining ??
+          (_byApproval.contains(activity.id)
+              ? JoiningRule.approval
+              : JoiningRule.open),
       status: plan?.status ?? PlanStatus.published,
       role: plan?.role,
-      hasMeetingPlace: _meetingPlaces.containsKey(activity.id),
-      meetingPlace: isMember ? _meetingPlaces[activity.id] : null,
-      costNote: activity.id == 'badminton' ? 'Rs 150 each for the court' : null,
+      hasMeetingPlace: place != null,
+      meetingPlace: isMember ? place : null,
+      costNote: made != null
+          ? _orNull(made.costNote)
+          : activity.id == 'badminton'
+          ? 'Rs 150 each for the court'
+          : null,
     );
   }
 
+  static String? _orNull(String? text) =>
+      text == null || text.trim().isEmpty ? null : text.trim();
+
   EventDetails _event(Event event, ItemRef ref) {
     final plan = DemoOwnPlans(_discovery).find(ref);
-    final organizer = organizers[event.id] ?? '';
+    final made = _state.made[event.id]?.form;
+    final organizer = made != null
+        ? DemoOwnPlans.ownName
+        : organizers[event.id] ?? '';
     final host = _discovery.find(
       ItemRef(ItemType.person, organizer.toLowerCase()),
     );
     return EventDetails(
       item: event,
-      area: _area,
-      description: _about[event.id] ?? '',
+      area: made?.area ?? _area,
+      description: made?.description ?? _about[event.id] ?? '',
       organizerName: organizer,
       organizerPhoto: host is Person ? host.photo : null,
       status: plan?.status ?? PlanStatus.published,
       isFull: false,
       role: plan?.role,
-      venue: event.id == 'mic' ? 'Riverside Café, River Road' : 'City Park',
-      isOnline: false,
-      registrationEndsAt: event.startsAt,
+      venue: made != null
+          ? _orNull(made.placeText)
+          : event.id == 'mic'
+          ? 'Riverside Café, River Road'
+          : 'City Park',
+      isOnline: _orNull(made?.onlineLink) != null,
+      onlineLink: switch (_orNull(made?.onlineLink)) {
+        final link? => Uri.parse(link),
+        null => null,
+      },
+      registrationEndsAt: made?.registrationEndsAt ?? event.startsAt,
     );
   }
 

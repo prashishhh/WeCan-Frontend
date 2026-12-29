@@ -38,6 +38,7 @@ class ItemButton extends StatelessWidget {
 }
 
 String offerLabel(ItemOffer offer, AppLocalizations strings) => switch (offer) {
+  ItemOffer.publish => strings.makePlanPublish,
   ItemOffer.join => strings.offerJoin,
   ItemOffer.askToJoin => strings.offerAskToJoin,
   ItemOffer.register => strings.offerRegister,

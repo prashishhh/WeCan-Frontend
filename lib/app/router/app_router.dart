@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -18,6 +20,7 @@ import 'package:we_can/features/discovery/presentation/discovery_providers.dart'
 import 'package:we_can/features/discovery/presentation/home/home_destination.dart';
 import 'package:we_can/features/discovery/presentation/item/item_page.dart';
 import 'package:we_can/features/discovery/presentation/lists/item_list_page.dart';
+import 'package:we_can/features/discovery/presentation/make_plan/make_plan_page.dart';
 import 'package:we_can/features/discovery/presentation/notifications/notifications_page.dart';
 import 'package:we_can/features/discovery/presentation/now/free_person_page.dart';
 import 'package:we_can/features/discovery/presentation/now/now_page.dart';
@@ -316,6 +319,10 @@ GoRouter createAppRouter({
                 ? state.extra! as DiscoveryItem
                 : null,
             onClose: () => _back(context, RouteNames.home),
+            onEditPlan: () => context.pushNamed(
+              RouteNames.editPlan,
+              pathParameters: state.pathParameters,
+            ),
             onFinishProfile: () =>
                 _openFromHome(context, const FinishProfileDestination()),
             onSessionEnded: () => _endSession(context),
@@ -374,6 +381,43 @@ GoRouter createAppRouter({
           onSessionEnded: () => _endSession(context),
         ),
       ),
+      GoRoute(
+        path: RoutePaths.makePlan,
+        name: RouteNames.makePlan,
+        pageBuilder: (context, state) => MaterialPage(
+          key: state.pageKey,
+          fullscreenDialog: true,
+          child: MakePlanPage(
+            onClose: () => _back(context, RouteNames.home),
+            onOpenPlan: (ref) => context.pushReplacementNamed(
+              RouteNames.item,
+              pathParameters: {'type': ref.type.name, 'id': ref.id},
+            ),
+            onFinishProfile: () => _finishProfile(context),
+            onSessionEnded: () => _endSession(context),
+          ),
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.editPlan,
+        name: RouteNames.editPlan,
+        redirect: (context, state) =>
+            PlanType.of(_itemRef(state)?.type ?? ItemType.person) == null
+            ? RoutePaths.home
+            : null,
+        pageBuilder: (context, state) => MaterialPage(
+          key: state.pageKey,
+          fullscreenDialog: true,
+          child: MakePlanPage(
+            draft: _itemRef(state),
+            onClose: () => _back(context, RouteNames.home),
+            // The page of the plan lies under this one.
+            onOpenPlan: (_) => _back(context, RouteNames.home),
+            onFinishProfile: () => _finishProfile(context),
+            onSessionEnded: () => _endSession(context),
+          ),
+        ),
+      ),
       ..._nowRoutes,
       if (kDebugMode)
         GoRoute(
@@ -411,12 +455,25 @@ GoRouter createAppRouter({
 Widget _signedInScreen(BuildContext context, {VoidCallback? onBack}) =>
     SignedInScreen(
       onBack: onBack,
-      onSignedOut: () => context.goNamed(RouteNames.startRegistration),
+      onSignedOut: () {
+        _forgetUnfinishedPlan(context);
+        context.goNamed(RouteNames.startRegistration);
+      },
       onSessionEnded: () => _endSession(context),
     );
 
-void _endSession(BuildContext context) =>
-    _restart(context, AppLocalizations.of(context).sessionEnded);
+void _endSession(BuildContext context) {
+  _forgetUnfinishedPlan(context);
+  _restart(context, AppLocalizations.of(context).sessionEnded);
+}
+
+/// The next person who signs in on this phone must not find it.
+void _forgetUnfinishedPlan(BuildContext context) => unawaited(
+  ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(planFormStoreProvider)?.clear(),
+);
 
 /// Opens what was tapped on the home page. Each new screen gets its case
 /// here; until then a short message says that it is not there yet.
@@ -427,13 +484,7 @@ void _openFromHome(BuildContext context, HomeDestination destination) {
     case ItemDestination(:final item):
       _openItem(context, ItemRef.of(item), preview: item);
     case PlanDestination(:final plan):
-      _openItem(
-        context,
-        ItemRef(switch (plan.type) {
-          PlanType.activity => ItemType.activity,
-          PlanType.event => ItemType.event,
-        }, plan.id),
-      );
+      _openItem(context, plan.ref);
     case OwnEntryDestination(:final entry):
       _openItem(context, entry.ref);
     case RefDestination(:final ref):
@@ -451,6 +502,8 @@ void _openFromHome(BuildContext context, HomeDestination destination) {
         RouteNames.list,
         pathParameters: {'section': section.name},
       );
+    case MakePlanDestination():
+      context.pushNamed(RouteNames.makePlan);
     case NowDestination():
       context.pushNamed(RouteNames.now);
     case NowStartDestination():
@@ -469,7 +522,6 @@ void _openFromHome(BuildContext context, HomeDestination destination) {
       _openChat(context, conversationId);
     case FinishProfileDestination() ||
         NoticeDestination() ||
-        MakePlanDestination() ||
         SectionDestination() ||
         PlansDestination():
       _showMessage(context, AppLocalizations.of(context).comingSoonBody);

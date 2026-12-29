@@ -25,6 +25,7 @@ class PagedListPage<T> extends StatefulWidget {
     required this.onRefresh,
     required this.onLoadMore,
     required this.onFinishProfile,
+    this.scrollController,
     this.title,
     this.header,
     this.bottomBar,
@@ -40,6 +41,8 @@ class PagedListPage<T> extends StatefulWidget {
          'A list needs a title or a header, and not both.',
        );
 
+  /// For a page that scrolls its list by itself.
+  final ScrollController? scrollController;
   final String? title;
 
   /// Stays at the top in the place of the back button and [title]. It has
@@ -94,7 +97,9 @@ class _PagedListPageState<T> extends State<PagedListPage<T>> {
   static const _ahead = 800.0;
   static const _maxTitleScale = 1.2;
 
-  final _scroll = ScrollController();
+  final _ownScroll = ScrollController();
+
+  ScrollController get _scroll => widget.scrollController ?? _ownScroll;
 
   /// What is loaded. Another area is another list, so while it loads the
   /// old one does not linger.
@@ -115,7 +120,7 @@ class _PagedListPageState<T> extends State<PagedListPage<T>> {
 
   @override
   void dispose() {
-    _scroll.dispose();
+    _ownScroll.dispose();
     super.dispose();
   }
 

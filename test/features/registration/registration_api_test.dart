@@ -121,6 +121,26 @@ void main() {
     expect(delivery.channel, RegistrationChannel.email);
   });
 
+  test('a refusal names its field, and never repeats a value', () async {
+    Future<String?> fieldOf(Object field) async {
+      final backend = _Backend(400, {'code': 'invalid_input', 'field': field});
+      try {
+        await _api(backend).start(
+          destination: 'a@b.com',
+          channel: RegistrationChannel.email,
+          idempotencyKey: 'k',
+        );
+      } on AppException catch (error) {
+        return error.field;
+      }
+      return null;
+    }
+
+    expect(await fieldOf('meetingPlace'), 'meetingPlace');
+    expect(await fieldOf('a@b.com is taken'), isNull);
+    expect(await fieldOf(7), isNull);
+  });
+
   test('an answer outside the contract is unexpected', () async {
     final backend = _Backend(202, {'registrationId': 'reg-1'});
     await expectLater(

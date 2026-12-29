@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:we_can/core/errors/app_exception.dart';
 import 'package:we_can/core/errors/app_failure.dart';
+import 'package:we_can/design_system/widgets/feedback/time_ring.dart';
 import 'package:we_can/design_system/widgets/inputs/time_dial.dart';
 import 'package:we_can/features/discovery/domain/area.dart';
 import 'package:we_can/features/discovery/domain/discovery_home.dart';
@@ -325,6 +328,41 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('30 min'), findsOneWidget);
       await finger.up();
+    });
+
+    testWidgets('the ring stays under the finger, then rests at a stop', (
+      tester,
+    ) async {
+      await show(tester, startPage());
+      await tap(tester, 'Next');
+      double turn() => tester
+          .widget<TimeRing>(
+            find.descendant(
+              of: find.byType(TimeDial),
+              matching: find.byType(TimeRing),
+            ),
+          )
+          .fraction;
+      final dial = tester.getRect(find.byType(TimeDial));
+      Offset at(double turn) =>
+          dial.center +
+          Offset.fromDirection(
+            2 * math.pi * turn - math.pi / 2,
+            dial.width / 2 - 10,
+          );
+      final finger = await tester.startGesture(at(0.5));
+      for (final share in [0.52, 0.55, 0.58, 0.61]) {
+        await finger.moveTo(at(share));
+        await tester.pump();
+        expect(turn(), moreOrLessEquals(share, epsilon: 0.001));
+      }
+      expect(find.text('1 hour'), findsOneWidget);
+      await finger.moveTo(at(0.64));
+      await tester.pump();
+      expect(find.text('1½ hours'), findsOneWidget);
+      await finger.up();
+      await tester.pumpAndSettle();
+      expect(turn(), 0.75);
     });
 
     testWidgets('the ring is a slider for screen readers', (tester) async {

@@ -5,6 +5,7 @@ import 'package:we_can/features/discovery/data/demo_participation.dart';
 import 'package:we_can/features/discovery/domain/discovery_item.dart';
 import 'package:we_can/features/discovery/domain/item_ref.dart';
 import 'package:we_can/features/discovery/domain/own_plan.dart';
+import 'package:we_can/features/discovery/domain/plan_form.dart';
 import 'package:we_can/features/discovery/domain/plan_repository.dart';
 
 /// The sample plans of the person: what they joined in the demo, and a few
@@ -18,6 +19,25 @@ final class DemoOwnPlans {
 
   /// The name on the person's own plans.
   static const ownName = 'Maya';
+
+  /// A draft from the day before, so that there is one to look at.
+  static ({PlanForm form, PlanStatus status}) sampleDraft(DateTime startsAt) =>
+      (
+        form: PlanForm(
+          type: PlanType.activity,
+          clientId: sampleDraftId,
+          title: 'Card games in the park',
+          description: 'Bring a deck if you have one. Beginners are welcome.',
+          category: 'board-games',
+          area: DemoDiscoveryRepository.homeArea,
+          startsAt: startsAt,
+          endsAt: startsAt.add(_length),
+          capacity: 6,
+        ),
+        status: PlanStatus.draft,
+      );
+
+  static const sampleDraftId = 'card-games';
 
   static const _length = Duration(hours: 3);
   static const _groupPrefix = 'group-';
@@ -64,19 +84,22 @@ final class DemoOwnPlans {
   ];
 
   List<(Activity, PlanRole, PlanStatus)> get _hiddenActivities => [
-    (
-      Activity(
-        id: 'card-games',
-        title: 'Card games in the park',
-        startsAt: _day(10, 16),
-        hostName: ownName,
-        hostPhoto: _discovery.photo('me'),
-        capacity: 6,
-        going: 1,
-      ),
-      PlanRole.host,
-      PlanStatus.draft,
-    ),
+    for (final MapEntry(key: id, value: (:form, :status))
+        in _state.made.entries)
+      if (form.type == PlanType.activity)
+        (
+          Activity(
+            id: id,
+            title: form.title.trim(),
+            startsAt: form.startsAt,
+            hostName: ownName,
+            hostPhoto: _discovery.photo('me'),
+            capacity: form.capacity,
+            going: 1,
+          ),
+          PlanRole.host,
+          status,
+        ),
     (
       Activity(
         id: 'tea-walk',
@@ -128,6 +151,14 @@ final class DemoOwnPlans {
       PlanRole.organizer,
       PlanStatus.waitingForCheck,
     ),
+    for (final MapEntry(key: id, value: (:form, :status))
+        in _state.made.entries)
+      if (form.type == PlanType.event)
+        (
+          Event(id: id, title: form.title.trim(), startsAt: form.startsAt),
+          PlanRole.organizer,
+          status,
+        ),
     (
       Event(
         id: 'poetry',
@@ -182,7 +213,7 @@ final class DemoOwnPlans {
     type: PlanType.activity,
     title: item.title,
     startsAt: item.startsAt,
-    endsAt: item.startsAt.add(_length),
+    endsAt: _endOf(item.id, item.startsAt),
     status: status,
     role: role,
     hostName: item.hostName,
@@ -196,21 +227,29 @@ final class DemoOwnPlans {
   );
 
   OwnPlan _event(Event item, PlanRole role, PlanStatus status) {
-    final (going, capacity) = _registered[item.id] ?? (12, 40);
+    final (going, capacity) = switch (_state.made[item.id]) {
+      final made? => (0, made.form.capacity),
+      null => _registered[item.id] ?? (12, 40),
+    };
     return OwnPlan(
       id: item.id,
       type: PlanType.event,
       title: item.title,
       startsAt: item.startsAt,
-      endsAt: item.startsAt.add(_length),
+      endsAt: _endOf(item.id, item.startsAt),
       status: status,
       role: role,
       cover: item.cover,
-      hostName: DemoItemRepository.organizers[item.id],
+      hostName: role == PlanRole.organizer
+          ? ownName
+          : DemoItemRepository.organizers[item.id],
       going: going,
       capacity: capacity,
     );
   }
+
+  DateTime _endOf(String id, DateTime startsAt) =>
+      _state.made[id]?.form.endsAt ?? startsAt.add(_length);
 
   static bool _isOver(PlanStatus status) =>
       status == PlanStatus.completed || status == PlanStatus.cancelled;

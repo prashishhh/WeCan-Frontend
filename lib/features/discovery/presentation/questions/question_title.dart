@@ -2,11 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:we_can/design_system/theme/app_panel_colors.dart';
 import 'package:we_can/design_system/tokens/app_spacing.dart';
 import 'package:we_can/design_system/tokens/app_typography.dart';
-import 'package:we_can/features/discovery/presentation/now/widgets/start_layout.dart';
+import 'package:we_can/features/discovery/presentation/questions/question_layout.dart';
 
-/// A question above its choices in the steps of "I'm free".
-class StartQuestion extends StatelessWidget {
-  const StartQuestion(this.question, {this.hint, super.key});
+/// A question above its choices in a [QuestionLayout].
+class QuestionTitle extends StatelessWidget {
+  const QuestionTitle(this.question, {this.hint, super.key});
 
   final String question;
 
@@ -22,7 +22,7 @@ class StartQuestion extends StatelessWidget {
         top: AppSpacing.large,
         bottom: AppSpacing.smallMedium,
       ),
-      child: StartInset(
+      child: QuestionInset(
         child: Semantics(
           header: true,
           child: Text.rich(
